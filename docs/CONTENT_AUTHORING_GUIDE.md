@@ -1,7 +1,7 @@
 # 《一笔镇妖》画笔、主角与敌人内容制作手册
 
 > 面向策划、美术和需要在 Unity 中落地资源的开发者。本文说明当前工程真实可用的创建、导入、绑定和验收流程。
-> 适用工程版本：Unity `6000.5.1f1`；最后核对日期：2026-07-30。
+> 适用工程版本：Unity `6000.5.1f1`；最后核对日期：2026-08-08。
 
 ## 1. 先看这一页：你要做哪一类改动
 
@@ -10,6 +10,7 @@
 | 只调整现有闪电画笔颜色、粗细、电弧密度 | 改`StrokeTrailStyles`，重新导出配置 | 是 | 最终目视需要 |
 | 新增一个仍使用“三层主线+电弧”拓扑的画笔样式 | 新增`StrokeTrailStyles`行，并让`Stances`引用它 | 是 | 最终目视需要 |
 | 替换画笔蓄力特效 | 修改`chargeVfxAssetKey`或Registry同键Prefab；粒子内容直接改独立Prefab | 视资源键是否变化 | 必须 |
+| 替换三角减速触发特效 | 保持`vfx_slow`稳定键，修改专用Prefab或重跑T699I作者工具 | 通常否 | 必须 |
 | 改变画笔组件结构，例如新增粒子、拖尾或贴图层 | 新增/修改幂等 Unity 作者工具，再生成 Prefab | 视资源键是否变化 | 是 |
 | 替换现有主角或敌人的单张立绘 | 导入同类型 Sprite 或 Prefab，改绑同一个 Registry 键 | 通常否 | 是 |
 | 把现有静态角色升级为图集动画 | PNG+帧JSON预检，生成 Clip/Controller/Prefab/Atlas，改绑 Registry | `Sprite`变`Prefab`时要改 | 是 |
@@ -41,6 +42,7 @@ T630通用原型资源
 → T695怪物死亡VFX
 → T698闪电画笔
 → T699F蓄力粒子Prefab
+→ T699I水墨寒雾减速Prefab
 → Validate Asset Registry
 ```
 
@@ -50,7 +52,8 @@ T630通用原型资源
 - T690、T694、T695维护各自的动画切片、Clip、Controller、Prefab和Atlas；
 - `vfx_slash.prefab`不在`/Animated/`目录，T630会把它恢复成通用单图 VFX，所以必须最后再运行 T698；
 - `vfx_stroke_charge.prefab`由T699F专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前A方案时再运行T699F；
-- 重跑工具后看到日志中的`*_AUTHORING_PASS`、`T698_STROKE_TRAIL_PREFAB_PASS`或`T699F_STROKE_CHARGE_PREFAB_PASS`，才表示对应作者流程完成。
+- `vfx_slow.prefab`由T699I专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前D方案时再运行T699I；
+- 重跑工具后看到日志中的`*_AUTHORING_PASS`、`T698_STROKE_TRAIL_PREFAB_PASS`、`T699F_STROKE_CHARGE_PREFAB_PASS`或`T699I_SLOW_VFX_PREFAB_PASS`，才表示对应作者流程完成。
 
 ## 2. 三条不可破坏的边界
 
@@ -341,6 +344,21 @@ Assets/_Game/Art/VFX/vfx_stroke_charge.prefab
 
 新增另一套蓄力效果时，复制或新增实现相同生命周期合同的Prefab，在`AssetManifest`新增Prefab键，并让目标`StrokeTrailStyles.chargeVfxAssetKey`引用它；再导出配置、创建Registry绑定并执行Prefab/池化/真实相机验证。组合根会在轨迹池预热时实例化所有样式所需资源，因此切换样式不进入输入热路径创建对象。T630通用VFX作者工具会跳过`vfx_stroke_charge`，不会覆盖专用拓扑。
 
+### 5.6 创建、修改或替换三角减速触发特效
+
+当前稳定资源合同：
+
+```text
+fx_triangle_slow -> buff_slow_30 -> vfx_slow
+Assets/_Game/Art/VFX/vfx_slow.prefab
+```
+
+在Unity运行`One Stroke Demon/T699I/Create Ink Slow VFX Prefab`可幂等重建当前D方案。Prefab根为`SlowStatusVfxView + VfxPoolItem`，子层包含循环三角描边、底部水墨寒雾、3组角点灵焰和1组符纸粒子；三张透明PNG位于`Assets/_Game/Art/VFX/Sprites/Slow/`。T630会把这些PNG纳入VFX Atlas，但会跳过`vfx_slow`专用Prefab。
+
+保留`vfx_slow`键和现有路径时，单纯替换贴图、粒子拓扑或材质通常不需要修改`GameConfig.xlsx`。0.8秒寿命、预热3个、跟随目标和排序来自`VfxCues`，减速30%持续2秒来自`Buffs`；需要改变这些值时才修改权威工作簿并重新导出。Prefab不得另存一套寿命、减速倍率或Buff持续时间。
+
+生产入口由`ProductionSlowVfxRuntime`消费同一配置并精确回收租约。修改后至少运行T699I EditMode资产合同、真实三角输入PlayMode和生产相机截图；三角包围尺寸应相对敌人本体稳定，不能退化为屏幕级块面或不可见小点。
+
 ## 6. 主角制作与导入
 
 ### 6.1 当前主角合同
@@ -538,6 +556,7 @@ One Stroke Demon/Art/Create or Repair T695 Enemy Death VFX
 | `One Stroke Demon/Art/Create or Repair T695 Enemy Death VFX` | 当前怪物死亡动画 | 先处理历史绝对源路径和hash |
 | `One Stroke Demon/T698/Create Lightning Stroke Trail Prefab` | 当前方案C画笔Prefab | 专用工具中最后运行 |
 | `One Stroke Demon/T699F/Create Stroke Charge Particle Prefab` | 当前A方案蓄力粒子Prefab | T630保护，可独立重建 |
+| `One Stroke Demon/T699I/Create Ink Slow VFX Prefab` | 当前D方案水墨寒雾减速Prefab | T630保护，可独立重建 |
 | `One Stroke Demon/Art/Create or Repair T692 Global Light Coverage` | 修复Actors层2D全局光覆盖 | 角色显示全黑时使用 |
 | `One Stroke Demon/Config/Create or Repair Asset Registry` | 补齐Registry键和占位 | 不会猜测新资源绑定 |
 | `One Stroke Demon/Config/Validate Asset Registry` | 检查键、类型、持久化和Scene | 每批最后运行 |

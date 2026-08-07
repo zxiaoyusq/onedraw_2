@@ -353,9 +353,13 @@ namespace OneStrokeDemon.Editor.Art
         private static bool IsSpecializedVfxPrefab(string assetKey)
         {
             return string.Equals(
-                assetKey,
-                T699FStrokeChargeVfxAuthoring.AssetKey,
-                StringComparison.Ordinal);
+                       assetKey,
+                       T699FStrokeChargeVfxAuthoring.AssetKey,
+                       StringComparison.Ordinal) ||
+                   string.Equals(
+                       assetKey,
+                       T699ISlowVfxAuthoring.AssetKey,
+                       StringComparison.Ordinal);
         }
 
         // 处理 SelectVfxSprite 对应的编辑器流程，并保持资源写入与校验结果可追踪。

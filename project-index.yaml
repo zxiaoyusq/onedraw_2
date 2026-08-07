@@ -57,7 +57,7 @@ config:
     loaded_records: 772
     readonly_primary_indexes: 348
     readonly_group_indexes: 57
-    full_editmode_tests: 223
+    full_editmode_tests: 224
     full_playmode_tests: 62
     bootstrap_smoke: pass
   asset_registry:
@@ -239,6 +239,26 @@ enemy_death_vfx:
   visual_review: artifacts/evals/T695/enemy-death-vfx-gallery.png
   visual_review_resolution: 1920x1080_Metal
   visual_review_sha256: 5194a40b37a98c408e7ed49e4790357feb476a65306575fd5db03ef3e023a3a4
+slow_status_vfx:
+  status: pass
+  task: T699I
+  config_chain: [fx_triangle_slow, buff_slow_30, vfx_slow]
+  asset_key: vfx_slow
+  prefab: Assets/_Game/Art/VFX/vfx_slow.prefab
+  sprites: [slow_ink_wisp, slow_ink_mist, slow_talisman]
+  topology: [triangle_line_renderer, ground_mist_sprite, 3_corner_wisp_particle_systems, talisman_particle_system]
+  lifecycle_component: SlowStatusVfxView_via_IVfxPoolVisual
+  runtime: ProductionSlowVfxRuntime
+  cue: {life_seconds: 0.8, pool_prewarm: 3, follow_target: true, sorting_layer: VFX, sorting_order: 30}
+  buff_truth: {id: buff_slow_30, magnitude: 0.3, duration_seconds: 2}
+  size_contract: triangle_span_between_0_7_and_1_8_times_target_sprite
+  registry_entries: 78
+  editmode_full: 224
+  playmode_task: pass
+  playmode_full: 61_of_62_then_T450_isolated_pass
+  visual_review: artifacts/evals/T699I/production-ink-slow.png
+  visual_review_resolution: 1920x1080_Metal
+  visual_review_sha256: 15848ff4f928ee4414ecd19da2b1f649e17b80096fa62572695baf288a1f787d
 prototype_art:
   status: pass_prototype_scope
   source_psd_filename: "一笔镇妖 主视觉 测试 03.psd"
@@ -250,14 +270,14 @@ prototype_art:
   generated_actors: [enemy_soul_puppet, boss_tomb_armor_king]
   source_status: APPROVED_PROTOTYPE_only
   release_status: pending_source_and_commercial_license_review
-  runtime_pngs: 28
-  rgba_pngs: 28
-  transparent_foregrounds: 26
+  runtime_pngs: 31
+  rgba_pngs: 31
+  transparent_foregrounds: 29
   sprite_atlases_v2: [Backgrounds, Characters, Enemies, UI, VFX]
   sorting_layers: [Background, Default, Actors, Projectiles, VFX]
   actor_prefabs: 4
-  vfx_prefabs: 39
-  registry_actual_visual_assets: {sprites: 16, prefabs: 43}
+  vfx_prefabs: 40
+  registry_actual_visual_assets: {sprites: 16, prefabs: 44}
   registry_remaining_placeholders: {audio_clips: 17}
   editor_authoring: T630ArtAssetAuthoring
   focused_editmode: 5
@@ -350,7 +370,7 @@ gesture_classification:
   deterministic_replay: pass
   editmode_tests: 15
   playmode_tests: 1
-  full_editmode_tests: 223
+  full_editmode_tests: 224
   full_playmode_tests: 62
 stroke_trail:
   status: pass
@@ -509,7 +529,7 @@ skill_effect_pipeline:
   triangle_editmode_tests: 1
   triangle_production_playmode_tests: 1
   player_path: {invalid_energy_after: 100, valid_energy_after: 0, cleared_projectiles: 2, damage_all_enemies: 50, execute_ratio: 0.25, boss_buff_seconds: 2}
-  full_editmode_tests: 223
+  full_editmode_tests: 224
   full_playmode_tests: 62
 enemy_runtime:
   status: pass
@@ -814,7 +834,7 @@ production_playable_entry:
   editmode_focused: 2
   playmode_focused: 5
   triangle_playmode_tests: 1
-  full_editmode_tests: 223
+  full_editmode_tests: 224
   full_playmode_tests: 62
   graphics_path: production_buttons_then_real_InputSystem_mouse_live_preview_then_processed_residual_trail
   audio_resolution: AudioCues.audioKey_to_assetKey_to_AssetRegistry
@@ -892,13 +912,13 @@ code_commenting:
   missing_method_comments: 0
 content_authoring_guide:
   status: pass
-  task: T699
+  task: T699I
   path: docs/CONTENT_AUTHORING_GUIDE.md
-  scope: [stroke_trail, player, static_enemy, animated_enemy, enemy_death_vfx]
+  scope: [stroke_trail, stroke_charge_vfx, slow_status_vfx, player, static_enemy, animated_enemy, enemy_death_vfx]
   workflow: source_to_config_to_unity_to_atlas_to_registry_to_tests_to_visual_review
   verified_paths: 19
   verified_markdown_links: 6
-  verified_unity_menus: 8
+  verified_unity_menus: 9
   verified_test_categories: 5
   verified_stroke_style_fields: 13
   unity_product_changes: none

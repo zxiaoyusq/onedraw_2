@@ -135,6 +135,21 @@
 - 回归测试：Windows新检出后`git ls-files --eol`显示`w/lf`；`verify-config.sh --help`、`run-unity-tests.sh --help`和`test-harness-smoke.sh`通过。
 - 证据：`artifacts/evals/T699/closeout.md`。
 
+## BUG-0010 · T450同名Sprite对象引用断言存在PlayMode顺序依赖
+
+- 状态：OPEN
+- 严重度：S3
+- 发现版本或commit：Unity `6000.5.1f1` / T699I工作树
+- 配置hash：`e0b0dcecdcea50ad079c8b7880d0f7a7a0df6771d671fecf13bf57845dbe5448`
+- 环境：macOS Editor，完整PlayMode测试顺序，SpriteAtlas已加载
+- 复现步骤：运行完整PlayMode 62项；观察`T450.EnemyGalleryPlayModeTests.SixConfiguredEnemiesSpawnMoveTelegraphAttackAndReturnToPools`对`skeleton_ghost`使用`Is.SameAs`的断言。随后单独运行T450分类。
+- 期望：完整顺序与隔离运行都以稳定语义验证Registry资源绑定，不依赖Unity是否为同名Sprite返回同一托管包装对象。
+- 实际：完整顺序中期望和实际都显示`skeleton_ghost`，但对象引用不同而失败；同一测试隔离复跑1/1通过。本轮其余61个PlayMode测试通过，T699I生产路径通过。
+- 可证伪假设：失败来自SpriteAtlas加载/域生命周期造成的Unity对象包装身份差异，而非资源键、路径或画面绑定错误；若按资源GUID/路径和Sprite名称验证仍不一致，则应升级为真实Registry绑定缺陷。
+- 最小修复范围：在T700测试稳定性任务中先建立可复现顺序，再把T450断言收敛到稳定资源身份或修复Registry缓存生命周期；不在T699I视觉任务顺手改变旧测试或产品资源加载语义。
+- 回归测试：完整PlayMode连续两轮62/62，T450隔离1/1，并确认AssetRegistry 78键/类型/路径门保持通过。
+- 证据：`artifacts/evals/T699I/closeout.md`。
+
 ## 缺陷模板
 
 ### BUG-XXXX · 标题

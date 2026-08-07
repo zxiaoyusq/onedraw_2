@@ -24,6 +24,7 @@ namespace OneStrokeDemon.Presentation
         private bool isPlaying;
         private SpriteRenderer[] renderers = Array.Empty<SpriteRenderer>();
         private Animator[] animators = Array.Empty<Animator>();
+        private IVfxPoolVisual[] componentVisuals = Array.Empty<IVfxPoolVisual>();
         private Color[] originalColors = Array.Empty<Color>();
         private string[] originalSortingLayers = Array.Empty<string>();
         private int[] originalSortingOrders = Array.Empty<int>();
@@ -107,6 +108,7 @@ namespace OneStrokeDemon.Presentation
             sortingOrder = (int)row.SortingOrder;
             lifetimeSeconds = row.LifeSec;
             configuredFollowTarget = row.FollowTarget;
+            CacheComponentVisuals();
             isConfigured = true;
         }
 
@@ -160,6 +162,13 @@ namespace OneStrokeDemon.Presentation
             transform.position = followTarget != null ? followTarget.position : worldPosition;
             elapsedSeconds = 0f;
             isPlaying = true;
+            for (int index = 0; index < componentVisuals.Length; index++)
+            {
+                componentVisuals[index].PlayVfx(
+                    sortingLayer,
+                    sortingOrder,
+                    lifetimeSeconds);
+            }
         }
 
         // 处理 Advance 对应的表现逻辑，使视图与只读战斗状态保持同步。
@@ -186,6 +195,12 @@ namespace OneStrokeDemon.Presentation
             }
 
             elapsedSeconds = Mathf.Min(lifetimeSeconds, elapsedSeconds + deltaSeconds);
+            float normalizedProgress = Mathf.Clamp01(elapsedSeconds / lifetimeSeconds);
+            for (int index = 0; index < componentVisuals.Length; index++)
+            {
+                componentVisuals[index].AdvanceVfx(normalizedProgress);
+            }
+
             return HasCompleted;
         }
 
@@ -243,6 +258,11 @@ namespace OneStrokeDemon.Presentation
         // 重置 ResetRuntimeState 对应的表现逻辑，使视图与只读战斗状态保持同步。
         private void ResetRuntimeState()
         {
+            for (int index = 0; index < componentVisuals.Length; index++)
+            {
+                componentVisuals[index].ResetVfx();
+            }
+
             // 逐项更新视图或池对象，保持显示顺序和回收行为一致。
             for (int index = 0; index < renderers.Length; index += 1)
             {
@@ -264,6 +284,30 @@ namespace OneStrokeDemon.Presentation
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
             transform.localScale = Vector3.one;
+        }
+
+        /// <summary>一次性缓存Prefab中的组件型VFX生命周期扩展，避免播放热路径反复查找组件。</summary>
+        private void CacheComponentVisuals()
+        {
+            MonoBehaviour[] behaviours = GetComponentsInChildren<MonoBehaviour>(true);
+            int count = 0;
+            for (int index = 0; index < behaviours.Length; index++)
+            {
+                if (behaviours[index] is IVfxPoolVisual)
+                {
+                    count++;
+                }
+            }
+
+            componentVisuals = new IVfxPoolVisual[count];
+            int outputIndex = 0;
+            for (int index = 0; index < behaviours.Length; index++)
+            {
+                if (behaviours[index] is IVfxPoolVisual visual)
+                {
+                    componentVisuals[outputIndex++] = visual;
+                }
+            }
         }
 
         // 处理 CacheRenderers 对应的表现逻辑，使视图与只读战斗状态保持同步。

@@ -20,6 +20,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly Transform root;
         private readonly EnemyArchetypePool pool;
         private readonly ProductionProjectileRuntime projectiles;
+        private readonly ProductionSlowVfxRuntime slowVfx;
         private readonly Dictionary<long, ActiveEnemy> active =
             new Dictionary<long, ActiveEnemy>();
         private readonly List<long> projectileDefeatedIds = new List<long>();
@@ -57,6 +58,7 @@ namespace OneStrokeDemon.Bootstrap
                 player,
                 playerBody,
                 root);
+            slowVfx = new ProductionSlowVfxRuntime(config, assets, root);
             audioSource = root.gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0f;
@@ -73,6 +75,8 @@ namespace OneStrokeDemon.Bootstrap
         public int ActiveCount => active.Count;
 
         public int PendingProjectileCount => projectiles.ActiveCount;
+
+        public int ActiveSlowVfxCount => slowVfx.ActiveCount;
 
         // 获取 GetActiveProjectile 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public ProjectileController GetActiveProjectile(int index) =>
@@ -240,6 +244,7 @@ namespace OneStrokeDemon.Bootstrap
                 return;
             }
 
+            slowVfx.Advance(gameplayTimestamp);
             AdvanceProjectiles(gameplayTimestamp);
             long[] ids = GetActiveIds();
             string supportTargetId = FindSupportTargetId(ids);
@@ -418,6 +423,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             int targetId = item.Controller.Damage.HitTargetId;
+            slowVfx.ReleaseTarget(item.GameObject.transform);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (item.IsPooled)
             {
@@ -499,6 +505,12 @@ namespace OneStrokeDemon.Bootstrap
                 return;
             }
 
+            if (string.Equals(vfxKey, ConfigIds.VfxCues.VfxSlow, StringComparison.Ordinal))
+            {
+                slowVfx.Play(targets);
+                return;
+            }
+
             GameObject prefab = assets.GetPrefab(vfxKey);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (targets == null || targets.Count == 0)
@@ -547,6 +559,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             projectiles.Dispose();
+            slowVfx.Dispose();
             pool.Dispose();
             EnemySpawned = null;
             EnemyReleased = null;

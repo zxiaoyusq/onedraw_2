@@ -35,7 +35,7 @@
 
 ## 占位与替换流程
 
-T630把当时18个Sprite键和40个Prefab键改绑为实际原型资产；T694随后把主角键从单帧Sprite升级为动画Prefab，T695再新增池化怪物死亡动画Prefab。当前40个VFX键均使用独立Prefab，其中`vfx_enemy_death`还包含非循环Animator。T698保持`vfx_slash`稳定键，将其升级为外层/主体/核心加12条预建分支的`LineRenderer`拓扑；T699F新增`vfx_stroke_charge`，由4条环线、8条径向电弧、3组ParticleSystem、默认禁用兼容Sprite和`VfxPoolItem`组成。画笔轨迹与蓄力Prefab分别由轨迹池预热，互不借用Renderer；T630通用作者工具明确保护该专用蓄力Prefab，不会批量覆盖。17个AudioClip键继续复用T240静音占位，`scene_battle`继续引用Build Settings中的Battle场景。当前视觉资产只代表原型品质，生成角色与PSD原画的细节密度仍有差异，也不包含正式骨骼动画或逐对象身体碰撞制作。
+T630把当时18个Sprite键和40个Prefab键改绑为实际原型资产；T694随后把主角键从单帧Sprite升级为动画Prefab，T695再新增池化怪物死亡动画Prefab。当前40个VFX键均使用独立Prefab，其中`vfx_enemy_death`还包含非循环Animator。T698保持`vfx_slash`稳定键，将其升级为外层/主体/核心加12条预建分支的`LineRenderer`拓扑；T699F新增`vfx_stroke_charge`，由4条环线、8条径向电弧、3组ParticleSystem、默认禁用兼容Sprite和`VfxPoolItem`组成。T699I继续使用既有`vfx_slow`稳定键，将通用单图Prefab升级为三角水墨描边、底部寒雾、3组角点灵焰、符纸粒子和`SlowStatusVfxView + VfxPoolItem`拓扑，素材位于`Assets/_Game/Art/VFX/Sprites/Slow/`。画笔轨迹、蓄力和减速Prefab各自池化，T630通用作者工具明确保护`vfx_stroke_charge`与`vfx_slow`，不会批量覆盖专用拓扑。17个AudioClip键继续复用T240静音占位，`scene_battle`继续引用Build Settings中的Battle场景。当前视觉资产只代表原型品质，生成角色与PSD原画的细节密度仍有差异，也不包含正式骨骼动画或逐对象身体碰撞制作。
 
 替换单项资源时：
 
