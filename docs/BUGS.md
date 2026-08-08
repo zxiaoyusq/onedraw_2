@@ -150,6 +150,21 @@
 - 回归测试：完整PlayMode连续两轮62/62，T450隔离1/1，并确认AssetRegistry 78键/类型/路径门保持通过。
 - 证据：`artifacts/evals/T699I/closeout.md`。
 
+## BUG-0011 · T699敌人接触首帧位移断言存在PlayMode顺序依赖
+
+- 状态：OPEN
+- 严重度：S3
+- 发现版本或commit：Unity `6000.5.1f1` / T699J工作树
+- 配置hash：`ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b`
+- 环境：macOS Editor，完整PlayMode 62项按程序集顺序运行
+- 复现步骤：运行完整`OneStrokeDemon.Tests.PlayMode`；观察`T699.EnemyContactProductionPlayModeTests.RightSideEnemyApproachesAndDamagesOnlyAfterBodyContact`的首次右侧敌人位移断言，随后单独运行该测试。
+- 期望：敌人在测试观察窗内从起点向玩家移动，完整顺序和隔离运行结果一致。
+- 实际：完整顺序中期望小于`1766.40002`，实际恰为`1766.40002`，其余61项通过；同一用例隔离复跑1/1通过，耗时4.67秒。
+- 可证伪假设：前序PlayMode场景/焦点或Gameplay首帧状态使该观察点偶发早于移动推进；若稳定等待明确的移动时钟推进后仍不移动，应升级为生产移动缺陷而非测试波动。
+- 最小修复范围：T700建立可复现顺序，改用明确的运行时就绪与已推进事实，或修复泄漏的前序状态；不在T699J视觉任务修改敌人速度、出生点或接触伤害。
+- 回归测试：完整PlayMode连续两轮62/62，T699隔离1/1，并保持T699J三角区域生产用例通过。
+- 证据：`artifacts/evals/T699J/closeout.md`。
+
 ## 缺陷模板
 
 ### BUG-XXXX · 标题

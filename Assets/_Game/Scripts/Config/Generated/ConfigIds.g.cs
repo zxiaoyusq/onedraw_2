@@ -10,13 +10,13 @@ namespace OneStrokeDemon.Config
         // 当前配置契约的schema版本。
         public const int SchemaVersion = 7;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.7.0-sample";
+        public const string ContentVersion = "0.7.1-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "e0b0dcecdcea50ad079c8b7880d0f7a7a0df6771d671fecf13bf57845dbe5448";
+        public const string ContentHash = "ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 29;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 385;
+        public const int IdConstantCount = 387;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -734,6 +734,8 @@ namespace OneStrokeDemon.Config
             public const string VfxSwitchTalisman = "vfx_switch_talisman";
             // 配置ID：vfx_talisman_burst。
             public const string VfxTalismanBurst = "vfx_talisman_burst";
+            // 配置ID：vfx_triangle_slow_field。
+            public const string VfxTriangleSlowField = "vfx_triangle_slow_field";
             // 配置ID：vfx_turtle_slam。
             public const string VfxTurtleSlam = "vfx_turtle_slam";
             // 配置ID：vfx_ultimate_prepare。
@@ -895,6 +897,8 @@ namespace OneStrokeDemon.Config
             public const string VfxSwitchTalisman = "vfx_switch_talisman";
             // 配置ID：vfx_talisman_burst。
             public const string VfxTalismanBurst = "vfx_talisman_burst";
+            // 配置ID：vfx_triangle_slow_field。
+            public const string VfxTriangleSlowField = "vfx_triangle_slow_field";
             // 配置ID：vfx_turtle_slam。
             public const string VfxTurtleSlam = "vfx_turtle_slam";
             // 配置ID：vfx_ultimate_prepare。

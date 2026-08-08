@@ -48,6 +48,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
 
         [UnityTest]
         [Category("T699I")]
+        [Category("T699J")]
         public IEnumerator RealTriangleStrokeAppliesConfiguredSlowToAllActiveEnemies()
         {
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
@@ -149,8 +150,49 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
                 Assert.That(view.TalismanParticleSystem.IsAlive(true), Is.True);
             }
 
+            TriangleSlowFieldVfxView[] fieldViews =
+                Object.FindObjectsByType<TriangleSlowFieldVfxView>(
+                    FindObjectsInactive.Exclude,
+                    FindObjectsSortMode.InstanceID);
+            Assert.That(fieldViews.Length, Is.EqualTo(1));
+            TriangleSlowFieldVfxView fieldView = fieldViews[0];
+            VfxPoolItem fieldItem = fieldView.GetComponent<VfxPoolItem>();
+            Assert.That(fieldItem, Is.Not.Null);
+            Assert.That(
+                fieldItem.VfxKey,
+                Is.EqualTo(ConfigIds.VfxCues.VfxTriangleSlowField));
+            Assert.That(fieldItem.FollowsTarget, Is.False);
+            Assert.That(fieldView.OuterTriangleRenderer.enabled, Is.True);
+            Assert.That(fieldView.InnerTriangleRenderer.enabled, Is.True);
+            Assert.That(
+                fieldView.CenterMarkRenderers.All(renderer => renderer.enabled),
+                Is.True);
+            Assert.That(
+                fieldView.VertexRingRenderers.All(renderer => renderer.enabled),
+                Is.True);
+            Assert.That(
+                fieldView.VertexSplashParticleSystems.Count(system => system.IsAlive(true)),
+                Is.GreaterThan(0));
+            Assert.That(fieldView.CenterFleckParticleSystem.IsAlive(true), Is.True);
+            Camera battleCamera = Camera.main;
+            Assert.That(battleCamera, Is.Not.Null);
+            AssertTriangleAlignsWithInput(
+                battleCamera,
+                fieldView.OuterTriangleRenderer,
+                first,
+                second,
+                third);
+            AssertReferencePixelLineWidth(
+                battleCamera,
+                fieldView.OuterTriangleRenderer);
+
             string screenshotPath = Environment.GetEnvironmentVariable(
-                "ONEDRAW_T699I_SCREENSHOT");
+                "ONEDRAW_T699J_SCREENSHOT");
+            if (string.IsNullOrWhiteSpace(screenshotPath))
+            {
+                screenshotPath = Environment.GetEnvironmentVariable("ONEDRAW_T699I_SCREENSHOT");
+            }
+
             if (!string.IsNullOrWhiteSpace(screenshotPath))
             {
                 yield return new WaitForSeconds(0.25f);
@@ -158,16 +200,17 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
                     SystemInfo.graphicsDeviceType,
                     Is.Not.EqualTo(GraphicsDeviceType.Null),
                     "T699I视觉证据需要图形设备；不要使用-nographics。");
-                Camera camera = Camera.main;
-                Assert.That(camera, Is.Not.Null);
-                Capture(camera, screenshotPath);
+                Capture(battleCamera, screenshotPath);
                 Assert.That(new FileInfo(screenshotPath).Length, Is.GreaterThan(10_000));
             }
 
             float vfxDeadline = Time.realtimeSinceStartup + 2f;
-            while (Object.FindObjectsByType<SlowStatusVfxView>(
-                       FindObjectsInactive.Exclude,
-                       FindObjectsSortMode.None).Length > 0 &&
+            while ((Object.FindObjectsByType<SlowStatusVfxView>(
+                        FindObjectsInactive.Exclude,
+                        FindObjectsSortMode.None).Length > 0 ||
+                    Object.FindObjectsByType<TriangleSlowFieldVfxView>(
+                        FindObjectsInactive.Exclude,
+                        FindObjectsSortMode.None).Length > 0) &&
                    Time.realtimeSinceStartup < vfxDeadline)
             {
                 yield return null;
@@ -179,6 +222,63 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
                     FindObjectsSortMode.None),
                 Is.Empty,
                 "Configured slow VFX lifetime must return every active instance to its pool.");
+            Assert.That(
+                Object.FindObjectsByType<TriangleSlowFieldVfxView>(
+                    FindObjectsInactive.Exclude,
+                    FindObjectsSortMode.None),
+                Is.Empty,
+                "Configured triangle field VFX lifetime must return its instance to the pool.");
+        }
+
+        /// <summary>确认LineRenderer参考像素宽度已换算到世界空间，避免再次形成遮屏实心块。</summary>
+        private static void AssertReferencePixelLineWidth(
+            Camera camera,
+            LineRenderer renderer)
+        {
+            float distance = Vector3.Dot(
+                renderer.transform.position - camera.transform.position,
+                camera.transform.forward);
+            Vector3 left = camera.ViewportToWorldPoint(new Vector3(0f, 0.5f, distance));
+            Vector3 right = camera.ViewportToWorldPoint(new Vector3(1f, 0.5f, distance));
+            float worldUnitsPerPixel = Vector3.Distance(left, right) / Screen.width;
+            float screenWidth = renderer.startWidth / worldUnitsPerPixel;
+            Assert.That(
+                screenWidth,
+                Is.InRange(3f, 12f),
+                "Triangle field outer stroke must remain a thin 3-12px ink line.");
+        }
+
+        /// <summary>将Prefab外三角回投到屏幕，证明区域特效使用玩家本次画出的三个顶点。</summary>
+        private static void AssertTriangleAlignsWithInput(
+            Camera camera,
+            LineRenderer renderer,
+            params Vector2[] expectedScreenVertices)
+        {
+            Assert.That(renderer.positionCount, Is.EqualTo(3));
+            var actual = new Vector2[renderer.positionCount];
+            for (int index = 0; index < actual.Length; index++)
+            {
+                Vector3 world = renderer.transform.TransformPoint(renderer.GetPosition(index));
+                actual[index] = camera.WorldToScreenPoint(world);
+            }
+
+            for (int expectedIndex = 0;
+                 expectedIndex < expectedScreenVertices.Length;
+                 expectedIndex++)
+            {
+                float nearest = float.PositiveInfinity;
+                for (int actualIndex = 0; actualIndex < actual.Length; actualIndex++)
+                {
+                    nearest = Mathf.Min(
+                        nearest,
+                        Vector2.Distance(expectedScreenVertices[expectedIndex], actual[actualIndex]));
+                }
+
+                Assert.That(
+                    nearest,
+                    Is.LessThanOrEqualTo(40f),
+                    $"Triangle field vertex {expectedIndex} must align with the completed stroke.");
+            }
         }
 
         /// <summary>使用生产相机同步输出战斗画面，避免异步截图越过0.8秒特效生命周期。</summary>

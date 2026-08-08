@@ -181,6 +181,7 @@ namespace OneStrokeDemon.Tests.EditMode.T410
 
         [Test]
         [Category("T699H")]
+        [Category("T699J")]
         public void TriangleGestureSkillAppliesConfiguredSlowToAllEnemyTiers()
         {
             GameplayConfigService config = LoadConfig();
@@ -201,10 +202,17 @@ namespace OneStrokeDemon.Tests.EditMode.T410
                 new SkillEffectContext(world, 1d));
 
             Assert.That(result.Status, Is.EqualTo(SkillActivationStatus.Activated));
-            Assert.That(result.Steps.Count, Is.EqualTo(1));
+            Assert.That(result.Steps.Count, Is.EqualTo(2));
             Assert.That(result.Steps[0].EffectType, Is.EqualTo(SkillEffectTypes.ApplyBuff));
             Assert.That(result.Steps[0].SelectedTargetCount, Is.EqualTo(2));
             Assert.That(result.Steps[0].AffectedCount, Is.EqualTo(2));
+            Assert.That(result.Steps[1].EffectType, Is.EqualTo(SkillEffectTypes.PlayVfx));
+            Assert.That(result.Steps[1].TargetType, Is.EqualTo(SkillTargetTypes.Battle));
+            Assert.That(result.Steps[1].SelectedTargetCount, Is.Zero);
+            Assert.That(result.Steps[1].AffectedCount, Is.EqualTo(1));
+            Assert.That(world.VfxCount, Is.EqualTo(2));
+            Assert.That(world.Operations, Does.Contain("vfx:vfx_slow"));
+            Assert.That(world.Operations, Does.Contain("vfx:vfx_triangle_slow_field"));
             Assert.That(normal.LastBuffId, Is.EqualTo(ConfigIds.Buffs.BuffSlow30));
             Assert.That(boss.LastBuffId, Is.EqualTo(ConfigIds.Buffs.BuffSlow30));
             Assert.That(normal.LastBuffDurationSeconds, Is.EqualTo(2f));

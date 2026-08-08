@@ -21,6 +21,26 @@ namespace OneStrokeDemon.Input
             float minimumCornerAngleDegrees,
             out float confidence)
         {
+            bool isMatch = TryMatch(
+                points,
+                maximumClosureDistanceReferencePixels,
+                minimumAreaReferencePixelsSquared,
+                maximumEdgeDeviationReferencePixels,
+                minimumCornerAngleDegrees,
+                out TriangleGestureMatch match);
+            confidence = match.Confidence;
+            return isMatch;
+        }
+
+        /// <summary>识别成功时同时返回分类所采用的三个候选顶点，避免表现层重新猜测形状。</summary>
+        public static bool TryMatch(
+            IReadOnlyList<Vector2> points,
+            float maximumClosureDistanceReferencePixels,
+            float minimumAreaReferencePixelsSquared,
+            float maximumEdgeDeviationReferencePixels,
+            float minimumCornerAngleDegrees,
+            out TriangleGestureMatch match)
+        {
             if (points == null)
             {
                 throw new ArgumentNullException(nameof(points));
@@ -40,21 +60,21 @@ namespace OneStrokeDemon.Input
             // 闭合路径至少需要起点、三个角点中的另外两点和回到起点附近的终点。
             if (points.Count < 4)
             {
-                confidence = 0f;
+                match = default;
                 return false;
             }
 
             float closureDistance = Vector2.Distance(points[0], points[points.Count - 1]);
             if (closureDistance > maximumClosureDistanceReferencePixels)
             {
-                confidence = 0f;
+                match = default;
                 return false;
             }
 
             FindFarthestPair(points, out int firstIndex, out int secondIndex, out float baselineSquared);
             if (baselineSquared <= MinimumSegmentSquared)
             {
-                confidence = 0f;
+                match = default;
                 return false;
             }
 
@@ -63,7 +83,7 @@ namespace OneStrokeDemon.Input
             int thirdIndex = FindFarthestFromLine(points, first, second, out float thirdDistance);
             if (thirdIndex < 0)
             {
-                confidence = 0f;
+                match = default;
                 return false;
             }
 
@@ -71,7 +91,7 @@ namespace OneStrokeDemon.Input
             float area = 0.5f * Mathf.Sqrt(baselineSquared) * thirdDistance;
             if (area < minimumAreaReferencePixelsSquared)
             {
-                confidence = 0f;
+                match = default;
                 return false;
             }
 
@@ -82,7 +102,7 @@ namespace OneStrokeDemon.Input
                     InteriorAngle(third, first, second)));
             if (minimumActualAngle < minimumCornerAngleDegrees)
             {
-                confidence = 0f;
+                match = default;
                 return false;
             }
 
@@ -97,19 +117,20 @@ namespace OneStrokeDemon.Input
                 maximumDeviation = Math.Max(maximumDeviation, distance);
                 if (maximumDeviation > maximumEdgeDeviationReferencePixels)
                 {
-                    confidence = 0f;
+                    match = default;
                     return false;
                 }
             }
 
             // 每项在刚达到阈值时给0.5分，明显优于阈值时逐步接近1；最弱项决定结果。
-            confidence = Math.Min(
+            float confidence = Math.Min(
                 ScoreUpperBound(closureDistance, maximumClosureDistanceReferencePixels),
                 Math.Min(
                     ScoreLowerBound(area, minimumAreaReferencePixelsSquared),
                     Math.Min(
                         ScoreUpperBound(maximumDeviation, maximumEdgeDeviationReferencePixels),
                         ScoreLowerBound(minimumActualAngle, minimumCornerAngleDegrees))));
+            match = new TriangleGestureMatch(first, second, third, confidence);
             return true;
         }
 

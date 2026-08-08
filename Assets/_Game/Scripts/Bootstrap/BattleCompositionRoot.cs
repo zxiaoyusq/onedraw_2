@@ -773,12 +773,13 @@ namespace OneStrokeDemon.Bootstrap
                 }
             }
 
-            ResolveMatchedGestureSkill(stroke, gesture, gameplayTimestamp);
+            ResolveMatchedGestureSkill(stroke, geometry, gesture, gameplayTimestamp);
         }
 
         /// <summary>按命中规则配置的技能ID触发效果，使形状识别层不直接依赖具体减速或伤害实现。</summary>
         private void ResolveMatchedGestureSkill(
             StrokeData stroke,
+            StrokeGeometryData geometry,
             GestureMatchResult gesture,
             double gameplayTimestamp)
         {
@@ -788,16 +789,45 @@ namespace OneStrokeDemon.Bootstrap
                 return;
             }
 
-            // SkillService统一使用玩法时钟维护冷却；生产目标适配器负责转换为角色状态机时钟。
-            skills.TryActivate(
-                new SkillActivationRequest(
-                    rule.OnMatchSkillId,
-                    SkillTriggerTypes.Gesture,
-                    gesture.GestureType.ToString(),
-                    gesture.IsMatch,
-                    stroke.Duration,
-                    gameplayTimestamp),
-                new SkillEffectContext(world, gameplayTimestamp));
+            bool hasTriangleVfxContext = false;
+            if (gesture.GestureType == GestureType.Triangle)
+            {
+                if (!TriangleGestureMatcher.TryMatch(
+                        geometry.Points,
+                        rule.CloseDistanceRefPx,
+                        rule.MinAreaRefPx2,
+                        rule.ShapeFitToleranceRefPx,
+                        rule.MinCornerAngleDeg,
+                        out TriangleGestureMatch triangleMatch))
+                {
+                    throw new InvalidOperationException(
+                        "A classified triangle must reproduce its recognized vertices.");
+                }
+
+                world.SetPendingTriangleVfx(triangleMatch);
+                hasTriangleVfxContext = true;
+            }
+
+            try
+            {
+                // SkillService统一使用玩法时钟维护冷却；生产目标适配器负责转换为角色状态机时钟。
+                skills.TryActivate(
+                    new SkillActivationRequest(
+                        rule.OnMatchSkillId,
+                        SkillTriggerTypes.Gesture,
+                        gesture.GestureType.ToString(),
+                        gesture.IsMatch,
+                        stroke.Duration,
+                        gameplayTimestamp),
+                    new SkillEffectContext(world, gameplayTimestamp));
+            }
+            finally
+            {
+                if (hasTriangleVfxContext)
+                {
+                    world.ClearPendingTriangleVfx();
+                }
+            }
         }
 
         // 响应 OnStrokeStarted 对应的入口装配逻辑，并维护会话所有权和跨场景边界。

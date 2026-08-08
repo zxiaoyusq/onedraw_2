@@ -138,6 +138,36 @@ namespace OneStrokeDemon.Tests.EditMode.T330
         }
 
         [Test]
+        [Category("T699J")]
+        public void TriangleMatcherReturnsTheSameThreeVerticesUsedByPresentation()
+        {
+            Vector2[] points =
+            {
+                Vector2.zero,
+                new Vector2(140f, 0f),
+                new Vector2(70f, 130f),
+                new Vector2(2f, 2f),
+            };
+            StrokeRuleConfig rule = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeTriangle);
+
+            bool matched = TriangleGestureMatcher.TryMatch(
+                points,
+                rule.CloseDistanceRefPx,
+                rule.MinAreaRefPx2,
+                rule.ShapeFitToleranceRefPx,
+                rule.MinCornerAngleDeg,
+                out TriangleGestureMatch match);
+
+            Assert.That(matched, Is.True);
+            Assert.That(match.IsMatch, Is.True);
+            Assert.That(match.Confidence, Is.InRange(0.5f, 1f));
+            Vector2[] vertices = { match.First, match.Second, match.Third };
+            Assert.That(vertices, Does.Contain(points[0]));
+            Assert.That(vertices, Does.Contain(points[1]));
+            Assert.That(vertices, Does.Contain(points[2]));
+        }
+
+        [Test]
         [Category("T699H")]
         public void CircleSquareAndOpenThreeSidesDoNotMatchTriangle()
         {

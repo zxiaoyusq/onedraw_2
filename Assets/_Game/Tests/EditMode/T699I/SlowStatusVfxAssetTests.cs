@@ -22,7 +22,10 @@ namespace OneStrokeDemon.Tests.EditMode.T699I
             Assert.That(buff.VfxKey, Is.EqualTo(ConfigIds.VfxCues.VfxSlow));
             SkillEffectConfig effect = config
                 .GetSkillEffects(ConfigIds.EffectGroups.FxTriangleSlow)
-                .Single();
+                .Single(candidate => string.Equals(
+                    candidate.EffectType,
+                    "ApplyBuff",
+                    StringComparison.Ordinal));
             Assert.That(effect.BuffId, Is.EqualTo(buff.BuffId));
             Assert.That(effect.VfxKey, Is.EqualTo(buff.VfxKey));
 

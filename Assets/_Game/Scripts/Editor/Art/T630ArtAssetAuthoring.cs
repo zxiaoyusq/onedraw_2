@@ -359,6 +359,10 @@ namespace OneStrokeDemon.Editor.Art
                    string.Equals(
                        assetKey,
                        T699ISlowVfxAuthoring.AssetKey,
+                       StringComparison.Ordinal) ||
+                   string.Equals(
+                       assetKey,
+                       T699JTriangleSlowFieldVfxAuthoring.AssetKey,
                        StringComparison.Ordinal);
         }
 

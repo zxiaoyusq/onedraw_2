@@ -1,7 +1,7 @@
 {
   "schemaVersion": 7,
-  "contentVersion": "0.7.0-sample",
-  "contentHash": "e0b0dcecdcea50ad079c8b7880d0f7a7a0df6771d671fecf13bf57845dbe5448",
+  "contentVersion": "0.7.1-sample",
+  "contentHash": "ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b",
   "global": [
     {
       "key": "battle_countdown_sec",
@@ -38,7 +38,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.7.0-sample",
+      "stringValue": "0.7.1-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -1346,6 +1346,19 @@
       "durationSec": 0,
       "buffId": "buff_slow_30",
       "vfxKey": "vfx_slow",
+      "audioKey": "",
+      "condition": ""
+    },
+    {
+      "effectGroupId": "fx_triangle_slow",
+      "order": 2,
+      "effectType": "PlayVfx",
+      "targetType": "Battle",
+      "value1": 0,
+      "value2": 0,
+      "durationSec": 0,
+      "buffId": "",
+      "vfxKey": "vfx_triangle_slow_field",
       "audioKey": "",
       "condition": ""
     },
@@ -3150,6 +3163,15 @@
       "sortingOrder": 30
     },
     {
+      "vfxKey": "vfx_triangle_slow_field",
+      "assetKey": "vfx_triangle_slow_field",
+      "lifeSec": 0.8,
+      "poolPrewarm": 1,
+      "followTarget": false,
+      "sortingLayer": "VFX",
+      "sortingOrder": 22
+    },
+    {
       "vfxKey": "vfx_turtle_slam",
       "assetKey": "vfx_turtle_slam",
       "lifeSec": 0.8,
@@ -3708,6 +3730,13 @@
       "addressOrPath": "Assets/_Game/Art/VFX/vfx_talisman_burst.prefab",
       "requiredInMvp": true,
       "notes": "模板占位路径，导入资源后更新"
+    },
+    {
+      "assetKey": "vfx_triangle_slow_field",
+      "assetType": "Prefab",
+      "addressOrPath": "Assets/_Game/Art/VFX/vfx_triangle_slow_field.prefab",
+      "requiredInMvp": true,
+      "notes": "画笔三角闭合时播放的C方案冰墨封阵区域特效"
     },
     {
       "assetKey": "vfx_turtle_slam",

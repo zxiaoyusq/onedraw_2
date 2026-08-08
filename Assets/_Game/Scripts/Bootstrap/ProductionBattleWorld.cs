@@ -4,6 +4,7 @@ using OneStrokeDemon.Actors;
 using OneStrokeDemon.Combat;
 using OneStrokeDemon.Config;
 using OneStrokeDemon.Core;
+using OneStrokeDemon.Input;
 using OneStrokeDemon.Levels;
 using OneStrokeDemon.Skills;
 using UnityEngine;
@@ -21,6 +22,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly EnemyArchetypePool pool;
         private readonly ProductionProjectileRuntime projectiles;
         private readonly ProductionSlowVfxRuntime slowVfx;
+        private readonly ProductionTriangleSlowFieldVfxRuntime triangleSlowFieldVfx;
         private readonly Dictionary<long, ActiveEnemy> active =
             new Dictionary<long, ActiveEnemy>();
         private readonly List<long> projectileDefeatedIds = new List<long>();
@@ -30,8 +32,10 @@ namespace OneStrokeDemon.Bootstrap
         private SkillService skills;
         private BattleFlowCoordinator flow;
         private ISkillEffectTarget primaryTarget;
+        private TriangleGestureMatch pendingTriangleVfx;
         private long nextEntityId = 1L;
         private float nextStrokeDamageMultiplier = 1f;
+        private bool hasPendingTriangleVfx;
         private bool disposed;
 
         // 初始化 ProductionBattleWorld，并建立生产入口或战斗会话的依赖关系。
@@ -59,6 +63,10 @@ namespace OneStrokeDemon.Bootstrap
                 playerBody,
                 root);
             slowVfx = new ProductionSlowVfxRuntime(config, assets, root);
+            triangleSlowFieldVfx = new ProductionTriangleSlowFieldVfxRuntime(
+                config,
+                assets,
+                root);
             audioSource = root.gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0f;
@@ -77,6 +85,8 @@ namespace OneStrokeDemon.Bootstrap
         public int PendingProjectileCount => projectiles.ActiveCount;
 
         public int ActiveSlowVfxCount => slowVfx.ActiveCount;
+
+        public int ActiveTriangleSlowFieldVfxCount => triangleSlowFieldVfx.ActiveCount;
 
         // 获取 GetActiveProjectile 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public ProjectileController GetActiveProjectile(int index) =>
@@ -245,6 +255,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             slowVfx.Advance(gameplayTimestamp);
+            triangleSlowFieldVfx.Advance(gameplayTimestamp);
             AdvanceProjectiles(gameplayTimestamp);
             long[] ids = GetActiveIds();
             string supportTargetId = FindSupportTargetId(ids);
@@ -395,6 +406,25 @@ namespace OneStrokeDemon.Bootstrap
             }
         }
 
+        /// <summary>在同步技能效果链执行期间暂存同一次三角识别结果，供Battle范围VFX消费。</summary>
+        public void SetPendingTriangleVfx(in TriangleGestureMatch match)
+        {
+            if (!match.IsMatch)
+            {
+                throw new ArgumentException("Pending triangle VFX requires a valid match.", nameof(match));
+            }
+
+            pendingTriangleVfx = match;
+            hasPendingTriangleVfx = true;
+        }
+
+        /// <summary>技能效果链完成后清除短生命周期表现上下文，防止其他技能复用旧顶点。</summary>
+        public void ClearPendingTriangleVfx()
+        {
+            pendingTriangleVfx = default;
+            hasPendingTriangleVfx = false;
+        }
+
         // 处理 MarkStrokeTarget 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public void MarkStrokeTarget(int hitTargetId, bool insideGesture)
         {
@@ -511,6 +541,19 @@ namespace OneStrokeDemon.Bootstrap
                 return;
             }
 
+            if (string.Equals(
+                    vfxKey,
+                    ConfigIds.VfxCues.VfxTriangleSlowField,
+                    StringComparison.Ordinal))
+            {
+                if (hasPendingTriangleVfx)
+                {
+                    triangleSlowFieldVfx.Play(pendingTriangleVfx);
+                }
+
+                return;
+            }
+
             GameObject prefab = assets.GetPrefab(vfxKey);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (targets == null || targets.Count == 0)
@@ -559,6 +602,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             projectiles.Dispose();
+            triangleSlowFieldVfx.Dispose();
             slowVfx.Dispose();
             pool.Dispose();
             EnemySpawned = null;

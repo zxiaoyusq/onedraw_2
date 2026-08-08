@@ -193,24 +193,36 @@ namespace OneStrokeDemon.Tests.EditMode.T630
 
                 var prefab = entries[row.AssetKey].Asset as GameObject;
                 Assert.That(prefab, Is.Not.Null, row.AssetKey);
-                SpriteRenderer[] renderers = prefab.GetComponentsInChildren<SpriteRenderer>(true);
+                Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
+                SpriteRenderer[] spriteRenderers = prefab
+                    .GetComponentsInChildren<SpriteRenderer>(true);
                 Assert.That(renderers.Length, Is.GreaterThan(0), row.AssetKey);
-                Assert.That(renderers.All(renderer => renderer.sprite != null), Is.True, row.AssetKey);
+                Assert.That(
+                    spriteRenderers.All(renderer => renderer.sprite != null),
+                    Is.True,
+                    row.AssetKey);
                 if (row.AssetKey.StartsWith("vfx_", StringComparison.Ordinal))
                 {
                     Assert.That(prefab.GetComponent<VfxPoolItem>(), Is.Not.Null, row.AssetKey);
-                    Assert.That(renderers.All(renderer => renderer.sortingLayerName == "VFX"), Is.True, row.AssetKey);
+                    Assert.That(
+                        spriteRenderers.All(renderer => renderer.sortingLayerName == "VFX"),
+                        Is.True,
+                        row.AssetKey);
                 }
                 else
                 {
+                    Assert.That(spriteRenderers.Length, Is.GreaterThan(0), row.AssetKey);
                     Assert.That(prefab.GetComponents<MonoBehaviour>(), Is.Empty,
                         $"{row.AssetKey} must not serialize gameplay values into the visual Prefab.");
-                    Assert.That(renderers.All(renderer => renderer.sortingLayerName == "Actors"), Is.True, row.AssetKey);
+                    Assert.That(
+                        spriteRenderers.All(renderer => renderer.sortingLayerName == "Actors"),
+                        Is.True,
+                        row.AssetKey);
                 }
             }
 
             AssetRegistryLoadSummary summary = AssetRegistryEditorValidator.ValidateCanonical();
-            Assert.That(summary.EntryCount, Is.EqualTo(78));
+            Assert.That(summary.EntryCount, Is.EqualTo(79));
         }
 
         private static void AssertAtlasBinds(string atlasPath, string spritePath)

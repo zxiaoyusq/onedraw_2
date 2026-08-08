@@ -23,9 +23,9 @@ config:
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
   schema_version: 7
-  content_version: 0.7.0-sample
-  content_hash: e0b0dcecdcea50ad079c8b7880d0f7a7a0df6771d671fecf13bf57845dbe5448
-  workbook_sha256: 8b77e6054281e7a9bd471a7900c9606e0bec3927f11ea4c7355d0c1c8465d7e2
+  content_version: 0.7.1-sample
+  content_hash: ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b
+  workbook_sha256: a3b5f813f6030323f5712a1f1fbc30b118c5967aa26e5c431677388aa79414e8
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -35,9 +35,9 @@ config:
     status: pass
     test_count: 8
     exported_tables: 30
-    exported_records: 772
-    output_bytes: 264312
-    output_sha256: 7ac24ca94012ea99df3e05854673684b04cc6f9d61842f568751f4ed657d4a32
+    exported_records: 775
+    output_bytes: 265119
+    output_sha256: e0211389d8f92c7210e0c1598cf785d5a86196b7ab1a498ea354e13127e2c5e1
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -48,23 +48,23 @@ config:
     schema_mirror_check: pass
     whole_package_rejection: true
   runtime:
-    status: pass
+    status: pass_with_known_playmode_order_dependence
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
     compatibility: schema_7_content_0_7_x
     dto_tables: 30
     dto_fields: 284
-    loaded_records: 772
-    readonly_primary_indexes: 348
+    loaded_records: 775
+    readonly_primary_indexes: 350
     readonly_group_indexes: 57
-    full_editmode_tests: 224
-    full_playmode_tests: 62
+    full_editmode_tests: 226
+    full_playmode_tests: 61_of_62_then_T699_isolated_pass
     bootstrap_smoke: pass
   asset_registry:
     status: pass
     path: Assets/_Game/Config/Registry/AssetRegistry.asset
-    manifest_entries: 78
-    prefabs: 44
+    manifest_entries: 79
+    prefabs: 45
     sprites: 16
     audio_clips: 17
     scenes: 1
@@ -79,18 +79,18 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 264312
-    generated_json_sha256: 7ac24ca94012ea99df3e05854673684b04cc6f9d61842f568751f4ed657d4a32
+    generated_json_bytes: 265119
+    generated_json_sha256: e0211389d8f92c7210e0c1598cf785d5a86196b7ab1a498ea354e13127e2c5e1
     generated_hash_bytes: 65
-    generated_hash_sha256: ef2f25138c35c0fe32d854ab3c4ce2bc1fe16043637331e2d5f264c02e0fac14
-    generated_ids_bytes: 48890
-    generated_ids_sha256: 31849e1f12a3f5413112b5ae7a7393b24c2087a6b990618480317ad606e69135
+    generated_hash_sha256: f3363c8e02bdf63ec10b71f1d1c8aedf5af5bfb31b47b809d6ebc0c4046d943e
+    generated_ids_bytes: 49160
+    generated_ids_sha256: 05569ce340b5a16a1446ddc71511bf402b5541124e7fab6f9eab93b725b06249
     id_sets: 29
-    id_constants: 385
+    id_constants: 387
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699H
+    task: T699J
     sheet_count: 31
     sheet_purpose_chinese_count: 31
     visible_chinese_field_labels: 294
@@ -259,6 +259,27 @@ slow_status_vfx:
   visual_review: artifacts/evals/T699I/production-ink-slow.png
   visual_review_resolution: 1920x1080_Metal
   visual_review_sha256: 15848ff4f928ee4414ecd19da2b1f649e17b80096fa62572695baf288a1f787d
+triangle_slow_field_vfx:
+  status: pass_with_known_unrelated_playmode_order_dependence
+  task: T699J
+  config_chain: [fx_triangle_slow_order_2, vfx_triangle_slow_field, AssetManifest, AssetRegistry]
+  asset_key: vfx_triangle_slow_field
+  prefab: Assets/_Game/Art/VFX/vfx_triangle_slow_field.prefab
+  topology: [outer_triangle, inner_triangle, 4_center_seal_lines, 3_vertex_rings, 3_vertex_splash_particle_systems, center_fleck_particle_system]
+  lifecycle_component: TriangleSlowFieldVfxView_via_IVfxPoolVisual
+  runtime: ProductionTriangleSlowFieldVfxRuntime
+  geometry_source: TriangleGestureMatcher_confirmed_vertices
+  cue: {life_seconds: 0.8, pool_prewarm: 1, follow_target: false, sorting_layer: VFX, sorting_order: 22}
+  buff_truth: {id: buff_slow_30, magnitude: 0.3, duration_seconds: 2, unchanged: true}
+  line_width_contract_reference_pixels: [3, 12]
+  registry: {entries: 79, prefabs: 45, sprites: 16, audio_clips: 17, scenes: 1}
+  editmode_focused: 3
+  playmode_focused: 1
+  editmode_full: 226
+  playmode_full: 61_of_62_then_T699_isolated_pass
+  visual_review: artifacts/evals/T699J/production-ice-ink-seal.png
+  visual_review_resolution: 1920x1080_Metal
+  visual_review_sha256: d9e319dc05b22cb143a2fb344b00214e70877ce10f53512e08543f13887b1526
 prototype_art:
   status: pass_prototype_scope
   source_psd_filename: "一笔镇妖 主视觉 测试 03.psd"
@@ -276,8 +297,8 @@ prototype_art:
   sprite_atlases_v2: [Backgrounds, Characters, Enemies, UI, VFX]
   sorting_layers: [Background, Default, Actors, Projectiles, VFX]
   actor_prefabs: 4
-  vfx_prefabs: 40
-  registry_actual_visual_assets: {sprites: 16, prefabs: 44}
+  vfx_prefabs: 41
+  registry_actual_visual_assets: {sprites: 16, prefabs: 45}
   registry_remaining_placeholders: {audio_clips: 17}
   editor_authoring: T630ArtAssetAuthoring
   focused_editmode: 5
@@ -912,18 +933,18 @@ code_commenting:
   missing_method_comments: 0
 content_authoring_guide:
   status: pass
-  task: T699I
+  task: T699J
   path: docs/CONTENT_AUTHORING_GUIDE.md
-  scope: [stroke_trail, stroke_charge_vfx, slow_status_vfx, player, static_enemy, animated_enemy, enemy_death_vfx]
+  scope: [stroke_trail, stroke_charge_vfx, slow_status_vfx, triangle_slow_field_vfx, player, static_enemy, animated_enemy, enemy_death_vfx]
   workflow: source_to_config_to_unity_to_atlas_to_registry_to_tests_to_visual_review
-  verified_paths: 19
+  verified_paths: 20
   verified_markdown_links: 6
-  verified_unity_menus: 9
+  verified_unity_menus: 10
   verified_test_categories: 5
   verified_stroke_style_fields: 13
-  unity_product_changes: none
-  unity_tests: not_run_docs_only
-  known_issues: [BUG-0009]
+  unity_product_changes: via_T699J
+  unity_tests: EditMode_226_of_226_PlayMode_61_of_62_then_T699_isolated_pass
+  known_issues: [BUG-0009, BUG-0010, BUG-0011]
 manual_gates:
   unity_editor_smoke: pass
   t660_production_manual_click: pass

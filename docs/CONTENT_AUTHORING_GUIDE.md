@@ -11,6 +11,7 @@
 | 新增一个仍使用“三层主线+电弧”拓扑的画笔样式 | 新增`StrokeTrailStyles`行，并让`Stances`引用它 | 是 | 最终目视需要 |
 | 替换画笔蓄力特效 | 修改`chargeVfxAssetKey`或Registry同键Prefab；粒子内容直接改独立Prefab | 视资源键是否变化 | 必须 |
 | 替换三角减速触发特效 | 保持`vfx_slow`稳定键，修改专用Prefab或重跑T699I作者工具 | 通常否 | 必须 |
+| 替换画笔三角区域封阵 | 保持`vfx_triangle_slow_field`稳定键，修改专用Prefab或重跑T699J作者工具 | 通常否 | 必须 |
 | 改变画笔组件结构，例如新增粒子、拖尾或贴图层 | 新增/修改幂等 Unity 作者工具，再生成 Prefab | 视资源键是否变化 | 是 |
 | 替换现有主角或敌人的单张立绘 | 导入同类型 Sprite 或 Prefab，改绑同一个 Registry 键 | 通常否 | 是 |
 | 把现有静态角色升级为图集动画 | PNG+帧JSON预检，生成 Clip/Controller/Prefab/Atlas，改绑 Registry | `Sprite`变`Prefab`时要改 | 是 |
@@ -43,6 +44,7 @@ T630通用原型资源
 → T698闪电画笔
 → T699F蓄力粒子Prefab
 → T699I水墨寒雾减速Prefab
+→ T699J冰墨封阵区域Prefab
 → Validate Asset Registry
 ```
 
@@ -53,7 +55,8 @@ T630通用原型资源
 - `vfx_slash.prefab`不在`/Animated/`目录，T630会把它恢复成通用单图 VFX，所以必须最后再运行 T698；
 - `vfx_stroke_charge.prefab`由T699F专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前A方案时再运行T699F；
 - `vfx_slow.prefab`由T699I专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前D方案时再运行T699I；
-- 重跑工具后看到日志中的`*_AUTHORING_PASS`、`T698_STROKE_TRAIL_PREFAB_PASS`、`T699F_STROKE_CHARGE_PREFAB_PASS`或`T699I_SLOW_VFX_PREFAB_PASS`，才表示对应作者流程完成。
+- `vfx_triangle_slow_field.prefab`由T699J专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前C方案冰墨封阵时再运行T699J；
+- 重跑工具后看到日志中的`*_AUTHORING_PASS`、`T698_STROKE_TRAIL_PREFAB_PASS`、`T699F_STROKE_CHARGE_PREFAB_PASS`、`T699I_SLOW_VFX_PREFAB_PASS`或`T699J_TRIANGLE_FIELD_VFX_PREFAB_PASS`，才表示对应作者流程完成。
 
 ## 2. 三条不可破坏的边界
 
@@ -359,6 +362,24 @@ Assets/_Game/Art/VFX/vfx_slow.prefab
 
 生产入口由`ProductionSlowVfxRuntime`消费同一配置并精确回收租约。修改后至少运行T699I EditMode资产合同、真实三角输入PlayMode和生产相机截图；三角包围尺寸应相对敌人本体稳定，不能退化为屏幕级块面或不可见小点。
 
+### 5.7 创建、修改或替换画笔三角区域封阵
+
+当前独立区域链路：
+
+```text
+fx_triangle_slow.order=2 / PlayVfx(Battle)
+→ VfxCues.vfx_triangle_slow_field
+→ AssetManifest.vfx_triangle_slow_field
+→ AssetRegistry.vfx_triangle_slow_field
+→ TriangleSlowFieldVfxView
+```
+
+在Unity运行`One Stroke Demon/T699J/Create Triangle Slow Field VFX Prefab`可幂等重建当前C方案。Prefab根为`TriangleSlowFieldVfxView + VfxPoolItem`，子层包含外/内三角、中心环加三条交叉冰墨笔画、三处顶点环、三组顶点碎屑和一组中心碎屑；使用既有减速VFX材质，不新增栅格贴图。T630会按稳定键跳过这个专用Prefab。
+
+保留稳定键和路径时，可直接在Unity中调整Prefab组件拓扑、材质与粒子技术曲线；0.8秒寿命、预热1个、不跟随和排序来自`VfxCues`，需要改变时才修改权威工作簿。三角识别阈值、减速倍率与Buff持续时间不能写入Prefab或区域运行时。
+
+生产入口消费`TriangleGestureMatcher`完成分类时使用的同一组三个顶点，不能在表现层重新找角点。修改后至少运行T699J EditMode资产合同和真实三角输入PlayMode；截图应显示封阵三点分别贴近输入顶点、外线宽3–12px，并在配置寿命后完全回池。
+
 ## 6. 主角制作与导入
 
 ### 6.1 当前主角合同
@@ -557,6 +578,7 @@ One Stroke Demon/Art/Create or Repair T695 Enemy Death VFX
 | `One Stroke Demon/T698/Create Lightning Stroke Trail Prefab` | 当前方案C画笔Prefab | 专用工具中最后运行 |
 | `One Stroke Demon/T699F/Create Stroke Charge Particle Prefab` | 当前A方案蓄力粒子Prefab | T630保护，可独立重建 |
 | `One Stroke Demon/T699I/Create Ink Slow VFX Prefab` | 当前D方案水墨寒雾减速Prefab | T630保护，可独立重建 |
+| `One Stroke Demon/T699J/Create Triangle Slow Field VFX Prefab` | 当前C方案冰墨封阵区域Prefab | T630保护，消费识别三顶点 |
 | `One Stroke Demon/Art/Create or Repair T692 Global Light Coverage` | 修复Actors层2D全局光覆盖 | 角色显示全黑时使用 |
 | `One Stroke Demon/Config/Create or Repair Asset Registry` | 补齐Registry键和占位 | 不会猜测新资源绑定 |
 | `One Stroke Demon/Config/Validate Asset Registry` | 检查键、类型、持久化和Scene | 每批最后运行 |
