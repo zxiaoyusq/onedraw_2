@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 7`、`contentVersion = 0.7.1-sample`。
+- 当前冻结版本：`schemaVersion = 7`、`contentVersion = 0.7.2-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -364,7 +364,7 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - `Enums.GestureType`新增`Triangle`。当前`stroke_triangle`要求长度至少240参考像素、首尾距离不超过55参考像素、面积至少8,000参考像素²、每个内角至少22度，且所有处理后采样点到候选三边的最近距离不超过28参考像素；命中半径为18参考像素。方向容差、弧度和蓄力字段对该类型不参与判定，但仍按统一行结构保留合法值。
 - `stroke_triangle.onMatchSkillId=skill_triangle_slow`；该技能由`Gesture/Triangle`触发，不消耗能量且无冷却，沿`fx_triangle_slow`对`AllEnemies`施加`buff_slow_30`。效果行`durationSec=0`表示使用Buff自身配置，因此当前为移动速度降低30%、持续2秒、最多1层并按`Refresh`刷新；减速数值和持续时间不得复制到识别器、场景或Inspector。
 - 普通战斗分类器装配`Any/Charged/Triangle`，终极绘制仍使用完整规则并由终极技能要求`Circle`。识别层只返回`Triangle`与规则ID，具体技能和效果只由上述配置链决定；以后新增形状应新增枚举、规则阈值、纯识别器与映射配置，并补充相邻形状反例，不得在通用几何处理器中硬编码Buff。
-- 当前受管快照包含30个数据表、775条记录、284条FieldDictionary说明、99个Enums值和29组387个稳定ID常量；31个Sheet中文用途说明、294个可见中文字段名、全部字段/枚举说明与Schema镜像已通过严格校验，公式错误为0。
+- 当前受管快照包含30个数据表、778条记录、284条FieldDictionary说明、99个Enums值和29组390个稳定ID常量；31个Sheet中文用途说明、294个可见中文字段名、全部字段/枚举说明与Schema镜像已通过严格校验，公式错误为0。
 
 ## 40. T699J三角区域VFX配置与识别几何语义
 
@@ -372,3 +372,10 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - 新增`VfxCues.vfx_triangle_slow_field`：`assetKey=vfx_triangle_slow_field`、寿命0.8秒、预热1个、`followTarget=false`、`sortingLayer=VFX`、`sortingOrder=22`。新增同键`AssetManifest` Prefab记录，路径为`Assets/_Game/Art/VFX/vfx_triangle_slow_field.prefab`并纳入MVP必需资源。
 - `PlayVfx/Battle`只表示在本次技能上下文播放一次区域表现；区域几何来自`TriangleGestureMatcher`完成分类时使用的同一组三个顶点，不从配置复制阈值，也不在表现层重新分类。Prefab可保存线、粒子、材质和组件引用，但不得保存减速倍率、Buff持续时间、三角阈值或敌人筛选规则。
 - `vfx_slow`继续由order 1的Buff效果逐个跟随敌人播放；新增区域Cue不替代状态提示，也不改变30%/2秒减速真相。以后替换同键Prefab无需改工作簿；改变资源键、路径、寿命、预热、跟随或排序时必须修改权威工作簿并重新导出。
+
+## 41. T699K战斗背景固定/横向循环配置语义
+
+- T699K不改变JSON字段形状、FieldDictionary、Enums或schema，content升级为`0.7.2-sample`。新增`Global.battle_background_scroll_enabled`布尔开关和`battle_background_scroll_speed_ref_px_per_sec`非负小数；前者关闭时使用原单Sprite按参考宽高分别拉伸的固定模式，开启时后者表示每秒向左移动的参考像素距离。
+- 当前三个`Levels.backgroundAssetKey`均绑定新增`AssetManifest.bg_twilight_forest_scroll` Sprite，路径为`Assets/_Game/Art/Backgrounds/bg_twilight_forest_scroll.png`。图片选择继续由关卡资源键决定，模式和速度由Global决定；Unity对象只从AssetRegistry解析，场景与Inspector不保存副本。
+- 横向模式按背景高度等比缩放，预建三块相邻Sprite并交替镜像；完整离开左边界的图块移动到最右侧并延续镜像奇偶关系。推进只消费Gameplay delta，因此暂停、结算和时间缩放与战斗统一；热路径不加载资源、不查Registry、不创建或销毁对象。
+- 当前速度为24参考像素/秒。改变图片、模式或速度应修改权威工作簿并重新导出；只替换同键Sprite对象可仅改Registry绑定。若未来需要多层视差、按关卡独立速度或方向，应先扩展配置契约，不能在Prefab、Inspector或C#新增第二套数值。

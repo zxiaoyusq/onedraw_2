@@ -23,9 +23,9 @@ config:
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
   schema_version: 7
-  content_version: 0.7.1-sample
-  content_hash: ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b
-  workbook_sha256: a3b5f813f6030323f5712a1f1fbc30b118c5967aa26e5c431677388aa79414e8
+  content_version: 0.7.2-sample
+  content_hash: 091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f
+  workbook_sha256: c7b2535373dc4e4457eae6d428f8ce0946e5ba70724b056b5610e79e072da60b
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -35,9 +35,9 @@ config:
     status: pass
     test_count: 8
     exported_tables: 30
-    exported_records: 775
-    output_bytes: 265119
-    output_sha256: e0211389d8f92c7210e0c1598cf785d5a86196b7ab1a498ea354e13127e2c5e1
+    exported_records: 778
+    output_bytes: 266053
+    output_sha256: de683e17a25c42c74d00b12d8a799ef513b8aaa5a4c1c48302d905f58d428a15
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -48,24 +48,24 @@ config:
     schema_mirror_check: pass
     whole_package_rejection: true
   runtime:
-    status: pass_with_known_playmode_order_dependence
+    status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
     compatibility: schema_7_content_0_7_x
     dto_tables: 30
     dto_fields: 284
-    loaded_records: 775
-    readonly_primary_indexes: 350
+    loaded_records: 778
+    readonly_primary_indexes: 353
     readonly_group_indexes: 57
-    full_editmode_tests: 226
-    full_playmode_tests: 61_of_62_then_T699_isolated_pass
+    full_editmode_tests: 229
+    full_playmode_tests: 63
     bootstrap_smoke: pass
   asset_registry:
     status: pass
     path: Assets/_Game/Config/Registry/AssetRegistry.asset
-    manifest_entries: 79
+    manifest_entries: 80
     prefabs: 45
-    sprites: 16
+    sprites: 17
     audio_clips: 17
     scenes: 1
     scene_reference: Assets/_Game/Scenes/Battle.unity
@@ -79,18 +79,18 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 265119
-    generated_json_sha256: e0211389d8f92c7210e0c1598cf785d5a86196b7ab1a498ea354e13127e2c5e1
+    generated_json_bytes: 266053
+    generated_json_sha256: de683e17a25c42c74d00b12d8a799ef513b8aaa5a4c1c48302d905f58d428a15
     generated_hash_bytes: 65
-    generated_hash_sha256: f3363c8e02bdf63ec10b71f1d1c8aedf5af5bfb31b47b809d6ebc0c4046d943e
-    generated_ids_bytes: 49160
-    generated_ids_sha256: 05569ce340b5a16a1446ddc71511bf402b5541124e7fab6f9eab93b725b06249
+    generated_hash_sha256: a162cf44451924171acadb30c8783e70e87fd7b4993c542380d5ca6d54d63cd1
+    generated_ids_bytes: 49660
+    generated_ids_sha256: a28a21e99536eb57a9c26f332f9e8920f499150d8705593dcf8c56c981d0caba
     id_sets: 29
-    id_constants: 387
+    id_constants: 390
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699J
+    task: T699K
     sheet_count: 31
     sheet_purpose_chinese_count: 31
     visible_chinese_field_labels: 294
@@ -106,7 +106,7 @@ config:
     formula_errors: 0
     rendered_sheets_before: 31
     rendered_sheets_after: 31
-    focused_dotnet_tests: 3
+    focused_dotnet_tests: 0
     full_dotnet_tests: 64
     config_editmode_tests: 19
     config_playmode_tests: 3
@@ -280,6 +280,33 @@ triangle_slow_field_vfx:
   visual_review: artifacts/evals/T699J/production-ice-ink-seal.png
   visual_review_resolution: 1920x1080_Metal
   visual_review_sha256: d9e319dc05b22cb143a2fb344b00214e70877ce10f53512e08543f13887b1526
+battle_background:
+  status: pass
+  task: T699K
+  config_mode_key: battle_background_scroll_enabled
+  config_speed_key: battle_background_scroll_speed_ref_px_per_sec
+  configured_mode: scrolling
+  configured_speed_ref_px_per_sec: 24
+  level_asset_key: bg_twilight_forest_scroll
+  asset: Assets/_Game/Art/Backgrounds/bg_twilight_forest_scroll.png
+  source_dimensions: 4318x1992
+  source_sha256: 5ca27ad6e301dad945c72b94fba742d924ee3833c1855ac43532dd05559dea4b
+  importer: {sprite_mode: Single, ppu: 100, mesh: FullRect, wrap: Clamp, filter: Bilinear, max_size: 4096}
+  atlas: Assets/_Game/Art/SpriteAtlases/Backgrounds.spriteatlasv2
+  registry: {entries: 80, prefabs: 45, sprites: 17, audio_clips: 17, scenes: 1}
+  fixed_mode: one_sprite_xy_stretch
+  scrolling_mode: three_height_fitted_mirrored_tiles_reused_without_runtime_allocation
+  time_source: gameplay_delta
+  editor_authoring: T699KBattleBackgroundAuthoring
+  editmode_focused: 3
+  playmode_focused: 1
+  editmode_full: 229
+  playmode_full: 63
+  visual_before: artifacts/evals/T699K/scroll-before.png
+  visual_before_sha256: b93da3163f87cb905de7e9ae3a955e5f73e8a08ec792779e4d0ac42938fec808
+  visual_after: artifacts/evals/T699K/scroll-after.png
+  visual_after_sha256: 202baa9c454cba1ea50288b8ec9f5e07791c4309d0684b88f2d241e23809c468
+  visual_review_resolution: 1920x1080_Metal
 prototype_art:
   status: pass_prototype_scope
   source_psd_filename: "一笔镇妖 主视觉 测试 03.psd"
@@ -291,14 +318,14 @@ prototype_art:
   generated_actors: [enemy_soul_puppet, boss_tomb_armor_king]
   source_status: APPROVED_PROTOTYPE_only
   release_status: pending_source_and_commercial_license_review
-  runtime_pngs: 31
-  rgba_pngs: 31
+  runtime_pngs: 32
+  rgba_pngs: 32
   transparent_foregrounds: 29
   sprite_atlases_v2: [Backgrounds, Characters, Enemies, UI, VFX]
   sorting_layers: [Background, Default, Actors, Projectiles, VFX]
   actor_prefabs: 4
   vfx_prefabs: 41
-  registry_actual_visual_assets: {sprites: 16, prefabs: 45}
+  registry_actual_visual_assets: {sprites: 17, prefabs: 45}
   registry_remaining_placeholders: {audio_clips: 17}
   editor_authoring: T630ArtAssetAuthoring
   focused_editmode: 5
@@ -933,17 +960,17 @@ code_commenting:
   missing_method_comments: 0
 content_authoring_guide:
   status: pass
-  task: T699J
+  task: T699K
   path: docs/CONTENT_AUTHORING_GUIDE.md
-  scope: [stroke_trail, stroke_charge_vfx, slow_status_vfx, triangle_slow_field_vfx, player, static_enemy, animated_enemy, enemy_death_vfx]
+  scope: [battle_background, stroke_trail, stroke_charge_vfx, slow_status_vfx, triangle_slow_field_vfx, player, static_enemy, animated_enemy, enemy_death_vfx]
   workflow: source_to_config_to_unity_to_atlas_to_registry_to_tests_to_visual_review
   verified_paths: 20
   verified_markdown_links: 6
-  verified_unity_menus: 10
-  verified_test_categories: 5
+  verified_unity_menus: 11
+  verified_test_categories: 6
   verified_stroke_style_fields: 13
-  unity_product_changes: via_T699J
-  unity_tests: EditMode_226_of_226_PlayMode_61_of_62_then_T699_isolated_pass
+  unity_product_changes: via_T699K
+  unity_tests: EditMode_229_of_229_PlayMode_63_of_63
   known_issues: [BUG-0009, BUG-0010, BUG-0011]
 manual_gates:
   unity_editor_smoke: pass

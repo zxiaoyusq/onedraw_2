@@ -58,14 +58,14 @@ namespace OneStrokeDemon.Tests.EditMode.T230
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
             Assert.That(summary.SchemaVersion, Is.EqualTo(7));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.7.1-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b"));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.7.2-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f"));
             Assert.That(summary.TableCount, Is.EqualTo(30));
-            Assert.That(summary.RecordCount, Is.EqualTo(775));
+            Assert.That(summary.RecordCount, Is.EqualTo(778));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=775"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=778"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));

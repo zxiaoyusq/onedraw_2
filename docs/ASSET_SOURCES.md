@@ -24,6 +24,12 @@
 | `t694_moyan_idle_sheet` | 主角墨衍待机3×3图集与九帧坐标JSON | 用户于2026-07-25直接提供的外部目录`video-frames-20260716-160532_sheet`；运行时副本位于`Assets/_Game/Art/Characters/Animated/Moyan/` | PNG `f573a2a20e4d79f8efae11009cb483408d1a767cef20ae3c64269b6e427a8db9`；JSON `f6758197cf255eaa67e7fe56936a0695e23136edbe7d97dc5f931a5c14ebaae8` | 用户直接提供；具体作者与生成工具未另行标注 | 本项目原型、测试构建与内部评审；不推定商用发布权 | `APPROVED_PROTOTYPE` | 768×768 RGBA，9个256×256未旋转/未裁边帧；源文件与Runtime副本hash一致。 |
 | `t694_moyan_attack_sheet` | 主角墨衍攻击4×3图集与十二帧坐标JSON | 用户于2026-07-25直接提供的外部目录`video-frames-20260716-164241_sheet`；运行时副本位于`Assets/_Game/Art/Characters/Animated/Moyan/` | PNG `4ab9574e619860f747e72216764da156d07289b9150a816316f81ffca72b875d`；JSON `a58afe876514fb6bd34906a64d9a50cae9cff744a611f17fdef9cbc43ab17b22` | 用户直接提供；具体作者与生成工具未另行标注 | 本项目原型、测试构建与内部评审；不推定商用发布权 | `APPROVED_PROTOTYPE` | 1024×768 RGBA，12个256×256未旋转/未裁边帧；源文件与Runtime副本hash一致。 |
 
+## T699K输入登记
+
+| source_id | 内容 | 文件/位置 | SHA-256 | 来源/作者/工具 | 授权范围 | 状态 | 备注 |
+|---|---|---|---|---|---|---|---|
+| `t699k_twilight_forest_background` | 主视觉02独立“场景”图层的紫蓝暮色森林战斗背景 | 外部文件`一笔镇妖 主视觉 02.psd`不提交；完整图层派生PNG提交为`Assets/_Game/Art/Backgrounds/bg_twilight_forest_scroll.png` | PSD `d48d7fe038b78aa860fd0abab64235f0e5bd67136ea401b9fb81730c0e2ac0ab`；PNG `5ca27ad6e301dad945c72b94fba742d924ee3833c1855ac43532dd05559dea4b` | 用户于2026-08直接提供；PSD内图层作者未另行标注 | 本项目原型、测试构建与内部评审；不推定商用发布权 | `APPROVED_PROTOTYPE` | PSD 2868×1320/20,352,737字节；“场景”像素图层4318×1992/4,356,072字节、不透明RGBA。Runtime不包含PSD和人物/UI图层。 |
+
 ## 审计结论
 
-截至2026-07-25，T630与T694运行时位图的全部直接输入均达到`APPROVED_PROTOTYPE`，允许进入本项目原型与测试构建。没有任何登记美术达到`APPROVED_RELEASE`：发布候选前必须确认用户提供PSD、主角动画图集及各生成图层的作者/商用授权，尤其是轮车僵妖生成图层的上游平台与条款，并重新评审ImageGen成品的发布范围。
+截至2026-08-09，T630、T694与T699K运行时位图的全部直接输入均达到`APPROVED_PROTOTYPE`，允许进入本项目原型与测试构建。没有任何登记美术达到`APPROVED_RELEASE`：发布候选前必须确认用户提供PSD、主角动画图集及各生成图层的作者/商用授权，尤其是轮车僵妖生成图层的上游平台与条款，并重新评审ImageGen成品的发布范围。

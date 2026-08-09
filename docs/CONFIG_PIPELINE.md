@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `7` / content `0.7.1-sample` / content hash `ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b`。
-- 权威工作簿与模板镜像均为126,370字节、SHA-256 `a3b5f813f6030323f5712a1f1fbc30b118c5967aa26e5c431677388aa79414e8`，字节完全一致。
-- 受管JSON为265,119字节、文件SHA-256 `e0211389d8f92c7210e0c1598cf785d5a86196b7ab1a498ea354e13127e2c5e1`，包含30个数据表、775条记录；`ConfigIds.g.cs`为29组387个常量。
-- T699J为`fx_triangle_slow`新增独立`PlayVfx(Battle)`区域步骤，并增加`vfx_triangle_slow_field` Cue与Prefab清单键；FieldDictionary仍为284条、Enums仍为99条，Registry为79键。默认只读生成/漂移门与ConfigExporter 64项测试通过，Unity全量EditMode 226项通过；完整PlayMode 61/62且唯一T699首帧位移波动隔离复跑1/1通过，登记BUG-0011。
+- schema `7` / content `0.7.2-sample` / content hash `091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f`。
+- 权威工作簿与模板镜像均为126,681字节、SHA-256 `c7b2535373dc4e4457eae6d428f8ce0946e5ba70724b056b5610e79e072da60b`，字节完全一致。
+- 受管JSON为266,053字节、文件SHA-256 `de683e17a25c42c74d00b12d8a799ef513b8aaa5a4c1c48302d905f58d428a15`，包含30个数据表、778条记录；`ConfigIds.g.cs`为29组390个常量。
+- T699K新增2个Global背景滚动配置键和`bg_twilight_forest_scroll` Sprite清单键，三关`Levels.backgroundAssetKey`切换到新资源；FieldDictionary仍为284条、Enums仍为99条，Registry为80键。默认只读生成/漂移门与ConfigExporter 64项测试、Unity全量EditMode 229项和PlayMode 63项均通过。
 
 ## 已实现命令
 
@@ -101,7 +101,7 @@ dotnet run --project Tools/ConfigExporter -- \
 2. `verify`只读重建预期字节并逐文件比较，不更新时间戳或修正文件；缺失、任意字节漂移、C#标识符冲突或输出路径冲突均以`CFG013`失败。
 3. `ConfigIds.g.cs`只包含稳定ID/Key和schema/content/hash元数据，不包含HP、CD、伤害或Unity对象引用；Runtime内容仍由JSON加载。
 4. 一键脚本会在临时目录再次生成并执行`cmp`；漂移时输出受管文件与预期文件的unified diff，验证通过后运行.NET 64项及Unity分类测试。
-5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，29组387常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
+5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，29组390常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
 
 T220坏配置清单位于 `Tools/ConfigExporter/Tests/Fixtures/invalid-config-cases.json`。测试只克隆并修改内存中的原始单元格，不生成或提交派生坏xlsx；每个用例都断言稳定错误码、Sheet、Excel数据行和字段。
 
@@ -119,7 +119,7 @@ T220坏配置清单位于 `Tools/ConfigExporter/Tests/Fixtures/invalid-config-ca
 1. T240由`IConfigProvider.GetAssetManifest()`暴露加载后只读清单；`AssetRegistryService`按Ordinal键精确核对Canonical `Assets/_Game/Config/Registry/AssetRegistry.asset`，全部通过后才发布只读对象索引。
 2. Registry条目只保存`assetKey`和Unity对象引用；Prefab、Sprite、AudioClip和Scene分别做类型检查，Scene使用`AssetSceneReference`包装明确场景引用。SO、Inspector和代码不得保存玩法平衡值。
 3. 运行时和Editor作者工具不读取AssetManifest的`addressOrPath`，不通过GUID或路径完成Prefab/Sprite/Audio绑定；资源替换只改Registry引用，稳定配置ID不变。
-4. `One Stroke Demon/Config/Validate Asset Registry`检查79键覆盖、持久化资产、Prefab和启用场景；同一校验由`IPreprocessBuildWithReport`在构建前执行，缺失、重复、额外、空或错型键均阻断构建。
+4. `One Stroke Demon/Config/Validate Asset Registry`检查80键覆盖、持久化资产、Prefab和启用场景；同一校验由`IPreprocessBuildWithReport`在构建前执行，缺失、重复、额外、空或错型键均阻断构建。
 5. 当前正式资源未接入的键按类型共享受管占位Sprite、AudioClip和Prefab，`scene_battle`引用Battle场景；作者工具保留合法的既有引用，允许后续逐键替换。占位不代表表现验收完成。
 6. Bootstrap先通过Runtime配置检查，再初始化Registry；两者的摘要都成功输出后才进入MainMenu，任一失败均不发布可用Registry或继续场景流。
 

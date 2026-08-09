@@ -211,6 +211,8 @@ namespace OneStrokeDemon.Bootstrap
         private readonly SpriteRenderer playerRenderer;
         private readonly Animator playerAnimator;
         private readonly SessionDriver driver;
+        private readonly BattleBackgroundView backgroundView;
+        private double lastBackgroundGameplayTimestamp;
         private ResultReceipt receipt;
         private long playerDamageTaken;
         private int reflectedProjectileCount;
@@ -243,7 +245,7 @@ namespace OneStrokeDemon.Bootstrap
             referenceRoot = new GameObject("Reference Pixel World").transform;
             referenceRoot.SetParent(root.transform, false);
             ConfigureReferenceSpace(referenceRoot, battleCamera, config);
-            CreateBackground(config.GetLevel(LevelId));
+            backgroundView = CreateBackground(config.GetLevel(LevelId));
 
             playerConfig = config.GetPlayer(ConfigIds.Players.PlayerMoyan);
             GameObject playerObject = CreatePlayerVisual(playerConfig);
@@ -455,6 +457,8 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             double gameplayTimestamp = report.Time.Current.GameplayElapsedSeconds;
+            backgroundView.Advance((float)(gameplayTimestamp - lastBackgroundGameplayTimestamp));
+            lastBackgroundGameplayTimestamp = gameplayTimestamp;
             if (report.State == BattleFlowState.Playing ||
                 report.State == BattleFlowState.UltimateDrawing)
             {
@@ -1062,21 +1066,21 @@ namespace OneStrokeDemon.Bootstrap
         }
 
         // 创建 CreateBackground 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
-        private void CreateBackground(LevelConfig level)
+        private BattleBackgroundView CreateBackground(LevelConfig level)
         {
             Sprite sprite = assets.GetSprite(level.BackgroundAssetKey);
-            var background = new GameObject("Configured Background", typeof(SpriteRenderer));
+            var background = new GameObject("Configured Background", typeof(BattleBackgroundView));
             background.transform.SetParent(referenceRoot, false);
-            SpriteRenderer renderer = background.GetComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
-            renderer.sortingOrder = -100;
+            BattleBackgroundView view = background.GetComponent<BattleBackgroundView>();
             float width = ReadReference(ConfigIds.GlobalKeys.ReferenceWidth);
             float height = ReadReference(ConfigIds.GlobalKeys.ReferenceHeight);
-            background.transform.localPosition = new Vector3(width * 0.5f, height * 0.5f, 0f);
-            background.transform.localScale = new Vector3(
-                width / sprite.bounds.size.x,
-                height / sprite.bounds.size.y,
-                1f);
+            view.Configure(
+                sprite,
+                ReadBackgroundScrollEnabled(),
+                ReadBackgroundScrollSpeed(),
+                width,
+                height);
+            return view;
         }
 
         // 创建 CreatePlayerVisual 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -1144,6 +1148,35 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             return row.IntValue.Value;
+        }
+
+        private bool ReadBackgroundScrollEnabled()
+        {
+            GlobalConfig row = config.GetGlobal(ConfigIds.GlobalKeys.BattleBackgroundScrollEnabled);
+            if (!row.BoolValue.HasValue)
+            {
+                throw new InvalidOperationException(
+                    $"Global '{ConfigIds.GlobalKeys.BattleBackgroundScrollEnabled}' must define a boolean value.");
+            }
+
+            return row.BoolValue.Value;
+        }
+
+        private float ReadBackgroundScrollSpeed()
+        {
+            GlobalConfig row = config.GetGlobal(
+                ConfigIds.GlobalKeys.BattleBackgroundScrollSpeedRefPxPerSec);
+            if (!row.FloatValue.HasValue ||
+                float.IsNaN(row.FloatValue.Value) ||
+                float.IsInfinity(row.FloatValue.Value) ||
+                row.FloatValue.Value < 0f)
+            {
+                throw new InvalidOperationException(
+                    $"Global '{ConfigIds.GlobalKeys.BattleBackgroundScrollSpeedRefPxPerSec}' " +
+                    "must define a finite non-negative float value.");
+            }
+
+            return row.FloatValue.Value;
         }
 
         // 处理 ToTutorialGesture 对应的入口装配逻辑，并维护会话所有权和跨场景边界。

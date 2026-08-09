@@ -1,8 +1,28 @@
 {
   "schemaVersion": 7,
-  "contentVersion": "0.7.1-sample",
-  "contentHash": "ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b",
+  "contentVersion": "0.7.2-sample",
+  "contentHash": "091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f",
   "global": [
+    {
+      "key": "battle_background_scroll_enabled",
+      "valueType": "bool",
+      "intValue": null,
+      "floatValue": null,
+      "stringValue": "",
+      "boolValue": true,
+      "unit": "bool",
+      "description": "战斗背景是否启用横向循环移动"
+    },
+    {
+      "key": "battle_background_scroll_speed_ref_px_per_sec",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 24,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "px/sec",
+      "description": "战斗背景每秒向左移动的参考像素距离；仅在滚动开启时生效"
+    },
     {
       "key": "battle_countdown_sec",
       "valueType": "float",
@@ -38,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.7.1-sample",
+      "stringValue": "0.7.2-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -1459,7 +1479,7 @@
       "levelId": "lv_001_tutorial",
       "displayNameKey": "text_level_001",
       "sceneKey": "scene_battle",
-      "backgroundAssetKey": "bg_red_cave",
+      "backgroundAssetKey": "bg_twilight_forest_scroll",
       "durationLimitSec": 180,
       "nextLevelId": "lv_002_cave",
       "rewardTableId": "reward_level_001",
@@ -1473,7 +1493,7 @@
       "levelId": "lv_002_cave",
       "displayNameKey": "text_level_002",
       "sceneKey": "scene_battle",
-      "backgroundAssetKey": "bg_red_cave",
+      "backgroundAssetKey": "bg_twilight_forest_scroll",
       "durationLimitSec": 210,
       "nextLevelId": "lv_003_boss",
       "rewardTableId": "reward_level_002",
@@ -1487,7 +1507,7 @@
       "levelId": "lv_003_boss",
       "displayNameKey": "text_level_003",
       "sceneKey": "scene_battle",
-      "backgroundAssetKey": "bg_red_cave_boss",
+      "backgroundAssetKey": "bg_twilight_forest_scroll",
       "durationLimitSec": 240,
       "nextLevelId": "",
       "rewardTableId": "reward_level_003",
@@ -3359,6 +3379,13 @@
       "addressOrPath": "Assets/_Game/Art/Backgrounds/bg_red_cave_boss.png",
       "requiredInMvp": true,
       "notes": "Boss版变体"
+    },
+    {
+      "assetKey": "bg_twilight_forest_scroll",
+      "assetType": "Sprite",
+      "addressOrPath": "Assets/_Game/Art/Backgrounds/bg_twilight_forest_scroll.png",
+      "requiredInMvp": true,
+      "notes": "用户主视觉02 PSD独立场景图层；固定或横向循环背景"
     },
     {
       "assetKey": "boss_tomb_armor_king",

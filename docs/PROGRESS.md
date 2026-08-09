@@ -1,20 +1,21 @@
 # PROGRESS
 
-- 日期：2026-08-08
+- 日期：2026-08-09
 - 当前成熟度：P7质量与发布准备
 - 当前任务：T700
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 7 / content 0.7.1-sample / hash `ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b`
+- 配置版本：schema 7 / content 0.7.2-sample / hash `091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f`
 
 ## 进行中
 
-- 无。下一原子任务T700处于`READY`，本次未提前实现。
+- T700：补齐纯规则EditMode回归矩阵。
 
 ## 已完成
 
+- T699K：导入用户`一笔镇妖 主视觉 02.psd`独立“场景”图层导出的4318×1992不透明背景，沿`Levels.backgroundAssetKey -> AssetManifest -> AssetRegistry`绑定`bg_twilight_forest_scroll`。`Global.battle_background_scroll_enabled`在原固定XY拉伸单图和三块等比高度、相邻镜像的横向循环之间切换，`battle_background_scroll_speed_ref_px_per_sec=24`提供Gameplay时间速度；当前三关均开启新背景滚动，暂停时不推进，运行时不逐帧创建对象。配置升级为content `0.7.2-sample`，30表778条、hash `091db653...3f1f`、29组390个ID常量；双工作簿126,681字节且SHA-256均为`c7b25353...a60b`，JSON 266,053字节，Registry为80键/45 Prefab/17 Sprite/17 AudioClip/1 Scene。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699K EditMode 3/3、生产PlayMode 1/1、最终全量EditMode 229/229和PlayMode 63/63通过。真实1920×1080 Metal前后帧确认人物不动时背景向左移动并展示右侧新区域，无黑边或露底；未修改Scene、Packages、ProjectSettings、微信SDK及任何战斗数值。
 - T699J：用户选定的C方案“冰墨封阵”已作为独立区域特效接入。`fx_triangle_slow`新增第二步`PlayVfx(Battle)`，沿`vfx_triangle_slow_field -> AssetManifest -> AssetRegistry`绑定0.8秒、预热1个、不跟随目标的池化Prefab；原`ApplyBuff(AllEnemies)`、`buff_slow_30`的30%/2秒和逐敌人`vfx_slow`保持不变。`TriangleGestureMatcher`把分类使用的同一组三个顶点作为不可变结果交给生产表现层，Prefab以外/内三角、中心冰墨印、三处顶点墨印和4组粒子投影到玩家本次笔迹；LineRenderer参考像素宽度运行时换算为世界单位，回归断言限制外线为3–12px。配置升级为content `0.7.1-sample`，30表775条、hash `ee362cd...394b`、29组387个ID常量；双工作簿126,370字节且SHA-256均为`a3b5f813...14e8`，JSON 265,119字节，Registry为79键/45 Prefab/16 Sprite/17 AudioClip/1 Scene。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699J EditMode 3/3、生产PlayMode 1/1、最终全量EditMode 226/226通过；完整PlayMode 61/62，唯一T699旧接触位移用例在全量顺序下首帧未移动、隔离复跑1/1通过，已登记BUG-0011留给T700。真实1920×1080 Metal截图确认双层三角、中心封印和顶点冰印与输入三点对齐，池在0.8秒后归零；测试临时Editor设置已用Unity API恢复。
 - T699I：复用现有`fx_triangle_slow -> buff_slow_30 -> vfx_slow`配置链，没有修改工作簿或生成配置。用户选定的D方案现由三张100 PPU透明PNG和专用`vfx_slow.prefab`实现：循环三角水墨描边、底部寒雾、三处角点灵焰和符纸粒子。`ProductionSlowVfxRuntime`按`VfxCues`配置预热3个实例、跟随敌人、播放0.8秒并回池；`IVfxPoolVisual`让Prefab组件消费统一生命周期，Buff 30%/2秒与移动真相仍只由配置和角色状态维护。T630通用作者工具会保护`vfx_slow`与`vfx_stroke_charge`专用Prefab。配置只读漂移门与ConfigExporter 64/64、全量EditMode 224/224通过；完整PlayMode中T699I生产路径及其余60项通过，旧T450同名Sprite对象引用断言1项在全量顺序下失败、隔离复跑1/1通过，已登记BUG-0010留给T700。真实1920×1080 Metal截图确认三角、寒雾、灵焰和符纸围绕右上敌人生效，尺寸断言保持目标本体0.7到1.8倍；测试临时Editor设置已恢复，配置hash与Registry 78键计数均未漂移。
 - T699H：新增独立纯C# `TriangleGestureMatcher`，以最远点对、第三顶点、配置最小角度和逐点三边拟合误差识别允许手绘偏差的闭合三角形；普通战斗分类器现为`Any/Charged/Triangle`，圆形、矩形和未闭合折线仍落回Any，终极Circle路径保持不变。形状与效果通过`StrokeRules.onMatchSkillId -> skill_triangle_slow -> fx_triangle_slow -> buff_slow_30`解耦，当前配置让场上全部普通怪与Boss减速30%持续2秒；生产移动时钟按每帧Buff倍率累积，生效、刷新和结束均不跳位，技能玩法时钟与敌人角色时钟由目标适配器明确转换。配置升级为schema 7/content `0.7.0-sample`，新增3个StrokeRules字段和Triangle枚举，30表772条、FieldDictionary 284条、Enums 99条、hash `e0b0dcec...5448`、29组385个ID常量；双工作簿126,182字节且SHA-256均为`8b77e605...d7e2`，JSON 264,312字节。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699H EditMode 4/4、生产PlayMode 1/1、最终全量EditMode 223/223和PlayMode 62/62通过，Console Error/Warning为0。一次未指定程序集的全量EditMode初始化在0测试时超时，未计入结论；显式测试程序集的有效完整回归全绿。用户已有`AGENTS.md`、`11.anim`及meta删除、Packages修改和Excel锁文件删除状态未纳入提交。

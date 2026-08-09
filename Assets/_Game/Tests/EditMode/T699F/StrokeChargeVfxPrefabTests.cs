@@ -50,7 +50,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699F
                 prefab.GetComponentsInChildren<SpriteRenderer>(true).Single().enabled,
                 Is.False,
                 "Compatibility Sprite must not render in the production charge effect.");
-            Assert.That(AssetRegistryEditorValidator.ValidateCanonical().EntryCount, Is.EqualTo(79));
+            Assert.That(AssetRegistryEditorValidator.ValidateCanonical().EntryCount, Is.EqualTo(80));
         }
     }
 }

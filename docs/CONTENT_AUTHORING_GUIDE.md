@@ -1,7 +1,7 @@
 # 《一笔镇妖》画笔、主角与敌人内容制作手册
 
 > 面向策划、美术和需要在 Unity 中落地资源的开发者。本文说明当前工程真实可用的创建、导入、绑定和验收流程。
-> 适用工程版本：Unity `6000.5.1f1`；最后核对日期：2026-08-08。
+> 适用工程版本：Unity `6000.5.1f1`；最后核对日期：2026-08-09。
 
 ## 1. 先看这一页：你要做哪一类改动
 
@@ -17,6 +17,7 @@
 | 把现有静态角色升级为图集动画 | PNG+帧JSON预检，生成 Clip/Controller/Prefab/Atlas，改绑 Registry | `Sprite`变`Prefab`时要改 | 是 |
 | 新增一个玩法敌人 | 先补全敌人配置链，再制作和绑定资源 | 是 | 是 |
 | 替换怪物死亡动画 | PNG+帧JSON预检，生成非循环 VFX Prefab，绑定`vfx_enemy_death` | 路径/类型/表现参数变化时要改 | 是 |
+| 替换战斗背景或切换固定/横移 | `Levels.backgroundAssetKey`选图，Global开关/速度选模式；同键换图只改Registry | 资源键、模式或速度变化时要改 | 是 |
 
 无论哪一种，完整链路都是：
 
@@ -45,6 +46,7 @@ T630通用原型资源
 → T699F蓄力粒子Prefab
 → T699I水墨寒雾减速Prefab
 → T699J冰墨封阵区域Prefab
+→ T699K战斗背景
 → Validate Asset Registry
 ```
 
@@ -56,6 +58,7 @@ T630通用原型资源
 - `vfx_stroke_charge.prefab`由T699F专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前A方案时再运行T699F；
 - `vfx_slow.prefab`由T699I专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前D方案时再运行T699I；
 - `vfx_triangle_slow_field.prefab`由T699J专用工具维护，T630已按稳定键跳过；首次创建或主动恢复当前C方案冰墨封阵时再运行T699J；
+- `bg_twilight_forest_scroll.png`由T699K专用工具设置背景Importer、重建Background Atlas并绑定Registry；模式与速度只修改权威工作簿，不写入Scene或Inspector；
 - 重跑工具后看到日志中的`*_AUTHORING_PASS`、`T698_STROKE_TRAIL_PREFAB_PASS`、`T699F_STROKE_CHARGE_PREFAB_PASS`、`T699I_SLOW_VFX_PREFAB_PASS`或`T699J_TRIANGLE_FIELD_VFX_PREFAB_PASS`，才表示对应作者流程完成。
 
 ## 2. 三条不可破坏的边界

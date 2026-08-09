@@ -10,17 +10,21 @@ namespace OneStrokeDemon.Config
         // 当前配置契约的schema版本。
         public const int SchemaVersion = 7;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.7.1-sample";
+        public const string ContentVersion = "0.7.2-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "ee362cd75dcec536d1e50cb50ca42275dd2506740d7681fdbdfcdfd01aed394b";
+        public const string ContentHash = "091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 29;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 387;
+        public const int IdConstantCount = 390;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
         {
+            // 配置ID：battle_background_scroll_enabled。
+            public const string BattleBackgroundScrollEnabled = "battle_background_scroll_enabled";
+            // 配置ID：battle_background_scroll_speed_ref_px_per_sec。
+            public const string BattleBackgroundScrollSpeedRefPxPerSec = "battle_background_scroll_speed_ref_px_per_sec";
             // 配置ID：battle_countdown_sec。
             public const string BattleCountdownSec = "battle_countdown_sec";
             // 配置ID：combo_timeout_sec。
@@ -791,6 +795,8 @@ namespace OneStrokeDemon.Config
             public const string BgRedCave = "bg_red_cave";
             // 配置ID：bg_red_cave_boss。
             public const string BgRedCaveBoss = "bg_red_cave_boss";
+            // 配置ID：bg_twilight_forest_scroll。
+            public const string BgTwilightForestScroll = "bg_twilight_forest_scroll";
             // 配置ID：boss_tomb_armor_king。
             public const string BossTombArmorKing = "boss_tomb_armor_king";
             // 配置ID：char_moyan_idle。

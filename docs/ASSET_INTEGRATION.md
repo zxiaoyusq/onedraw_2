@@ -29,13 +29,13 @@
 ## T240 Registry基线
 
 - Canonical资源：`Assets/_Game/Config/Registry/AssetRegistry.asset`。
-- 当前覆盖：79个AssetManifest键，其中Prefab 45、Sprite 16、AudioClip 17、Scene 1；Editor菜单和构建前门会拒绝空、重复、缺失、额外、错型或非持久化引用。
+- 当前覆盖：80个AssetManifest键，其中Prefab 45、Sprite 17、AudioClip 17、Scene 1；Editor菜单和构建前门会拒绝空、重复、缺失、额外、错型或非持久化引用。
 - Registry条目只序列化`assetKey`和Unity对象；Scene使用`AssetSceneReference`保存明确场景引用。HP、CD、伤害、冷却、关卡和文案等仍只来自配置表。
 - Runtime和Editor绑定不消费AssetManifest的`addressOrPath`，Prefab/Sprite/Audio不通过路径或GUID查找。资源文件移动或替换不要求修改配置ID。
 
 ## 占位与替换流程
 
-T630把当时18个Sprite键和40个Prefab键改绑为实际原型资产；T694随后把主角键从单帧Sprite升级为动画Prefab，T695再新增池化怪物死亡动画Prefab。当前41个VFX键均使用独立Prefab，其中`vfx_enemy_death`还包含非循环Animator。T698保持`vfx_slash`稳定键，将其升级为外层/主体/核心加12条预建分支的`LineRenderer`拓扑；T699F新增`vfx_stroke_charge`，由4条环线、8条径向电弧、3组ParticleSystem、默认禁用兼容Sprite和`VfxPoolItem`组成。T699I继续使用既有`vfx_slow`稳定键，将通用单图Prefab升级为三角水墨描边、底部寒雾、3组角点灵焰、符纸粒子和`SlowStatusVfxView + VfxPoolItem`拓扑，素材位于`Assets/_Game/Art/VFX/Sprites/Slow/`。T699J新增`vfx_triangle_slow_field`，以外/内三角、中心四线冰墨印、三处顶点环与四组ParticleSystem投影到玩家本次识别出的三角区域。画笔轨迹、蓄力、逐敌人减速和区域封阵Prefab各自池化，T630通用作者工具明确保护`vfx_stroke_charge`、`vfx_slow`与`vfx_triangle_slow_field`，不会批量覆盖专用拓扑。17个AudioClip键继续复用T240静音占位，`scene_battle`继续引用Build Settings中的Battle场景。当前视觉资产只代表原型品质，生成角色与PSD原画的细节密度仍有差异，也不包含正式骨骼动画或逐对象身体碰撞制作。
+T630把当时18个Sprite键和40个Prefab键改绑为实际原型资产；T694随后把主角键从单帧Sprite升级为动画Prefab，T695再新增池化怪物死亡动画Prefab。当前41个VFX键均使用独立Prefab，其中`vfx_enemy_death`还包含非循环Animator。T698保持`vfx_slash`稳定键，将其升级为外层/主体/核心加12条预建分支的`LineRenderer`拓扑；T699F新增`vfx_stroke_charge`，由4条环线、8条径向电弧、3组ParticleSystem、默认禁用兼容Sprite和`VfxPoolItem`组成。T699I继续使用既有`vfx_slow`稳定键，将通用单图Prefab升级为三角水墨描边、底部寒雾、3组角点灵焰、符纸粒子和`SlowStatusVfxView + VfxPoolItem`拓扑，素材位于`Assets/_Game/Art/VFX/Sprites/Slow/`。T699J新增`vfx_triangle_slow_field`，以外/内三角、中心四线冰墨印、三处顶点环与四组ParticleSystem投影到玩家本次识别出的三角区域。T699K新增`bg_twilight_forest_scroll`不透明Sprite，来源是主视觉02 PSD的独立“场景”图层；它进入Background Atlas并由三关资源键引用，固定/滚动模式与速度仍只读Global配置。画笔轨迹、蓄力、逐敌人减速和区域封阵Prefab各自池化，T630通用作者工具明确保护`vfx_stroke_charge`、`vfx_slow`与`vfx_triangle_slow_field`，不会批量覆盖专用拓扑。17个AudioClip键继续复用T240静音占位，`scene_battle`继续引用Build Settings中的Battle场景。当前视觉资产只代表原型品质，生成角色与PSD原画的细节密度仍有差异，也不包含正式骨骼动画或逐对象身体碰撞制作。
 
 替换单项资源时：
 
@@ -43,3 +43,5 @@ T630把当时18个Sprite键和40个Prefab键改绑为实际原型资产；T694�
 2. 在Canonical Registry中把对应稳定`assetKey`的对象引用替换为同类型资产；不要修改Excel中的配置ID，也不要新增路径/GUID绑定。
 3. 运行 `One Stroke Demon/Config/Validate Asset Registry`；缺失或错型引用会立即失败，正式构建也会执行同一门禁。
 4. 可再次运行 `One Stroke Demon/Config/Create or Repair Asset Registry` 补齐新键；工具会保留已有合法类型引用，只为缺失或错型项回填占位。
+
+背景资源还应运行`One Stroke Demon/Art/Create or Repair T699K Battle Background`，由Unity设置100 PPU、FullRect、Clamp、Bilinear、4096 Max Size，重建Background Atlas并绑定Canonical Registry。关闭滚动开关可继续验收原固定模式，不需要替换Scene或Prefab。
