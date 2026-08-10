@@ -101,13 +101,13 @@ namespace OneStrokeDemon.Tests.EditMode.T699K
         public void ConfigAtlasAndRegistryBindSelectedScrollingBackground()
         {
             GameplayConfigService config = AssetRegistryEditorValidator.LoadCanonicalConfig();
-            Assert.That(config.ContentVersion, Is.EqualTo("0.7.2-sample"));
+            Assert.That(config.ContentVersion, Is.EqualTo("0.7.3-sample"));
             Assert.That(
                 config.GetGlobal(ConfigIds.GlobalKeys.BattleBackgroundScrollEnabled).BoolValue,
                 Is.True);
             Assert.That(
                 config.GetGlobal(ConfigIds.GlobalKeys.BattleBackgroundScrollSpeedRefPxPerSec).FloatValue,
-                Is.EqualTo(24f));
+                Is.EqualTo(56f));
             Assert.That(
                 config.GetLevels().All(level => level.BackgroundAssetKey == T699KBattleBackgroundAuthoring.AssetKey),
                 Is.True);

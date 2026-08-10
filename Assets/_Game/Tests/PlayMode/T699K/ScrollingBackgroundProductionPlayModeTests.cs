@@ -62,7 +62,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699K
             Assert.That(view, Is.Not.Null);
             Assert.That(view.IsScrolling, Is.True);
             Assert.That(view.TileCount, Is.EqualTo(3));
-            Assert.That(view.ScrollSpeedRefPxPerSec, Is.EqualTo(24f));
+            Assert.That(view.ScrollSpeedRefPxPerSec, Is.EqualTo(56f));
 
             float beforeX = view.GetTile(1).transform.localPosition.x;
             yield return null;

@@ -8,7 +8,7 @@ namespace OneStrokeDemon.ConfigExporter.Tests;
 public sealed class ConfigPipelineE2ETests
 {
     private const string ExpectedContentHash =
-        "091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f";
+        "acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f";
 
     [Fact]
     // 验证两次导出字节一致，并与仓库受管产物（含中文注释）完全相同。

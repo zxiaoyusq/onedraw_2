@@ -50,7 +50,7 @@ namespace OneStrokeDemon.Tests.EditMode.T330
             Assert.That(triangle.GestureType, Is.EqualTo(GestureType.Triangle));
             Assert.That(triangle.CloseDistanceReferencePixels, Is.EqualTo(55f));
             Assert.That(triangle.MinimumAreaReferencePixelsSquared, Is.EqualTo(8000f));
-            Assert.That(triangle.ShapeFitToleranceReferencePixels, Is.EqualTo(28f));
+            Assert.That(triangle.ShapeFitToleranceReferencePixels, Is.EqualTo(40f));
             Assert.That(triangle.MinimumCornerAngleDegrees, Is.EqualTo(22f));
         }
 
@@ -135,6 +135,129 @@ namespace OneStrokeDemon.Tests.EditMode.T330
             Assert.That(result.AreaReferencePixelsSquared, Is.GreaterThan(8000f));
             Assert.That(result.ClosureDistanceReferencePixels, Is.LessThan(55f));
             Assert.That(result.Confidence, Is.InRange(0.5f, 1f));
+        }
+
+        [Test]
+        [Category("T699L")]
+        public void CrossedEndpointTailsStillMatchTheirEnclosedTriangle()
+        {
+            Vector2[] points =
+            {
+                new Vector2(-45f, -20f),
+                Vector2.zero,
+                new Vector2(60f, 35f),
+                new Vector2(120f, 75f),
+                new Vector2(180f, 115f),
+                new Vector2(220f, 130f),
+                new Vector2(160f, 175f),
+                new Vector2(100f, 225f),
+                new Vector2(35f, 275f),
+                new Vector2(0f, 300f),
+                new Vector2(-4f, 240f),
+                new Vector2(-8f, 180f),
+                new Vector2(-6f, 120f),
+                new Vector2(-3f, 60f),
+                new Vector2(5f, -45f),
+            };
+            StrokeRuleConfig rule = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeTriangle);
+            StrokeRuleConfig sampling = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeAny);
+            StrokeGeometryData geometry = CreateGeometry(
+                points,
+                StrokeGeometrySettingsFactory.FromConfig(sampling));
+
+            bool matched = TriangleGestureMatcher.TryMatch(
+                geometry.Points,
+                rule.CloseDistanceRefPx,
+                rule.MinAreaRefPx2,
+                rule.ShapeFitToleranceRefPx,
+                rule.MinCornerAngleDeg,
+                out TriangleGestureMatch match);
+            GestureMatchResult classified = classifier.Classify(geometry);
+
+            Assert.That(Vector2.Distance(points[0], points[points.Length - 1]), Is.GreaterThan(55f));
+            Assert.That(matched, Is.True);
+            Assert.That(match.IsMatch, Is.True);
+            Assert.That(match.First.x, Is.GreaterThan(-10f));
+            Assert.That(match.First.y, Is.GreaterThan(-10f));
+            Assert.That(classified.GestureType, Is.EqualTo(GestureType.Triangle));
+        }
+
+        [Test]
+        [Category("T699L")]
+        public void GentlyCurvedHandDrawnEdgesStillMatchTriangle()
+        {
+            Vector2[] points =
+            {
+                Vector2.zero,
+                new Vector2(45f, 10f),
+                new Vector2(90f, 30f),
+                new Vector2(135f, 55f),
+                new Vector2(175f, 100f),
+                new Vector2(220f, 150f),
+                new Vector2(180f, 195f),
+                new Vector2(135f, 235f),
+                new Vector2(90f, 255f),
+                new Vector2(45f, 270f),
+                new Vector2(0f, 300f),
+                new Vector2(3f, 240f),
+                new Vector2(8f, 180f),
+                new Vector2(5f, 120f),
+                new Vector2(2f, 60f),
+                new Vector2(0f, 5f),
+            };
+            StrokeRuleConfig rule = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeTriangle);
+            StrokeRuleConfig sampling = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeAny);
+            StrokeGeometryData geometry = CreateGeometry(
+                points,
+                StrokeGeometrySettingsFactory.FromConfig(sampling));
+
+            bool matched = TriangleGestureMatcher.TryMatch(
+                geometry.Points,
+                rule.CloseDistanceRefPx,
+                rule.MinAreaRefPx2,
+                rule.ShapeFitToleranceRefPx,
+                rule.MinCornerAngleDeg,
+                out TriangleGestureMatch match);
+            GestureMatchResult classified = classifier.Classify(geometry);
+
+            Assert.That(matched, Is.True);
+            Assert.That(match.IsMatch, Is.True);
+            Assert.That(match.Confidence, Is.InRange(0.5f, 1f));
+            Assert.That(classified.GestureType, Is.EqualTo(GestureType.Triangle));
+        }
+
+        [Test]
+        [Category("T699L")]
+        public void IntersectionFarFromBothEndpointsDoesNotCloseTriangle()
+        {
+            Vector2[] points =
+            {
+                new Vector2(-140f, -20f),
+                new Vector2(-80f, -10f),
+                Vector2.zero,
+                new Vector2(120f, 0f),
+                new Vector2(60f, 120f),
+                Vector2.zero,
+                new Vector2(10f, -80f),
+                new Vector2(20f, -145f),
+            };
+            StrokeRuleConfig rule = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeTriangle);
+            StrokeRuleConfig sampling = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeAny);
+            StrokeGeometryData geometry = CreateGeometry(
+                points,
+                StrokeGeometrySettingsFactory.FromConfig(sampling));
+
+            bool matched = TriangleGestureMatcher.TryMatch(
+                geometry.Points,
+                rule.CloseDistanceRefPx,
+                rule.MinAreaRefPx2,
+                rule.ShapeFitToleranceRefPx,
+                rule.MinCornerAngleDeg,
+                out TriangleGestureMatch _);
+            GestureMatchResult classified = classifier.Classify(geometry);
+
+            Assert.That(matched, Is.False);
+            Assert.That(classified.GestureType, Is.Not.EqualTo(GestureType.Triangle));
         }
 
         [Test]
@@ -386,6 +509,14 @@ namespace OneStrokeDemon.Tests.EditMode.T330
 
         private static StrokeGeometryData CreateGeometry(Vector2[] points, double[] timestamps = null)
         {
+            return CreateGeometry(points, new StrokeGeometrySettings(0f, 256), timestamps);
+        }
+
+        private static StrokeGeometryData CreateGeometry(
+            Vector2[] points,
+            StrokeGeometrySettings settings,
+            double[] timestamps = null)
+        {
             if (timestamps == null)
             {
                 timestamps = new double[points.Length];
@@ -402,7 +533,9 @@ namespace OneStrokeDemon.Tests.EditMode.T330
                 sampler.AddPoint(points[index], timestamps[index]);
             }
 
-            return Process(sampler.End(points[points.Length - 1], timestamps[timestamps.Length - 1]));
+            return StrokeGeometry.Process(
+                sampler.End(points[points.Length - 1], timestamps[timestamps.Length - 1]),
+                settings);
         }
 
         private static StrokeGeometryData Process(StrokeData stroke)

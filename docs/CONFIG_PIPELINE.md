@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `7` / content `0.7.2-sample` / content hash `091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f`。
-- 权威工作簿与模板镜像均为126,681字节、SHA-256 `c7b2535373dc4e4457eae6d428f8ce0946e5ba70724b056b5610e79e072da60b`，字节完全一致。
-- 受管JSON为266,053字节、文件SHA-256 `de683e17a25c42c74d00b12d8a799ef513b8aaa5a4c1c48302d905f58d428a15`，包含30个数据表、778条记录；`ConfigIds.g.cs`为29组390个常量。
-- T699K新增2个Global背景滚动配置键和`bg_twilight_forest_scroll` Sprite清单键，三关`Levels.backgroundAssetKey`切换到新资源；FieldDictionary仍为284条、Enums仍为99条，Registry为80键。默认只读生成/漂移门与ConfigExporter 64项测试、Unity全量EditMode 229项和PlayMode 63项均通过。
+- schema `7` / content `0.7.3-sample` / content hash `acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f`。
+- 权威工作簿、模板镜像与`outputs/T699L/GameConfig.xlsx`均为126,660字节、SHA-256 `872447465fc5799044e646577c595bbc7b5cbbe6b89f2294a94b6c0e0855c997`，字节完全一致。
+- 受管JSON为266,053字节、文件SHA-256 `004ecaf78668fa83509156e260f576f90e0623269ad5cf969ceef41cbdbae5c5`，包含30个数据表、778条记录；`ConfigIds.g.cs`为29组390个常量。
+- T699L将`stroke_triangle.shapeFitToleranceRefPx`调整为40，并保留此前配置的背景滚动速度56；FieldDictionary仍为284条、Enums仍为99条，Registry仍为80键。31个Sheet公式扫描0错误，默认只读生成/漂移门与ConfigExporter 64项、Unity全量EditMode 232项通过；PlayMode完整运行60/63，三项旧content日志快照更新后定向3/3通过，T699H生产路径修正后隔离1/1通过。
 
 ## 已实现命令
 

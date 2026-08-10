@@ -58,8 +58,8 @@ namespace OneStrokeDemon.Tests.EditMode.T230
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
             Assert.That(summary.SchemaVersion, Is.EqualTo(7));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.7.2-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("091db653fc0b688ec3861241a2a2b9bd5ef25405b74c653d737e65d02dde3f1f"));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.7.3-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f"));
             Assert.That(summary.TableCount, Is.EqualTo(30));
             Assert.That(summary.RecordCount, Is.EqualTo(778));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
