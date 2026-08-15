@@ -29,97 +29,12 @@ namespace OneStrokeDemon.Tests.EditMode.T410
         }
 
         [Test]
-        public void UltimateExecutesStableConfiguredOrderAndTargetFilters()
-        {
-            GameplayConfigService config = LoadConfig();
-            PlayerCombatController player = CreatePlayer(config);
-            player.GainEnergy(100, 0d, "test_fill");
-
-            var normal = new FakeTarget("normal_low", SkillEnemyTier.Normal)
-            {
-                HealthRatio = 0.2f,
-                IsInsideGestureValue = true,
-            };
-            var elite = new FakeTarget("elite_high", SkillEnemyTier.Elite)
-            {
-                HealthRatio = 0.8f,
-                IsInsideGestureValue = true,
-            };
-            var boss = new FakeTarget("boss", SkillEnemyTier.Boss)
-            {
-                HealthRatio = 0.2f,
-            };
-            var world = new FakeWorld(normal, elite, boss)
-            {
-                ClearedProjectiles = 2,
-            };
-            var service = new SkillService(config, player);
-            var request = new SkillActivationRequest(
-                "skill_ultimate_seal",
-                SkillTriggerTypes.Ultimate,
-                "Circle",
-                gestureIsValid: true,
-                inputElapsedSeconds: 2.5d,
-                timestamp: 1d);
-
-            SkillActivationResult result = service.TryActivate(
-                request,
-                new SkillEffectContext(world, 1d));
-
-            Assert.That(result.Status, Is.EqualTo(SkillActivationStatus.Activated));
-            Assert.That(player.Current.CurrentEnergy, Is.Zero);
-            Assert.That(result.Steps.Count, Is.EqualTo(5));
-            Assert.That(
-                EffectTypes(result.Steps),
-                Is.EqualTo(new[]
-                {
-                    "TimeScale",
-                    "ClearProjectiles",
-                    "Damage",
-                    "ExecuteBelowHpRatio",
-                    "ApplyBuff",
-                }));
-            Assert.That(result.Steps[1].AffectedCount, Is.EqualTo(2));
-            Assert.That(result.Steps[2].SelectedTargetCount, Is.EqualTo(3));
-            Assert.That(result.Steps[2].AffectedCount, Is.EqualTo(3));
-            Assert.That(result.Steps[3].SelectedTargetCount, Is.EqualTo(2));
-            Assert.That(result.Steps[3].AffectedCount, Is.EqualTo(1));
-            Assert.That(result.Steps[4].SelectedTargetCount, Is.EqualTo(1));
-            Assert.That(result.Steps[4].AffectedCount, Is.EqualTo(1));
-            Assert.That(world.VfxCount, Is.EqualTo(5));
-            Assert.That(world.AudioCount, Is.EqualTo(5));
-            AssertOrder(world.Operations, "world:timescale", "world:clear");
-            AssertOrder(world.Operations, "world:clear", "normal_low:damage");
-            AssertOrder(world.Operations, "normal_low:damage", "normal_low:execute");
-            AssertOrder(world.Operations, "normal_low:execute", "boss:buff");
-            Assert.That(world.Operations, Does.Contain("elite_high:execute"));
-            Assert.That(world.Operations, Does.Not.Contain("boss:execute"));
-
-            Assert.That(
-                service.Executors.RegisteredEffectTypes,
-                Is.EqualTo(new[]
-                {
-                    "ApplyBuff",
-                    "ClearProjectiles",
-                    "Damage",
-                    "DamageMultiplier",
-                    "ExecuteBelowHpRatio",
-                    "Heal",
-                    "IncrementCounter",
-                    "Knockback",
-                    "PlayVfx",
-                    "RemoveArmor",
-                    "RepeatStroke",
-                    "TimeScale",
-                }));
-        }
-
-        [Test]
         public void InvalidGestureExpiredWindowAndCooldownNeverPartiallySpendEnergy()
         {
             GameplayConfigService config = LoadConfig();
             PlayerCombatController player = CreatePlayer(config);
             player.GainEnergy(100, 0d, "test_fill");
+            player.TrySwitchStance(ConfigIds.Stances.StanceTalisman, 0d);
             var world = new FakeWorld(
                 new FakeTarget("normal", SkillEnemyTier.Normal)
                 {
@@ -129,8 +44,8 @@ namespace OneStrokeDemon.Tests.EditMode.T410
 
             SkillActivationResult invalid = service.TryActivate(
                 new SkillActivationRequest(
-                    "skill_ultimate_seal",
-                    SkillTriggerTypes.Ultimate,
+                    ConfigIds.Skills.SkillTalismanBind,
+                    SkillTriggerTypes.Gesture,
                     "Circle",
                     gestureIsValid: false,
                     inputElapsedSeconds: 1d,
@@ -138,11 +53,11 @@ namespace OneStrokeDemon.Tests.EditMode.T410
                 new SkillEffectContext(world, 1d));
             SkillActivationResult expired = service.TryActivate(
                 new SkillActivationRequest(
-                    "skill_ultimate_seal",
-                    SkillTriggerTypes.Ultimate,
+                    ConfigIds.Skills.SkillTalismanBind,
+                    SkillTriggerTypes.Gesture,
                     "Circle",
                     gestureIsValid: true,
-                    inputElapsedSeconds: 2.5001d,
+                    inputElapsedSeconds: 1.8001d,
                     timestamp: 2d),
                 new SkillEffectContext(world, 2d));
 
@@ -151,7 +66,6 @@ namespace OneStrokeDemon.Tests.EditMode.T410
             Assert.That(player.Current.CurrentEnergy, Is.EqualTo(100));
             Assert.That(world.Operations, Is.Empty);
 
-            player.TrySwitchStance("stance_talisman", 3d);
             SkillActivationResult activated = service.TryActivate(
                 new SkillActivationRequest(
                     "skill_talisman_bind",

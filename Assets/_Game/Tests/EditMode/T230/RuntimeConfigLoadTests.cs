@@ -57,31 +57,30 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(7));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.7.3-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f"));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(8));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.8.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90"));
             Assert.That(summary.TableCount, Is.EqualTo(30));
-            Assert.That(summary.RecordCount, Is.EqualTo(778));
+            Assert.That(summary.RecordCount, Is.EqualTo(741));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=778"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=741"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
             Assert.That(service.GetEnemy("boss_tomb_king").Tier, Is.EqualTo("Boss"));
-            Assert.That(service.GetLevel("lv_003_boss").BossEnemyId, Is.EqualTo("boss_tomb_king"));
             IReadOnlyList<LevelConfig> levels = service.GetLevels();
-            Assert.That(levels.Count, Is.EqualTo(3));
+            Assert.That(levels.Count, Is.EqualTo(2));
+            Assert.That(service.GetLevel("lv_002_cave").NextLevelId, Is.Empty);
             var mutableLevels = levels as IList<LevelConfig>;
             Assert.That(mutableLevels, Is.Not.Null);
             Assert.That(mutableLevels.IsReadOnly, Is.True);
             Assert.Throws<NotSupportedException>(() => mutableLevels.Add(levels[0]));
             Assert.That(service.GetEnemyAttacks("attackset_boss_phase1"), Is.Not.Empty);
-            Assert.That(service.GetSkillEffects("fx_ultimate_seal").Count, Is.EqualTo(5));
-            Assert.That(
-                service.GetSkillEffects("fx_ultimate_seal")[1].EffectType,
-                Is.EqualTo("ClearProjectiles"));
+            Assert.That(service.GetSkill("skill_triangle_slow").TriggerType, Is.EqualTo("Gesture"));
+            Assert.Throws<GameplayConfigException>(() => service.GetSkill("skill_ultimate_seal"));
+            Assert.That(service.GetSkillEffects("fx_triangle_slow").Count, Is.EqualTo(2));
             Assert.That(service.GetWaves("lv_001_tutorial").Count, Is.EqualTo(6));
             Assert.That(service.GetWaves("lv_002_cave").Count, Is.EqualTo(8));
             Assert.That(service.GetBossPhases("boss_tomb_king").Count, Is.EqualTo(3));

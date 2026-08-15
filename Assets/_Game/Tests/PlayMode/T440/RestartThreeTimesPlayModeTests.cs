@@ -62,7 +62,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T440
                         ConfigIds.Projectiles.ProjGhostFire));
                 PoolAcquireResult vfxResult = service.Acquire(
                     ObjectPoolConfiguration.GetVfxPoolId(
-                        ConfigIds.VfxCues.VfxUltimatePrepare));
+                        ConfigIds.VfxCues.VfxTriangleSlowField));
                 PoolAcquireResult damageNumberResult = service.Acquire(
                     ObjectPoolConfiguration.DamageNumberPoolId);
                 var enemy = (EnemyController)enemyResult.Item;
@@ -169,7 +169,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T440
                 CreateProjectile));
             service.RegisterPool(ObjectPoolConfiguration.CreateVfxPool(
                 config,
-                ConfigIds.VfxCues.VfxUltimatePrepare,
+                ConfigIds.VfxCues.VfxTriangleSlowField,
                 () => CreateVfx(config)));
             service.RegisterPool(ObjectPoolConfiguration.CreateDamageNumberPool(
                 config,
@@ -205,7 +205,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T440
             item.SetActive(false);
             VfxPoolItem vfx = item.AddComponent<VfxPoolItem>();
             vfx.enabled = false;
-            vfx.Configure(config, ConfigIds.VfxCues.VfxUltimatePrepare);
+            vfx.Configure(config, ConfigIds.VfxCues.VfxTriangleSlowField);
             return vfx;
         }
 

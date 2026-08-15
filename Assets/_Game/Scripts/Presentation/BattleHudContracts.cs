@@ -104,14 +104,11 @@ namespace OneStrokeDemon.Presentation
             string levelId,
             long currentHp,
             long maximumHp,
-            long currentEnergy,
-            long maximumEnergy,
             string stanceId,
             int comboCount,
             long liveScore,
             Levels.BattleFlowState flowState,
             double timestamp,
-            double ultimateCooldownUntil,
             BattleHudResultState result)
         {
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
@@ -133,12 +130,6 @@ namespace OneStrokeDemon.Presentation
             }
 
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (maximumEnergy <= 0L || currentEnergy < 0L || currentEnergy > maximumEnergy)
-            {
-                throw new ArgumentOutOfRangeException(nameof(currentEnergy));
-            }
-
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
             if (comboCount < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(comboCount));
@@ -151,19 +142,15 @@ namespace OneStrokeDemon.Presentation
             }
 
             RequireFiniteNonNegative(timestamp, nameof(timestamp));
-            RequireFiniteNonNegative(ultimateCooldownUntil, nameof(ultimateCooldownUntil));
 
             LevelId = levelId;
             CurrentHp = currentHp;
             MaximumHp = maximumHp;
-            CurrentEnergy = currentEnergy;
-            MaximumEnergy = maximumEnergy;
             StanceId = stanceId;
             ComboCount = comboCount;
             LiveScore = liveScore;
             FlowState = flowState;
             Timestamp = timestamp;
-            UltimateCooldownUntil = ultimateCooldownUntil;
             Result = result;
             IsInitialized = true;
         }
@@ -171,14 +158,11 @@ namespace OneStrokeDemon.Presentation
         public string LevelId { get; }
         public long CurrentHp { get; }
         public long MaximumHp { get; }
-        public long CurrentEnergy { get; }
-        public long MaximumEnergy { get; }
         public string StanceId { get; }
         public int ComboCount { get; }
         public long LiveScore { get; }
         public Levels.BattleFlowState FlowState { get; }
         public double Timestamp { get; }
-        public double UltimateCooldownUntil { get; }
         public BattleHudResultState Result { get; }
         public bool IsInitialized { get; }
 
@@ -206,7 +190,6 @@ namespace OneStrokeDemon.Presentation
     {
         void SetPlayerPaused(bool paused);
         void SwitchStance();
-        void BeginUltimateDrawing();
         void Restart();
         void GoNext();
         void ReturnToMainMenu();
@@ -217,7 +200,6 @@ namespace OneStrokeDemon.Presentation
     {
         event Action PauseToggleRequested;
         event Action StanceSwitchRequested;
-        event Action UltimateRequested;
         event Action RestartRequested;
         event Action NextLevelRequested;
         event Action MainMenuRequested;
@@ -234,9 +216,6 @@ namespace OneStrokeDemon.Presentation
             string hpLabel,
             string hpValue,
             float hpNormalized,
-            string energyLabel,
-            string energyValue,
-            float energyNormalized,
             string comboLabel,
             string comboValue,
             bool comboVisible,
@@ -245,11 +224,6 @@ namespace OneStrokeDemon.Presentation
             string stanceLabel,
             string stanceValue,
             bool stanceInteractable,
-            string ultimateLabel,
-            string ultimateStatus,
-            float ultimateCooldownNormalized,
-            bool ultimateVisible,
-            bool ultimateInteractable,
             string pauseButtonText,
             bool pauseButtonVisible,
             bool pauseButtonInteractable,
@@ -274,9 +248,6 @@ namespace OneStrokeDemon.Presentation
             HpLabel = hpLabel;
             HpValue = hpValue;
             HpNormalized = hpNormalized;
-            EnergyLabel = energyLabel;
-            EnergyValue = energyValue;
-            EnergyNormalized = energyNormalized;
             ComboLabel = comboLabel;
             ComboValue = comboValue;
             ComboVisible = comboVisible;
@@ -285,11 +256,6 @@ namespace OneStrokeDemon.Presentation
             StanceLabel = stanceLabel;
             StanceValue = stanceValue;
             StanceInteractable = stanceInteractable;
-            UltimateLabel = ultimateLabel;
-            UltimateStatus = ultimateStatus;
-            UltimateCooldownNormalized = ultimateCooldownNormalized;
-            UltimateVisible = ultimateVisible;
-            UltimateInteractable = ultimateInteractable;
             PauseButtonText = pauseButtonText;
             PauseButtonVisible = pauseButtonVisible;
             PauseButtonInteractable = pauseButtonInteractable;
@@ -315,9 +281,6 @@ namespace OneStrokeDemon.Presentation
         public string HpLabel { get; }
         public string HpValue { get; }
         public float HpNormalized { get; }
-        public string EnergyLabel { get; }
-        public string EnergyValue { get; }
-        public float EnergyNormalized { get; }
         public string ComboLabel { get; }
         public string ComboValue { get; }
         public bool ComboVisible { get; }
@@ -326,11 +289,6 @@ namespace OneStrokeDemon.Presentation
         public string StanceLabel { get; }
         public string StanceValue { get; }
         public bool StanceInteractable { get; }
-        public string UltimateLabel { get; }
-        public string UltimateStatus { get; }
-        public float UltimateCooldownNormalized { get; }
-        public bool UltimateVisible { get; }
-        public bool UltimateInteractable { get; }
         public string PauseButtonText { get; }
         public bool PauseButtonVisible { get; }
         public bool PauseButtonInteractable { get; }

@@ -101,7 +101,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699K
         public void ConfigAtlasAndRegistryBindSelectedScrollingBackground()
         {
             GameplayConfigService config = AssetRegistryEditorValidator.LoadCanonicalConfig();
-            Assert.That(config.ContentVersion, Is.EqualTo("0.7.3-sample"));
+            Assert.That(config.ContentVersion, Is.EqualTo("0.8.0-sample"));
             Assert.That(
                 config.GetGlobal(ConfigIds.GlobalKeys.BattleBackgroundScrollEnabled).BoolValue,
                 Is.True);
@@ -138,9 +138,9 @@ namespace OneStrokeDemon.Tests.EditMode.T699K
                 StringComparison.Ordinal));
             Assert.That(entry.Asset, Is.SameAs(sprite));
             AssetRegistryLoadSummary summary = AssetRegistryEditorValidator.ValidateCanonical();
-            Assert.That(summary.EntryCount, Is.EqualTo(80));
-            Assert.That(summary.PrefabCount, Is.EqualTo(45));
-            Assert.That(summary.SpriteCount, Is.EqualTo(17));
+            Assert.That(summary.EntryCount, Is.EqualTo(75));
+            Assert.That(summary.PrefabCount, Is.EqualTo(43));
+            Assert.That(summary.SpriteCount, Is.EqualTo(16));
         }
 
         private static Sprite CreateSprite(int width, int height)

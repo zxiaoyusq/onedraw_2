@@ -15,7 +15,6 @@ namespace OneStrokeDemon.Presentation
         private readonly BattleFlowStateMachine flow;
         private readonly ResultService results;
         private double timestamp;
-        private double ultimateCooldownUntil;
         private BattleHudResultState result;
         private bool disposed;
 
@@ -67,42 +66,12 @@ namespace OneStrokeDemon.Presentation
                     levelId,
                     playerState.CurrentHp,
                     playerState.MaximumHp,
-                    playerState.CurrentEnergy,
-                    playerState.MaximumEnergy,
                     playerState.StanceId,
                     combo.Current.Count,
                     score.Current.TotalScore,
                     flow.State,
                     timestamp,
-                    ultimateCooldownUntil,
                     result);
-            }
-        }
-
-        // 更新 UpdateUltimateClock 对应的表现逻辑，使视图与只读战斗状态保持同步。
-        public void UpdateUltimateClock(double currentTimestamp, double cooldownUntil)
-        {
-            RequireActive();
-            ValidateTime(currentTimestamp, nameof(currentTimestamp));
-            ValidateTime(cooldownUntil, nameof(cooldownUntil));
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (currentTimestamp < timestamp)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(currentTimestamp),
-                    "HUD timestamps must be monotonic.");
-            }
-
-            long previousBucket = CooldownBucket(timestamp, ultimateCooldownUntil);
-            bool previousReady = timestamp >= ultimateCooldownUntil;
-            timestamp = currentTimestamp;
-            ultimateCooldownUntil = cooldownUntil;
-            long currentBucket = CooldownBucket(timestamp, ultimateCooldownUntil);
-            bool currentReady = timestamp >= ultimateCooldownUntil;
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (previousBucket != currentBucket || previousReady != currentReady)
-            {
-                Publish();
             }
         }
 
@@ -203,20 +172,5 @@ namespace OneStrokeDemon.Presentation
             }
         }
 
-        // 处理 CooldownBucket 对应的表现逻辑，使视图与只读战斗状态保持同步。
-        private static long CooldownBucket(double currentTimestamp, double cooldownUntil)
-        {
-            return checked((long)Math.Ceiling(Math.Max(0d, cooldownUntil - currentTimestamp)));
-        }
-
-        // 校验 ValidateTime 对应的表现逻辑，使视图与只读战斗状态保持同步。
-        private static void ValidateTime(double value, string parameter)
-        {
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (double.IsNaN(value) || double.IsInfinity(value) || value < 0d)
-            {
-                throw new ArgumentOutOfRangeException(parameter);
-            }
-        }
     }
 }

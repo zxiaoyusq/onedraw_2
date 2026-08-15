@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using OneStrokeDemon.Config;
-using OneStrokeDemon.Skills;
 
 namespace OneStrokeDemon.Levels
 {
@@ -42,12 +41,11 @@ namespace OneStrokeDemon.Levels
         // 初始化 BattleFlowCoordinator，并建立关卡流程所需的初始状态。
         public BattleFlowCoordinator(
             IConfigProvider configProvider,
-            string playerId,
             string levelId,
             ILevelSpawnWorld spawnWorld)
             : this(
                 new BattleFlowStateMachine(
-                    BattleFlowSettingsFactory.Create(configProvider, playerId)),
+                    BattleFlowSettingsFactory.Create(configProvider)),
                 new LevelRunner(configProvider, levelId, spawnWorld))
         {
         }
@@ -106,32 +104,6 @@ namespace OneStrokeDemon.Levels
                    level.NotifyEnemyDefeated(entityId);
         }
 
-        // 尝试执行 TryBeginUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool TryBeginUltimateDrawing()
-        {
-            return flow.TryBeginUltimateDrawing();
-        }
-
-        // 判断是否允许 CanAcceptUltimateGestureEvent 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool CanAcceptUltimateGestureEvent(ulong gestureEventId)
-        {
-            return flow.CanAcceptUltimateGestureEvent(gestureEventId);
-        }
-
-        // 解析 ResolveUltimate 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool ResolveUltimate(
-            ulong gestureEventId,
-            in SkillActivationResult result)
-        {
-            return flow.ResolveUltimate(gestureEventId, result);
-        }
-
-        // 判断是否允许 CancelUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool CancelUltimateDrawing()
-        {
-            return flow.CancelUltimateDrawing();
-        }
-
         // 设置 SetPlayerPaused 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public bool SetPlayerPaused(bool paused)
         {
@@ -171,8 +143,7 @@ namespace OneStrokeDemon.Levels
         // 判断是否 IsGameplayActive 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         private static bool IsGameplayActive(BattleFlowState state)
         {
-            return state == BattleFlowState.Playing ||
-                   state == BattleFlowState.UltimateDrawing;
+            return state == BattleFlowState.Playing;
         }
     }
 }

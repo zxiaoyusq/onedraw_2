@@ -181,7 +181,7 @@ namespace OneStrokeDemon.Tests.EditMode.T440
                 () => new FakePoolable());
             PoolDefinition vfxPool = ObjectPoolConfiguration.CreateVfxPool(
                 config,
-                ConfigIds.VfxCues.VfxUltimatePrepare,
+                ConfigIds.VfxCues.VfxTriangleSlowField,
                 () => new FakePoolable());
             PoolDefinition damagePool = ObjectPoolConfiguration.CreateDamageNumberPool(
                 config,
@@ -191,7 +191,7 @@ namespace OneStrokeDemon.Tests.EditMode.T440
             Assert.That(enemyPool.PrewarmCount, Is.EqualTo(5));
             Assert.That(projectilePool.PoolId, Is.EqualTo("projectile/proj_ghost_fire"));
             Assert.That(projectilePool.PrewarmCount, Is.EqualTo(8));
-            Assert.That(vfxPool.PoolId, Is.EqualTo("vfx/vfx_ultimate_prepare"));
+            Assert.That(vfxPool.PoolId, Is.EqualTo("vfx/vfx_triangle_slow_field"));
             Assert.That(vfxPool.PrewarmCount, Is.EqualTo(1));
             Assert.That(damagePool.PoolId, Is.EqualTo("damage-number/default"));
             Assert.That(damagePool.PrewarmCount, Is.EqualTo(30));

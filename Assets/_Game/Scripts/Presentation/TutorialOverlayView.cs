@@ -66,9 +66,6 @@ namespace OneStrokeDemon.Presentation
             var registry = new TutorialHighlightRegistry(hud.SafeAreaRoot);
             registry.Register("BattleArea", hud.SafeAreaRoot);
             registry.Register("SwitchButton", hud.StanceTarget);
-            registry.Register(
-                "UltimateButton",
-                hud.UltimateButton.GetComponent<RectTransform>());
             return registry;
         }
     }

@@ -80,8 +80,8 @@ namespace OneStrokeDemon.Tests.EditMode.T699J
 
             AssetRegistryLoadSummary summary = AssetRegistryEditorValidator.ValidateCanonical();
             Assert.That(summary.EntryCount, Is.EqualTo(config.GetAssetManifest().Count));
-            Assert.That(summary.EntryCount, Is.EqualTo(80));
-            Assert.That(summary.PrefabCount, Is.EqualTo(45));
+            Assert.That(summary.EntryCount, Is.EqualTo(75));
+            Assert.That(summary.PrefabCount, Is.EqualTo(43));
         }
     }
 }

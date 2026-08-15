@@ -86,7 +86,7 @@ namespace OneStrokeDemon.Presentation
         {
             RectTransform panel = CreatePanel("TopHUD", parent, PanelColor);
             SetAnchored(panel, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(32f, -32f), new Vector2(740f, 190f), new Vector2(0f, 1f));
+                new Vector2(32f, -32f), new Vector2(740f, 128f), new Vector2(0f, 1f));
             ui.LevelName = CreateText("LevelName", panel, 28f, TextAlignmentOptions.MidlineLeft);
             SetAnchored(ui.LevelName.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(20f, -12f), new Vector2(-40f, 46f), new Vector2(0f, 1f));
@@ -95,10 +95,6 @@ namespace OneStrokeDemon.Presentation
             ui.HpLabel = hp.Label;
             ui.HpValue = hp.Value;
             ui.HpSlider = hp.Slider;
-            HudBar energy = CreateBar("Energy", panel, new Vector2(20f, -124f), EnergyColor);
-            ui.EnergyLabel = energy.Label;
-            ui.EnergyValue = energy.Value;
-            ui.EnergySlider = energy.Slider;
 
             RectTransform livePanel = CreatePanel("LiveScore", parent, PanelColor);
             SetAnchored(livePanel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
@@ -138,31 +134,6 @@ namespace OneStrokeDemon.Presentation
             ui.StanceValue = CreateText("StanceValue", stance, 28f, TextAlignmentOptions.MidlineRight);
             SetAnchored(ui.StanceValue.rectTransform, Vector2.zero, Vector2.one,
                 new Vector2(80f, 0f), new Vector2(-18f, 0f), new Vector2(1f, 0.5f));
-
-            ui.UltimateButton = CreateButton(
-                "UltimateButton",
-                parent,
-                new Vector2(1f, 0f),
-                new Vector2(-32f, 32f),
-                new Vector2(360f, 126f),
-                new Vector2(1f, 0f),
-                AccentColor,
-                out ui.UltimateLabel);
-            ui.UltimateStatus = CreateText(
-                "UltimateStatus",
-                ui.UltimateButton.transform,
-                17f,
-                TextAlignmentOptions.Bottom);
-            SetAnchored(ui.UltimateStatus.rectTransform, Vector2.zero, Vector2.one,
-                new Vector2(0f, 9f), new Vector2(0f, -58f), new Vector2(0.5f, 0f));
-            ui.UltimateCooldown = CreateSlider(
-                "UltimateCooldown",
-                ui.UltimateButton.transform,
-                new Vector2(0f, 0f),
-                new Vector2(1f, 0f),
-                new Vector2(12f, 8f),
-                new Vector2(-24f, 8f),
-                AccentColor);
 
             ui.PauseButton = CreateButton(
                 "PauseButton",
@@ -492,7 +463,6 @@ namespace OneStrokeDemon.Presentation
             IConfigProvider configProvider,
             IBattleHudStateSource stateSource,
             IBattleHudCommandSink commands,
-            string playerId,
             BattleHudLanguage language = BattleHudLanguage.ZhCN,
             Transform parent = null)
         {
@@ -504,7 +474,6 @@ namespace OneStrokeDemon.Presentation
                     stateSource,
                     view,
                     commands,
-                    playerId,
                     language);
                 return new BattleHudRuntime(view, presenter);
             }

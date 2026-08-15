@@ -28,15 +28,10 @@ namespace OneStrokeDemon.Tests.EditMode.T500
             LevelDefinition cave = LevelCatalog.Create(
                 config,
                 ConfigIds.Levels.Lv002Cave);
-            LevelDefinition boss = LevelCatalog.Create(
-                config,
-                ConfigIds.Levels.Lv003Boss);
-
             Assert.That(tutorial.Waves.Count, Is.EqualTo(6));
             Assert.That(cave.Waves.Count, Is.EqualTo(8));
-            Assert.That(boss.Waves.Count, Is.EqualTo(2));
-            Assert.That(CountSpawnRows(tutorial, cave, boss), Is.EqualTo(35));
-            Assert.That(CountScheduledEnemies(tutorial, cave, boss), Is.EqualTo(72));
+            Assert.That(CountSpawnRows(tutorial, cave), Is.EqualTo(29));
+            Assert.That(CountScheduledEnemies(tutorial, cave), Is.EqualTo(60));
 
             WaveDefinition eliteWave = cave.Waves[4];
             SpawnDefinition elite = FindSpawn(
@@ -49,12 +44,6 @@ namespace OneStrokeDemon.Tests.EditMode.T500
             Assert.That(elite.Modifier.SpeedMultiplier, Is.EqualTo(1.1d).Within(0.000001d));
             Assert.That(elite.Modifier.ScoreMultiplier, Is.EqualTo(1.8d).Within(0.000001d));
             Assert.That(elite.Modifier.ExtraBuffId, Is.EqualTo(ConfigIds.Buffs.BuffVulnerable));
-
-            SpawnDefinition bossSpawn = boss.Waves[1].Spawns[0];
-            Assert.That(bossSpawn.IsBoss, Is.True);
-            Assert.That(bossSpawn.SpawnPoint.Lane, Is.EqualTo(SpawnLane.Boss));
-            Assert.That(bossSpawn.SpawnPoint.Facing, Is.EqualTo(SpawnFacing.Left));
-            Assert.That(boss.Waves[1].EndCondition, Is.EqualTo(WaveEndCondition.BossDefeated));
         }
 
         [Test]
@@ -91,7 +80,6 @@ namespace OneStrokeDemon.Tests.EditMode.T500
             {
                 ConfigIds.Levels.Lv001Tutorial,
                 ConfigIds.Levels.Lv002Cave,
-                ConfigIds.Levels.Lv003Boss,
             };
 
             var observedPatterns = new HashSet<SpawnPattern>();
@@ -267,7 +255,7 @@ namespace OneStrokeDemon.Tests.EditMode.T500
         }
 
         [Test]
-        public void CatalogRejectsWrongSpawnPointScopeAndBossWithoutConfiguredBossSpawn()
+        public void CatalogRejectsWrongSpawnPointScopeAndNumericEnumProtocol()
         {
             string scopeJson = RuntimeConfigTestFixture.MutateAndRehash(root =>
             {
@@ -275,15 +263,7 @@ namespace OneStrokeDemon.Tests.EditMode.T500
                     (JArray)root["spawnPoints"],
                     "spawnPointId",
                     ConfigIds.SpawnPoints.SpawnAirMid)["levelId"] =
-                    ConfigIds.Levels.Lv003Boss;
-            });
-            string bossJson = RuntimeConfigTestFixture.MutateAndRehash(root =>
-            {
-                FindRow(
-                    (JArray)root["spawns"],
-                    "spawnId",
-                    ConfigIds.Spawns.Spawn00302A)["enemyId"] =
-                    ConfigIds.Enemies.EnemyFireFish;
+                    ConfigIds.Levels.Lv002Cave;
             });
             string numericEnumJson = RuntimeConfigTestFixture.MutateAndRehash(root =>
             {
@@ -298,11 +278,6 @@ namespace OneStrokeDemon.Tests.EditMode.T500
                     Load(scopeJson, "test:T500-scope"),
                     ConfigIds.Levels.Lv001Tutorial),
                 Throws.ArgumentException.With.Message.Contains("not scoped"));
-            Assert.That(
-                () => LevelCatalog.Create(
-                    Load(bossJson, "test:T500-boss"),
-                    ConfigIds.Levels.Lv003Boss),
-                Throws.ArgumentException.With.Message.Contains("must spawn configured boss"));
             Assert.That(
                 () => LevelCatalog.Create(
                     Load(numericEnumJson, "test:T500-enum"),

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using OneStrokeDemon.Actors;
 using OneStrokeDemon.Bootstrap;
@@ -106,12 +107,16 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
         }
 
         [UnityTest]
-        public IEnumerator RealHorizontalStrokeCutsNonReflectableBossProjectile()
+        public IEnumerator RealHorizontalStrokeCutsNonReflectableSoulShardProjectile()
         {
             ProductionBattleSession session = null;
             yield return LoadLevel(
-                ConfigIds.Levels.Lv003Boss,
+                ConfigIds.Levels.Lv002Cave,
                 found => session = found);
+            yield return WaitForEnemyAndSpawnProjectile(
+                session,
+                ConfigIds.Enemies.EnemyFireFish,
+                ConfigIds.Projectiles.ProjSoulShard);
             ProjectileController projectile = null;
             yield return WaitForProjectile(
                 session,
@@ -174,15 +179,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
                 ConfigIds.Levels.Lv001Tutorial,
                 BattleSettlement.Victory,
                 new BattleResultMetrics(100000L, 0, 0L, 0d)));
-            if (string.Equals(levelId, ConfigIds.Levels.Lv003Boss, StringComparison.Ordinal))
-            {
-                results.Settle(new ResultRequest(
-                    "T699A_unlock_boss",
-                    ConfigIds.Levels.Lv002Cave,
-                    BattleSettlement.Victory,
-                    new BattleResultMetrics(100000L, 0, 0L, 0d)));
-            }
-
             string tutorialId = config.GetLevel(levelId).TutorialId;
             if (!string.IsNullOrEmpty(tutorialId))
             {
@@ -270,6 +266,52 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
             }
 
             Assert.Fail($"Timed out waiting for configured projectile '{projectileId}'.");
+        }
+
+        private static IEnumerator WaitForEnemyAndSpawnProjectile(
+            ProductionBattleSession session,
+            string enemyId,
+            string projectileId)
+        {
+            EnemyController source = null;
+            float deadline = Time.realtimeSinceStartup + 8f;
+            while (source == null && Time.realtimeSinceStartup < deadline)
+            {
+                EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(
+                    FindObjectsSortMode.None);
+                for (int index = 0; index < enemies.Length; index++)
+                {
+                    if (enemies[index].IsAlive &&
+                        string.Equals(
+                            enemies[index].Definition.EnemyId,
+                            enemyId,
+                            StringComparison.Ordinal))
+                    {
+                        source = enemies[index];
+                        break;
+                    }
+                }
+
+                yield return null;
+            }
+
+            Assert.That(source, Is.Not.Null, $"Missing projectile source enemy '{enemyId}'.");
+            object world = typeof(ProductionBattleSession)
+                .GetField("world", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.GetValue(session);
+            Assert.That(world, Is.Not.Null);
+            object projectiles = world.GetType()
+                .GetField("projectiles", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.GetValue(world);
+            Assert.That(projectiles, Is.Not.Null);
+            MethodInfo trySpawn = projectiles.GetType().GetMethod(
+                "TrySpawn",
+                BindingFlags.Instance | BindingFlags.Public);
+            Assert.That(trySpawn, Is.Not.Null);
+            bool spawned = (bool)trySpawn.Invoke(
+                projectiles,
+                new object[] { projectileId, source, session.GameplayTimestamp });
+            Assert.That(spawned, Is.True);
         }
 
         private static IEnumerator WaitForScene(string sceneName)

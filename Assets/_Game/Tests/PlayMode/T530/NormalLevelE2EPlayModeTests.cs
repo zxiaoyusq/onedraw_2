@@ -59,7 +59,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T530
             var world = new PooledNormalLevelWorld(pool);
             var coordinator = new BattleFlowCoordinator(
                 config,
-                ConfigIds.Players.PlayerMoyan,
                 ConfigIds.Levels.Lv002Cave,
                 world);
             LevelDefinition level = coordinator.Level.Definition;

@@ -98,8 +98,44 @@ namespace OneStrokeDemon.Tests.EditMode.T550
             Assert.That(service.Current.ScoreTokens, Is.EqualTo(7L));
             Assert.That(service.Current.IsLevelUnlocked(ConfigIds.Levels.Lv001Tutorial), Is.True);
             Assert.That(store.WriteCount, Is.EqualTo(1));
-            Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(2));
+            Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(3));
             Assert.That(service.Current.CompletedTutorialIds, Is.Empty);
+        }
+
+        [Test]
+        [Category("T699N")]
+        public void VersionTwoThreeLevelSaveMigratesWithoutFabricatingEndlessRecord()
+        {
+            var store = new MemoryProgressStore
+            {
+                Payload =
+                    "{\"version\":2,\"revision\":9,\"scoreTokens\":321," +
+                    "\"levels\":[" +
+                    "{\"levelId\":\"lv_001_tutorial\",\"bestScore\":100,\"bestStars\":1,\"clearCount\":1}," +
+                    "{\"levelId\":\"lv_002_cave\",\"bestScore\":9999,\"bestStars\":3,\"clearCount\":8}," +
+                    "{\"levelId\":\"lv_003_boss\",\"bestScore\":8888,\"bestStars\":3,\"clearCount\":2}]," +
+                    "\"unlockedLevelIds\":[\"lv_001_tutorial\",\"lv_002_cave\",\"lv_003_boss\"]," +
+                    "\"unlockedFeatureIds\":[\"feature_ultimate\"]," +
+                    "\"appliedSettlementIds\":[\"legacy_settlement\"]," +
+                    "\"completedTutorialIds\":[\"tutorial_level_001\",\"tutorial_level_002\",\"tutorial_level_003\"]}",
+            };
+
+            var service = new ResultService(config, store);
+
+            Assert.That(service.LoadResult.Status, Is.EqualTo(ProgressLoadStatus.Migrated));
+            Assert.That(service.Current.Revision, Is.EqualTo(9L));
+            Assert.That(service.Current.ScoreTokens, Is.EqualTo(321L));
+            Assert.That(service.Current.Levels, Has.Count.EqualTo(1));
+            Assert.That(service.Current.Levels[0].LevelId, Is.EqualTo(ConfigIds.Levels.Lv001Tutorial));
+            Assert.That(service.Current.TryGetLevel(ConfigIds.Levels.Lv002Cave, out _), Is.False,
+                "旧第二关成绩不能被当成无尽模式纪录。");
+            Assert.That(service.Current.UnlockedLevelIds,
+                Is.EqualTo(new[] { ConfigIds.Levels.Lv001Tutorial, ConfigIds.Levels.Lv002Cave }));
+            Assert.That(service.Current.UnlockedFeatureIds, Is.Empty);
+            Assert.That(service.Current.CompletedTutorialIds,
+                Is.EqualTo(new[] { ConfigIds.Tutorials.TutorialLevel001, ConfigIds.Tutorials.TutorialLevel002 }));
+            Assert.That(service.Current.HasAppliedSettlement("legacy_settlement"), Is.True);
+            Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(3));
         }
 
         [Test]
@@ -108,11 +144,12 @@ namespace OneStrokeDemon.Tests.EditMode.T550
             var store = new MemoryProgressStore
             {
                 Payload =
-                    "{\"version\":1,\"revision\":2,\"scoreTokens\":5," +
+                    "{\"version\":3,\"revision\":2,\"scoreTokens\":5," +
                     "\"levels\":[{\"levelId\":\"lv_missing\",\"bestScore\":10," +
                     "\"bestStars\":1,\"clearCount\":1}]," +
                     "\"unlockedLevelIds\":[\"lv_001_tutorial\",\"lv_missing\"]," +
-                    "\"unlockedFeatureIds\":[],\"appliedSettlementIds\":[]}",
+                    "\"unlockedFeatureIds\":[],\"appliedSettlementIds\":[]," +
+                    "\"completedTutorialIds\":[]}",
             };
 
             var service = new ResultService(config, store);

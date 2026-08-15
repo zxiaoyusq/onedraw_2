@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 7;
+        public const int SchemaVersion = 8;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.7.3-sample";
+        public const string ContentVersion = "0.8.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f";
+        public const string ContentHash = "1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 29;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 390;
+        public const int IdConstantCount = 362;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -111,8 +111,6 @@ namespace OneStrokeDemon.Config
             public const string DamagePlayerDefault = "damage_player_default";
             // 配置ID：damage_talisman_default。
             public const string DamageTalismanDefault = "damage_talisman_default";
-            // 配置ID：damage_ultimate。
-            public const string DamageUltimate = "damage_ultimate";
         }
 
         // 汇总来自DefenseRules.defenseRuleId的稳定配置ID。
@@ -270,8 +268,6 @@ namespace OneStrokeDemon.Config
             public const string SkillTalismanBind = "skill_talisman_bind";
             // 配置ID：skill_triangle_slow。
             public const string SkillTriangleSlow = "skill_triangle_slow";
-            // 配置ID：skill_ultimate_seal。
-            public const string SkillUltimateSeal = "skill_ultimate_seal";
         }
 
         // 汇总来自SkillEffects.effectGroupId的稳定配置ID。
@@ -317,8 +313,6 @@ namespace OneStrokeDemon.Config
             public const string FxTriangleSlow = "fx_triangle_slow";
             // 配置ID：fx_turtle_slam。
             public const string FxTurtleSlam = "fx_turtle_slam";
-            // 配置ID：fx_ultimate_seal。
-            public const string FxUltimateSeal = "fx_ultimate_seal";
             // 配置ID：fx_wheel_charge。
             public const string FxWheelCharge = "fx_wheel_charge";
         }
@@ -330,8 +324,6 @@ namespace OneStrokeDemon.Config
             public const string Lv001Tutorial = "lv_001_tutorial";
             // 配置ID：lv_002_cave。
             public const string Lv002Cave = "lv_002_cave";
-            // 配置ID：lv_003_boss。
-            public const string Lv003Boss = "lv_003_boss";
         }
 
         // 汇总来自Waves.waveId的稳定配置ID。
@@ -365,10 +357,6 @@ namespace OneStrokeDemon.Config
             public const string Wave00207 = "wave_002_07";
             // 配置ID：wave_002_08。
             public const string Wave00208 = "wave_002_08";
-            // 配置ID：wave_003_01。
-            public const string Wave00301 = "wave_003_01";
-            // 配置ID：wave_003_02。
-            public const string Wave00302 = "wave_003_02";
         }
 
         // 汇总来自SpawnPoints.spawnPointId的稳定配置ID。
@@ -378,8 +366,6 @@ namespace OneStrokeDemon.Config
             public const string SpawnAirHigh = "spawn_air_high";
             // 配置ID：spawn_air_mid。
             public const string SpawnAirMid = "spawn_air_mid";
-            // 配置ID：spawn_boss。
-            public const string SpawnBoss = "spawn_boss";
             // 配置ID：spawn_ground_right。
             public const string SpawnGroundRight = "spawn_ground_right";
         }
@@ -454,18 +440,6 @@ namespace OneStrokeDemon.Config
             public const string Spawn00208E = "spawn_002_08_e";
             // 配置ID：spawn_002_08_f。
             public const string Spawn00208F = "spawn_002_08_f";
-            // 配置ID：spawn_003_01_a。
-            public const string Spawn00301A = "spawn_003_01_a";
-            // 配置ID：spawn_003_01_b。
-            public const string Spawn00301B = "spawn_003_01_b";
-            // 配置ID：spawn_003_01_c。
-            public const string Spawn00301C = "spawn_003_01_c";
-            // 配置ID：spawn_003_01_d。
-            public const string Spawn00301D = "spawn_003_01_d";
-            // 配置ID：spawn_003_01_e。
-            public const string Spawn00301E = "spawn_003_01_e";
-            // 配置ID：spawn_003_02_a。
-            public const string Spawn00302A = "spawn_003_02_a";
         }
 
         // 汇总来自BossPhases.bossPhaseId的稳定配置ID。
@@ -486,8 +460,6 @@ namespace OneStrokeDemon.Config
             public const string RewardLevel001 = "reward_level_001";
             // 配置ID：reward_level_002。
             public const string RewardLevel002 = "reward_level_002";
-            // 配置ID：reward_level_003。
-            public const string RewardLevel003 = "reward_level_003";
         }
 
         // 汇总来自Tutorials.tutorialId的稳定配置ID。
@@ -497,8 +469,6 @@ namespace OneStrokeDemon.Config
             public const string TutorialLevel001 = "tutorial_level_001";
             // 配置ID：tutorial_level_002。
             public const string TutorialLevel002 = "tutorial_level_002";
-            // 配置ID：tutorial_level_003。
-            public const string TutorialLevel003 = "tutorial_level_003";
         }
 
         // 汇总来自Texts.textKey的稳定配置ID。
@@ -542,8 +512,6 @@ namespace OneStrokeDemon.Config
             public const string TextLevel001 = "text_level_001";
             // 配置ID：text_level_002。
             public const string TextLevel002 = "text_level_002";
-            // 配置ID：text_level_003。
-            public const string TextLevel003 = "text_level_003";
             // 配置ID：text_modifier_elite。
             public const string TextModifierElite = "text_modifier_elite";
             // 配置ID：text_modifier_none。
@@ -558,10 +526,6 @@ namespace OneStrokeDemon.Config
             public const string TextSkillTalismanBind = "text_skill_talisman_bind";
             // 配置ID：text_skill_talisman_bind_desc。
             public const string TextSkillTalismanBindDesc = "text_skill_talisman_bind_desc";
-            // 配置ID：text_skill_ultimate_desc。
-            public const string TextSkillUltimateDesc = "text_skill_ultimate_desc";
-            // 配置ID：text_skill_ultimate_seal。
-            public const string TextSkillUltimateSeal = "text_skill_ultimate_seal";
             // 配置ID：text_stance_blade。
             public const string TextStanceBlade = "text_stance_blade";
             // 配置ID：text_stance_talisman。
@@ -576,8 +540,6 @@ namespace OneStrokeDemon.Config
             public const string TextTutorialStance = "text_tutorial_stance";
             // 配置ID：text_tutorial_swipe。
             public const string TextTutorialSwipe = "text_tutorial_swipe";
-            // 配置ID：text_tutorial_ultimate。
-            public const string TextTutorialUltimate = "text_tutorial_ultimate";
             // 配置ID：text_tutorial_weakpoint。
             public const string TextTutorialWeakpoint = "text_tutorial_weakpoint";
             // 配置ID：text_ui_combo。
@@ -663,10 +625,6 @@ namespace OneStrokeDemon.Config
             public const string SfxSwitch = "sfx_switch";
             // 配置ID：sfx_talisman_hit。
             public const string SfxTalismanHit = "sfx_talisman_hit";
-            // 配置ID：sfx_ultimate_hit。
-            public const string SfxUltimateHit = "sfx_ultimate_hit";
-            // 配置ID：sfx_ultimate_start。
-            public const string SfxUltimateStart = "sfx_ultimate_start";
         }
 
         // 汇总来自VfxCues.vfxKey的稳定配置ID。
@@ -742,10 +700,6 @@ namespace OneStrokeDemon.Config
             public const string VfxTriangleSlowField = "vfx_triangle_slow_field";
             // 配置ID：vfx_turtle_slam。
             public const string VfxTurtleSlam = "vfx_turtle_slam";
-            // 配置ID：vfx_ultimate_prepare。
-            public const string VfxUltimatePrepare = "vfx_ultimate_prepare";
-            // 配置ID：vfx_ultimate_slash。
-            public const string VfxUltimateSlash = "vfx_ultimate_slash";
             // 配置ID：vfx_vulnerable。
             public const string VfxVulnerable = "vfx_vulnerable";
             // 配置ID：vfx_weakpoint_hit。
@@ -787,10 +741,6 @@ namespace OneStrokeDemon.Config
             public const string AudioSfxSwitch = "audio_sfx_switch";
             // 配置ID：audio_sfx_talisman_hit。
             public const string AudioSfxTalismanHit = "audio_sfx_talisman_hit";
-            // 配置ID：audio_sfx_ultimate_hit。
-            public const string AudioSfxUltimateHit = "audio_sfx_ultimate_hit";
-            // 配置ID：audio_sfx_ultimate_start。
-            public const string AudioSfxUltimateStart = "audio_sfx_ultimate_start";
             // 配置ID：bg_red_cave。
             public const string BgRedCave = "bg_red_cave";
             // 配置ID：bg_red_cave_boss。
@@ -817,8 +767,6 @@ namespace OneStrokeDemon.Config
             public const string IconSkillBladeEcho = "icon_skill_blade_echo";
             // 配置ID：icon_skill_talisman_bind。
             public const string IconSkillTalismanBind = "icon_skill_talisman_bind";
-            // 配置ID：icon_skill_ultimate。
-            public const string IconSkillUltimate = "icon_skill_ultimate";
             // 配置ID：icon_stance_blade。
             public const string IconStanceBlade = "icon_stance_blade";
             // 配置ID：icon_stance_talisman。
@@ -907,10 +855,6 @@ namespace OneStrokeDemon.Config
             public const string VfxTriangleSlowField = "vfx_triangle_slow_field";
             // 配置ID：vfx_turtle_slam。
             public const string VfxTurtleSlam = "vfx_turtle_slam";
-            // 配置ID：vfx_ultimate_prepare。
-            public const string VfxUltimatePrepare = "vfx_ultimate_prepare";
-            // 配置ID：vfx_ultimate_slash。
-            public const string VfxUltimateSlash = "vfx_ultimate_slash";
             // 配置ID：vfx_vulnerable。
             public const string VfxVulnerable = "vfx_vulnerable";
             // 配置ID：vfx_weakpoint_hit。

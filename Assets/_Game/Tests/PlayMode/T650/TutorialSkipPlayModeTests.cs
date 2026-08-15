@@ -55,10 +55,10 @@ namespace OneStrokeDemon.Tests.PlayMode.T650
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*content=0\\.7\\.3-sample.*records=778"));
+                new Regex("CONFIG_RUNTIME_READY.*content=0\\.8\\.0-sample.*records=741"));
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("ASSET_REGISTRY_READY.*entries=80"));
+                new Regex("ASSET_REGISTRY_READY.*entries=75"));
             yield return SceneManager.LoadSceneAsync(
                 SceneNames.Bootstrap,
                 LoadSceneMode.Single);
@@ -192,7 +192,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T650
         {
             return new TutorialLevelCoordinator(
                 GameplayConfigRuntime.Current,
-                ConfigIds.Players.PlayerMoyan,
                 ConfigIds.Levels.Lv001Tutorial,
                 world);
         }

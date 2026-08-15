@@ -45,7 +45,6 @@ namespace OneStrokeDemon.Tests.EditMode.T699
             {
                 ConfigIds.Levels.Lv001Tutorial,
                 ConfigIds.Levels.Lv002Cave,
-                ConfigIds.Levels.Lv003Boss,
             };
             for (int levelIndex = 0; levelIndex < levelIds.Length; levelIndex++)
             {

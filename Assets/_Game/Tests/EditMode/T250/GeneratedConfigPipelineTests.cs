@@ -40,9 +40,9 @@ namespace OneStrokeDemon.Tests.EditMode.T250
             Assert.That(ConfigIds.SchemaVersion, Is.EqualTo(service.SchemaVersion));
             Assert.That(ConfigIds.ContentVersion, Is.EqualTo(service.ContentVersion));
             Assert.That(ConfigIds.ContentHash, Is.EqualTo(service.ContentHash));
-            Assert.That(summary.RecordCount, Is.EqualTo(778));
+            Assert.That(summary.RecordCount, Is.EqualTo(741));
             Assert.That(ConfigIds.IdSetCount, Is.EqualTo(29));
-            Assert.That(ConfigIds.IdConstantCount, Is.EqualTo(390));
+            Assert.That(ConfigIds.IdConstantCount, Is.EqualTo(362));
         }
 
         [Test]
@@ -78,8 +78,8 @@ namespace OneStrokeDemon.Tests.EditMode.T250
                 Is.EqualTo("暂停"));
             Assert.That(config.GetEnemy(ConfigIds.Enemies.BossTombKing).EnemyId,
                 Is.EqualTo("boss_tomb_king"));
-            Assert.That(config.GetSkill(ConfigIds.Skills.SkillUltimateSeal).SkillId,
-                Is.EqualTo("skill_ultimate_seal"));
+            Assert.That(config.GetSkill(ConfigIds.Skills.SkillTriangleSlow).SkillId,
+                Is.EqualTo("skill_triangle_slow"));
             Assert.That(config.GetAsset(ConfigIds.Assets.SceneBattle).AssetKey,
                 Is.EqualTo("scene_battle"));
             Assert.That(config.GetFeedbackCue(ConfigIds.FeedbackCues.FeedbackArmorBreak).VfxKey,
@@ -87,7 +87,7 @@ namespace OneStrokeDemon.Tests.EditMode.T250
             Assert.That(
                 config.GetStrokeTrailStyle(ConfigIds.StrokeTrailStyles.StrokeTrailLightningC).StyleId,
                 Is.EqualTo("stroke_trail_lightning_c"));
-            Assert.That(AssetRegistryEditorValidator.ValidateCanonical().EntryCount, Is.EqualTo(80));
+            Assert.That(AssetRegistryEditorValidator.ValidateCanonical().EntryCount, Is.EqualTo(75));
         }
     }
 }

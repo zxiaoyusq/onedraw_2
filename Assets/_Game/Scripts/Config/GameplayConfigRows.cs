@@ -18,7 +18,7 @@ namespace OneStrokeDemon.Config
         [JsonProperty("description", Required = JsonRequired.Always)] public string Description { get; private set; } = string.Empty;
     }
 
-    /// <summary>描述玩家的基础生命、能量、默认架势和资源引用。</summary>
+    /// <summary>描述玩家的基础生命、通用能量、默认架势和资源引用。</summary>
     [JsonObject(MemberSerialization.OptIn)]
     public sealed class PlayerConfig
     {
@@ -28,7 +28,6 @@ namespace OneStrokeDemon.Config
         [JsonProperty("maxHp", Required = JsonRequired.Always)] public long MaxHp { get; private set; }
         [JsonProperty("maxEnergy", Required = JsonRequired.Always)] public long MaxEnergy { get; private set; }
         [JsonProperty("defaultStanceId", Required = JsonRequired.Always)] public string DefaultStanceId { get; private set; } = string.Empty;
-        [JsonProperty("ultimateSkillId", Required = JsonRequired.Always)] public string UltimateSkillId { get; private set; } = string.Empty;
         [JsonProperty("hitInvulnSec", Required = JsonRequired.Always)] public float HitInvulnSec { get; private set; }
         [JsonProperty("assetKey", Required = JsonRequired.Always)] public string AssetKey { get; private set; } = string.Empty;
     }

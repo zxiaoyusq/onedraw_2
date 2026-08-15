@@ -108,7 +108,10 @@ namespace OneStrokeDemon.Tests.PlayMode.T699
             float initialX = wheel.transform.localPosition.x;
             long hpBefore = session.Player.Current.CurrentHp;
 
-            yield return new WaitForSecondsRealtime(1f);
+            session.SetApplicationPaused(false);
+            session.SetApplicationFocus(true);
+            session.Advance(1f);
+            yield return null;
 
             Physics2D.SyncTransforms();
             Assert.That(wheel.transform.localPosition.x, Is.LessThan(initialX));

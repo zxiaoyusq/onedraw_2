@@ -40,7 +40,7 @@ namespace OneStrokeDemon.Tests.EditMode.T600
             ComboService combo = ComboService.FromConfig(config);
             var score = new ScoreService();
             var flow = new BattleFlowStateMachine(
-                BattleFlowSettingsFactory.Create(config, ConfigIds.Players.PlayerMoyan));
+                BattleFlowSettingsFactory.Create(config));
             flow.Advance(flow.Settings.CountdownDurationSeconds);
             var results = new ResultService(config, new MemoryStore());
             using var binding = new BattleHudStateBinding(
@@ -55,7 +55,6 @@ namespace OneStrokeDemon.Tests.EditMode.T600
 
             player.GainEnergy(100L, 1d, "test_fill");
             Assert.That(states.Count, Is.EqualTo(1));
-            Assert.That(states[0].CurrentEnergy, Is.EqualTo(100L));
             Assert.That(states[0].Timestamp, Is.EqualTo(1d));
 
             combo.RegisterHit(1d);
@@ -83,41 +82,6 @@ namespace OneStrokeDemon.Tests.EditMode.T600
         }
 
         [Test]
-        public void UltimateClockPublishesOnlyOnVisibleSecondOrReadyBoundary()
-        {
-            PlayerCombatController player = playerRoot.AddComponent<PlayerCombatController>();
-            player.Initialize(config, ConfigIds.Players.PlayerMoyan);
-            ComboService combo = ComboService.FromConfig(config);
-            var score = new ScoreService();
-            var flow = new BattleFlowStateMachine(
-                BattleFlowSettingsFactory.Create(config, ConfigIds.Players.PlayerMoyan));
-            var results = new ResultService(config, new MemoryStore());
-            using var binding = new BattleHudStateBinding(
-                ConfigIds.Levels.Lv001Tutorial,
-                player,
-                combo,
-                score,
-                flow,
-                results);
-            int publicationCount = 0;
-            binding.Changed += _ => publicationCount += 1;
-
-            binding.UpdateUltimateClock(1d, 5d);
-            Assert.That(publicationCount, Is.EqualTo(1));
-            Assert.That(binding.Current.UltimateCooldownUntil, Is.EqualTo(5d));
-            binding.UpdateUltimateClock(1.1d, 5d);
-            Assert.That(publicationCount, Is.EqualTo(1));
-            binding.UpdateUltimateClock(2.1d, 5d);
-            Assert.That(publicationCount, Is.EqualTo(2));
-            binding.UpdateUltimateClock(5d, 5d);
-            Assert.That(publicationCount, Is.EqualTo(3));
-
-            Assert.That(
-                () => binding.UpdateUltimateClock(4.9d, 5d),
-                Throws.TypeOf<ArgumentOutOfRangeException>());
-        }
-
-        [Test]
         public void DisposedBindingUnsubscribesAndRejectsStateReads()
         {
             PlayerCombatController player = playerRoot.AddComponent<PlayerCombatController>();
@@ -125,7 +89,7 @@ namespace OneStrokeDemon.Tests.EditMode.T600
             ComboService combo = ComboService.FromConfig(config);
             var score = new ScoreService();
             var flow = new BattleFlowStateMachine(
-                BattleFlowSettingsFactory.Create(config, ConfigIds.Players.PlayerMoyan));
+                BattleFlowSettingsFactory.Create(config));
             var results = new ResultService(config, new MemoryStore());
             var binding = new BattleHudStateBinding(
                 ConfigIds.Levels.Lv001Tutorial,

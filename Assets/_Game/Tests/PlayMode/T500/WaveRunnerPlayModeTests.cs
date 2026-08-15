@@ -103,41 +103,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T500
             yield return null;
         }
 
-        [UnityTest]
-        public IEnumerator BossLevelCompletesOnlyAfterConfiguredBossEntityIsDefeated()
-        {
-            yield return LoadRuntimeConfiguration();
-            root = new GameObject("T500 Boss Level World");
-            var world = new GameObjectSpawnWorld(root.transform);
-            var runner = new LevelRunner(
-                GameplayConfigRuntime.Current,
-                ConfigIds.Levels.Lv003Boss,
-                world);
-            var events = new List<LevelRuntimeEvent>();
-
-            Append(events, runner.Advance(0d));
-            CompleteAllDefeatedWave(runner, world, events);
-            Assert.That(runner.CurrentWave.Definition.WaveId, Is.EqualTo(ConfigIds.Waves.Wave00302));
-
-            Append(events, runner.Advance(
-                runner.CurrentWave.Definition.StartDelaySeconds));
-            Assert.That(world.ActiveCount, Is.EqualTo(1));
-            long bossEntityId = world.ActiveEntityIds[0];
-            Assert.That(world.GetRequest(bossEntityId).IsBoss, Is.True);
-            Assert.That(
-                world.GetRequest(bossEntityId).EnemyId,
-                Is.EqualTo(ConfigIds.Enemies.BossTombKing));
-            Assert.That(runner.State, Is.EqualTo(LevelRunnerState.Running));
-
-            Assert.That(runner.NotifyEnemyDefeated(bossEntityId), Is.True);
-            world.Release(bossEntityId);
-            Append(events, runner.Advance(0d));
-            Assert.That(runner.State, Is.EqualTo(LevelRunnerState.Completed));
-            Assert.That(Count(events, LevelRuntimeEventKind.LevelCompleted), Is.EqualTo(1));
-            Assert.That(world.TotalSpawned, Is.EqualTo(12));
-            yield return null;
-        }
-
         private static void CompleteAllDefeatedWave(
             LevelRunner runner,
             GameObjectSpawnWorld world,

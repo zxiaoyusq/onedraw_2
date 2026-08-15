@@ -309,8 +309,10 @@ namespace OneStrokeDemon.Skills
         // 处理 RequiresGesture 对应的技能逻辑，并保持条件、目标与效果结果一致。
         private static bool RequiresGesture(SkillConfig skill)
         {
-            return string.Equals(skill.TriggerType, SkillTriggerTypes.Gesture, StringComparison.Ordinal) ||
-                   string.Equals(skill.TriggerType, SkillTriggerTypes.Ultimate, StringComparison.Ordinal);
+            return string.Equals(
+                skill.TriggerType,
+                SkillTriggerTypes.Gesture,
+                StringComparison.Ordinal);
         }
 
         // 处理 Rejected 对应的技能逻辑，并保持条件、目标与效果结果一致。

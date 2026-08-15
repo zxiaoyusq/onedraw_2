@@ -45,21 +45,19 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*content=0\\.7\\.3-sample.*records=778"));
-            LogAssert.Expect(LogType.Log, new Regex("ASSET_REGISTRY_READY.*entries=80"));
+                new Regex("CONFIG_RUNTIME_READY.*content=0\\.8\\.0-sample.*records=741"));
+            LogAssert.Expect(LogType.Log, new Regex("ASSET_REGISTRY_READY.*entries=75"));
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
 
             var source = new MutableHudSource(CreateState(
                 currentHp: 87L,
-                energy: 100L,
                 combo: 12,
                 score: 5210L));
             runtime = BattleHudRuntime.Create(
                 GameplayConfigRuntime.Current,
                 source,
                 new NoOpCommands(),
-                ConfigIds.Players.PlayerMoyan,
                 BattleHudLanguage.ZhCN);
             BattleHudView view = runtime.View;
             TMP_FontAsset primary = Resources.Load<TMP_FontAsset>(
@@ -83,7 +81,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
 
             source.Emit(CreateState(
                 currentHp: 87L,
-                energy: 100L,
                 combo: 12,
                 score: 5210L,
                 flow: BattleFlowState.Victory,
@@ -234,7 +231,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
 
         private static BattleHudState CreateState(
             long currentHp,
-            long energy,
             int combo,
             long score,
             BattleFlowState flow = BattleFlowState.Playing,
@@ -244,13 +240,10 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
                 ConfigIds.Levels.Lv001Tutorial,
                 currentHp,
                 100L,
-                energy,
-                100L,
                 ConfigIds.Stances.StanceBlade,
                 combo,
                 score,
                 flow,
-                0d,
                 0d,
                 result);
         }
@@ -289,7 +282,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
         {
             public void SetPlayerPaused(bool paused) { }
             public void SwitchStance() { }
-            public void BeginUltimateDrawing() { }
             public void Restart() { }
             public void GoNext() { }
             public void ReturnToMainMenu() { }

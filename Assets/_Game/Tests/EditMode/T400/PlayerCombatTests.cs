@@ -30,15 +30,12 @@ namespace OneStrokeDemon.Tests.EditMode.T400
         public void FactoryMapsPlayerAndDefaultStanceWithoutInspectorValues()
         {
             PlayerConfig player = config.GetPlayer(ConfigIds.Players.PlayerMoyan);
-            SkillConfig ultimate = config.GetSkill(player.UltimateSkillId);
             PlayerCombatModel model = CreateModel();
 
             Assert.That(settings.PlayerId, Is.EqualTo(player.PlayerId));
             Assert.That(settings.MaximumHp, Is.EqualTo(player.MaxHp));
             Assert.That(settings.MaximumEnergy, Is.EqualTo(player.MaxEnergy));
             Assert.That(settings.DefaultStanceId, Is.EqualTo(player.DefaultStanceId));
-            Assert.That(settings.UltimateSkillId, Is.EqualTo(player.UltimateSkillId));
-            Assert.That(settings.UltimateEnergyCost, Is.EqualTo(ultimate.EnergyCost));
             Assert.That(settings.HitInvulnerabilitySeconds,
                 Is.EqualTo(player.HitInvulnSec).Within(0.000001d));
             Assert.That(model.Current.CurrentHp, Is.EqualTo(player.MaxHp));
@@ -142,21 +139,16 @@ namespace OneStrokeDemon.Tests.EditMode.T400
                 SkillEnergySpendResult spent = controller.TrySpendSkillEnergy(
                     talismanSkill.SkillId,
                     0d);
-                SkillEnergySpendResult ultimate = controller.TrySpendUltimateEnergy(0d);
 
                 Assert.That(wrongStance.Status, Is.EqualTo(SkillEnergySpendStatus.WrongStance));
                 Assert.That(wrongStance.ConfiguredEnergyCost,
                     Is.EqualTo(talismanSkill.EnergyCost));
-                Assert.That(controller.Model.Settings.UltimateEnergyCost,
-                    Is.EqualTo(config.GetSkill(settings.UltimateSkillId).EnergyCost));
                 Assert.That(switched.DidSwitch, Is.True);
                 Assert.That(spent.Status, Is.EqualTo(SkillEnergySpendStatus.Spent));
                 Assert.That(spent.EnergyResult.AppliedAmount,
                     Is.EqualTo(talismanSkill.EnergyCost));
                 Assert.That(controller.Current.CurrentEnergy,
                     Is.EqualTo(settings.MaximumEnergy - talismanSkill.EnergyCost));
-                Assert.That(ultimate.Status,
-                    Is.EqualTo(SkillEnergySpendStatus.InsufficientEnergy));
             }
             finally
             {

@@ -15,14 +15,12 @@ namespace OneStrokeDemon.Levels
         ProjectileSpawned = 4,
         ArmoredEnemySpawned = 5,
         GhostSpawned = 6,
-        UltimateReady = 7,
-        ValidStroke = 8,
-        WeakpointHit = 9,
-        StrokeHitCount = 10,
-        ProjectileCut = 11,
-        ArmorBroken = 12,
-        StanceChanged = 13,
-        UltimateSucceeded = 14,
+        ValidStroke = 7,
+        WeakpointHit = 8,
+        StrokeHitCount = 9,
+        ProjectileCut = 10,
+        ArmorBroken = 11,
+        StanceChanged = 12,
     }
 
     // 定义 TutorialGestureType 的关卡领域契约，用于描述时间线、流程或持久化边界。
@@ -816,14 +814,12 @@ namespace OneStrokeDemon.Levels
                 case "ProjectileSpawned": return TutorialEventType.ProjectileSpawned;
                 case "ArmoredEnemySpawned": return TutorialEventType.ArmoredEnemySpawned;
                 case "GhostSpawned": return TutorialEventType.GhostSpawned;
-                case "UltimateReady": return TutorialEventType.UltimateReady;
                 case "ValidStroke": return TutorialEventType.ValidStroke;
                 case "WeakpointHit": return TutorialEventType.WeakpointHit;
                 case "StrokeHitCount": return TutorialEventType.StrokeHitCount;
                 case "ProjectileCut": return TutorialEventType.ProjectileCut;
                 case "ArmorBroken": return TutorialEventType.ArmorBroken;
                 case "StanceChanged": return TutorialEventType.StanceChanged;
-                case "UltimateSucceeded": return TutorialEventType.UltimateSucceeded;
                 default:
                     throw new ArgumentException(
                         $"Tutorial '{tutorialId}' step {order} {field} " +

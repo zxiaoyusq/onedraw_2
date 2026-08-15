@@ -1,6 +1,5 @@
 using System;
 using OneStrokeDemon.Config;
-using OneStrokeDemon.Skills;
 
 namespace OneStrokeDemon.Levels
 {
@@ -15,13 +14,11 @@ namespace OneStrokeDemon.Levels
         // 初始化 TutorialLevelCoordinator，并建立关卡流程所需的初始状态。
         public TutorialLevelCoordinator(
             IConfigProvider configProvider,
-            string playerId,
             string levelId,
             ILevelSpawnWorld spawnWorld)
             : this(
                 new BattleFlowCoordinator(
                     configProvider,
-                    playerId,
                     levelId,
                     spawnWorld),
                 new TutorialSequence(
@@ -129,47 +126,6 @@ namespace OneStrokeDemon.Levels
             return accepted;
         }
 
-        // 尝试执行 TryBeginUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool TryBeginUltimateDrawing()
-        {
-            return battle.TryBeginUltimateDrawing();
-        }
-
-        // 判断是否允许 CanAcceptUltimateGestureEvent 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool CanAcceptUltimateGestureEvent(ulong gestureEventId)
-        {
-            return battle.CanAcceptUltimateGestureEvent(gestureEventId);
-        }
-
-        // 解析 ResolveUltimate 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool ResolveUltimate(
-            ulong gestureEventId,
-            in SkillActivationResult result)
-        {
-            bool resolved = battle.ResolveUltimate(gestureEventId, result);
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (resolved && result.Succeeded)
-            {
-                NotifyGameplayEvent(new TutorialGameplayEvent(
-                    TutorialEventType.UltimateSucceeded,
-                    value: 1L,
-                    gestureType: TutorialProtocol.ParseGesture(
-                        battle.Flow.Settings.UltimateGestureType,
-                        tutorial.Definition.TutorialId,
-                        tutorial.CurrentStep == null
-                            ? tutorial.Definition.Steps.Count
-                            : tutorial.CurrentStep.Order)));
-            }
-
-            return resolved;
-        }
-
-        // 判断是否允许 CancelUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool CancelUltimateDrawing()
-        {
-            return battle.CancelUltimateDrawing();
-        }
-
         // 设置 SetPlayerPaused 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public bool SetPlayerPaused(bool paused)
         {
@@ -263,8 +219,7 @@ namespace OneStrokeDemon.Levels
         // 判断是否 IsGameplayActive 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         private static bool IsGameplayActive(BattleFlowState state)
         {
-            return state == BattleFlowState.Playing ||
-                   state == BattleFlowState.UltimateDrawing;
+            return state == BattleFlowState.Playing;
         }
     }
 }

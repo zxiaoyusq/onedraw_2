@@ -105,7 +105,7 @@ namespace OneStrokeDemon.Tests.EditMode.T450
 
         [Test]
         [Category("T699G")]
-        public void CurrentContentKeepsOnlyChargedAndUltimateShapeRequirements()
+        public void CurrentContentKeepsChargedAndTriangleShapeRequirements()
         {
             Assert.That(
                 config.GetDefenseRule(ConfigIds.DefenseRules.DefenseTurtleShell)
@@ -138,15 +138,11 @@ namespace OneStrokeDemon.Tests.EditMode.T450
                 config.GetSkill(ConfigIds.Skills.SkillTalismanBind).GestureType,
                 Is.EqualTo("Any"));
             Assert.That(
-                config.GetSkill(ConfigIds.Skills.SkillUltimateSeal).GestureType,
-                Is.EqualTo("Circle"));
+                config.GetSkill(ConfigIds.Skills.SkillTriangleSlow).GestureType,
+                Is.EqualTo("Triangle"));
             Assert.That(
                 config.GetTutorialSteps(ConfigIds.Tutorials.TutorialLevel002)[0].GestureType,
                 Is.EqualTo("Charged"));
-            Assert.That(
-                config.GetTutorialSteps(ConfigIds.Tutorials.TutorialLevel003)[0].GestureType,
-                Is.EqualTo("Circle"));
-
             Assert.That(
                 config.GetWeakpointRule(ConfigIds.WeakpointRules.WeakpointForeheadTalisman)
                     .InterruptAttack,

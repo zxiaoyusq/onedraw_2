@@ -171,12 +171,24 @@ namespace OneStrokeDemon.Levels
         {
             this.configProvider = configProvider ?? throw new ArgumentNullException(nameof(configProvider));
             this.store = store ?? throw new ArgumentNullException(nameof(store));
-            codec = new ProgressSaveCodec(migrations);
             scoreSettings = ResultScoreSettingsFactory.Create(configProvider);
             levels = BuildLevelCatalog(configProvider.GetLevels());
             rootLevelIds = FindRootLevelIds(levels.Values);
             configuredFeatureIds = BuildConfiguredFeatureIds(configProvider, levels.Values);
             configuredTutorialIds = BuildConfiguredTutorialIds(levels.Values);
+            var effectiveMigrations = new List<IProgressSaveMigration>
+            {
+                ProgressSaveCodec.CreateVersionTwoLevelCatalogMigration(
+                    rootLevelIds,
+                    levels.Keys,
+                    configuredTutorialIds),
+            };
+            if (migrations != null)
+            {
+                effectiveMigrations.AddRange(migrations);
+            }
+
+            codec = new ProgressSaveCodec(effectiveMigrations);
             ProgressSnapshot initial = ProgressSnapshot.Empty(rootLevelIds);
 
             ProgressLoadResult loaded = store.TryRead(out string payload)

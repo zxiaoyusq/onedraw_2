@@ -2,19 +2,20 @@
 
 - 日期：2026-08-16
 - 当前成熟度：P7质量与发布准备
-- 当前任务：T699N
+- 当前任务：T699O
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 7 / content 0.7.3-sample / hash `acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f`
+- 配置版本：schema 8 / content 0.8.0-sample / hash `1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90`
 
 ## 进行中
 
-- 无。下一原子任务T699N处于`READY`，本次未提前实现。
+- 无。下一原子任务T699O处于`READY`，本次未提前实现。
 
 ## 已完成
 
+- T699N：生产配置、运行时和UI已彻底移除大招：`Players.ultimateSkillId`、`SkillTriggerType.Ultimate`、`skill_ultimate_seal`、终极效果/教学/音效/VFX/图标、HUD能量行与终极按钮、`UltimateDrawing`状态及相关订阅均不再存在；底层能量模型暂留给仍有能量消费的普通技能，但不再向HUD暴露终极语义。独立`lv_003_boss`入口及其关卡/Wave/Spawn/奖励/文案已移除，现行目录只有`lv_001_tutorial`与待T699S/T699T改造成无尽模式的`lv_002_cave`；Boss敌人、攻击与阶段运行时作为未来无尽压力模板保留。存档升级到v3：迁移从当前配置图取得根关卡、合法解锁关卡和教程集合，不在产品代码复制ID；旧v2保留根关卡历史，清除旧第二关成绩以避免伪造未来无尽纪录，删除第三关进度，同时保留当前两关解锁、结算幂等记录与有效教程标记。配置升级为schema 8/content `0.8.0-sample`，30表741条、FieldDictionary 283条、Enums 98条、29组362个ID常量，JSON 255,516字节、content hash `1d48c9ad...ef90`；双工作簿125,747字节且SHA-256均为`96a2f986...fa0`。Registry通过Unity作者工具同步删除5个终极无消费者键，现为75键/43 Prefab/16 Sprite/15 AudioClip/1 Scene。31个Sheet结构与渲染复核、公式错误0，ConfigExporter 64/64、最终全量EditMode 227/227、PlayMode 59/59及T699N生产入口专项1/1通过；一次失焦导致的PlayMode初始化0测试超时与一次EditMode后遗留的Test Runner初始化孤儿任务均未执行用例、不计入结论，恢复Bootstrap后的有效全量回归全绿。
 - T699M：用户确认把目标玩法重构为固定教学关加无尽生存关，取消大招、终极按钮、终极蓄能、`UltimateDrawing`和独立第三关入口；普通战斗目标笔势为Triangle/Square/Circle/Charged/Any，三种特殊形状各有独立CD和不可点击状态卡。方墙按手绘范围阻挡敌人及敌方投射物、允许玩家反弹弹体穿过；圆形生成持续伤害法阵；幽灵周期隐身，炸弹不推进玩家且无人攻击时自然消失。无尽关采用配置化难度阶段、威胁预算、固定种子导演和无连接线遭遇模板，死亡后结算最佳纪录。因既有T699I–T699L已用于特效、背景与识别修复，本轮任务重排为T699M–T699T，旧T700转为依赖T699T的BACKLOG，T699N成为唯一READY。当前配置/代码/资源未改，schema 7/content `0.7.3-sample`及既有测试证据保持；本任务只更新权威玩法、范围、技术、决策、任务图与索引。
 - T699L：`TriangleGestureMatcher`现在只在交点沿路径距首尾均不超过配置`closeDistanceRefPx=55`时裁掉越界短尾，再复用原面积、角度和最大边缘偏差判定；开放路径没有因放宽闭合距离而被误收。`stroke_triangle.shapeFitToleranceRefPx`由28调整为40，覆盖轻微弯曲手绘边；圆、方形、开放三边和远端自交反例保持失败。配置升级为content `0.7.3-sample`，同时保留此前用户设置的背景速度56参考像素/秒，并规范化两份工作簿与生成物：30表778条、hash `acd3934e...f36f`、29组390个ID常量，三份工作簿126,660字节且SHA-256均为`87244746...c997`，JSON 266,053字节。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699L 3/3、GestureClassifier 21/21、全量EditMode 232/232通过；PlayMode完整运行60/63，三项旧版本日志快照更新后定向3/3通过，T699H生产路径修正后隔离1/1通过。Unity Test Framework两次初始化空引用已清理孤儿任务，测试修改的Editor设置和旧截图均恢复基线。
 - T699K：导入用户`一笔镇妖 主视觉 02.psd`独立“场景”图层导出的4318×1992不透明背景，沿`Levels.backgroundAssetKey -> AssetManifest -> AssetRegistry`绑定`bg_twilight_forest_scroll`。`Global.battle_background_scroll_enabled`在原固定XY拉伸单图和三块等比高度、相邻镜像的横向循环之间切换，`battle_background_scroll_speed_ref_px_per_sec=24`提供Gameplay时间速度；当前三关均开启新背景滚动，暂停时不推进，运行时不逐帧创建对象。配置升级为content `0.7.2-sample`，30表778条、hash `091db653...3f1f`、29组390个ID常量；双工作簿126,681字节且SHA-256均为`c7b25353...a60b`，JSON 266,053字节，Registry为80键/45 Prefab/17 Sprite/17 AudioClip/1 Scene。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699K EditMode 3/3、生产PlayMode 1/1、最终全量EditMode 229/229和PlayMode 63/63通过。真实1920×1080 Metal前后帧确认人物不动时背景向左移动并展示右侧新区域，无黑边或露底；未修改Scene、Packages、ProjectSettings、微信SDK及任何战斗数值。
@@ -266,9 +267,9 @@
 6. 长Web构建后Unity MCP实例桥接未自动恢复，见BUG-0003；Unity batch测试与Web运行未受影响。
 7. PSD主角和怪物大多为单张Sprite；T610两个静态TMP资产约2.78MB，实际Web压缩包、运行内存和真机触摸延迟仍需T730及平台门验证。
 8. T630已替换18个Sprite和40个Prefab视觉占位，但17个AudioClip仍使用T240静音占位；目前只有火鱼与主角具备正式动画，生产玩家/敌人身体碰撞由运行时按主Sprite边界装配，尚未逐对象进行美术轮廓调校；ImageGen补图与PSD原画的细节密度存在差异，全部美术仅获原型授权，不能外推为发布品质。
-9. 当前生产运行时仍是三关与终极流程，而T699M目标合同已切换为教学加无尽两关；T699N–T699T完成前不能把文档目标误报为已实现产品。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据也不能外推为平台持久化、多设备布局或真机体验。
+9. 当前生产运行时已移除终极与第三关入口，但第二关仍是有限时间轴`lv_002_cave`，尚未实现方形/普通圆形场域、三笔势CD、特殊怪和无尽导演；T699O–T699T完成前不能把目标无尽玩法误报为已实现产品。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据也不能外推为平台持久化、多设备布局或真机体验。
 10. Windows在`core.autocrlf=true`时把索引中的LF Shell脚本检出为CRLF，而`.gitattributes`未固定`*.sh`，导致`verify-config.sh`和`run-unity-tests.sh`在Bash解析阶段失败（BUG-0009）；修复前Windows内容作者应使用Unity随附.NET 8及Test Runner/MCP，不能把脚本解析错误误判为配置或产品失败。
 11. T699敌人接触PlayMode用例在完整顺序中偶发首帧位移等于起点，隔离复跑通过（BUG-0011）；T700需连同BUG-0010建立稳定复现并消除测试顺序/首帧依赖。
 ## 下一步
 
-执行T699N：移除大招、终极流程和旧第三关生产入口。只在该原子任务内更新配置、运行时、HUD/教程/菜单及对应测试，不提前实现方形、场域或无尽导演。
+执行T699O：新增方形与普通圆形空间识别结果及持续场域基础。只在该原子任务内建立形状/生命周期基础，不提前接入墙阻挡、圆形Tick、CD卡、特殊怪或无尽导演。

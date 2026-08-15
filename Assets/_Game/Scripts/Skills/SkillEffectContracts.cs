@@ -40,7 +40,6 @@ namespace OneStrokeDemon.Skills
     {
         public const string Passive = "Passive";
         public const string Gesture = "Gesture";
-        public const string Ultimate = "Ultimate";
     }
 
     // 定义 SkillTargetFaction 的技能领域契约，明确条件、目标或效果执行边界。

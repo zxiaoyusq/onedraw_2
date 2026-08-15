@@ -222,7 +222,7 @@ namespace OneStrokeDemon.Tests.EditMode.T630
             }
 
             AssetRegistryLoadSummary summary = AssetRegistryEditorValidator.ValidateCanonical();
-            Assert.That(summary.EntryCount, Is.EqualTo(80));
+            Assert.That(summary.EntryCount, Is.EqualTo(75));
         }
 
         private static void AssertAtlasBinds(string atlasPath, string spritePath)

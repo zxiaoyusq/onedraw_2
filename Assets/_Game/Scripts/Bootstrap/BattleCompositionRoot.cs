@@ -198,7 +198,6 @@ namespace OneStrokeDemon.Bootstrap
         private readonly Material trailMaterial;
         private readonly StrokeRuleConfig chargedStrokeRule;
         private readonly GestureClassifier normalGestureClassifier;
-        private readonly GestureClassifier ultimateGestureClassifier;
         private readonly StrokeHitResolver resolver;
         private readonly HitRecord[] hits;
         private readonly SystemRandomSource random = new SystemRandomSource();
@@ -267,7 +266,6 @@ namespace OneStrokeDemon.Bootstrap
             {
                 boss = new BossLevelCoordinator(
                     config,
-                    playerConfig.PlayerId,
                     LevelId,
                     player,
                     world);
@@ -278,7 +276,6 @@ namespace OneStrokeDemon.Bootstrap
             {
                 tutorial = new TutorialLevelCoordinator(
                     config,
-                    playerConfig.PlayerId,
                     LevelId,
                     world);
                 battle = tutorial.Battle;
@@ -287,7 +284,6 @@ namespace OneStrokeDemon.Bootstrap
             {
                 battle = new BattleFlowCoordinator(
                     config,
-                    playerConfig.PlayerId,
                     LevelId,
                     world);
             }
@@ -322,9 +318,6 @@ namespace OneStrokeDemon.Bootstrap
                     config,
                     ConfigIds.StrokeRules.StrokeTriangle),
             });
-            // 完整分类器仅服务终极绘制，继续由技能配置校验Circle。
-            ultimateGestureClassifier = new GestureClassifier(
-                GestureRuleSetFactory.FromConfig(config));
             StrokeHitResolverSettings resolverSettings =
                 StrokeHitSettingsFactory.CreateResolverSettings(config);
             resolver = new StrokeHitResolver(
@@ -371,7 +364,6 @@ namespace OneStrokeDemon.Bootstrap
                 config,
                 hudBinding,
                 this,
-                playerConfig.PlayerId,
                 BattleHudLanguage.ZhCN,
                 root.transform);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
@@ -459,8 +451,7 @@ namespace OneStrokeDemon.Bootstrap
             double gameplayTimestamp = report.Time.Current.GameplayElapsedSeconds;
             backgroundView.Advance((float)(gameplayTimestamp - lastBackgroundGameplayTimestamp));
             lastBackgroundGameplayTimestamp = gameplayTimestamp;
-            if (report.State == BattleFlowState.Playing ||
-                report.State == BattleFlowState.UltimateDrawing)
+            if (report.State == BattleFlowState.Playing)
             {
                 strokeCollector.Advance(Time.unscaledTimeAsDouble);
             }
@@ -475,9 +466,6 @@ namespace OneStrokeDemon.Bootstrap
 
             PublishRecurringTutorialEvents();
             feedbackRuntime.Advance(unscaledDeltaSeconds);
-            hudBinding.UpdateUltimateClock(
-                gameplayTimestamp,
-                skills.GetCooldownUntil(battle.Flow.Settings.UltimateSkillId));
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (report.SettledThisAdvance && receipt == null)
             {
@@ -524,12 +512,6 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             NotifyTutorial(TutorialEventType.StanceChanged);
-        }
-
-        // 处理 BeginUltimateDrawing 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
-        public void BeginUltimateDrawing()
-        {
-            battle.TryBeginUltimateDrawing();
         }
 
         // 处理 Restart 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -608,9 +590,7 @@ namespace OneStrokeDemon.Bootstrap
         private void OnStrokeCompleted(StrokeData stroke)
         {
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (disposed ||
-                (battle.Flow.State != BattleFlowState.Playing &&
-                 battle.Flow.State != BattleFlowState.UltimateDrawing))
+            if (disposed || battle.Flow.State != BattleFlowState.Playing)
             {
                 trailPool.CancelPreview(stroke.StrokeId);
                 return;
@@ -637,26 +617,10 @@ namespace OneStrokeDemon.Bootstrap
             {
                 trailPool.CancelPreview(stroke.StrokeId);
             }
-            bool isUltimateDrawing = battle.Flow.State == BattleFlowState.UltimateDrawing;
-            GestureMatchResult gesture = isUltimateDrawing
-                ? ultimateGestureClassifier.Classify(geometry)
-                : normalGestureClassifier.Classify(geometry);
+            GestureMatchResult gesture = normalGestureClassifier.Classify(geometry);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (!gesture.IsMatch)
             {
-                // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-                if (isUltimateDrawing)
-                {
-                    battle.CancelUltimateDrawing();
-                }
-
-                return;
-            }
-
-            // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (isUltimateDrawing)
-            {
-                ResolveUltimate(stroke, gesture);
                 return;
             }
 
@@ -838,9 +802,7 @@ namespace OneStrokeDemon.Bootstrap
         private void OnStrokeStarted(StrokePreviewPointEvent preview)
         {
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (disposed ||
-                (battle.Flow.State != BattleFlowState.Playing &&
-                 battle.Flow.State != BattleFlowState.UltimateDrawing))
+            if (disposed || battle.Flow.State != BattleFlowState.Playing)
             {
                 return;
             }
@@ -865,9 +827,7 @@ namespace OneStrokeDemon.Bootstrap
         /// <summary>把起笔停留事实映射为配置驱动的触点蓄力环，不提前确认手势或造成命中。</summary>
         private void OnStrokeHoldProgressed(StrokeHoldProgressEvent progress)
         {
-            if (disposed ||
-                (battle.Flow.State != BattleFlowState.Playing &&
-                 battle.Flow.State != BattleFlowState.UltimateDrawing))
+            if (disposed || battle.Flow.State != BattleFlowState.Playing)
             {
                 return;
             }
@@ -885,36 +845,6 @@ namespace OneStrokeDemon.Bootstrap
         private void OnStrokeCanceled(StrokeCanceledEvent canceled)
         {
             trailPool.CancelPreview(canceled.StrokeId);
-        }
-
-        // 处理 ResolveUltimate 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
-        private void ResolveUltimate(StrokeData stroke, GestureMatchResult gesture)
-        {
-            // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (!battle.CanAcceptUltimateGestureEvent(stroke.StrokeId))
-            {
-                return;
-            }
-
-            double timestamp = battle.Flow.Time.Current.GameplayElapsedSeconds;
-            SkillActivationResult activation = skills.TryActivate(
-                new SkillActivationRequest(
-                    battle.Flow.Settings.UltimateSkillId,
-                    SkillTriggerTypes.Ultimate,
-                    gesture.GestureType.ToString(),
-                    gesture.IsMatch,
-                    stroke.Duration,
-                    timestamp),
-                new SkillEffectContext(world, timestamp));
-            // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (tutorial != null)
-            {
-                tutorial.ResolveUltimate(stroke.StrokeId, activation);
-            }
-            else
-            {
-                battle.ResolveUltimate(stroke.StrokeId, activation);
-            }
         }
 
         // 处理 NotifyEnemyDefeated 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -1020,13 +950,6 @@ namespace OneStrokeDemon.Bootstrap
             if (tutorial == null || tutorial.Tutorial.State == TutorialSequenceState.Completed)
             {
                 return;
-            }
-
-            SkillConfig ultimate = config.GetSkill(playerConfig.UltimateSkillId);
-            // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (player.Current.CurrentEnergy >= ultimate.EnergyCost)
-            {
-                NotifyTutorial(TutorialEventType.UltimateReady);
             }
 
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。

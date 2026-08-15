@@ -347,12 +347,6 @@ namespace OneStrokeDemon.Actors
             return result;
         }
 
-        // 尝试执行 TrySpendUltimateEnergy 对应的角色逻辑，并返回或发布一致的状态结果。
-        public SkillEnergySpendResult TrySpendUltimateEnergy(double timestamp)
-        {
-            return TrySpendSkillEnergy(Model.Settings.UltimateSkillId, timestamp);
-        }
-
         // 尝试执行 TrySwitchStance 对应的角色逻辑，并返回或发布一致的状态结果。
         public StanceSwitchResult TrySwitchStance(string stanceId, double timestamp)
         {

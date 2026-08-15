@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699N
+current_task: T699O
 current_task_status: READY
 unity:
   project_root: .
@@ -43,10 +43,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 7
-  content_version: 0.7.3-sample
-  content_hash: acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f
-  workbook_sha256: 872447465fc5799044e646577c595bbc7b5cbbe6b89f2294a94b6c0e0855c997
+  schema_version: 8
+  content_version: 0.8.0-sample
+  content_hash: 1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90
+  workbook_sha256: 96a2f9861572c92c701b616e7d012930083176f0a864bbaa342fe542285b5fa0
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -56,9 +56,9 @@ config:
     status: pass
     test_count: 8
     exported_tables: 30
-    exported_records: 778
-    output_bytes: 266053
-    output_sha256: 004ecaf78668fa83509156e260f576f90e0623269ad5cf969ceef41cbdbae5c5
+    exported_records: 741
+    output_bytes: 255516
+    output_sha256: 439ff5ece82fcb0059fd0d9d72a9469dd872670380fe300aa027a60efadfb902
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -72,22 +72,22 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_7_content_0_7_x
+    compatibility: schema_8_content_0_8_x
     dto_tables: 30
-    dto_fields: 284
-    loaded_records: 778
-    readonly_primary_indexes: 353
-    readonly_group_indexes: 57
-    full_editmode_tests: 232
-    full_playmode_tests: 63
+    dto_fields: 283
+    loaded_records: 741
+    readonly_primary_indexes: 328
+    readonly_group_indexes: 51
+    full_editmode_tests: 227
+    full_playmode_tests: 59
     bootstrap_smoke: pass
   asset_registry:
     status: pass
     path: Assets/_Game/Config/Registry/AssetRegistry.asset
-    manifest_entries: 80
-    prefabs: 45
-    sprites: 17
-    audio_clips: 17
+    manifest_entries: 75
+    prefabs: 43
+    sprites: 16
+    audio_clips: 15
     scenes: 1
     scene_reference: Assets/_Game/Scenes/Battle.unity
     placeholder_strategy: actual_visual_assets_and_managed_silent_audio_placeholder
@@ -100,23 +100,23 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 266053
-    generated_json_sha256: 004ecaf78668fa83509156e260f576f90e0623269ad5cf969ceef41cbdbae5c5
+    generated_json_bytes: 255516
+    generated_json_sha256: 439ff5ece82fcb0059fd0d9d72a9469dd872670380fe300aa027a60efadfb902
     generated_hash_bytes: 65
-    generated_hash_sha256: 8dab5a74e8773d1b9c54aa5be2f6c61c7f235e1bf063101b2fa7f704ef4c677f
-    generated_ids_bytes: 49660
-    generated_ids_sha256: 4fbeab15e98afab8676bfc6262a2d24aca6ef3c944bd5272cfdafe96173aebe1
+    generated_hash_sha256: f1772a8f2820912cab0ac610192e762270d128621b52969350ddb3f4b6db7d18
+    generated_ids_bytes: 46382
+    generated_ids_sha256: 049c53f16ebe410da0858cceca02e82f5d7ce7a699cd675c6faecabc2a7eee6c
     id_sets: 29
-    id_constants: 390
+    id_constants: 362
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699L
+    task: T699N
     sheet_count: 31
     sheet_purpose_chinese_count: 31
-    visible_chinese_field_labels: 294
-    documented_business_fields: 284
-    documented_enum_values: 99
+    visible_chinese_field_labels: 293
+    documented_business_fields: 283
+    documented_enum_values: 98
     enum_reference_fields: 25
     placeholder_descriptions: 0
     minimum_description_length: none
@@ -146,7 +146,7 @@ result_progress:
     duplicate_side_effects: none
     publication_order: encode_then_store_then_publish
   save:
-    version: 2
+    version: 3
     format: deterministic_json
     storage_port: IProgressSaveStore
     platform_adapter: deferred_to_T130
@@ -155,6 +155,7 @@ result_progress:
     future_version_policy: recovered_incompatible
     completed_tutorial_ids: configured_levels_tutorial_ids_only
     version_one_migration: add_empty_completed_tutorial_ids
+    version_two_migration: derive_current_catalog_keep_root_history_and_unlocks_but_clear_old_second_level_record
   navigation:
     owner: BattleResultNavigation
     session_port: IBattleSession
@@ -179,15 +180,15 @@ battle_hud:
   source_events: [PlayerCombatController, ComboService, ScoreService, BattleFlowStateMachine, ResultService]
   view_policy: render_readonly_view_model_and_forward_intents_only
   localized_text_source: Texts
-  display_name_sources: [Levels.displayNameKey, Stances.displayNameKey, Skills.displayNameKey]
-  buttons: [PauseResume, StanceSwitch, Ultimate, Restart, NextLevel, MainMenu]
-  button_gates: [flow_state, player_alive, energy_cost, required_stance, cooldown, can_go_next]
+  display_name_sources: [Levels.displayNameKey, Stances.displayNameKey]
+  buttons: [PauseResume, StanceSwitch, Restart, NextLevel, MainMenu]
+  button_gates: [flow_state, player_alive, can_go_next]
   reference_resolution_source: Global.reference_width_and_reference_height
   safe_area: single_dynamic_normalized_anchor_root
-  configured_hud_texts: 20
+  configured_ui_texts: 24
   editmode_tests: 6
   playmode_tests: 1
-  player_path: {hp: "100/100", energy: "100/100", combo: 4, live_score: 521, result_score: 4480, stars: 2, score_token_reward: 100}
+  player_path: {hp: "100/100", combo: 4, live_score: 521, result_score: 4480, stars: 2, score_token_reward: 100, ultimate_controls: absent}
   full_editmode_tests: 192
   full_playmode_tests: 45
 localization_fonts:
@@ -591,15 +592,15 @@ skill_effect_pipeline:
   reflection_lookup: false
   per_skill_monobehaviour: false
   healing_policy: clamp_to_configured_max_and_never_resurrect
-  ultimate_gesture: {type: Circle, input_window_boundary_seconds: 2.5, timer_auto_success: false}
-  ultimate_chain: [TimeScale_Battle, ClearProjectiles_Battle, Damage_AllEnemies, ExecuteBelowHpRatio_NormalEnemies, ApplyBuff_Boss]
+  allowed_trigger_types: [Passive, Gesture, OnStanceSwitch]
+  ultimate_content: removed_by_T699N
   triangle_chain: [stroke_triangle, skill_triangle_slow, fx_triangle_slow, AllEnemies, buff_slow_30]
   enemy_effect_clock: gameplay_timestamp_converted_by_production_target_to_actor_monotonic_time
   editmode_tests: 5
   playmode_tests: 1
   triangle_editmode_tests: 1
   triangle_production_playmode_tests: 1
-  player_path: {invalid_energy_after: 100, valid_energy_after: 0, cleared_projectiles: 2, damage_all_enemies: 50, execute_ratio: 0.25, boss_buff_seconds: 2}
+  player_path: {triangle_skill: activated, global_slow_seconds: 2, energy_cost: 0}
   full_editmode_tests: 224
   full_playmode_tests: 62
 enemy_runtime:
@@ -675,7 +676,7 @@ object_pool:
   playmode_tests: 1
   restart_cycles: 3
   prewarmed_objects_in_player_path: 44
-  player_path: {enemy: enemy_skeleton_ghost, projectile: proj_ghost_fire, vfx: vfx_ultimate_prepare, active_leaks_after_each_restart: 0}
+  player_path: {enemy: enemy_skeleton_ghost, projectile: proj_ghost_fire, vfx: vfx_triangle_slow_field, active_leaks_after_each_restart: 0}
   full_editmode_tests: 162
   full_playmode_tests: 41
 enemy_archetypes:
@@ -744,10 +745,10 @@ level_timeline:
   scheduler: SpawnScheduler
   world_port: ILevelSpawnWorld
   config_tables: [Levels, Waves, Spawns, SpawnPoints, EnemyModifiers]
-  configured_levels: 3
-  configured_waves: 16
-  configured_spawn_rows: 35
-  configured_enemy_occurrences: 72
+  configured_levels: 2
+  configured_waves: 14
+  configured_spawn_rows: 29
+  configured_enemy_occurrences: 60
   start_triggers: [LevelStart, PreviousWaveEnd, PlayerConfirmed, TimeElapsed]
   end_conditions: [AllEnemiesDefeated, BossDefeated, PlayerConfirmed, TimeElapsed]
   spawn_patterns: [Line, Scatter, Single, Stagger]
@@ -760,7 +761,7 @@ level_timeline:
   duration_limit_policy: exposed_fact_for_T510
   editmode_tests: 8
   playmode_tests: 2
-  player_path: {tutorial_waves: 6, tutorial_enemies: 15, normal_waves: 8, normal_enemies: 45, boss_intro_enemies: 11, boss_enemies: 1}
+  player_path: {tutorial_waves: 6, tutorial_enemies: 15, normal_waves: 8, normal_enemies: 45, standalone_boss_level: absent}
   full_editmode_tests: 162
   full_playmode_tests: 41
 normal_level:
@@ -785,52 +786,37 @@ normal_level:
   full_editmode_tests: 162
   full_playmode_tests: 41
 boss_level:
-  status: pass
-  configured_level: lv_003_boss
+  status: reusable_runtime_without_level_entry
+  configured_level: none
   coordinator: BossLevelCoordinator
   world_port: IBossLevelWorld
-  config_sources: [Levels, Waves, Spawns, EnemyModifiers, BossPhases, Enemies, EnemyAttacks, DefenseRules, WeakpointRules, SkillEffects, Texts]
-  duration_limit_seconds: 240
-  star_scores: [8000, 12000, 17000]
-  configured_waves: 2
-  configured_spawn_rows: 6
-  configured_enemy_occurrences: 12
-  intro: {enemy_occurrences: 11, archetypes: 5, elite_modifier_requests: 1, max_alive: 11}
-  boss: {enemy: boss_tomb_king, phases: 3, execution_prompt_configured: true}
-  live_boss_defeat_notification: rejected
-  settlement_cleanup: dispose_phase_runtime_and_subscriptions
-  retry_policy: fresh_coordinator_and_world_after_defeat
-  editmode_tests: 3
-  playmode_tests: 2
-  player_path: {phase_events: 3, entry_vfx: 3, attacks: [atk_boss_rockfall, atk_boss_seal_wave, atk_boss_charge], settlements: [Defeat, Victory], active_pool_leaks: 0}
-  full_editmode_tests: 162
-  full_playmode_tests: 41
+  reusable_config_sources: [BossPhases, Enemies, EnemyAttacks, DefenseRules, WeakpointRules, SkillEffects, Texts]
+  retained_boss: {enemy: boss_tomb_king, phases: 3, attacks: [atk_boss_rockfall, atk_boss_seal_wave, atk_boss_charge]}
+  removed_entry_content: [Levels.lv_003_boss, Waves.level_lv_003_boss, Spawns.level_lv_003_boss]
+  future_consumer: T699S_optional_endless_pressure_template
 battle_flow:
   status: pass
   settings_factory: BattleFlowSettingsFactory
   state_machine: BattleFlowStateMachine
   time_source: BattleTimeSource
   coordinator: BattleFlowCoordinator
-  states: [Countdown, Playing, UltimateDrawing, Paused, Victory, Defeat]
-  config_sources: [Global.battle_countdown_sec, Global.pause_on_focus_lost, Players.ultimateSkillId, Skills.triggerType, Skills.gestureType, Skills.inputWindowSec, SkillEffects.TimeScale]
+  states: [Countdown, Playing, Paused, Victory, Defeat]
+  config_sources: [Global.battle_countdown_sec, Global.pause_on_focus_lost, SkillEffects.TimeScale]
   time_domains: [unpaused_flow, unscaled_gameplay, scaled_gameplay]
   countdown_advances_level: false
-  gameplay_states: [Playing, UltimateDrawing]
+  gameplay_states: [Playing]
   frozen_states: [Paused, Victory, Defeat]
   time_scale_source: caller_passed_configured_effect
   player_confirmation_scope: Playing_current_gate_only
-  ultimate_success_gate: monotonic_nonzero_gesture_event_id_and_configured_ultimate_SkillActivationResult_Activated
-  ultimate_event_replay: rejected
-  ultimate_input_boundary: inclusive
-  ultimate_timer_auto_success: false
+  ultimate_state_or_api: absent
   pause_reasons: [PlayerRequested, FocusLost, ApplicationPaused]
   overlapping_pause_policy: resume_after_all_reasons_clear
-  pause_ultimate_policy: cancel_stroke_and_resume_Playing
+  pause_resume_policy: resume_exact_countdown_or_playing_state_after_all_reasons_clear
   simultaneous_outcome_precedence: [player_died_or_duration_limit_defeat, level_completed_victory]
   settlement_per_battle: one
   editmode_tests: 8
   playmode_tests: 2
-  player_path: {countdown_seconds: 2, paused_advance_seconds: 30, paused_gameplay_delta: 0, invalid_ultimate_energy: 100, valid_ultimate_energy: 0, scaled_delta: "0.8_to_0.2"}
+  player_path: {countdown_seconds: 2, paused_advance_seconds: 30, paused_gameplay_delta: 0, scaled_delta: "0.8_to_0.2", ultimate_state: absent}
   full_editmode_tests: 162
   full_playmode_tests: 41
 tutorial_flow:
@@ -841,7 +827,7 @@ tutorial_flow:
   config_sources: [Levels.tutorialId, Tutorials, Texts, Waves, Spawns, Skills]
   states: [WaitingForTrigger, Active, Completed]
   configured_level: lv_001_tutorial
-  configured_steps: 6
+  configured_steps: 5
   configured_waves: 6
   configured_spawn_rows: 6
   configured_enemy_occurrences: 15
@@ -854,10 +840,9 @@ tutorial_flow:
   progress_gate: active_step_blockProgress_blocks_wave_completion_only
   waiting_for_trigger_blocks_progress: false
   final_wave_end_condition: PlayerConfirmed_after_entire_tutorial_completed
-  ultimate_success_source: T510_gesture_event_gate_and_T410_configured_skill_result
   editmode_tests: 5
   playmode_tests: 1
-  player_path: {step_started: 6, step_completed: 6, tutorial_completed: 1, spawned_enemies: 15, stance_switches: 1, ultimate_targets_defeated: 4, settlement: Victory}
+  player_path: {step_started: 5, step_completed: 5, tutorial_completed: 1, spawned_enemies: 15, stance_switches: 1, settlement: Victory}
   full_editmode_tests: 162
   full_playmode_tests: 41
 tutorial_presentation:
@@ -869,7 +854,7 @@ tutorial_presentation:
   event_types: [StepStarted, StepCompleted, TutorialSkipped, TutorialCompleted]
   config_sources: [Tutorials.textKey, Tutorials.highlightTarget, Tutorials.gestureType, Texts]
   configured_ui_texts: [text_ui_tutorial_skip, text_ui_tutorial_review]
-  highlight_registry: [BattleArea, SwitchButton, UltimateButton, dynamic_Weakpoint, dynamic_Projectile]
+  highlight_registry: [BattleArea, SwitchButton, dynamic_Weakpoint, dynamic_Projectile]
   gesture_graphics: [Any, Horizontal, Vertical, Diagonal, Arc, Circle, Charged]
   review_policy: render_last_step_without_mutating_sequence
   skip_policy: explicit_no_fake_step_completion
@@ -898,15 +883,17 @@ production_playable_entry:
   unlock_source: ProgressSnapshot
   launch_context: BattleLaunchContext
   progress_store: PlayerPrefsProgressSaveStore_via_IProgressSaveStore
-  composed_runtime: [PlayerCombatController, EnemyArchetypePool, BattleFlowCoordinator, TutorialLevelCoordinator, BossLevelCoordinator, PointerInputRuntime, BattleHudRuntime, TutorialOverlayRuntime, CombatFeedbackRuntime, ResultService, BattleResultNavigation]
-  production_paths: [tutorial, normal, boss, defeat, restart, main_menu]
+  composed_runtime: [PlayerCombatController, EnemyArchetypePool, BattleFlowCoordinator, TutorialLevelCoordinator, PointerInputRuntime, BattleHudRuntime, TutorialOverlayRuntime, CombatFeedbackRuntime, ResultService, BattleResultNavigation]
+  production_paths: [tutorial, normal, defeat, restart, main_menu]
+  level_choices: 2
+  ultimate_entry_or_state: absent
   ordinary_gesture_rules: [Any, Charged, Triangle]
   triangle_slow_path: StrokeRules_onMatchSkillId_to_AllEnemies_configured_buff
   editmode_focused: 2
-  playmode_focused: 5
+  playmode_focused: 6
   triangle_playmode_tests: 1
-  full_editmode_tests: 224
-  full_playmode_tests: 62
+  full_editmode_tests: 227
+  full_playmode_tests: 59
   graphics_path: production_buttons_then_real_InputSystem_mouse_live_preview_then_processed_residual_trail
   audio_resolution: AudioCues.audioKey_to_assetKey_to_AssetRegistry
   screenshot: artifacts/evals/T660/production-entry-1920x1080.png
@@ -1038,10 +1025,24 @@ wechat_conversion:
   minigame_bytes: 12008520
   manifest_sha256: ccb494d55c022c561685d176ff7be5edf9ec1435126aebe61feb0d2f9b93fc32
   known_issues: [BUG-0005, BUG-0006]
+t699n_removal:
+  status: complete
+  schema_version: 8
+  content_version: 0.8.0-sample
+  production_levels: [lv_001_tutorial, lv_002_cave]
+  removed_contracts: [Players.ultimateSkillId, SkillTriggerType.Ultimate, BattleFlowState.UltimateDrawing, BattleHUD.energy_row, BattleHUD.ultimate_button, Levels.lv_003_boss]
+  retained_for_reuse: [generic_energy_model, generic_effect_executors, CircleGestureMatcher, boss_enemy_attacks_and_phases]
+  save_version: 3
+  version_two_migration: inject_current_catalog_keep_root_history_clear_old_second_level_record_and_old_features
+  asset_registry: {entries: 75, prefabs: 43, sprites: 16, audio_clips: 15, scenes: 1}
+  config_exporter_tests: 64_of_64
+  full_editmode_tests: 227_of_227
+  full_playmode_tests: 59_of_59
+  production_entry_playmode: 1_of_1
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T699N
+  next_content_task: T699O
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

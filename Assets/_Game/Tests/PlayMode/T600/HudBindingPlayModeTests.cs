@@ -36,15 +36,14 @@ namespace OneStrokeDemon.Tests.PlayMode.T600
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*content=0\\.7\\.3-sample.*records=778"));
+                new Regex("CONFIG_RUNTIME_READY.*content=0\\.8\\.0-sample.*records=741"));
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("ASSET_REGISTRY_READY.*entries=80"));
+                new Regex("ASSET_REGISTRY_READY.*entries=75"));
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
 
             var source = new MutableHudSource(CreateState(
-                energy: 100L,
                 combo: 4,
                 score: 521L));
             var commands = new RecordingCommands();
@@ -52,7 +51,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T600
                 GameplayConfigRuntime.Current,
                 source,
                 commands,
-                ConfigIds.Players.PlayerMoyan,
                 BattleHudLanguage.EnUS);
             BattleHudView view = runtime.View;
 
@@ -60,7 +58,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T600
             Assert.That(view.GetComponent<Canvas>().renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
             Assert.That(view.SafeAreaRoot.parent, Is.EqualTo(view.transform));
             Assert.That(view.HpValueText.text, Is.EqualTo("100 / 100"));
-            Assert.That(view.EnergyValueText.text, Is.EqualTo("100 / 100"));
             Assert.That(view.ComboValueText.text, Is.EqualTo("4"));
             Assert.That(view.ScoreValueText.text, Is.EqualTo("521"));
             Assert.That(view.StanceValueText.text, Is.EqualTo("Demon Blade"));
@@ -80,19 +77,16 @@ namespace OneStrokeDemon.Tests.PlayMode.T600
                     $"Safe-area child {index}");
             }
 
-            view.UltimateButton.onClick.Invoke();
             view.PauseButton.onClick.Invoke();
-            Assert.That(commands.UltimateCount, Is.EqualTo(1));
             Assert.That(commands.LastPauseRequest, Is.True);
 
-            source.Emit(CreateState(100L, flow: BattleFlowState.Paused));
+            source.Emit(CreateState(flow: BattleFlowState.Paused));
             Assert.That(view.LastRendered.PauseOverlayVisible, Is.True);
             Assert.That(view.LastRendered.MainMenuVisible, Is.True);
             view.MainMenuButton.onClick.Invoke();
             Assert.That(commands.MainMenuCount, Is.EqualTo(1));
 
             source.Emit(CreateState(
-                100L,
                 flow: BattleFlowState.Victory,
                 result: new BattleHudResultState(
                     BattleSettlement.Victory,
@@ -122,7 +116,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T600
         }
 
         private static BattleHudState CreateState(
-            long energy,
             int combo = 0,
             long score = 0L,
             BattleFlowState flow = BattleFlowState.Playing,
@@ -132,13 +125,10 @@ namespace OneStrokeDemon.Tests.PlayMode.T600
                 ConfigIds.Levels.Lv001Tutorial,
                 100L,
                 100L,
-                energy,
-                100L,
                 ConfigIds.Stances.StanceBlade,
                 combo,
                 score,
                 flow,
-                0d,
                 0d,
                 result);
         }
@@ -176,14 +166,12 @@ namespace OneStrokeDemon.Tests.PlayMode.T600
         private sealed class RecordingCommands : IBattleHudCommandSink
         {
             public bool LastPauseRequest { get; private set; }
-            public int UltimateCount { get; private set; }
             public int RestartCount { get; private set; }
             public int NextCount { get; private set; }
             public int MainMenuCount { get; private set; }
 
             public void SetPlayerPaused(bool paused) => LastPauseRequest = paused;
             public void SwitchStance() { }
-            public void BeginUltimateDrawing() => UltimateCount += 1;
             public void Restart() => RestartCount += 1;
             public void GoNext() => NextCount += 1;
             public void ReturnToMainMenu() => MainMenuCount += 1;

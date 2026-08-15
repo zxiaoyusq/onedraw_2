@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 7,
-  "contentVersion": "0.7.3-sample",
-  "contentHash": "acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f",
+  "schemaVersion": 8,
+  "contentVersion": "0.8.0-sample",
+  "contentHash": "1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -46,7 +46,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 7,
+      "intValue": 8,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.7.3-sample",
+      "stringValue": "0.8.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -231,7 +231,6 @@
       "maxHp": 100,
       "maxEnergy": 100,
       "defaultStanceId": "stance_blade",
-      "ultimateSkillId": "skill_ultimate_seal",
       "hitInvulnSec": 0.35,
       "assetKey": "char_moyan_idle"
     }
@@ -435,19 +434,6 @@
       "comboMaxMultiplier": 1.4,
       "energyPerHit": 4,
       "scorePerHit": 110,
-      "scorePerDamage": 1
-    },
-    {
-      "formulaId": "damage_ultimate",
-      "baseDamage": 50,
-      "criticalChance": 0,
-      "criticalMultiplier": 1,
-      "weakpointMultiplier": 1,
-      "wrongDirectionMultiplier": 1,
-      "comboStep": 0,
-      "comboMaxMultiplier": 1,
-      "energyPerHit": 0,
-      "scorePerHit": 1000,
       "scorePerDamage": 1
     }
   ],
@@ -1093,19 +1079,6 @@
       "effectGroupId": "fx_triangle_slow",
       "iconAssetKey": "icon_skill_talisman_bind",
       "textKey": "text_buff_slow"
-    },
-    {
-      "skillId": "skill_ultimate_seal",
-      "displayNameKey": "text_skill_ultimate_seal",
-      "triggerType": "Ultimate",
-      "requiredStanceId": "",
-      "energyCost": 100,
-      "cooldownSec": 0,
-      "gestureType": "Circle",
-      "inputWindowSec": 2.5,
-      "effectGroupId": "fx_ultimate_seal",
-      "iconAssetKey": "icon_skill_ultimate",
-      "textKey": "text_skill_ultimate_desc"
     }
   ],
   "skillEffects": [
@@ -1396,71 +1369,6 @@
       "condition": ""
     },
     {
-      "effectGroupId": "fx_ultimate_seal",
-      "order": 1,
-      "effectType": "TimeScale",
-      "targetType": "Battle",
-      "value1": 0.25,
-      "value2": 0,
-      "durationSec": 0.8,
-      "buffId": "",
-      "vfxKey": "vfx_ultimate_prepare",
-      "audioKey": "sfx_ultimate_start",
-      "condition": ""
-    },
-    {
-      "effectGroupId": "fx_ultimate_seal",
-      "order": 2,
-      "effectType": "ClearProjectiles",
-      "targetType": "Battle",
-      "value1": 0,
-      "value2": 0,
-      "durationSec": 0,
-      "buffId": "",
-      "vfxKey": "vfx_projectile_cut",
-      "audioKey": "sfx_seal_break",
-      "condition": ""
-    },
-    {
-      "effectGroupId": "fx_ultimate_seal",
-      "order": 3,
-      "effectType": "Damage",
-      "targetType": "AllEnemies",
-      "value1": 50,
-      "value2": 0,
-      "durationSec": 0,
-      "buffId": "",
-      "vfxKey": "vfx_ultimate_slash",
-      "audioKey": "sfx_ultimate_hit",
-      "condition": ""
-    },
-    {
-      "effectGroupId": "fx_ultimate_seal",
-      "order": 4,
-      "effectType": "ExecuteBelowHpRatio",
-      "targetType": "NormalEnemies",
-      "value1": 0.25,
-      "value2": 0,
-      "durationSec": 0,
-      "buffId": "",
-      "vfxKey": "vfx_seal_execute",
-      "audioKey": "sfx_seal",
-      "condition": ""
-    },
-    {
-      "effectGroupId": "fx_ultimate_seal",
-      "order": 5,
-      "effectType": "ApplyBuff",
-      "targetType": "Boss",
-      "value1": 0,
-      "value2": 0,
-      "durationSec": 2,
-      "buffId": "buff_vulnerable",
-      "vfxKey": "vfx_boss_break",
-      "audioKey": "sfx_break",
-      "condition": ""
-    },
-    {
       "effectGroupId": "fx_wheel_charge",
       "order": 1,
       "effectType": "PlayVfx",
@@ -1495,27 +1403,13 @@
       "sceneKey": "scene_battle",
       "backgroundAssetKey": "bg_twilight_forest_scroll",
       "durationLimitSec": 210,
-      "nextLevelId": "lv_003_boss",
+      "nextLevelId": "",
       "rewardTableId": "reward_level_002",
       "starScore1": 6500,
       "starScore2": 9500,
       "starScore3": 13000,
       "tutorialId": "tutorial_level_002",
       "bossEnemyId": ""
-    },
-    {
-      "levelId": "lv_003_boss",
-      "displayNameKey": "text_level_003",
-      "sceneKey": "scene_battle",
-      "backgroundAssetKey": "bg_twilight_forest_scroll",
-      "durationLimitSec": 240,
-      "nextLevelId": "",
-      "rewardTableId": "reward_level_003",
-      "starScore1": 8000,
-      "starScore2": 12000,
-      "starScore3": 17000,
-      "tutorialId": "tutorial_level_003",
-      "bossEnemyId": "boss_tomb_king"
     }
   ],
   "waves": [
@@ -1672,28 +1566,6 @@
       "endDelaySec": 0.4,
       "musicKey": "bgm_cave_02",
       "maxAlive": 8
-    },
-    {
-      "waveId": "wave_003_01",
-      "levelId": "lv_003_boss",
-      "order": 1,
-      "startTrigger": "LevelStart",
-      "startDelaySec": 0,
-      "endCondition": "AllEnemiesDefeated",
-      "endDelaySec": 1.2,
-      "musicKey": "bgm_boss_intro",
-      "maxAlive": 11
-    },
-    {
-      "waveId": "wave_003_02",
-      "levelId": "lv_003_boss",
-      "order": 2,
-      "startTrigger": "PreviousWaveEnd",
-      "startDelaySec": 1.5,
-      "endCondition": "BossDefeated",
-      "endDelaySec": 0,
-      "musicKey": "bgm_boss",
-      "maxAlive": 1
     }
   ],
   "spawnPoints": [
@@ -1718,17 +1590,6 @@
       "jitterY": 0.05,
       "facing": "Left",
       "notes": "通用右侧中空出生点"
-    },
-    {
-      "spawnPointId": "spawn_boss",
-      "levelId": "lv_003_boss",
-      "normalizedX": 0.8,
-      "normalizedY": 0.38,
-      "lane": "Boss",
-      "jitterX": 0,
-      "jitterY": 0,
-      "facing": "Left",
-      "notes": "Boss固定出生点"
     },
     {
       "spawnPointId": "spawn_ground_right",
@@ -2083,72 +1944,6 @@
       "spawnPointId": "spawn_air_mid",
       "spawnPattern": "Single",
       "modifierId": "modifier_none"
-    },
-    {
-      "spawnId": "spawn_003_01_a",
-      "waveId": "wave_003_01",
-      "spawnTimeSec": 0.2,
-      "enemyId": "enemy_fire_fish",
-      "count": 3,
-      "intervalSec": 0.65,
-      "spawnPointId": "spawn_air_mid",
-      "spawnPattern": "Line",
-      "modifierId": "modifier_none"
-    },
-    {
-      "spawnId": "spawn_003_01_b",
-      "waveId": "wave_003_01",
-      "spawnTimeSec": 1.4,
-      "enemyId": "enemy_talisman_bat",
-      "count": 3,
-      "intervalSec": 0.6,
-      "spawnPointId": "spawn_air_high",
-      "spawnPattern": "Stagger",
-      "modifierId": "modifier_none"
-    },
-    {
-      "spawnId": "spawn_003_01_c",
-      "waveId": "wave_003_01",
-      "spawnTimeSec": 2.8,
-      "enemyId": "enemy_stone_turtle",
-      "count": 2,
-      "intervalSec": 1,
-      "spawnPointId": "spawn_ground_right",
-      "spawnPattern": "Line",
-      "modifierId": "modifier_none"
-    },
-    {
-      "spawnId": "spawn_003_01_d",
-      "waveId": "wave_003_01",
-      "spawnTimeSec": 4,
-      "enemyId": "enemy_skeleton_ghost",
-      "count": 2,
-      "intervalSec": 0.8,
-      "spawnPointId": "spawn_air_mid",
-      "spawnPattern": "Scatter",
-      "modifierId": "modifier_none"
-    },
-    {
-      "spawnId": "spawn_003_01_e",
-      "waveId": "wave_003_01",
-      "spawnTimeSec": 5.2,
-      "enemyId": "enemy_soul_puppet",
-      "count": 1,
-      "intervalSec": 0,
-      "spawnPointId": "spawn_air_mid",
-      "spawnPattern": "Single",
-      "modifierId": "modifier_elite"
-    },
-    {
-      "spawnId": "spawn_003_02_a",
-      "waveId": "wave_003_02",
-      "spawnTimeSec": 0,
-      "enemyId": "boss_tomb_king",
-      "count": 1,
-      "intervalSec": 0,
-      "spawnPointId": "spawn_boss",
-      "spawnPattern": "Single",
-      "modifierId": "modifier_none"
     }
   ],
   "bossPhases": [
@@ -2214,38 +2009,11 @@
     {
       "rewardTableId": "reward_level_002",
       "order": 1,
-      "conditionType": "Clear",
-      "conditionValue": "1",
-      "rewardType": "UnlockLevel",
-      "rewardId": "lv_003_boss",
-      "amount": 1
-    },
-    {
-      "rewardTableId": "reward_level_002",
-      "order": 2,
       "conditionType": "StarAtLeast",
       "conditionValue": "2",
       "rewardType": "ScoreToken",
       "rewardId": "token_score",
       "amount": 150
-    },
-    {
-      "rewardTableId": "reward_level_003",
-      "order": 1,
-      "conditionType": "Clear",
-      "conditionValue": "1",
-      "rewardType": "UnlockFeature",
-      "rewardId": "feature_challenge",
-      "amount": 1
-    },
-    {
-      "rewardTableId": "reward_level_003",
-      "order": 2,
-      "conditionType": "StarAtLeast",
-      "conditionValue": "3",
-      "rewardType": "ScoreToken",
-      "rewardId": "token_score",
-      "amount": 300
     }
   ],
   "tutorials": [
@@ -2305,17 +2073,6 @@
       "gestureType": "Any"
     },
     {
-      "tutorialId": "tutorial_level_001",
-      "order": 6,
-      "triggerEvent": "UltimateReady",
-      "blockProgress": true,
-      "minDisplaySec": 0.5,
-      "completeEvent": "UltimateSucceeded",
-      "textKey": "text_tutorial_ultimate",
-      "highlightTarget": "UltimateButton",
-      "gestureType": "Circle"
-    },
-    {
       "tutorialId": "tutorial_level_002",
       "order": 1,
       "triggerEvent": "ArmoredEnemySpawned",
@@ -2325,17 +2082,6 @@
       "textKey": "text_tutorial_charge",
       "highlightTarget": "Enemy",
       "gestureType": "Charged"
-    },
-    {
-      "tutorialId": "tutorial_level_003",
-      "order": 1,
-      "triggerEvent": "UltimateReady",
-      "blockProgress": true,
-      "minDisplaySec": 0.5,
-      "completeEvent": "UltimateSucceeded",
-      "textKey": "text_tutorial_ultimate",
-      "highlightTarget": "UltimateButton",
-      "gestureType": "Circle"
     }
   ],
   "texts": [
@@ -2454,12 +2200,6 @@
       "context": "关卡名"
     },
     {
-      "textKey": "text_level_003",
-      "zhCN": "玄甲镇墓",
-      "enUS": "Tomb of Black Armor",
-      "context": "关卡名"
-    },
-    {
       "textKey": "text_modifier_elite",
       "zhCN": "精英",
       "enUS": "Elite",
@@ -2502,18 +2242,6 @@
       "context": "技能说明"
     },
     {
-      "textKey": "text_skill_ultimate_desc",
-      "zhCN": "画出封印，对全场造成伤害并压制Boss",
-      "enUS": "Draw a seal to damage all enemies",
-      "context": "技能说明"
-    },
-    {
-      "textKey": "text_skill_ultimate_seal",
-      "zhCN": "天地封妖令",
-      "enUS": "Heaven-Earth Seal",
-      "context": "技能名"
-    },
-    {
       "textKey": "text_stance_blade",
       "zhCN": "斩妖刀",
       "enUS": "Demon Blade",
@@ -2553,12 +2281,6 @@
       "textKey": "text_tutorial_swipe",
       "zhCN": "划过妖怪即可攻击",
       "enUS": "Swipe through monsters to attack",
-      "context": "教程"
-    },
-    {
-      "textKey": "text_tutorial_ultimate",
-      "zhCN": "点击终极并画出封印",
-      "enUS": "Tap Ultimate and draw the seal",
       "context": "教程"
     },
     {
@@ -2862,26 +2584,6 @@
       "pitchMax": 1.04,
       "maxConcurrent": 4,
       "cooldownSec": 0.05
-    },
-    {
-      "audioKey": "sfx_ultimate_hit",
-      "assetKey": "audio_sfx_ultimate_hit",
-      "category": "SFX",
-      "volume": 1,
-      "pitchMin": 1,
-      "pitchMax": 1,
-      "maxConcurrent": 1,
-      "cooldownSec": 0.5
-    },
-    {
-      "audioKey": "sfx_ultimate_start",
-      "assetKey": "audio_sfx_ultimate_start",
-      "category": "SFX",
-      "volume": 1,
-      "pitchMin": 1,
-      "pitchMax": 1,
-      "maxConcurrent": 1,
-      "cooldownSec": 0.5
     }
   ],
   "vfxCues": [
@@ -3201,24 +2903,6 @@
       "sortingOrder": 30
     },
     {
-      "vfxKey": "vfx_ultimate_prepare",
-      "assetKey": "vfx_ultimate_prepare",
-      "lifeSec": 1,
-      "poolPrewarm": 1,
-      "followTarget": false,
-      "sortingLayer": "VFX",
-      "sortingOrder": 40
-    },
-    {
-      "vfxKey": "vfx_ultimate_slash",
-      "assetKey": "vfx_ultimate_slash",
-      "lifeSec": 1.2,
-      "poolPrewarm": 1,
-      "followTarget": false,
-      "sortingLayer": "VFX",
-      "sortingOrder": 45
-    },
-    {
       "vfxKey": "vfx_vulnerable",
       "assetKey": "vfx_vulnerable",
       "lifeSec": 0.8,
@@ -3353,20 +3037,6 @@
       "notes": "模板占位路径，导入资源后更新"
     },
     {
-      "assetKey": "audio_sfx_ultimate_hit",
-      "assetType": "AudioClip",
-      "addressOrPath": "Assets/_Game/Art/Audio/audio_sfx_ultimate_hit.wav",
-      "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
-    },
-    {
-      "assetKey": "audio_sfx_ultimate_start",
-      "assetType": "AudioClip",
-      "addressOrPath": "Assets/_Game/Art/Audio/audio_sfx_ultimate_start.wav",
-      "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
-    },
-    {
       "assetKey": "bg_red_cave",
       "assetType": "Sprite",
       "addressOrPath": "Assets/_Game/Art/Backgrounds/bg_red_cave.png",
@@ -3456,13 +3126,6 @@
       "addressOrPath": "Assets/_Game/Art/Sprites/icon_skill_talisman_bind.png",
       "requiredInMvp": true,
       "notes": "模板占位路径，导入资源后更新"
-    },
-    {
-      "assetKey": "icon_skill_ultimate",
-      "assetType": "Sprite",
-      "addressOrPath": "Assets/_Game/Art/UI/icon_skill_ultimate.png",
-      "requiredInMvp": true,
-      "notes": "PSD按钮可作参考"
     },
     {
       "assetKey": "icon_stance_blade",
@@ -3769,20 +3432,6 @@
       "assetKey": "vfx_turtle_slam",
       "assetType": "Prefab",
       "addressOrPath": "Assets/_Game/Art/VFX/vfx_turtle_slam.prefab",
-      "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
-    },
-    {
-      "assetKey": "vfx_ultimate_prepare",
-      "assetType": "Prefab",
-      "addressOrPath": "Assets/_Game/Art/VFX/vfx_ultimate_prepare.prefab",
-      "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
-    },
-    {
-      "assetKey": "vfx_ultimate_slash",
-      "assetType": "Prefab",
-      "addressOrPath": "Assets/_Game/Art/VFX/vfx_ultimate_slash.prefab",
       "requiredInMvp": true,
       "notes": "模板占位路径，导入资源后更新"
     },
@@ -4212,12 +3861,6 @@
       "description": "由系统事件或代码入口主动请求的被动技能；不要求笔势匹配，但仍经过架势、能量和冷却校验。"
     },
     {
-      "enumType": "SkillTriggerType",
-      "value": "Ultimate",
-      "displayName": "Ultimate",
-      "description": "由终极技能入口触发；仍要求配置笔势，并同时校验能量、架势、输入窗和冷却。"
-    },
-    {
       "enumType": "SpawnLane",
       "value": "Air",
       "displayName": "Air",
@@ -4547,7 +4190,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最大能量：玩家可储存的能量上限，获得能量时不得超过该值。 配置约束：不得留空；不得小于1。"
+      "description": "最大能量：玩家通用资源槽上限，命中获得的能量会在此上限处饱和；当前版本不显示或消费该资源，保留用于后续非终极玩法。 配置约束：不得留空；不得小于1。"
     },
     {
       "sheet": "Players",
@@ -4560,18 +4203,6 @@
       "enumType": "",
       "foreignKey": "Stances.stanceId",
       "description": "默认架势：引用Stances.stanceId，指定玩家进入战斗时采用的初始架势。 配置约束：不得留空；必须引用Stances.stanceId的现有值，不存在时导出失败。"
-    },
-    {
-      "sheet": "Players",
-      "field": "ultimateSkillId",
-      "type": "string",
-      "required": "true",
-      "default": "",
-      "min": null,
-      "max": null,
-      "enumType": "",
-      "foreignKey": "Skills.skillId",
-      "description": "终极技能：引用Skills.skillId，指定玩家能量满足条件后可释放的终极技能。 配置约束：不得留空；必须引用Skills.skillId的现有值，不存在时导出失败。"
     },
     {
       "sheet": "Players",
@@ -5999,7 +5630,7 @@
       "max": null,
       "enumType": "SkillTriggerType",
       "foreignKey": "",
-      "description": "技能触发类型：决定技能从被动事件、普通笔势还是终极入口激活，并决定是否必须校验gestureType与inputWindowSec。 允许值及作用：Passive=由系统事件或代码入口主动请求的被动技能；Gesture=由普通笔势输入触发；Ultimate=由终极技能入口触发。 配置约束：不得留空。"
+      "description": "技能触发类型：决定技能由被动事件或普通笔势入口激活，并决定是否必须校验gestureType与inputWindowSec。 允许值及作用：Passive=由系统事件或代码入口主动请求；Gesture=由普通笔势输入触发。 配置约束：不得留空。"
     },
     {
       "sheet": "Skills",
@@ -6047,7 +5678,7 @@
       "max": null,
       "enumType": "GestureType",
       "foreignKey": "",
-      "description": "笔势类型：决定Gesture或Ultimate技能接受的笔势；Passive不依赖该笔势，但字段仍需填写有效协议值。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值。 配置约束：不得留空。"
+      "description": "笔势类型：决定Gesture技能接受的笔势；Passive不依赖该笔势，但字段仍需填写有效协议值。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求水平线；Vertical=要求竖直线；Diagonal=要求斜线；Arc=要求达到弧度阈值；Circle=要求首尾闭合并达到面积阈值；Charged=要求持续按住达到蓄力时长；Triangle=要求闭合且满足三边三角拟合。 配置约束：不得留空。"
     },
     {
       "sheet": "Skills",

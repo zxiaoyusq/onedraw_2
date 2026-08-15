@@ -14,7 +14,6 @@ namespace OneStrokeDemon.Presentation
         private readonly IBattleHudView view;
         private readonly IBattleHudCommandSink commands;
         private readonly BattleHudTextCatalog text;
-        private readonly SkillConfig ultimateSkill;
         private BattleHudViewModel current;
         private bool disposed;
 
@@ -24,7 +23,6 @@ namespace OneStrokeDemon.Presentation
             IBattleHudStateSource stateSource,
             IBattleHudView hudView,
             IBattleHudCommandSink commandSink,
-            string playerId,
             BattleHudLanguage language = BattleHudLanguage.ZhCN)
         {
             configProvider = configuredProvider ??
@@ -32,20 +30,11 @@ namespace OneStrokeDemon.Presentation
             source = stateSource ?? throw new ArgumentNullException(nameof(stateSource));
             view = hudView ?? throw new ArgumentNullException(nameof(hudView));
             commands = commandSink ?? throw new ArgumentNullException(nameof(commandSink));
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (string.IsNullOrWhiteSpace(playerId))
-            {
-                throw new ArgumentException("Player id must be non-empty.", nameof(playerId));
-            }
-
-            PlayerConfig player = configProvider.GetPlayer(playerId);
-            ultimateSkill = configProvider.GetSkill(player.UltimateSkillId);
             text = new BattleHudTextCatalog(configProvider, language);
 
             source.Changed += OnStateChanged;
             view.PauseToggleRequested += OnPauseToggleRequested;
             view.StanceSwitchRequested += OnStanceSwitchRequested;
-            view.UltimateRequested += OnUltimateRequested;
             view.RestartRequested += OnRestartRequested;
             view.NextLevelRequested += OnNextLevelRequested;
             view.MainMenuRequested += OnMainMenuRequested;
@@ -67,7 +56,6 @@ namespace OneStrokeDemon.Presentation
             source.Changed -= OnStateChanged;
             view.PauseToggleRequested -= OnPauseToggleRequested;
             view.StanceSwitchRequested -= OnStanceSwitchRequested;
-            view.UltimateRequested -= OnUltimateRequested;
             view.RestartRequested -= OnRestartRequested;
             view.NextLevelRequested -= OnNextLevelRequested;
             view.MainMenuRequested -= OnMainMenuRequested;
@@ -90,33 +78,11 @@ namespace OneStrokeDemon.Presentation
 
             LevelConfig level = configProvider.GetLevel(state.LevelId);
             StanceConfig stance = configProvider.GetStance(state.StanceId);
-            double cooldownRemaining = Math.Max(
-                0d,
-                state.UltimateCooldownUntil - state.Timestamp);
-            bool correctStance = string.IsNullOrEmpty(ultimateSkill.RequiredStanceId) ||
-                                 string.Equals(
-                                     ultimateSkill.RequiredStanceId,
-                                     state.StanceId,
-                                     StringComparison.Ordinal);
-            bool enoughEnergy = state.CurrentEnergy >= ultimateSkill.EnergyCost;
             bool playerAlive = state.CurrentHp > 0L;
             bool terminal = state.Result != null ||
                             state.FlowState == BattleFlowState.Victory ||
                             state.FlowState == BattleFlowState.Defeat;
             bool paused = state.FlowState == BattleFlowState.Paused;
-            bool ultimateVisible = !terminal;
-            bool ultimateInteractable = state.FlowState == BattleFlowState.Playing &&
-                                        playerAlive &&
-                                        correctStance &&
-                                        enoughEnergy &&
-                                        cooldownRemaining <= 0d;
-
-            string ultimateStatus = BuildUltimateStatus(
-                state,
-                cooldownRemaining,
-                correctStance,
-                enoughEnergy,
-                terminal);
             BattleHudResultState result = state.Result;
             bool resultVisible = result != null;
             string rewardsBody = resultVisible
@@ -128,9 +94,6 @@ namespace OneStrokeDemon.Presentation
                 text.Hp,
                 Ratio(state.CurrentHp, state.MaximumHp),
                 Normalize(state.CurrentHp, state.MaximumHp),
-                text.Energy,
-                Ratio(state.CurrentEnergy, state.MaximumEnergy),
-                Normalize(state.CurrentEnergy, state.MaximumEnergy),
                 text.Combo,
                 Integer(state.ComboCount),
                 state.ComboCount > 0,
@@ -139,11 +102,6 @@ namespace OneStrokeDemon.Presentation
                 text.Stance,
                 text.Get(stance.DisplayNameKey),
                 state.FlowState == BattleFlowState.Playing && playerAlive && !terminal,
-                text.Get(ultimateSkill.DisplayNameKey),
-                ultimateStatus,
-                NormalizeCooldown(cooldownRemaining, ultimateSkill.CooldownSec),
-                ultimateVisible,
-                ultimateInteractable,
                 paused ? text.Resume : text.Pause,
                 !terminal,
                 CanTogglePause(state.FlowState) && !terminal,
@@ -178,45 +136,6 @@ namespace OneStrokeDemon.Presentation
             {
                 commands.SwitchStance();
             }
-        }
-
-        // 构建 BuildUltimateStatus 对应的表现逻辑，使视图与只读战斗状态保持同步。
-        private string BuildUltimateStatus(
-            in BattleHudState state,
-            double cooldownRemaining,
-            bool correctStance,
-            bool enoughEnergy,
-            bool terminal)
-        {
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (terminal || state.CurrentHp == 0L)
-            {
-                return string.Empty;
-            }
-
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (cooldownRemaining > 0d)
-            {
-                long displayed = checked((long)Math.Ceiling(cooldownRemaining));
-                return $"{text.Cooldown} {Integer(displayed)}";
-            }
-
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (!correctStance)
-            {
-                StanceConfig required = configProvider.GetStance(ultimateSkill.RequiredStanceId);
-                return $"{text.Stance} {text.Get(required.DisplayNameKey)}";
-            }
-
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (!enoughEnergy)
-            {
-                return $"{text.Energy} {Ratio(state.CurrentEnergy, ultimateSkill.EnergyCost)}";
-            }
-
-            return state.FlowState == BattleFlowState.Playing
-                ? text.Ready
-                : string.Empty;
         }
 
         // 构建 BuildRewardBody 对应的表现逻辑，使视图与只读战斗状态保持同步。
@@ -277,16 +196,6 @@ namespace OneStrokeDemon.Presentation
             }
         }
 
-        // 响应 OnUltimateRequested 对应的表现逻辑，使视图与只读战斗状态保持同步。
-        private void OnUltimateRequested()
-        {
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (current != null && current.UltimateInteractable)
-            {
-                commands.BeginUltimateDrawing();
-            }
-        }
-
         // 响应 OnRestartRequested 对应的表现逻辑，使视图与只读战斗状态保持同步。
         private void OnRestartRequested()
         {
@@ -322,7 +231,6 @@ namespace OneStrokeDemon.Presentation
         {
             return state == BattleFlowState.Countdown ||
                    state == BattleFlowState.Playing ||
-                   state == BattleFlowState.UltimateDrawing ||
                    state == BattleFlowState.Paused;
         }
 
@@ -330,18 +238,6 @@ namespace OneStrokeDemon.Presentation
         private static float Normalize(long current, long maximum)
         {
             return maximum <= 0L ? 0f : (float)((double)current / maximum);
-        }
-
-        // 处理 NormalizeCooldown 对应的表现逻辑，使视图与只读战斗状态保持同步。
-        private static float NormalizeCooldown(double remaining, double configuredCooldown)
-        {
-            // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (configuredCooldown <= 0d)
-            {
-                return 0f;
-            }
-
-            return (float)Math.Min(1d, Math.Max(0d, remaining / configuredCooldown));
         }
 
         // 处理 Ratio 对应的表现逻辑，使视图与只读战斗状态保持同步。

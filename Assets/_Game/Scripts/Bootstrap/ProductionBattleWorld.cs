@@ -248,8 +248,7 @@ namespace OneStrokeDemon.Bootstrap
             ThrowIfDisposed();
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (flow == null || skills == null ||
-                (flow.Flow.State != BattleFlowState.Playing &&
-                 flow.Flow.State != BattleFlowState.UltimateDrawing))
+                flow.Flow.State != BattleFlowState.Playing)
             {
                 return;
             }

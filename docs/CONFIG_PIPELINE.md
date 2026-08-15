@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `7` / content `0.7.3-sample` / content hash `acd3934e0e72b416938a1a8058f85bf9faba6b3832862df6127a90d06763f36f`。
-- 权威工作簿、模板镜像与`outputs/T699L/GameConfig.xlsx`均为126,660字节、SHA-256 `872447465fc5799044e646577c595bbc7b5cbbe6b89f2294a94b6c0e0855c997`，字节完全一致。
-- 受管JSON为266,053字节、文件SHA-256 `004ecaf78668fa83509156e260f576f90e0623269ad5cf969ceef41cbdbae5c5`，包含30个数据表、778条记录；`ConfigIds.g.cs`为29组390个常量。
-- T699L将`stroke_triangle.shapeFitToleranceRefPx`调整为40，并保留此前配置的背景滚动速度56；FieldDictionary仍为284条、Enums仍为99条，Registry仍为80键。31个Sheet公式扫描0错误，默认只读生成/漂移门与ConfigExporter 64项、Unity全量EditMode 232项通过；PlayMode完整运行60/63，三项旧content日志快照更新后定向3/3通过，T699H生产路径修正后隔离1/1通过。
+- schema `8` / content `0.8.0-sample` / content hash `1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90`。
+- 权威工作簿与模板镜像均为125,747字节、SHA-256 `96a2f9861572c92c701b616e7d012930083176f0a864bbaa342fe542285b5fa0`，字节完全一致。
+- 受管JSON为255,516字节、文件SHA-256 `439ff5ece82fcb0059fd0d9d72a9469dd872670380fe300aa027a60efadfb902`，包含30个数据表、741条记录；`ConfigIds.g.cs`为29组362个常量。
+- T699N从权威源移除终极玩家外键、终极触发枚举/技能/效果/教学/资源清单和独立第三关入口；FieldDictionary为283条、Enums为98条，Registry同步为75键。31个Sheet公式扫描0错误，默认只读生成/漂移门与ConfigExporter 64项、Unity全量EditMode 227项、PlayMode 59项通过。
 
 ## 已实现命令
 
@@ -92,7 +92,7 @@ dotnet run --project Tools/ConfigExporter -- \
 6. 对排除 `contentHash` 后的规范化完整对象计算SHA-256：递归Ordinal键序、稳定数组序、UTF-8无BOM、紧凑JSON、无区域格式。
 7. 写入 `contentHash` 后以固定缩进和UTF-8无BOM序列化；生成时间只写日志。
 8. 先写目标同目录 `<output>.tmp`，落盘后重新读取并完成属性顺序、版本、记录数与hash自校验，再原子替换正式JSON；失败时保留旧输出并清理临时文件。
-9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的29组/当前387项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
+9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的29组/当前362项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
 10. 同一输入连续两次导出并比较全部生成文件，必须字节完全相同；测试还会反转源数据行，证明稳定排序不依赖Excel行号。
 
 ## T250生成物与漂移门
@@ -101,7 +101,7 @@ dotnet run --project Tools/ConfigExporter -- \
 2. `verify`只读重建预期字节并逐文件比较，不更新时间戳或修正文件；缺失、任意字节漂移、C#标识符冲突或输出路径冲突均以`CFG013`失败。
 3. `ConfigIds.g.cs`只包含稳定ID/Key和schema/content/hash元数据，不包含HP、CD、伤害或Unity对象引用；Runtime内容仍由JSON加载。
 4. 一键脚本会在临时目录再次生成并执行`cmp`；漂移时输出受管文件与预期文件的unified diff，验证通过后运行.NET 64项及Unity分类测试。
-5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，29组390常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
+5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，29组362常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
 
 T220坏配置清单位于 `Tools/ConfigExporter/Tests/Fixtures/invalid-config-cases.json`。测试只克隆并修改内存中的原始单元格，不生成或提交派生坏xlsx；每个用例都断言稳定错误码、Sheet、Excel数据行和字段。
 
@@ -109,7 +109,7 @@ T220坏配置清单位于 `Tools/ConfigExporter/Tests/Fixtures/invalid-config-ca
 
 1. Bootstrap只把受管JSON作为 `TextAsset` 资源引用交给 `GameplayConfigRuntime`，Runtime不读取文件系统，也不解析xlsx。
 2. `GameplayConfigService`每个实例只允许一次加载；使用显式30表DTO严格拒绝注释、未知、缺失、重复和非法null属性，并在局部候选对象上完成全部检查。
-3. 兼容合同固定为schema `7`和content `0.7.x`；根版本必须与Global对应行一致，`contentHash`必须与导出器相同的规范化SHA-256算法吻合。
+3. 兼容合同固定为schema `8`和content `0.8.x`；根版本必须与Global对应行一致，`contentHash`必须与导出器相同的规范化SHA-256算法吻合。
 4. 所有检查通过后才原子发布只读主键字典和分组列表；失败状态不发布部分索引，也不允许同一服务实例重试。
 5. 业务层只依赖 `IConfigProvider` 的显式O(1)查询，不在热路径反序列化，不遍历可变根数组，也不通过反射选择战斗行为。
 6. 启动日志固定输出来源、schema、content、hash、表数、记录数和索引数；不兼容或损坏配置留在Bootstrap并阻断进入MainMenu/Battle。
@@ -119,7 +119,7 @@ T220坏配置清单位于 `Tools/ConfigExporter/Tests/Fixtures/invalid-config-ca
 1. T240由`IConfigProvider.GetAssetManifest()`暴露加载后只读清单；`AssetRegistryService`按Ordinal键精确核对Canonical `Assets/_Game/Config/Registry/AssetRegistry.asset`，全部通过后才发布只读对象索引。
 2. Registry条目只保存`assetKey`和Unity对象引用；Prefab、Sprite、AudioClip和Scene分别做类型检查，Scene使用`AssetSceneReference`包装明确场景引用。SO、Inspector和代码不得保存玩法平衡值。
 3. 运行时和Editor作者工具不读取AssetManifest的`addressOrPath`，不通过GUID或路径完成Prefab/Sprite/Audio绑定；资源替换只改Registry引用，稳定配置ID不变。
-4. `One Stroke Demon/Config/Validate Asset Registry`检查80键覆盖、持久化资产、Prefab和启用场景；同一校验由`IPreprocessBuildWithReport`在构建前执行，缺失、重复、额外、空或错型键均阻断构建。
+4. `One Stroke Demon/Config/Validate Asset Registry`检查75键覆盖、持久化资产、Prefab和启用场景；同一校验由`IPreprocessBuildWithReport`在构建前执行，缺失、重复、额外、空或错型键均阻断构建。
 5. 当前正式资源未接入的键按类型共享受管占位Sprite、AudioClip和Prefab，`scene_battle`引用Battle场景；作者工具保留合法的既有引用，允许后续逐键替换。占位不代表表现验收完成。
 6. Bootstrap先通过Runtime配置检查，再初始化Registry；两者的摘要都成功输出后才进入MainMenu，任一失败均不发布可用Registry或继续场景流。
 

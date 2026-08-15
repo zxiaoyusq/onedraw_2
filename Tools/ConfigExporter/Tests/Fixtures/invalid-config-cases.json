@@ -168,7 +168,7 @@
       "expectedSheet": "Rewards",
       "expectedField": "rewardId",
       "mutations": [
-        { "operation": "set", "sheet": "Rewards", "match": { "rewardTableId": "reward_level_003", "order": "1" }, "values": { "rewardId": "challenge" } }
+        { "operation": "set", "sheet": "Rewards", "match": { "rewardTableId": "reward_level_002", "order": "1" }, "values": { "rewardType": "UnlockFeature", "rewardId": "challenge" } }
       ]
     },
     {
@@ -178,7 +178,7 @@
       "expectedField": "rewardId",
       "mutations": [
         { "operation": "copy", "sheet": "Enums", "match": { "enumType": "RewardType", "value": "ScoreToken" }, "values": { "value": "CustomReward", "displayName": "自定义奖励", "description": "测试未登记奖励类型" } },
-        { "operation": "set", "sheet": "Rewards", "match": { "rewardTableId": "reward_level_003", "order": "1" }, "values": { "rewardType": "CustomReward" } }
+        { "operation": "set", "sheet": "Rewards", "match": { "rewardTableId": "reward_level_002", "order": "1" }, "values": { "rewardType": "CustomReward" } }
       ]
     },
     {
@@ -231,7 +231,7 @@
       "expectedSheet": "Spawns",
       "expectedField": "spawnPointId",
       "mutations": [
-        { "operation": "set", "sheet": "SpawnPoints", "match": { "spawnPointId": "spawn_boss" }, "values": { "levelId": "lv_002_cave" } }
+        { "operation": "set", "sheet": "SpawnPoints", "match": { "spawnPointId": "spawn_air_high" }, "values": { "levelId": "lv_001_tutorial" } }
       ]
     },
     {
@@ -249,7 +249,7 @@
       "expectedSheet": "Levels",
       "expectedField": "bossEnemyId",
       "mutations": [
-        { "operation": "set", "sheet": "Waves", "match": { "waveId": "wave_003_02" }, "values": { "endCondition": "AllEnemiesDefeated" } }
+        { "operation": "set", "sheet": "Levels", "match": { "levelId": "lv_002_cave" }, "values": { "bossEnemyId": "boss_tomb_king" } }
       ]
     },
     {
@@ -258,7 +258,8 @@
       "expectedSheet": "Levels",
       "expectedField": "bossEnemyId",
       "mutations": [
-        { "operation": "set", "sheet": "Spawns", "match": { "spawnId": "spawn_003_02_a" }, "values": { "enemyId": "enemy_fire_fish" } }
+        { "operation": "set", "sheet": "Levels", "match": { "levelId": "lv_002_cave" }, "values": { "bossEnemyId": "boss_tomb_king" } },
+        { "operation": "set", "sheet": "Waves", "match": { "waveId": "wave_002_08" }, "values": { "endCondition": "BossDefeated" } }
       ]
     },
     {

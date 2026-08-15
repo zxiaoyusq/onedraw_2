@@ -382,7 +382,7 @@ namespace OneStrokeDemon.Levels
     // 定义 ProgressSaveCodec 的关卡领域契约，用于描述时间线、流程或持久化边界。
     public sealed class ProgressSaveCodec
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         private readonly Dictionary<int, IProgressSaveMigration> migrations;
 
@@ -402,6 +402,18 @@ namespace OneStrokeDemon.Levels
             {
                 AddMigration(migration, nameof(migrations));
             }
+        }
+
+        /// <summary>使用当前配置目录创建v2到v3迁移，避免在产品代码中复制关卡或教程ID。</summary>
+        internal static IProgressSaveMigration CreateVersionTwoLevelCatalogMigration(
+            IEnumerable<string> preservedLevelProgressIds,
+            IEnumerable<string> allowedUnlockedLevelIds,
+            IEnumerable<string> allowedTutorialIds)
+        {
+            return new VersionTwoLevelCatalogMigration(
+                preservedLevelProgressIds,
+                allowedUnlockedLevelIds,
+                allowedTutorialIds);
         }
 
         // 处理 Decode 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
@@ -645,6 +657,135 @@ namespace OneStrokeDemon.Levels
                 source["version"] = TargetVersion;
                 source["completedTutorialIds"] = new JArray();
                 return source;
+            }
+        }
+
+        /// <summary>
+        /// 把旧三关存档收敛到教学关与无尽关目录。旧第二关成绩不能冒充无尽纪录，
+        /// 因此只保留教学关成绩；无尽关解锁状态可以保留，但其成绩从空记录开始。
+        /// </summary>
+        private sealed class VersionTwoLevelCatalogMigration : IProgressSaveMigration
+        {
+            private readonly HashSet<string> preservedLevelProgressIds;
+            private readonly HashSet<string> allowedUnlockedLevelIds;
+            private readonly HashSet<string> allowedTutorialIds;
+
+            public VersionTwoLevelCatalogMigration(
+                IEnumerable<string> preservedLevelProgressIds,
+                IEnumerable<string> allowedUnlockedLevelIds,
+                IEnumerable<string> allowedTutorialIds)
+            {
+                this.preservedLevelProgressIds = CreateIdSet(
+                    preservedLevelProgressIds,
+                    nameof(preservedLevelProgressIds));
+                this.allowedUnlockedLevelIds = CreateIdSet(
+                    allowedUnlockedLevelIds,
+                    nameof(allowedUnlockedLevelIds));
+                this.allowedTutorialIds = CreateIdSet(
+                    allowedTutorialIds,
+                    nameof(allowedTutorialIds));
+            }
+
+            public int SourceVersion => 2;
+
+            public int TargetVersion => 3;
+
+            public JObject Migrate(JObject source)
+            {
+                if (source == null)
+                {
+                    throw new ArgumentNullException(nameof(source));
+                }
+
+                source["version"] = TargetVersion;
+                source["levels"] = FilterLevelRows(
+                    source["levels"],
+                    preservedLevelProgressIds);
+                source["unlockedLevelIds"] = FilterIds(
+                    source["unlockedLevelIds"],
+                    allowedUnlockedLevelIds);
+                source["unlockedFeatureIds"] = new JArray();
+                source["completedTutorialIds"] = FilterIds(
+                    source["completedTutorialIds"],
+                    allowedTutorialIds);
+                return source;
+            }
+
+            private static JArray FilterLevelRows(
+                JToken token,
+                HashSet<string> allowedLevelIds)
+            {
+                if (!(token is JArray rows))
+                {
+                    throw new JsonSerializationException(
+                        "Version 2 progress levels must be an array.");
+                }
+
+                var result = new JArray();
+                foreach (JToken row in rows)
+                {
+                    if (!(row is JObject level))
+                    {
+                        throw new JsonSerializationException(
+                            "Version 2 progress level rows must be objects.");
+                    }
+
+                    if (allowedLevelIds.Contains(level.Value<string>("levelId")))
+                    {
+                        result.Add(level.DeepClone());
+                    }
+                }
+
+                return result;
+            }
+
+            private static JArray FilterIds(JToken token, HashSet<string> allowedIds)
+            {
+                if (!(token is JArray ids))
+                {
+                    throw new JsonSerializationException(
+                        "Version 2 progress id collections must be arrays.");
+                }
+
+                var result = new JArray();
+                foreach (JToken idToken in ids)
+                {
+                    string id = idToken.Type == JTokenType.String
+                        ? idToken.Value<string>()
+                        : throw new JsonSerializationException(
+                            "Version 2 progress ids must be strings.");
+                    if (allowedIds.Contains(id))
+                    {
+                        result.Add(id);
+                    }
+                }
+
+                return result;
+            }
+
+            private static HashSet<string> CreateIdSet(
+                IEnumerable<string> ids,
+                string argumentName)
+            {
+                if (ids == null)
+                {
+                    throw new ArgumentNullException(argumentName);
+                }
+
+                var result = new HashSet<string>(StringComparer.Ordinal);
+                foreach (string id in ids)
+                {
+                    if (string.IsNullOrWhiteSpace(id) ||
+                        !string.Equals(id, id.Trim(), StringComparison.Ordinal) ||
+                        !result.Add(id))
+                    {
+                        throw new ArgumentException(
+                            "Migration catalog IDs must be unique, non-empty and trimmed.",
+                            argumentName);
+                    }
+                }
+
+                return result;
             }
         }
 

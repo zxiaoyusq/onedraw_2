@@ -282,7 +282,55 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
         }
 
         [UnityTest]
-        public IEnumerator UnlockedNormalAndBossChoicesEnterTheirProductionSessions()
+        [Category("T699N")]
+        public IEnumerator BootstrapBattlePauseRestartAndDisposeExposeNoUltimateEntry()
+        {
+            yield return LoadBootstrapToMenu();
+            MainMenuCompositionRoot menu = FindMenu();
+            menu.View.StartButton.onClick.Invoke();
+            Assert.That(menu.View.LevelChoices, Has.Count.EqualTo(2));
+            FindChoice(menu.View, ConfigIds.Levels.Lv001Tutorial).Button.onClick.Invoke();
+            yield return WaitForScene(SceneNames.Battle);
+
+            BattleCompositionRoot firstRoot = FindBattle();
+            ProductionBattleSession first = firstRoot.CurrentSession;
+            Assert.That(HasDescendantNamed(first.HudView.transform, "UltimateButton"), Is.False);
+            Assert.That(Enum.GetNames(typeof(BattleFlowState)), Does.Not.Contain("UltimateDrawing"));
+            Assert.That(
+                Array.Exists(
+                    typeof(ProductionBattleSession).GetMethods(),
+                    method => method.Name.IndexOf("Ultimate", StringComparison.OrdinalIgnoreCase) >= 0),
+                Is.False);
+
+            yield return WaitForPlaying(first);
+            first.SetPlayerPaused(true);
+            Assert.That(first.FlowState, Is.EqualTo(BattleFlowState.Paused));
+            first.SetPlayerPaused(false);
+            Assert.That(first.FlowState, Is.EqualTo(BattleFlowState.Playing));
+
+            first.Restart();
+            ProductionBattleSession restarted = null;
+            float deadline = Time.realtimeSinceStartup + 6f;
+            while (restarted == null && Time.realtimeSinceStartup < deadline)
+            {
+                BattleCompositionRoot candidate = Object.FindAnyObjectByType<BattleCompositionRoot>();
+                if (candidate != null &&
+                    candidate.CurrentSession != null &&
+                    !ReferenceEquals(candidate.CurrentSession, first))
+                {
+                    restarted = candidate.CurrentSession;
+                }
+
+                yield return null;
+            }
+
+            Assert.That(restarted, Is.Not.Null);
+            Assert.That(HasDescendantNamed(restarted.HudView.transform, "UltimateButton"), Is.False);
+            Assert.That(() => restarted.Dispose(), Throws.Nothing);
+        }
+
+        [UnityTest]
+        public IEnumerator UnlockedNormalChoiceEntersProductionSessionAndCatalogHasOnlyTwoLevels()
         {
             yield return LoadBootstrapToMenu();
             UnlockAllMvpLevels();
@@ -291,6 +339,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
 
             MainMenuCompositionRoot menu = FindMenu();
             menu.View.StartButton.onClick.Invoke();
+            Assert.That(menu.View.LevelChoices, Has.Count.EqualTo(2));
             MainMenuLevelChoice normal = FindChoice(
                 menu.View,
                 ConfigIds.Levels.Lv002Cave);
@@ -302,22 +351,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
             Assert.That(normalSession.IsBossSession, Is.False);
             yield return WaitForPlaying(normalSession);
             yield return WaitForEnemy(normalSession);
-
-            yield return SceneManager.LoadSceneAsync(SceneNames.MainMenu, LoadSceneMode.Single);
-            yield return WaitForScene(SceneNames.MainMenu);
-            menu = FindMenu();
-            menu.View.StartButton.onClick.Invoke();
-            MainMenuLevelChoice boss = FindChoice(
-                menu.View,
-                ConfigIds.Levels.Lv003Boss);
-            Assert.That(boss.Button.interactable, Is.True);
-            boss.Button.onClick.Invoke();
-            yield return WaitForScene(SceneNames.Battle);
-            ProductionBattleSession bossSession = FindBattle().CurrentSession;
-            Assert.That(bossSession.LevelId, Is.EqualTo(ConfigIds.Levels.Lv003Boss));
-            Assert.That(bossSession.IsBossSession, Is.True);
-            yield return WaitForPlaying(bossSession);
-            yield return WaitForEnemy(bossSession);
         }
 
         [UnityTest]
@@ -418,6 +451,20 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
             return null;
         }
 
+        private static bool HasDescendantNamed(Transform root, string objectName)
+        {
+            Transform[] descendants = root.GetComponentsInChildren<Transform>(includeInactive: true);
+            for (int index = 0; index < descendants.Length; index++)
+            {
+                if (string.Equals(descendants[index].name, objectName, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static void UnlockAllMvpLevels()
         {
             var results = new ResultService(
@@ -426,11 +473,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
             results.Settle(new ResultRequest(
                 "T660_unlock_normal",
                 ConfigIds.Levels.Lv001Tutorial,
-                BattleSettlement.Victory,
-                new BattleResultMetrics(100000L, 0, 0L, 0d)));
-            results.Settle(new ResultRequest(
-                "T660_unlock_boss",
-                ConfigIds.Levels.Lv002Cave,
                 BattleSettlement.Victory,
                 new BattleResultMetrics(100000L, 0, 0L, 0d)));
         }

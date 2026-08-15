@@ -15,7 +15,6 @@ namespace OneStrokeDemon.Presentation
 
         public event Action PauseToggleRequested;
         public event Action StanceSwitchRequested;
-        public event Action UltimateRequested;
         public event Action RestartRequested;
         public event Action NextLevelRequested;
         public event Action MainMenuRequested;
@@ -27,12 +26,10 @@ namespace OneStrokeDemon.Presentation
         public RectTransform StanceTarget => RequireReferences().StanceRoot;
         public Button StanceButton => RequireReferences().StanceButton;
         public Button PauseButton => RequireReferences().PauseButton;
-        public Button UltimateButton => RequireReferences().UltimateButton;
         public Button RestartButton => RequireReferences().RestartButton;
         public Button NextLevelButton => RequireReferences().NextLevelButton;
         public Button MainMenuButton => RequireReferences().MainMenuButton;
         public TMP_Text HpValueText => RequireReferences().HpValue;
-        public TMP_Text EnergyValueText => RequireReferences().EnergyValue;
         public TMP_Text ComboValueText => RequireReferences().ComboValue;
         public TMP_Text ScoreValueText => RequireReferences().ScoreValue;
         public TMP_Text StanceValueText => RequireReferences().StanceValue;
@@ -53,7 +50,6 @@ namespace OneStrokeDemon.Presentation
             references.PauseButton.onClick.AddListener(HandlePauseToggle);
             references.ResumeButton.onClick.AddListener(HandlePauseToggle);
             references.StanceButton.onClick.AddListener(HandleStanceSwitch);
-            references.UltimateButton.onClick.AddListener(HandleUltimate);
             references.RestartButton.onClick.AddListener(HandleRestart);
             references.NextLevelButton.onClick.AddListener(HandleNextLevel);
             references.MainMenuButton.onClick.AddListener(HandleMainMenu);
@@ -77,9 +73,6 @@ namespace OneStrokeDemon.Presentation
             ui.HpLabel.text = model.HpLabel;
             ui.HpValue.text = model.HpValue;
             ui.HpSlider.value = model.HpNormalized;
-            ui.EnergyLabel.text = model.EnergyLabel;
-            ui.EnergyValue.text = model.EnergyValue;
-            ui.EnergySlider.value = model.EnergyNormalized;
             ui.ComboLabel.text = model.ComboLabel;
             ui.ComboValue.text = model.ComboValue;
             ui.ComboRoot.SetActive(model.ComboVisible);
@@ -88,11 +81,6 @@ namespace OneStrokeDemon.Presentation
             ui.StanceLabel.text = model.StanceLabel;
             ui.StanceValue.text = model.StanceValue;
             ui.StanceButton.interactable = model.StanceInteractable;
-            ui.UltimateLabel.text = model.UltimateLabel;
-            ui.UltimateStatus.text = model.UltimateStatus;
-            ui.UltimateCooldown.value = model.UltimateCooldownNormalized;
-            ui.UltimateButton.gameObject.SetActive(model.UltimateVisible);
-            ui.UltimateButton.interactable = model.UltimateInteractable;
 
             ui.PauseButtonText.text = model.PauseButtonText;
             ui.PauseButton.gameObject.SetActive(model.PauseButtonVisible);
@@ -170,7 +158,6 @@ namespace OneStrokeDemon.Presentation
             references.PauseButton.onClick.RemoveListener(HandlePauseToggle);
             references.ResumeButton.onClick.RemoveListener(HandlePauseToggle);
             references.StanceButton.onClick.RemoveListener(HandleStanceSwitch);
-            references.UltimateButton.onClick.RemoveListener(HandleUltimate);
             references.RestartButton.onClick.RemoveListener(HandleRestart);
             references.NextLevelButton.onClick.RemoveListener(HandleNextLevel);
             references.MainMenuButton.onClick.RemoveListener(HandleMainMenu);
@@ -188,8 +175,6 @@ namespace OneStrokeDemon.Presentation
         private void HandlePauseToggle() => PauseToggleRequested?.Invoke();
         // 处理 HandleStanceSwitch 对应的表现逻辑，使视图与只读战斗状态保持同步。
         private void HandleStanceSwitch() => StanceSwitchRequested?.Invoke();
-        // 处理 HandleUltimate 对应的表现逻辑，使视图与只读战斗状态保持同步。
-        private void HandleUltimate() => UltimateRequested?.Invoke();
         // 处理 HandleRestart 对应的表现逻辑，使视图与只读战斗状态保持同步。
         private void HandleRestart() => RestartRequested?.Invoke();
         // 处理 HandleNextLevel 对应的表现逻辑，使视图与只读战斗状态保持同步。
@@ -225,9 +210,6 @@ namespace OneStrokeDemon.Presentation
         public TMP_Text HpLabel;
         public TMP_Text HpValue;
         public Slider HpSlider;
-        public TMP_Text EnergyLabel;
-        public TMP_Text EnergyValue;
-        public Slider EnergySlider;
         public GameObject ComboRoot;
         public TMP_Text ComboLabel;
         public TMP_Text ComboValue;
@@ -235,10 +217,6 @@ namespace OneStrokeDemon.Presentation
         public TMP_Text ScoreValue;
         public TMP_Text StanceLabel;
         public TMP_Text StanceValue;
-        public Button UltimateButton;
-        public TMP_Text UltimateLabel;
-        public TMP_Text UltimateStatus;
-        public Slider UltimateCooldown;
         public Button PauseButton;
         public TMP_Text PauseButtonText;
         public GameObject PauseOverlay;
@@ -268,10 +246,8 @@ namespace OneStrokeDemon.Presentation
             foreach (UnityEngine.Object item in new UnityEngine.Object[]
                      {
                          SafeAreaRoot, StanceRoot, StanceButton, LevelName, HpLabel, HpValue, HpSlider,
-                         EnergyLabel, EnergyValue, EnergySlider, ComboRoot,
-                         ComboLabel, ComboValue, ScoreLabel, ScoreValue,
-                         StanceLabel, StanceValue, UltimateButton, UltimateLabel,
-                         UltimateStatus, UltimateCooldown, PauseButton,
+                         ComboRoot, ComboLabel, ComboValue, ScoreLabel, ScoreValue,
+                         StanceLabel, StanceValue, PauseButton,
                          PauseButtonText, PauseOverlay, PausedTitle, ResumeButton,
                          ResumeButtonText, ResultPanel, ResultTitle,
                          ResultScoreLabel, ResultScoreValue, StarsLabel,

@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 7`、`contentVersion = 0.7.3-sample`。
+- 当前冻结版本：`schemaVersion = 8`、`contentVersion = 0.8.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -27,7 +27,7 @@
 - 每个数据Sheet第1行为标题、第2行为说明、第3行留空、第4行为唯一表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有284条记录，完整描述其余29个数据Sheet（包括 `Enums`、`FeedbackCues` 和 `StrokeTrailStyles`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有283条记录，完整描述其余29个数据Sheet（包括 `Enums`、`FeedbackCues` 和 `StrokeTrailStyles`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -83,7 +83,7 @@
 - 稳定ID/Key必须匹配 `^[a-z][a-z0-9_]*$`，区分大小写，发布后不可复用为其他语义。
 - 枚举值不是ID；枚举值使用 `Enums` 中声明的大小写，禁止自动改写大小写或接受未知值。
 - 不同命名空间互相独立。`enemyId`、`displayNameKey`和 `assetKey` 不要求同名；修正玩法ID不得顺带改文案键或资源键。
-- GAME_DESIGN当前权威关卡ID固定为 `lv_001_tutorial`、`lv_002_cave`、`lv_003_boss`；Boss敌人ID固定为 `boss_tomb_king`。
+- 当前生产关卡目录只有`lv_001_tutorial`与`lv_002_cave`；后者将在T699S/T699T沿目标合同迁移为无尽模式。`lv_003_boss`不再是关卡入口，但Boss敌人ID `boss_tomb_king`及其攻击/阶段内容保留为未来无尽压力模板。
 - `text_level_001`、`reward_level_001`、`tutorial_level_001`和 `boss_tomb_armor_king`（资源键）属于各自独立命名空间，不因上述玩法ID修正而改名。
 - `*` 不是普通ID，只允许作为 `SpawnPoints.levelId`，表示所有关卡可使用该出生点；其他Sheet/字段出现 `*` 必须失败。
 
@@ -161,7 +161,7 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 13. T400玩家战斗状态与架势切换语义
 
-- `PlayerCombatSettingsFactory`只从`Players`行映射`maxHp`、`maxEnergy`、`defaultStanceId`、`ultimateSkillId`和`hitInvulnSec`，并沿`ultimateSkillId`读取`Skills.energyCost`；玩家初始HP等于配置上限，当前能量从战斗语义的空槽开始，不允许Inspector或Prefab复制数值。
+- `PlayerCombatSettingsFactory`只从`Players`行映射`maxHp`、`maxEnergy`、`defaultStanceId`和`hitInvulnSec`；玩家初始HP等于配置上限，当前能量从战斗语义的空槽开始，不允许Inspector或Prefab复制数值。T699N已删除玩家到终极技能的配置外键；通用能量仍可由普通技能消费，但HUD不再展示终极蓄能。
 - `PlayerCombatModel`是无`MonoBehaviour`依赖的纯状态模型。有效伤害把HP夹到0；成功受击后在`hitInvulnSec`内拒绝后续伤害，等于边界时允许再次受击。HP第一次从正数变为0时结果中的`DeathTriggered`为true，之后同帧或后续伤害都只返回`AlreadyDead`。
 - T360 `DamageResult.energyAward`进入玩家当前能量时按`Players.maxEnergy`饱和，不溢出；技能消耗只能读取目标`Skills.energyCost`，能量不足、所需架势不匹配或玩家已死亡均不得部分扣除。T400只预留消耗结果，不执行技能CD或EffectGroup，后者属于T410。
 - `StanceService`每次从目标`Stances`行构造不可变快照，公开伤害公式/倍率、幽魂倍率、切弹倍率、轨迹宽度、画笔样式ID、切换冷却、即时效果组与资源键。首次切换可立即发生；成功切入目标架势后使用该目标行的`switchCooldownSec`计算下一次可切换时刻，等于边界允许，重复点击当前架势或冷却内请求不发布切换事件。
@@ -172,13 +172,13 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 ## 14. T410技能与效果链运行时语义
 
 - `SkillService`只从`Skills`读取触发类型、所需架势、能量、CD、笔势、输入窗和`effectGroupId`，再从`SkillEffects`读取组内连续`order`；执行前按order稳定排序并再次拒绝空组、断号、未知执行器/目标选择器和非法条件语法。`ExecuteEffectGroup`消费T400 `onSwitchEffectGroupId`等已经产生的非Skill效果组意图，并复用同一排序、校验和执行路径。新增由现有效果组成的技能只增加配置行，不新增技能专属`MonoBehaviour`或C#分支。
-- `Gesture`和`Ultimate`触发必须收到调用方明确传入的有效笔势事件：配置笔势非`Any`时还必须Ordinal相等，`inputElapsedSeconds <= inputWindowSec`的边界有效。无效、超时、触发类型错误、冷却、架势错误、能量不足或玩家死亡都不部分扣能、不执行任何Effect；计时器不能代替有效笔势。
+- `Gesture`触发必须收到调用方明确传入的有效笔势事件：配置笔势非`Any`时还必须Ordinal相等，`inputElapsedSeconds <= inputWindowSec`的边界有效。无效、超时、触发类型错误、冷却、架势错误、能量不足或玩家死亡都不部分扣能、不执行任何Effect；计时器不能代替有效笔势。`SkillTriggerType`当前只允许`Passive/Gesture/OnStanceSwitch`，不存在`Ultimate`。
 - 成功激活在效果前通过T400原子扣能；相同技能在`timestamp < activatedAt + cooldownSec`时冷却，等于边界允许。效果异常视为配置/运行时致命错误，不静默跳过未知类型。
 - `TargetType`解释固定为：`Target`取显式主目标；`NextStroke`与`Battle`为世界作用域；`EnemiesInRadius`、`LastStrokeTargets`、`EnemiesInsideGesture`使用调用方预计算标记；`AllEnemies`取存活敌方；`NormalEnemies`取非Boss敌方（含普通/精英）；`Boss`只取Boss。目标保持世界提供的稳定顺序，不按Unity对象遍历或反射重排。
 - 显式`IEffectExecutor`注册表冻结12类：`Damage`、`Heal`、`ApplyBuff`、`RemoveArmor`、`Knockback`、`RepeatStroke`、`TimeScale`、`ExecuteBelowHpRatio`、`DamageMultiplier`、`IncrementCounter`、`PlayVfx`、`ClearProjectiles`。`ApplyBuff.durationSec > 0`覆盖Buff默认持续时间，否则读取`Buffs.durationSec`；其他伤害、倍率、时长、Buff/VFX/Audio键均只来自当前效果行。
 - `condition`为空时执行；非空只允许`identifier`加`>=`、`<=`、`==`、`!=`、`>`或`<`和InvariantCulture数值（当前内容为`comboCount>=3`）。缺少调用方变量时条件不成立；语法非法必须在扣能前失败。
 - `PlayerCombatModel.Heal`把存活玩家HP封顶到配置`Players.maxHp`并发布正数`HpChanged`；HP为0时返回`AlreadyDead`，治疗执行器不能复活。复活若进入范围必须另立配置和状态机合同。
-- 当前终极`fx_ultimate_seal`顺序冻结为：`TimeScale(Battle)`→`ClearProjectiles(Battle)`→`Damage(AllEnemies)`→`ExecuteBelowHpRatio(NormalEnemies)`→`ApplyBuff(Boss)`。T410只提供执行管线和有效笔势入口；T420敌人适配与T440实际弹池已经提供，T510 `UltimateDrawing`流程与T600 HUD分别后续接入。
+- T699N已删除`skill_ultimate_seal`、`fx_ultimate_seal`及其专属资源/教程配置。通用执行器（包括`TimeScale`、`ClearProjectiles`等）仍可被其他配置效果组复用，不能因终极内容退出而删除通用能力。
 
 ## 15. T420通用敌人状态、伤害与弱点运行时语义
 
@@ -234,17 +234,16 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 21. T510战斗流程、时间域与玩家事件门语义
 
-- T510不改变JSON字段形状、schema或content版本。`BattleFlowSettingsFactory`只读取`Global.battle_countdown_sec`、`Global.pause_on_focus_lost`，再沿调用方`playerId -> Players.ultimateSkillId -> Skills`取得终极ID、`triggerType`、`gestureType`和`inputWindowSec`；终极必须是`Ultimate`触发、配置非空笔势和正输入窗。流程代码、Inspector和场景不复制倒计时、时间缩放或输入窗数值。
-- `BattleTimeSource`统一维护未暂停流程时间、未缩放战斗时间和受效果缩放的战斗时间。Countdown只推进流程时间；Playing与UltimateDrawing把同一个受缩放delta交给LevelRunner及后续战斗消费者；Paused和Victory/Defeat不推进任何时间。`SkillEffects.TimeScale.value1/durationSec`由T410世界端口显式传入并在配置持续时间后恢复1倍，暂停期间不消耗持续时间。
-- `PlayerConfirmed`只允许在Playing由显式调用转发到T500当前门。Countdown、UltimateDrawing、Paused、终态和提前确认都不能锁存或跨过未来门。倒计时允许用计时器转入Playing；终极输入窗超过边界只能取消，不能发布成功或替代玩家有效笔势事件。
-- UltimateDrawing先用`CanAcceptUltimateGestureEvent`拒绝零值、旧值或非当前绘制事件，再把通过门的单调`gestureEventId`交给T410；只有相同事件对应当前`Players.ultimateSkillId`的`SkillActivationResult.Activated`才发布成功并回到Playing。同一笔迹事件不能跨绘制重放；无效笔势、超窗、冷却、架势、能量或死亡拒绝均只取消本次绘制。等于`Skills.inputWindowSec`的有效事件仍可接受，严格超过才超时。
-- `pause_on_focus_lost=true`时FocusLost与ApplicationPaused是可叠加原因：首次进入暂停发布一次活动笔迹取消请求，全部原因解除后才恢复。暂停Countdown保留已走时间；暂停UltimateDrawing取消当前笔迹并以Playing为恢复目标，不能恢复过期的终极输入。
+- `BattleFlowSettingsFactory`只读取`Global.battle_countdown_sec`与`Global.pause_on_focus_lost`；流程代码、Inspector和场景不复制倒计时或暂停数值，也不再读取玩家/技能终极字段。
+- `BattleTimeSource`统一维护未暂停流程时间、未缩放战斗时间和受效果缩放的战斗时间。Countdown只推进流程时间；Playing把受缩放delta交给LevelRunner及后续战斗消费者；Paused和Victory/Defeat不推进任何时间。`SkillEffects.TimeScale.value1/durationSec`仍可由通用效果世界端口显式传入，并在配置持续时间后恢复1倍，暂停期间不消耗持续时间。
+- `PlayerConfirmed`只允许在Playing由显式调用转发到T500当前门。Countdown、Paused、终态和提前确认都不能锁存或跨过未来门；倒计时允许用计时器转入Playing。
+- `pause_on_focus_lost=true`时FocusLost与ApplicationPaused是可叠加原因：首次进入暂停发布一次活动笔迹取消请求，全部原因解除后才恢复到被暂停的Countdown或Playing状态。当前流程状态固定为`Countdown/Playing/Paused/Victory/Defeat`，不存在`UltimateDrawing`。
 - 同一次结算事实中PlayerDied或`Levels.durationLimitSec`到时优先于LevelCompleted，结果为Defeat；否则LevelCompleted为Victory。首次进入终态后冻结流程并拒绝后续结算，因此Victory/Defeat互斥且`Settled`每局最多一次。T510不负责T550奖励/存档或T600结算UI。
 
 ## 22. T520事件驱动教学步骤与关卡门控语义
 
-- T520不改变JSON字段形状或schema，只把content升级为`0.5.2-sample`。`lv_001_tutorial`固定从`Levels.tutorialId -> Tutorials`取得教学组，从`Texts`取得提示文案；当前内容为6个连续步骤、6波、6条出生行、15个敌人和180秒配置上限。波次、敌人、提示、最短展示、触发事件、完成事件、手势及是否阻塞均不得复制到Inspector或产品C#。
-- `triggerEvent`与`completeEvent`使用显式协议注册表；当前支持战斗就绪、弱点出现、多目标波、投射物、重甲、幽魂和终极就绪等触发，以及有效笔迹、弱点命中、命中数阈值、切弹、破甲、架势切换和终极成功等完成事件。阈值语法只允许`event>=positiveInteger`，当前`StrokeHitCount>=3`在值2时拒绝、值3时成立；未知事件、未知手势或非法阈值在创建运行时定义时失败。
+- `lv_001_tutorial`固定从`Levels.tutorialId -> Tutorials`取得教学组，从`Texts`取得提示文案；T699N移除终极步骤后，当前内容为5个连续步骤、6波、6条出生行、15个敌人和180秒配置上限。波次、敌人、提示、最短展示、触发事件、完成事件、手势及是否阻塞均不得复制到Inspector或产品C#。
+- `triggerEvent`与`completeEvent`使用显式协议注册表；当前支持战斗就绪、弱点出现、多目标波、投射物、重甲和幽魂等触发，以及有效笔迹、弱点命中、命中数阈值、切弹、破甲和架势切换等完成事件。阈值语法只允许`event>=positiveInteger`，当前`StrokeHitCount>=3`在值2时拒绝、值3时成立；未知事件、未知手势或非法阈值在创建运行时定义时失败。
 - 每一步先处于`WaitingForTrigger`，只接受当前配置触发；触发后进入`Active`并开始累计未暂停的玩法展示时间。只有当前配置完成事件和手势匹配才锁存完成事实；若玩家动作早于`minDisplaySec`，事实保持锁存并在达到边界时完成，不要求玩家重复。单独推进任意长时间、错误事件或未来步骤事件都不能完成当前步骤。
 - `blockProgress=true`只在步骤已经触发且仍为Active时阻止当前波次结算，不冻结关卡时钟、出生、敌人或战斗输入；步骤完成并等待下个触发时立即解除。这样教学提示可以观察真实玩法事件，又不会让计时器或清空敌人跨过尚未完成的动作。暂停时T510提供的玩法未缩放delta为0，教学展示时间也不推进；慢动作只缩放战斗世界，不延长配置的真实展示下限。
 - 最后一波使用`PlayerConfirmed`结束条件，但只有整个教学序列因配置终极技能的有效Circle结果完成后，协调器才向T500当前门发送一次确认。终极仍必须先通过T510单调gestureEventId门和T410技能/能量/输入窗门；教学事件不能伪造技能成功。T520只实现纯编排与原型玩家路径，不制作T650正式遮罩、手势示意、跳过/回看或复杂剧情。
@@ -273,9 +272,9 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 26. T600 HUD文案、状态投影与Safe Area语义
 
-- T600不改变JSON字段形状、FieldDictionary或schema，只把content升级为`0.6.0-sample`。`Texts`新增20条`text_ui_*`通用中英文文案，覆盖生命、能量、连斩、评分、架势、冷却、可释放、暂停/继续、胜负、星级、奖励类型和结算导航；关卡、架势与终极名称继续沿既有`displayNameKey -> Texts`外键取得。产品View、Presenter和Inspector不得保存第二套显示文案。
-- `BattleHudStateBinding`只把`PlayerCombatController/ComboService/ScoreService/BattleFlowStateMachine/ResultService`的只读状态和事件投影成HUD状态，不反向修改任何Model。Presenter是唯一按钮门和本地化格式化所有者；View只接收不可变ViewModel并转发意图。暂停、终极、Restart、NextLevel和MainMenu的实际命令由调用方端口处理，View不能直接调用战斗服务或场景API。
-- 终极按钮只在Playing、玩家存活、配置架势满足、能量达到`Skills.energyCost`且调用方提供的冷却时钟已到期时可用；暂停只在Countdown/Playing/UltimateDrawing/Paused可切换。终态隐藏暂停与终极，Restart可用；NextLevel仅在结算回执`CanGoNext=true`时显示。胜负、最终分数、0至3星及已应用奖励只读T550回执，不自行重算分数或发奖励。
+- HUD文案全部沿`Texts`稳定键取得，关卡与架势名称沿各自`displayNameKey -> Texts`外键取得；产品View、Presenter和Inspector不得保存第二套显示文案。T699N不删除可供后续三笔势CD卡复用的通用“冷却/就绪”文案。
+- `BattleHudStateBinding`只把`PlayerCombatController/ComboService/ScoreService/BattleFlowStateMachine/ResultService`的只读状态和事件投影成HUD状态，不反向修改任何Model。Presenter是唯一按钮门和本地化格式化所有者；View只接收不可变ViewModel并转发意图。暂停、Restart、NextLevel和MainMenu的实际命令由调用方端口处理，View不能直接调用战斗服务或场景API。
+- 顶部HUD当前只展示生命、连斩、评分与架势，不展示能量行或终极按钮。暂停只在Countdown/Playing/Paused可切换；终态隐藏暂停，Restart可用；NextLevel仅在结算回执`CanGoNext=true`时显示。胜负、最终分数、0至3星及已应用奖励只读T550回执，不自行重算分数或发奖励。
 - `BattleHUD`的参考分辨率只读`Global.reference_width/reference_height`。全部关键UI挂在动态Safe Area根下，设备像素矩形先与屏幕相交再归一化为锚点；T600保证单一安全区根和可测试的基础布局，不声称完成T640的16:9/19.5:9/平板截图矩阵、左右手镜像或触控遮挡专项，也不包含T610中文字体资产。
 
 ## 27. T610配置文案字符覆盖与字体资产语义
@@ -353,18 +352,18 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 38. T699G普通笔势简化与蓄力保留语义
 
-- T699G不改变JSON字段形状、FieldDictionary、枚举或schema，content升级为`0.6.11-sample`。底层`GestureClassifier`和全部`StrokeRules`继续保留，供回放、调试和终极绘制使用；生产普通战斗只以`Any`与`Charged`两条规则分类，横、竖、斜、弧和普通圆形轨迹统一输出`Any`并使用`stroke_any`命中半径。
+- T699G不改变JSON字段形状、FieldDictionary、枚举或schema，content升级为`0.6.11-sample`。底层`GestureClassifier`和全部`StrokeRules`继续保留，供回放、调试和后续普通形状扩展使用；当时生产普通战斗只以`Any`与`Charged`两条规则分类，横、竖、斜、弧和普通圆形轨迹统一输出`Any`并使用`stroke_any`命中半径。
 - `Charged`继续要求起笔停留达到`stroke_charged.chargeHoldSec`后再划出满足最小长度的有效笔迹，并继续使用`stroke_charged`规则、独立蓄力Prefab、石甲龟防御规则和第二关教学。纯长按抬手仍不是攻击；架势要求、护甲、投射物和弱点规则不因本次简化改变。
 - 当前除`defense_turtle_shell.requiredGestureType=Charged`外，全部防御行的`requiredGestureType=Any`；全部`EnemyAttacks.gestureInterruptType=Any`。因此普通敌人和Boss的攻击打断只由弱点命中能力与配置时间窗决定，方向/闭合形状不再触发减伤或反伤分支。
-- 非终极技能`skill_talisman_bind.gestureType=Any`；终极`skill_ultimate_seal.gestureType=Circle`及对应终极教学继续使用完整分类器验证圆形。普通状态下画圆不触发终极，也不获得独立普通技能效果。
+- T699N已删除终极Circle技能与教学；`skill_talisman_bind.gestureType=Any`保留。Circle的普通形状识别与场域空间结果归T699O，本任务之前画圆仍回落为普通`Any`。
 
 ## 39. T699H三角形识别与配置技能映射语义
 
 - T699H把schema升级为`7`、content升级为`0.7.0-sample`。`StrokeRules`新增三个必填字段：`shapeFitToleranceRefPx`表示处理后笔迹点允许偏离候选形状边界的最大参考像素距离，0表示该规则不使用形状边缘拟合；`minCornerAngleDeg`表示候选多边形允许的最小内角，0表示该规则不检查角度；`onMatchSkillId`表示该规则在普通笔迹分类成功后触发的`Skills.skillId`，空字符串表示只分类和命中、不额外释放技能。非空值必须通过外键和跨表语义校验。
 - `Enums.GestureType`新增`Triangle`。当前`stroke_triangle`要求长度至少240参考像素、首尾距离不超过55参考像素、面积至少8,000参考像素²、每个内角至少22度，且所有处理后采样点到候选三边的最近距离不超过40参考像素；命中半径为18参考像素。方向容差、弧度和蓄力字段对该类型不参与判定，但仍按统一行结构保留合法值。
 - `stroke_triangle.onMatchSkillId=skill_triangle_slow`；该技能由`Gesture/Triangle`触发，不消耗能量且无冷却，沿`fx_triangle_slow`对`AllEnemies`施加`buff_slow_30`。效果行`durationSec=0`表示使用Buff自身配置，因此当前为移动速度降低30%、持续2秒、最多1层并按`Refresh`刷新；减速数值和持续时间不得复制到识别器、场景或Inspector。
-- 普通战斗分类器装配`Any/Charged/Triangle`，终极绘制仍使用完整规则并由终极技能要求`Circle`。识别层只返回`Triangle`与规则ID，具体技能和效果只由上述配置链决定；以后新增形状应新增枚举、规则阈值、纯识别器与映射配置，并补充相邻形状反例，不得在通用几何处理器中硬编码Buff。
-- 当前受管快照包含30个数据表、778条记录、284条FieldDictionary说明、99个Enums值和29组390个稳定ID常量；31个Sheet中文用途说明、294个可见中文字段名、全部字段/枚举说明与Schema镜像已通过严格校验，公式错误为0。
+- 普通战斗分类器当前装配`Any/Charged/Triangle`。识别层只返回`Triangle`与规则ID，具体技能和效果只由上述配置链决定；以后新增形状应新增枚举、规则阈值、纯识别器与映射配置，并补充相邻形状反例，不得在通用几何处理器中硬编码Buff。
+- 当前受管快照包含30个数据表、741条记录、283条FieldDictionary说明、98个Enums值和29组362个稳定ID常量；31个Sheet中文用途说明、293个可见中文字段名、全部字段/枚举说明与Schema镜像已通过严格校验，公式错误为0。
 
 ## 40. T699J三角区域VFX配置与识别几何语义
 
@@ -376,7 +375,7 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 ## 41. T699K战斗背景固定/横向循环配置语义
 
 - T699K不改变JSON字段形状、FieldDictionary、Enums或schema，content升级为`0.7.2-sample`。新增`Global.battle_background_scroll_enabled`布尔开关和`battle_background_scroll_speed_ref_px_per_sec`非负小数；前者关闭时使用原单Sprite按参考宽高分别拉伸的固定模式，开启时后者表示每秒向左移动的参考像素距离。
-- 当前三个`Levels.backgroundAssetKey`均绑定新增`AssetManifest.bg_twilight_forest_scroll` Sprite，路径为`Assets/_Game/Art/Backgrounds/bg_twilight_forest_scroll.png`。图片选择继续由关卡资源键决定，模式和速度由Global决定；Unity对象只从AssetRegistry解析，场景与Inspector不保存副本。
+- 当前两个`Levels.backgroundAssetKey`均绑定`AssetManifest.bg_twilight_forest_scroll` Sprite，路径为`Assets/_Game/Art/Backgrounds/bg_twilight_forest_scroll.png`。图片选择继续由关卡资源键决定，模式和速度由Global决定；Unity对象只从AssetRegistry解析，场景与Inspector不保存副本。
 - 横向模式按背景高度等比缩放，预建三块相邻Sprite并交替镜像；完整离开左边界的图块移动到最右侧并延续镜像奇偶关系。推进只消费Gameplay delta，因此暂停、结算和时间缩放与战斗统一；热路径不加载资源、不查Registry、不创建或销毁对象。
 - 当前速度为56参考像素/秒。改变图片、模式或速度应修改权威工作簿并重新导出；只替换同键Sprite对象可仅改Registry绑定。若未来需要多层视差、按关卡独立速度或方向，应先扩展配置契约，不能在Prefab、Inspector或C#新增第二套数值。
 
@@ -385,4 +384,11 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - T699L不改变JSON字段形状、FieldDictionary、Enums或schema，content升级为`0.7.3-sample`。`stroke_triangle.shapeFitToleranceRefPx`仍表示全部处理点到候选三边的最大最近距离，当前由28调整为40参考像素；没有引入平均误差、隐藏倍数或Inspector兜底。
 - 直接首尾距离不超过`closeDistanceRefPx=55`时继续按原闭合路径判定。若端点因在闭合顶点画过头而超距，只允许首段与尾段在沿笔迹距各自端点均不超过55参考像素的位置真实相交，并以交点裁掉两侧短尾；随后仍需通过配置长度、面积、最小内角和最大边缘偏差检查。
 - 单纯开口、远离首尾的自交或没有真实交点的路径不会通过该裁尾分支，因此无需放宽`closeDistanceRefPx`。识别器只返回形状和三顶点，`skill_triangle_slow`、Buff与VFX映射均保持原配置链。
-- 当前受管快照保持30个数据表、778条记录、284条FieldDictionary说明、99个Enums值和29组390个稳定ID常量；背景速度保留为56参考像素/秒。
+- T699L完成时的受管快照为30个数据表、778条记录、284条FieldDictionary说明、99个Enums值和29组390个稳定ID常量；背景速度为56参考像素/秒。当前快照以第43节为准。
+
+## 43. T699N终极与第三关退出及存档迁移语义
+
+- T699N把schema升级为`8`、content升级为`0.8.0-sample`。`Players.ultimateSkillId`属性及`SkillTriggerType.Ultimate`枚举成员从工作簿、FieldDictionary、Schema、DTO和生成物同时删除；所有终极技能、效果、教程、音频、VFX、图标和文案引用随权威源退出，不允许用保留空字段或Runtime兼容分支继续暴露旧入口。
+- `Levels`当前只包含`lv_001_tutorial`和`lv_002_cave`，旧`lv_003_boss`的Level/Wave/Spawn/奖励/教学/文案及专用出生点退出。Boss敌人、攻击集和`BossPhases`属于可复用内容，保留给T699S的可选无尽压力模板，但不构成第三关或可选菜单入口。
+- `ProgressSave`当前版本为v3。内建v2→v3迁移从当前配置图注入根关卡、合法解锁关卡和教程集合，不在产品代码复制ID；它保留根关卡成绩、当前两关解锁、幂等结算ID、积分与仍存在的教程标记。旧第二关成绩被清除，避免把有限关成绩伪装成未来无尽纪录，第三关和旧功能解锁被删除。迁移后仍须按当前配置目录校验并确定性写回。
+- 受管快照为30个数据表、741条记录、283条FieldDictionary说明、98个Enums值和29组362个稳定ID常量。AssetManifest与Canonical Registry均为75键：Prefab 43、Sprite 16、AudioClip 15、Scene 1。

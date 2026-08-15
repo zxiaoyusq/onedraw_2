@@ -21,14 +21,14 @@ namespace OneStrokeDemon.Tests.EditMode.T520
         }
 
         [Test]
-        public void TutorialLevelUsesSixConfiguredEventDrivenStepsAndWaves()
+        public void TutorialLevelUsesFiveConfiguredEventDrivenStepsAndSixWaves()
         {
             TutorialDefinition definition = TutorialDefinitionFactory.Create(
                 config,
                 ConfigIds.Levels.Lv001Tutorial);
 
             Assert.That(definition.TutorialId, Is.EqualTo("tutorial_level_001"));
-            Assert.That(definition.Steps, Has.Count.EqualTo(6));
+            Assert.That(definition.Steps, Has.Count.EqualTo(5));
             Assert.That(config.GetLevel(definition.LevelId).DurationLimitSec, Is.EqualTo(180f));
             Assert.That(config.GetWaves(definition.LevelId), Has.Count.EqualTo(6));
 
@@ -41,7 +41,6 @@ namespace OneStrokeDemon.Tests.EditMode.T520
                     TutorialEventType.WaveMultiTarget,
                     TutorialEventType.ProjectileSpawned,
                     TutorialEventType.GhostSpawned,
-                    TutorialEventType.UltimateReady,
                 }));
             Assert.That(
                 EventTypes(definition, trigger: false),
@@ -52,12 +51,8 @@ namespace OneStrokeDemon.Tests.EditMode.T520
                     TutorialEventType.StrokeHitCount,
                     TutorialEventType.ProjectileCut,
                     TutorialEventType.StanceChanged,
-                    TutorialEventType.UltimateSucceeded,
                 }));
             Assert.That(definition.Steps[2].Completion.MinimumValue, Is.EqualTo(3));
-            Assert.That(
-                definition.Steps[5].GestureType,
-                Is.EqualTo(TutorialGestureType.Circle));
             Assert.That(
                 definition.Steps,
                 Has.All.Matches<TutorialStepDefinition>(step =>
@@ -153,7 +148,6 @@ namespace OneStrokeDemon.Tests.EditMode.T520
             var world = new RecordingSpawnWorld();
             var coordinator = new TutorialLevelCoordinator(
                 config,
-                ConfigIds.Players.PlayerMoyan,
                 ConfigIds.Levels.Lv001Tutorial,
                 world);
 

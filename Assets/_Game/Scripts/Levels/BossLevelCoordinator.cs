@@ -29,7 +29,6 @@ namespace OneStrokeDemon.Levels
         // 初始化 BossLevelCoordinator，并建立关卡流程所需的初始状态。
         public BossLevelCoordinator(
             IConfigProvider configProvider,
-            string playerId,
             string levelId,
             PlayerCombatController playerController,
             IBossLevelWorld bossWorld)
@@ -46,7 +45,6 @@ namespace OneStrokeDemon.Levels
             world = bossWorld ?? throw new ArgumentNullException(nameof(bossWorld));
             battle = new BattleFlowCoordinator(
                 configProvider,
-                playerId,
                 levelId,
                 world);
             // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
@@ -199,8 +197,7 @@ namespace OneStrokeDemon.Levels
         // 判断是否 IsGameplayActive 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         private static bool IsGameplayActive(BattleFlowState state)
         {
-            return state == BattleFlowState.Playing ||
-                   state == BattleFlowState.UltimateDrawing;
+            return state == BattleFlowState.Playing;
         }
 
         // 处理 ThrowIfDisposed 对应的关卡逻辑，并保持时间线、进度与结算状态一致。

@@ -1,6 +1,5 @@
 using System;
 using OneStrokeDemon.Config;
-using OneStrokeDemon.Skills;
 
 namespace OneStrokeDemon.Levels
 {
@@ -9,10 +8,9 @@ namespace OneStrokeDemon.Levels
     {
         Countdown = 0,
         Playing = 1,
-        UltimateDrawing = 2,
-        Paused = 3,
-        Victory = 4,
-        Defeat = 5,
+        Paused = 2,
+        Victory = 3,
+        Defeat = 4,
     }
 
     [Flags]
@@ -23,17 +21,6 @@ namespace OneStrokeDemon.Levels
         PlayerRequested = 1 << 0,
         FocusLost = 1 << 1,
         ApplicationPaused = 1 << 2,
-    }
-
-    // 定义 UltimateCancelReason 的关卡领域契约，用于描述时间线、流程或持久化边界。
-    public enum UltimateCancelReason
-    {
-        None = 0,
-        PlayerCanceled = 1,
-        InputWindowExpired = 2,
-        SkillRejected = 3,
-        BattlePaused = 4,
-        BattleSettled = 5,
     }
 
     // 定义 BattleSettlement 的关卡领域契约，用于描述时间线、流程或持久化边界。
@@ -50,9 +37,7 @@ namespace OneStrokeDemon.Levels
         None = 0,
         StateChanged = 1,
         StrokeCancellationRequested = 2,
-        UltimateResolved = 3,
-        UltimateCanceled = 4,
-        Settled = 5,
+        Settled = 3,
     }
 
     // 定义 BattleFlowSettings 的关卡领域契约，用于描述时间线、流程或持久化边界。
@@ -61,49 +46,28 @@ namespace OneStrokeDemon.Levels
         // 初始化 BattleFlowSettings，并建立关卡流程所需的初始状态。
         internal BattleFlowSettings(
             double countdownDurationSeconds,
-            bool pauseOnFocusLost,
-            string ultimateSkillId,
-            string ultimateGestureType,
-            double ultimateInputWindowSeconds)
+            bool pauseOnFocusLost)
         {
             CountdownDurationSeconds = countdownDurationSeconds;
             PauseOnFocusLost = pauseOnFocusLost;
-            UltimateSkillId = ultimateSkillId;
-            UltimateGestureType = ultimateGestureType;
-            UltimateInputWindowSeconds = ultimateInputWindowSeconds;
         }
 
         public double CountdownDurationSeconds { get; }
 
         public bool PauseOnFocusLost { get; }
 
-        public string UltimateSkillId { get; }
-
-        public string UltimateGestureType { get; }
-
-        public double UltimateInputWindowSeconds { get; }
     }
 
     // 定义 BattleFlowSettingsFactory 的关卡领域契约，用于描述时间线、流程或持久化边界。
     public static class BattleFlowSettingsFactory
     {
         // 创建 Create 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public static BattleFlowSettings Create(
-            IConfigProvider configProvider,
-            string playerId)
+        public static BattleFlowSettings Create(IConfigProvider configProvider)
         {
             // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
             if (configProvider == null)
             {
                 throw new ArgumentNullException(nameof(configProvider));
-            }
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (string.IsNullOrWhiteSpace(playerId))
-            {
-                throw new ArgumentException(
-                    "Player id must be non-empty.",
-                    nameof(playerId));
             }
 
             double countdown = ReadNonNegativeFloat(
@@ -112,40 +76,9 @@ namespace OneStrokeDemon.Levels
             bool pauseOnFocusLost = ReadBool(
                 configProvider,
                 ConfigIds.GlobalKeys.PauseOnFocusLost);
-            PlayerConfig player = configProvider.GetPlayer(playerId);
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (string.IsNullOrWhiteSpace(player.UltimateSkillId))
-            {
-                throw InvalidConfig(
-                    $"Players.{player.PlayerId}.ultimateSkillId must be non-empty.");
-            }
-
-            SkillConfig ultimate = configProvider.GetSkill(player.UltimateSkillId);
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (!string.Equals(
-                    ultimate.TriggerType,
-                    SkillTriggerTypes.Ultimate,
-                    StringComparison.Ordinal))
-            {
-                throw InvalidConfig(
-                    $"Skill '{ultimate.SkillId}' must use the Ultimate trigger.");
-            }
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (string.IsNullOrWhiteSpace(ultimate.GestureType) ||
-                !IsFinite(ultimate.InputWindowSec) ||
-                ultimate.InputWindowSec <= 0f)
-            {
-                throw InvalidConfig(
-                    $"Skill '{ultimate.SkillId}' must configure a gesture and positive input window.");
-            }
-
             return new BattleFlowSettings(
                 countdown,
-                pauseOnFocusLost,
-                ultimate.SkillId,
-                ultimate.GestureType,
-                ultimate.InputWindowSec);
+                pauseOnFocusLost);
         }
 
         // 处理 ReadNonNegativeFloat 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
@@ -395,8 +328,6 @@ namespace OneStrokeDemon.Levels
             BattleFlowState previousState,
             BattleFlowState currentState,
             BattlePauseReason pauseReason,
-            UltimateCancelReason ultimateCancelReason,
-            SkillActivationStatus skillStatus,
             BattleSettlement settlement,
             in BattleTimeSnapshot time)
         {
@@ -405,8 +336,6 @@ namespace OneStrokeDemon.Levels
             PreviousState = previousState;
             CurrentState = currentState;
             PauseReason = pauseReason;
-            UltimateCancelReason = ultimateCancelReason;
-            SkillStatus = skillStatus;
             Settlement = settlement;
             Time = time;
         }
@@ -420,10 +349,6 @@ namespace OneStrokeDemon.Levels
         public BattleFlowState CurrentState { get; }
 
         public BattlePauseReason PauseReason { get; }
-
-        public UltimateCancelReason UltimateCancelReason { get; }
-
-        public SkillActivationStatus SkillStatus { get; }
 
         public BattleSettlement Settlement { get; }
 
@@ -439,7 +364,6 @@ namespace OneStrokeDemon.Levels
         private BattleFlowState resumeState;
         private double resumeStateElapsedSeconds;
         private BattlePauseReason activePauseReasons;
-        private ulong lastUltimateGestureEventId;
 
         // 初始化 BattleFlowStateMachine，并建立关卡流程所需的初始状态。
         public BattleFlowStateMachine(BattleFlowSettings configuredSettings)
@@ -462,8 +386,6 @@ namespace OneStrokeDemon.Levels
         public double StateElapsedSeconds => stateElapsedSeconds;
 
         public BattlePauseReason ActivePauseReasons => activePauseReasons;
-
-        public ulong LastUltimateGestureEventId => lastUltimateGestureEventId;
 
         public bool IsTerminal =>
             State == BattleFlowState.Victory || State == BattleFlowState.Defeat;
@@ -510,9 +432,6 @@ namespace OneStrokeDemon.Levels
                         Time.AdvanceGameplay(remaining);
                         remaining = 0d;
                         break;
-                    case BattleFlowState.UltimateDrawing:
-                        AdvanceUltimateDrawing(ref remaining);
-                        break;
                     default:
                         remaining = 0d;
                         break;
@@ -524,113 +443,6 @@ namespace OneStrokeDemon.Levels
                 beforeFlow,
                 beforeGameplayUnscaled,
                 beforeGameplay);
-        }
-
-        // 尝试执行 TryBeginUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool TryBeginUltimateDrawing()
-        {
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (State != BattleFlowState.Playing)
-            {
-                return false;
-            }
-
-            TransitionTo(BattleFlowState.UltimateDrawing);
-            return true;
-        }
-
-        // 判断是否允许 CanAcceptUltimateGestureEvent 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool CanAcceptUltimateGestureEvent(ulong gestureEventId)
-        {
-            return State == BattleFlowState.UltimateDrawing &&
-                   gestureEventId != 0UL &&
-                   gestureEventId > lastUltimateGestureEventId;
-        }
-
-        // 解析 ResolveUltimate 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool ResolveUltimate(
-            ulong gestureEventId,
-            in SkillActivationResult result)
-        {
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (!result.IsValid)
-            {
-                throw new ArgumentException(
-                    "Skill activation result must be initialized.",
-                    nameof(result));
-            }
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (!string.Equals(
-                    result.SkillId,
-                    settings.UltimateSkillId,
-                    StringComparison.Ordinal))
-            {
-                throw new ArgumentException(
-                    $"Skill '{result.SkillId}' is not the configured ultimate.",
-                    nameof(result));
-            }
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (State != BattleFlowState.UltimateDrawing)
-            {
-                return false;
-            }
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (gestureEventId == 0UL)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(gestureEventId),
-                    gestureEventId,
-                    "Ultimate gesture event id must be non-zero.");
-            }
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (!CanAcceptUltimateGestureEvent(gestureEventId))
-            {
-                throw new InvalidOperationException(
-                    $"Ultimate gesture event '{gestureEventId}' was already consumed or is out of order.");
-            }
-
-            lastUltimateGestureEventId = gestureEventId;
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (result.Succeeded)
-            {
-                Publish(
-                    BattleFlowEventType.UltimateResolved,
-                    State,
-                    State,
-                    BattlePauseReason.None,
-                    UltimateCancelReason.None,
-                    result.Status,
-                    BattleSettlement.None);
-                TransitionTo(BattleFlowState.Playing);
-                return true;
-            }
-
-            CancelUltimateDrawing(
-                UltimateCancelReason.SkillRejected,
-                result.Status,
-                transitionToPlaying: true);
-            return true;
-        }
-
-        // 判断是否允许 CancelUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        public bool CancelUltimateDrawing()
-        {
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (State != BattleFlowState.UltimateDrawing)
-            {
-                return false;
-            }
-
-            CancelUltimateDrawing(
-                UltimateCancelReason.PlayerCanceled,
-                SkillActivationStatus.None,
-                transitionToPlaying: true);
-            return true;
         }
 
         // 设置 SetPlayerPaused 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
@@ -679,28 +491,14 @@ namespace OneStrokeDemon.Levels
                     return true;
                 }
 
-                resumeState = State == BattleFlowState.UltimateDrawing
-                    ? BattleFlowState.Playing
-                    : State;
-                resumeStateElapsedSeconds = State == BattleFlowState.UltimateDrawing
-                    ? 0d
-                    : stateElapsedSeconds;
-                // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-                if (State == BattleFlowState.UltimateDrawing)
-                {
-                    CancelUltimateDrawing(
-                        UltimateCancelReason.BattlePaused,
-                        SkillActivationStatus.None,
-                        transitionToPlaying: false);
-                }
+                resumeState = State;
+                resumeStateElapsedSeconds = stateElapsedSeconds;
 
                 Publish(
                     BattleFlowEventType.StrokeCancellationRequested,
                     State,
                     State,
                     reason,
-                    UltimateCancelReason.None,
-                    SkillActivationStatus.None,
                     BattleSettlement.None);
                 TransitionTo(BattleFlowState.Paused);
                 return true;
@@ -751,15 +549,6 @@ namespace OneStrokeDemon.Levels
                 return false;
             }
 
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (State == BattleFlowState.UltimateDrawing)
-            {
-                CancelUltimateDrawing(
-                    UltimateCancelReason.BattleSettled,
-                    SkillActivationStatus.None,
-                    transitionToPlaying: false);
-            }
-
             BattleFlowState previous = State;
             activePauseReasons = BattlePauseReason.None;
             TransitionTo(settlement == BattleSettlement.Victory
@@ -770,8 +559,6 @@ namespace OneStrokeDemon.Levels
                 previous,
                 State,
                 BattlePauseReason.None,
-                UltimateCancelReason.None,
-                SkillActivationStatus.None,
                 settlement);
             return true;
         }
@@ -787,55 +574,6 @@ namespace OneStrokeDemon.Levels
             remaining -= consumed;
             // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
             if (stateElapsedSeconds >= settings.CountdownDurationSeconds)
-            {
-                TransitionTo(BattleFlowState.Playing);
-            }
-        }
-
-        // 推进 AdvanceUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        private void AdvanceUltimateDrawing(ref double remaining)
-        {
-            double untilBoundary =
-                settings.UltimateInputWindowSeconds - stateElapsedSeconds;
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (remaining <= untilBoundary)
-            {
-                stateElapsedSeconds += remaining;
-                Time.AdvanceGameplay(remaining);
-                remaining = 0d;
-                return;
-            }
-
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (untilBoundary > 0d)
-            {
-                stateElapsedSeconds += untilBoundary;
-                Time.AdvanceGameplay(untilBoundary);
-                remaining -= untilBoundary;
-            }
-
-            CancelUltimateDrawing(
-                UltimateCancelReason.InputWindowExpired,
-                SkillActivationStatus.InputWindowExpired,
-                transitionToPlaying: true);
-        }
-
-        // 判断是否允许 CancelUltimateDrawing 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
-        private void CancelUltimateDrawing(
-            UltimateCancelReason reason,
-            SkillActivationStatus skillStatus,
-            bool transitionToPlaying)
-        {
-            Publish(
-                BattleFlowEventType.UltimateCanceled,
-                State,
-                State,
-                BattlePauseReason.None,
-                reason,
-                skillStatus,
-                BattleSettlement.None);
-            // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (transitionToPlaying)
             {
                 TransitionTo(BattleFlowState.Playing);
             }
@@ -858,8 +596,6 @@ namespace OneStrokeDemon.Levels
                 previous,
                 next,
                 BattlePauseReason.None,
-                UltimateCancelReason.None,
-                SkillActivationStatus.None,
                 BattleSettlement.None);
         }
 
@@ -885,8 +621,6 @@ namespace OneStrokeDemon.Levels
             BattleFlowState previous,
             BattleFlowState current,
             BattlePauseReason pauseReason,
-            UltimateCancelReason cancelReason,
-            SkillActivationStatus skillStatus,
             BattleSettlement settlement)
         {
             ulong sequence = nextEventSequence;
@@ -904,8 +638,6 @@ namespace OneStrokeDemon.Levels
                 previous,
                 current,
                 pauseReason,
-                cancelReason,
-                skillStatus,
                 settlement,
                 time));
         }
