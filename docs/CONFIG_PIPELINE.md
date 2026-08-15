@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `10` / content `0.10.0-sample` / content hash `58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1`。
-- 权威工作簿、模板镜像与交付副本均为129,643字节、SHA-256 `754a10be9926015da10734a6247163ad96c01da1b6df885ade8b657f6eba6f61`，字节完全一致。
-- 受管JSON为263,580字节、文件SHA-256 `45989954afe1420547e97c37ec29e08ddf4abc77e9f7f390d0dcf0142366d718`，包含31个数据表、757条记录；`ConfigIds.g.cs`为30组365个常量。
-- T699P为`PersistentFields`补齐Square墙耐久、厚度、颜色与受击闪白字段；FieldDictionary为294条、Enums为100条，Registry保持75键未变。32个Sheet公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 234项、PlayMode 63项通过。
+- schema `11` / content `0.11.0-sample` / content hash `e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e`。
+- 权威工作簿、模板镜像与交付副本均为131,618字节、SHA-256 `bb9f02b71085d8dcfa33f44da674e422c24c196857ceb752ab9d2e32fb9e65de`，字节完全一致。
+- 受管JSON为270,355字节、文件SHA-256 `329acf4021e100d041a6187a8d6f9f1eea97fc9dc4a70b251d8fdfe6718527e2`，包含31个数据表、772条记录；`ConfigIds.g.cs`为30组371个常量。
+- T699Q新增`SkillEffects.fieldId`与`ActivateField`效果类型，为Circle补齐伤害Tick/圆阵表现字段，并配置Triangle/Square/Circle独立CD和两项HUD反馈时长；FieldDictionary为302条、Enums为101条，Registry保持75键未变。32个Sheet公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 237项、PlayMode 64项通过。
 
 ## 已实现命令
 
@@ -92,7 +92,7 @@ dotnet run --project Tools/ConfigExporter -- \
 6. 对排除 `contentHash` 后的规范化完整对象计算SHA-256：递归Ordinal键序、稳定数组序、UTF-8无BOM、紧凑JSON、无区域格式。
 7. 写入 `contentHash` 后以固定缩进和UTF-8无BOM序列化；生成时间只写日志。
 8. 先写目标同目录 `<output>.tmp`，落盘后重新读取并完成属性顺序、版本、记录数与hash自校验，再原子替换正式JSON；失败时保留旧输出并清理临时文件。
-9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的30组/当前365项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
+9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的30组/当前371项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
 10. 同一输入连续两次导出并比较全部生成文件，必须字节完全相同；测试还会反转源数据行，证明稳定排序不依赖Excel行号。
 
 ## T250生成物与漂移门
@@ -101,7 +101,7 @@ dotnet run --project Tools/ConfigExporter -- \
 2. `verify`只读重建预期字节并逐文件比较，不更新时间戳或修正文件；缺失、任意字节漂移、C#标识符冲突或输出路径冲突均以`CFG013`失败。
 3. `ConfigIds.g.cs`只包含稳定ID/Key和schema/content/hash元数据，不包含HP、CD、伤害或Unity对象引用；Runtime内容仍由JSON加载。
 4. 一键脚本会在临时目录再次生成并执行`cmp`；漂移时输出受管文件与预期文件的unified diff，验证通过后运行.NET 64项及Unity分类测试。
-5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，30组365常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
+5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，30组371常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
 
 T220坏配置清单位于 `Tools/ConfigExporter/Tests/Fixtures/invalid-config-cases.json`。测试只克隆并修改内存中的原始单元格，不生成或提交派生坏xlsx；每个用例都断言稳定错误码、Sheet、Excel数据行和字段。
 

@@ -254,6 +254,7 @@ namespace OneStrokeDemon.Tests.EditMode.T410
                 ["vfxKey"] = string.Empty,
                 ["audioKey"] = string.Empty,
                 ["condition"] = string.Empty,
+                ["fieldId"] = string.Empty,
             });
             root["contentHash"] = GameplayConfigHash.Calculate(root);
             var config = new GameplayConfigService();

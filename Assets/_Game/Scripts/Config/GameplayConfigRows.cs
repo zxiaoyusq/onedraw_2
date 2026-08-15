@@ -250,6 +250,7 @@ namespace OneStrokeDemon.Config
         [JsonProperty("vfxKey", Required = JsonRequired.Always)] public string VfxKey { get; private set; } = string.Empty;
         [JsonProperty("audioKey", Required = JsonRequired.Always)] public string AudioKey { get; private set; } = string.Empty;
         [JsonProperty("condition", Required = JsonRequired.Always)] public string Condition { get; private set; } = string.Empty;
+        [JsonProperty("fieldId", Required = JsonRequired.Always)] public string FieldId { get; private set; } = string.Empty;
     }
 
     /// <summary>描述关卡场景、时限、后继关卡、奖励、星级和 Boss。</summary>
@@ -481,6 +482,13 @@ namespace OneStrokeDemon.Config
         [JsonProperty("fillColorHex", Required = JsonRequired.Always)] public string FillColorHex { get; private set; } = string.Empty;
         [JsonProperty("hitColorHex", Required = JsonRequired.Always)] public string HitColorHex { get; private set; } = string.Empty;
         [JsonProperty("hitFlashSec", Required = JsonRequired.Always)] public float HitFlashSec { get; private set; }
+        [JsonProperty("tickDamage", Required = JsonRequired.Always)] public long TickDamage { get; private set; }
+        [JsonProperty("tickIntervalSec", Required = JsonRequired.Always)] public float TickIntervalSec { get; private set; }
+        [JsonProperty("circleLineWidthRefPx", Required = JsonRequired.Always)] public float CircleLineWidthRefPx { get; private set; }
+        [JsonProperty("circleEdgeColorHex", Required = JsonRequired.Always)] public string CircleEdgeColorHex { get; private set; } = string.Empty;
+        [JsonProperty("circleFillColorHex", Required = JsonRequired.Always)] public string CircleFillColorHex { get; private set; } = string.Empty;
+        [JsonProperty("circlePulseColorHex", Required = JsonRequired.Always)] public string CirclePulseColorHex { get; private set; } = string.Empty;
+        [JsonProperty("circlePulseSec", Required = JsonRequired.Always)] public float CirclePulseSec { get; private set; }
     }
 
     /// <summary>描述配置资源键所要求的 Unity 资源类型、路径和 MVP 必需性。</summary>

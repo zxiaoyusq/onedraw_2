@@ -70,11 +70,11 @@ public sealed class WorkbookDocumentationTests
             }
         }
 
-        Assert.Equal(304, documentedHeaderCount);
+        Assert.Equal(312, documentedHeaderCount);
     }
 
     /// <summary>
-    /// 验证294个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
+    /// 验证302个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
     /// </summary>
     [Fact]
     public void FieldDictionaryDescriptionsAreSpecificAndMatchVisibleLabels()
@@ -126,7 +126,7 @@ public sealed class WorkbookDocumentationTests
             documentedFieldCount++;
         }
 
-        Assert.Equal(294, documentedFieldCount);
+        Assert.Equal(302, documentedFieldCount);
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class WorkbookDocumentationTests
             documentedEnumCount++;
         }
 
-        Assert.Equal(100, documentedEnumCount);
+        Assert.Equal(101, documentedEnumCount);
 
         WorksheetPart dictionaryPart = GetWorksheetPart(workbookPart, sheets["FieldDictionary"]);
         SheetData dictionaryData = dictionaryPart.Worksheet?.GetFirstChild<SheetData>()

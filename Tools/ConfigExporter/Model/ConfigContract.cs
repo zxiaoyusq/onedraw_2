@@ -104,7 +104,7 @@ internal static class ConfigContract
                 {
                     "ApplyBuff", "ClearProjectiles", "Damage", "DamageMultiplier",
                     "ExecuteBelowHpRatio", "Heal", "IncrementCounter", "Knockback",
-                    "PlayVfx", "RemoveArmor", "RepeatStroke", "TimeScale",
+                    "PlayVfx", "RemoveArmor", "RepeatStroke", "TimeScale", "ActivateField",
                 },
                 StringComparer.Ordinal),
             ["TargetType"] = new HashSet<string>(

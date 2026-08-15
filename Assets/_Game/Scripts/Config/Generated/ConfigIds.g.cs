@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 10;
+        public const int SchemaVersion = 11;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.10.0-sample";
+        public const string ContentVersion = "0.11.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1";
+        public const string ContentHash = "e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 30;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 365;
+        public const int IdConstantCount = 371;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -39,6 +39,10 @@ namespace OneStrokeDemon.Config
             public const string DamageNumberPoolSize = "damage_number_pool_size";
             // 配置ID：enemy_pool_exhaustion_policy。
             public const string EnemyPoolExhaustionPolicy = "enemy_pool_exhaustion_policy";
+            // 配置ID：gesture_cd_ready_flash_sec。
+            public const string GestureCdReadyFlashSec = "gesture_cd_ready_flash_sec";
+            // 配置ID：gesture_cd_reject_flash_sec。
+            public const string GestureCdRejectFlashSec = "gesture_cd_reject_flash_sec";
             // 配置ID：max_active_enemies。
             public const string MaxActiveEnemies = "max_active_enemies";
             // 配置ID：max_active_projectiles。
@@ -266,6 +270,10 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：skill_blade_echo。
             public const string SkillBladeEcho = "skill_blade_echo";
+            // 配置ID：skill_circle_field。
+            public const string SkillCircleField = "skill_circle_field";
+            // 配置ID：skill_square_wall。
+            public const string SkillSquareWall = "skill_square_wall";
             // 配置ID：skill_talisman_bind。
             public const string SkillTalismanBind = "skill_talisman_bind";
             // 配置ID：skill_triangle_slow。
@@ -297,6 +305,8 @@ namespace OneStrokeDemon.Config
             public const string FxBreakBossPin = "fx_break_boss_pin";
             // 配置ID：fx_break_seal。
             public const string FxBreakSeal = "fx_break_seal";
+            // 配置ID：fx_circle_field。
+            public const string FxCircleField = "fx_circle_field";
             // 配置ID：fx_enemy_cast。
             public const string FxEnemyCast = "fx_enemy_cast";
             // 配置ID：fx_ghost_volley。
@@ -305,6 +315,8 @@ namespace OneStrokeDemon.Config
             public const string FxPuppetBolt = "fx_puppet_bolt";
             // 配置ID：fx_puppet_shield。
             public const string FxPuppetShield = "fx_puppet_shield";
+            // 配置ID：fx_square_wall。
+            public const string FxSquareWall = "fx_square_wall";
             // 配置ID：fx_switch_to_blade。
             public const string FxSwitchToBlade = "fx_switch_to_blade";
             // 配置ID：fx_switch_to_talisman。

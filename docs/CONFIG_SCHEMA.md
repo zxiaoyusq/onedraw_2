@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 10`、`contentVersion = 0.10.0-sample`。
+- 当前冻结版本：`schemaVersion = 11`、`contentVersion = 0.11.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -27,7 +27,7 @@
 - 每个数据Sheet第1行为标题、第2行为说明、第3行为策划阅读用中文字段名、第4行为唯一英文API表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有294条记录，完整描述其余30个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles` 和 `PersistentFields`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有302条记录，完整描述其余30个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles` 和 `PersistentFields`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -47,7 +47,7 @@
 | Projectiles | projectileId | — | 弹道、切断、反弹 |
 | Buffs | buffId | — | 状态效果与叠层 |
 | Skills | skillId | effectGroupId引用效果组 | 触发、CD、能量、效果组 |
-| SkillEffects | effectGroupId+order | order在组内从1连续 | 有序效果链 |
+| SkillEffects | effectGroupId+order | order在组内从1连续；`ActivateField`以`fieldId`引用场域 | 有序效果链与持续场域激活 |
 | Levels | levelId | rewardTableId/tutorialId引用分组 | 关卡入口、背景、奖励和星级 |
 | Waves | waveId | levelId+order形成关卡内连续波次 | 波次条件、时间和顺序 |
 | SpawnPoints | spawnPointId | levelId允许受控通配符 | 归一化出生位置、抖动和朝向 |
@@ -64,7 +64,7 @@
 | FieldDictionary | sheet+field | 不自描述 | 字段类型、约束与说明 |
 | FeedbackCues | feedbackId | `vfxKey/audioKey`引用提示表 | 事件反馈的停顿、闪白、震屏、数字、特效、音频和震动强度 |
 | StrokeTrailStyles | styleId | `chargeVfxAssetKey`引用Prefab资源 | 画笔三层颜色/宽度、确定性电弧参数与蓄力特效资源 |
-| PersistentFields | fieldId | `gestureType`当前只接受Circle/Square | 持续场域的笔势映射、寿命、预热、同类替换；Square还配置墙耐久、参考像素厚度、边线/填充/受击颜色与闪白时长 |
+| PersistentFields | fieldId | `gestureType`当前只接受Circle/Square | 持续场域的笔势映射、寿命、预热、同类替换；Square配置墙耐久/阻挡表现，Circle配置周期伤害/Tick与圆阵表现 |
 
 `attackSetId`、`effectGroupId`、`rewardTableId`和 `tutorialId` 是分组ID；引用校验要求目标组至少存在一行，不能把分组字段单独误判为行主键。
 
@@ -407,4 +407,11 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - T699P把schema升级为`10`、content升级为`0.10.0-sample`。`PersistentFields`新增`maxDurability`、`boundaryThicknessRefPx`、`edgeColorHex`、`fillColorHex`、`hitColorHex`和`hitFlashSec`六个字段；FieldDictionary逐项说明其触发对象、单位、空值和运行时效果。Square行要求耐久、厚度和闪白时长为正，颜色严格使用`#RRGGBBAA`；Circle行的墙数值为0、颜色为空，表示不启用墙语义，不能被当作隐藏兜底值。
 - 当前`field_square_wall`持续6秒、初始耐久180、厚度18参考像素，边线/填充/受击色依次为`#79F6FFFF`、`#1E8BB34D`、`#FFFFFFFF`，受击闪白0.12秒；`poolPrewarm=1`且`replacementPolicy=ReplaceSameType`。这些值只来自工作簿，Scene、Prefab、Inspector和C#不得复制。
 - Square活动快照携带当前耐久。普通怪、精英、Boss的身体跨越以及近战/冲锋攻击统一由墙几何裁决；敌方投射物命墙后按自身伤害扣墙耐久并精确回池。玩家归属的反弹投射物穿墙且不扣耐久。耐久降至0立即击破并释放活动租约，Gameplay暂停时寿命和受击反馈均不推进；到期、替换、重开与Dispose必须清空玩法及表现状态。
-- 当前受管快照为31个数据表、757条记录、294条FieldDictionary说明、100个Enums值和30组365个稳定ID常量；32个Sheet中文用途说明、304个可见中文字段名和27个枚举引用字段通过严格校验，公式错误为0。content hash为`58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1`。
+- T699P完成时的受管快照为31个数据表、757条记录、294条FieldDictionary说明、100个Enums值和30组365个稳定ID常量；32个Sheet中文用途说明、304个可见中文字段名和27个枚举引用字段通过严格校验，公式错误为0。content hash为`58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1`。
+
+## 46. T699Q圆形伤害、场域效果与三笔势CD语义
+
+- T699Q把schema升级为`11`、content升级为`0.11.0-sample`。`SkillEffects`新增必填属性`fieldId`：只有`effectType=ActivateField`时必须填写并引用`PersistentFields.fieldId`，其`targetType`固定为`Battle`；其他效果必须留空。运行时执行器消费本次笔势已冻结的`GestureSpatialResult`，成功激活场域后才返回受影响数并启动技能CD，失败不写入新冷却。
+- `PersistentFields`新增`tickDamage`、`tickIntervalSec`、`circleLineWidthRefPx`、`circleEdgeColorHex`、`circleFillColorHex`、`circlePulseColorHex`和`circlePulseSec`。Circle行要求伤害、间隔、线宽、脉冲时长为正且三种颜色符合`#RRGGBBAA`；Square行对应数值为0、颜色为空。当前`field_circle_damage`持续4秒，每0.5秒对Tick时仍位于手绘半径内的合法敌人造成10点伤害，线宽12参考像素，脉冲持续0.14秒；暂停不推进，单次大delta不得在剩余寿命之外补发Tick。
+- `stroke_triangle/stroke_square/stroke_circle`分别映射`skill_triangle_slow/skill_square_wall/skill_circle_field`，当前CD为8/10/7秒且能量消耗均为0。`Global.gesture_cd_reject_flash_sec=0.28`和`gesture_cd_ready_flash_sec=0.42`只控制只读CD卡短反馈时长；CD真相仍由`SkillService`按单调Gameplay时间分别维护，UI不得拥有或修改冷却。
+- 当前受管快照为31个数据表、772条记录、302条FieldDictionary说明、101个Enums值和30组371个稳定ID常量；32个Sheet中文用途说明、312个可见中文字段名和Schema镜像通过严格校验，公式错误为0。content hash为`e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e`。

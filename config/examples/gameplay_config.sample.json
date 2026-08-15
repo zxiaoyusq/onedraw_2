@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 10,
-  "contentVersion": "0.10.0-sample",
-  "contentHash": "58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1",
+  "schemaVersion": 11,
+  "contentVersion": "0.11.0-sample",
+  "contentHash": "e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -46,7 +46,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 10,
+      "intValue": 11,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.10.0-sample",
+      "stringValue": "0.11.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -92,6 +92,26 @@
       "boolValue": null,
       "unit": "enum",
       "description": "敌人池耗尽时拒绝本次生成"
+    },
+    {
+      "key": "gesture_cd_ready_flash_sec",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 0.42,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "sec",
+      "description": "特殊笔势冷却归零后，CD卡保持高亮完成反馈的玩法时间。"
+    },
+    {
+      "key": "gesture_cd_reject_flash_sec",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 0.28,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "sec",
+      "description": "特殊笔势在冷却中被再次识别时，CD卡保持红色拒绝反馈的玩法时间。"
     },
     {
       "key": "max_active_enemies",
@@ -334,7 +354,7 @@
       "hitRadiusRefPx": 28,
       "shapeFitToleranceRefPx": 0,
       "minCornerAngleDeg": 0,
-      "onMatchSkillId": ""
+      "onMatchSkillId": "skill_circle_field"
     },
     {
       "ruleId": "stroke_diagonal",
@@ -388,7 +408,7 @@
       "hitRadiusRefPx": 18,
       "shapeFitToleranceRefPx": 18,
       "minCornerAngleDeg": 35,
-      "onMatchSkillId": ""
+      "onMatchSkillId": "skill_square_wall"
     },
     {
       "ruleId": "stroke_triangle",
@@ -1073,6 +1093,32 @@
       "textKey": "text_skill_blade_echo_desc"
     },
     {
+      "skillId": "skill_circle_field",
+      "displayNameKey": "text_buff_burn",
+      "triggerType": "Gesture",
+      "requiredStanceId": "",
+      "energyCost": 0,
+      "cooldownSec": 7,
+      "gestureType": "Circle",
+      "inputWindowSec": 3,
+      "effectGroupId": "fx_circle_field",
+      "iconAssetKey": "icon_skill_talisman_bind",
+      "textKey": "text_buff_burn"
+    },
+    {
+      "skillId": "skill_square_wall",
+      "displayNameKey": "text_buff_shield",
+      "triggerType": "Gesture",
+      "requiredStanceId": "",
+      "energyCost": 0,
+      "cooldownSec": 10,
+      "gestureType": "Square",
+      "inputWindowSec": 3,
+      "effectGroupId": "fx_square_wall",
+      "iconAssetKey": "icon_skill_talisman_bind",
+      "textKey": "text_buff_shield"
+    },
+    {
       "skillId": "skill_talisman_bind",
       "displayNameKey": "text_skill_talisman_bind",
       "triggerType": "Gesture",
@@ -1091,7 +1137,7 @@
       "triggerType": "Gesture",
       "requiredStanceId": "",
       "energyCost": 0,
-      "cooldownSec": 0,
+      "cooldownSec": 8,
       "gestureType": "Triangle",
       "inputWindowSec": 3,
       "effectGroupId": "fx_triangle_slow",
@@ -1111,7 +1157,8 @@
       "buffId": "",
       "vfxKey": "vfx_bat_dive",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_blade_echo",
@@ -1124,7 +1171,8 @@
       "buffId": "",
       "vfxKey": "vfx_blade_echo",
       "audioKey": "sfx_echo",
-      "condition": "comboCount>=3"
+      "condition": "comboCount>=3",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_boss_charge",
@@ -1137,7 +1185,8 @@
       "buffId": "",
       "vfxKey": "vfx_boss_charge",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_boss_phase1_enter",
@@ -1150,7 +1199,8 @@
       "buffId": "",
       "vfxKey": "vfx_boss_phase1_enter",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_boss_phase2_enter",
@@ -1163,7 +1213,8 @@
       "buffId": "",
       "vfxKey": "vfx_boss_phase2_enter",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_boss_phase3_enter",
@@ -1176,7 +1227,8 @@
       "buffId": "",
       "vfxKey": "vfx_boss_phase3_enter",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_boss_rockfall",
@@ -1189,7 +1241,8 @@
       "buffId": "",
       "vfxKey": "vfx_boss_rockfall",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_boss_wave",
@@ -1202,7 +1255,8 @@
       "buffId": "",
       "vfxKey": "vfx_boss_wave",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_break_armor",
@@ -1215,7 +1269,8 @@
       "buffId": "",
       "vfxKey": "vfx_armor_break",
       "audioKey": "sfx_armor_break",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_break_boss_pin",
@@ -1228,7 +1283,8 @@
       "buffId": "",
       "vfxKey": "vfx_boss_pin_break",
       "audioKey": "sfx_boss_pin",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_break_seal",
@@ -1241,7 +1297,22 @@
       "buffId": "",
       "vfxKey": "vfx_seal_break",
       "audioKey": "sfx_seal_break",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
+    },
+    {
+      "effectGroupId": "fx_circle_field",
+      "order": 1,
+      "effectType": "ActivateField",
+      "targetType": "Battle",
+      "value1": 0,
+      "value2": 0,
+      "durationSec": 0,
+      "buffId": "",
+      "vfxKey": "",
+      "audioKey": "",
+      "condition": "",
+      "fieldId": "field_circle_damage"
     },
     {
       "effectGroupId": "fx_enemy_cast",
@@ -1254,7 +1325,8 @@
       "buffId": "",
       "vfxKey": "vfx_enemy_cast",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_ghost_volley",
@@ -1267,7 +1339,8 @@
       "buffId": "",
       "vfxKey": "vfx_ghost_volley",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_puppet_bolt",
@@ -1280,7 +1353,8 @@
       "buffId": "",
       "vfxKey": "vfx_puppet_bolt",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_puppet_shield",
@@ -1293,7 +1367,22 @@
       "buffId": "buff_shield_50",
       "vfxKey": "vfx_puppet_shield",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
+    },
+    {
+      "effectGroupId": "fx_square_wall",
+      "order": 1,
+      "effectType": "ActivateField",
+      "targetType": "Battle",
+      "value1": 0,
+      "value2": 0,
+      "durationSec": 0,
+      "buffId": "",
+      "vfxKey": "",
+      "audioKey": "",
+      "condition": "",
+      "fieldId": "field_square_wall"
     },
     {
       "effectGroupId": "fx_switch_to_blade",
@@ -1306,7 +1395,8 @@
       "buffId": "",
       "vfxKey": "vfx_switch_blade",
       "audioKey": "sfx_switch",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_switch_to_talisman",
@@ -1319,7 +1409,8 @@
       "buffId": "",
       "vfxKey": "vfx_switch_talisman",
       "audioKey": "sfx_switch",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_talisman_bind",
@@ -1332,7 +1423,8 @@
       "buffId": "buff_bind",
       "vfxKey": "vfx_bind",
       "audioKey": "sfx_bind",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_talisman_bind",
@@ -1345,7 +1437,8 @@
       "buffId": "",
       "vfxKey": "vfx_talisman_burst",
       "audioKey": "sfx_talisman_hit",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_triangle_slow",
@@ -1358,7 +1451,8 @@
       "buffId": "buff_slow_30",
       "vfxKey": "vfx_slow",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_triangle_slow",
@@ -1371,7 +1465,8 @@
       "buffId": "",
       "vfxKey": "vfx_triangle_slow_field",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_turtle_slam",
@@ -1384,7 +1479,8 @@
       "buffId": "",
       "vfxKey": "vfx_turtle_slam",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     },
     {
       "effectGroupId": "fx_wheel_charge",
@@ -1397,7 +1493,8 @@
       "buffId": "",
       "vfxKey": "vfx_wheel_charge",
       "audioKey": "",
-      "condition": ""
+      "condition": "",
+      "fieldId": ""
     }
   ],
   "levels": [
@@ -3616,6 +3713,12 @@
     },
     {
       "enumType": "EffectType",
+      "value": "ActivateField",
+      "displayName": "ActivateField",
+      "description": "使用本次已识别笔势的空间结果激活fieldId指定的持续场域；只有成功激活才返回受影响结果。"
+    },
+    {
+      "enumType": "EffectType",
       "value": "ApplyBuff",
       "displayName": "ApplyBuff",
       "description": "向选中目标施加buffId；durationSec大于0时覆盖Buffs.durationSec。"
@@ -5792,7 +5895,7 @@
       "max": null,
       "enumType": "EffectType",
       "foreignKey": "",
-      "description": "效果类型：决定本效果行调用哪个显式执行器，并同时决定value1、value2、durationSec、buffId和目标选择的参数语义。 允许值及作用：Damage=对选中目标造成value1点直接伤害；ApplyBuff=向选中目标施加buffId；RemoveArmor=移除选中目标value1点护甲，不直接扣除生命；Knockback=使选中目标在durationSec内产生value1参考像素的击退意图；RepeatStroke=以value1伤害倍率在value2秒后重复上一笔命中结果；TimeScale=把战斗时间倍率设为value1并保持durationSec；ExecuteBelowHpRatio=当目标当前生命比例不高于value1时执行处决；DamageMultiplier=把下一笔画的伤害倍率设为value1，value1必须大于0；IncrementCounter=给目标计数器增加value1，并以value2作为上限或触发阈值；PlayVfx=不改变战斗数值，只按vfxKey在所选目标或世界范围播放特效；Heal=为选中目标恢复value1点生命；ClearProjectiles=清除当前世界中的敌方投射物，不影响已反弹为玩家阵营的投射物。 配置约束：不得留空。"
+      "description": "效果类型：决定本效果行调用哪个显式执行器，并同时决定value1、value2、durationSec、buffId和目标选择的参数语义。 允许值及作用：Damage=对选中目标造成value1点直接伤害；ApplyBuff=向选中目标施加buffId；RemoveArmor=移除选中目标value1点护甲，不直接扣除生命；Knockback=使选中目标在durationSec内产生value1参考像素的击退意图；RepeatStroke=以value1伤害倍率在value2秒后重复上一笔命中结果；TimeScale=把战斗时间倍率设为value1并保持durationSec；ExecuteBelowHpRatio=当目标当前生命比例不高于value1时执行处决；DamageMultiplier=把下一笔画的伤害倍率设为value1，value1必须大于0；IncrementCounter=给目标计数器增加value1，并以value2作为上限或触发阈值；PlayVfx=不改变战斗数值，只按vfxKey在所选目标或世界范围播放特效；Heal=为选中目标恢复value1点生命；ClearProjectiles=清除当前世界中的敌方投射物，不影响已反弹为玩家阵营的投射物。 配置约束：不得留空。；ActivateField=使用fieldId激活本次笔势对应的持续场域，目标固定为Battle；成功激活后技能才进入冷却。"
     },
     {
       "sheet": "SkillEffects",
@@ -5889,6 +5992,18 @@
       "enumType": "",
       "foreignKey": "",
       "description": "执行条件：执行该效果行前检查的可选比较表达式，例如comboCount>=3；留空表示无附加条件，条件不成立时跳过本行但继续后续效果。 配置约束：允许留空。"
+    },
+    {
+      "sheet": "SkillEffects",
+      "field": "fieldId",
+      "type": "string",
+      "required": "false",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "PersistentFields.fieldId",
+      "description": "持续场域ID：ActivateField效果要激活的PersistentFields.fieldId；该效果必须填写，其他效果必须留空。运行时使用同一次笔势识别的空间结果，不在本字段复制位置或范围。"
     },
     {
       "sheet": "Levels",
@@ -7605,6 +7720,90 @@
       "enumType": "",
       "foreignKey": "",
       "description": "受击闪光(秒)：方墙每次实际承受正伤害后保持受击颜色的玩法时间，暂停时不推进；Circle行填0表示无墙体闪光。配置约束：不得留空；有效范围0到2；Square必须大于0。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "tickDamage",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "周期伤害：圆形法阵每次Tick对当时仍位于区域内的合法敌人造成的直接伤害；Circle必须大于0，Square填0表示不产生周期伤害。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "tickIntervalSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 10,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "伤害间隔(秒)：圆形法阵相邻两次伤害结算之间的玩法时间；暂停时不累计，后来进入的目标从下一次全局Tick开始受伤。Circle必须大于0，Square填0。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "circleLineWidthRefPx",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 256,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "圆阵线宽(参考像素)：圆形法阵可见边缘的宽度，只影响表现，不扩张伤害半径；Circle必须大于0，Square填0。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "circleEdgeColorHex",
+      "type": "string",
+      "required": "false",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "圆阵边缘颜色：圆形法阵常态轮廓颜色，格式为#RRGGBBAA；Circle必须填写，Square留空。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "circleFillColorHex",
+      "type": "string",
+      "required": "false",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "圆阵填充颜色：圆形法阵内部半透明填充色，只提示伤害区域，不改变识别中心或半径；Circle必须填写，Square留空。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "circlePulseColorHex",
+      "type": "string",
+      "required": "false",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "圆阵脉冲颜色：每次实际伤害Tick发生时法阵边缘短暂切换的颜色，格式为#RRGGBBAA；Circle必须填写，Square留空。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "circlePulseSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 2,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "圆阵脉冲时长(秒)：每次伤害Tick后保持脉冲颜色的玩法时间，暂停时不推进；Circle必须大于0，Square填0。"
     }
   ],
   "feedbackCues": [
@@ -7747,7 +7946,14 @@
       "edgeColorHex": "",
       "fillColorHex": "",
       "hitColorHex": "",
-      "hitFlashSec": 0
+      "hitFlashSec": 0,
+      "tickDamage": 10,
+      "tickIntervalSec": 0.5,
+      "circleLineWidthRefPx": 12,
+      "circleEdgeColorHex": "#F2D779FF",
+      "circleFillColorHex": "#8A3C9B38",
+      "circlePulseColorHex": "#FFFFFFFF",
+      "circlePulseSec": 0.14
     },
     {
       "fieldId": "field_square_wall",
@@ -7760,7 +7966,14 @@
       "edgeColorHex": "#79F6FFFF",
       "fillColorHex": "#1E8BB34D",
       "hitColorHex": "#FFFFFFFF",
-      "hitFlashSec": 0.12
+      "hitFlashSec": 0.12,
+      "tickDamage": 0,
+      "tickIntervalSec": 0,
+      "circleLineWidthRefPx": 0,
+      "circleEdgeColorHex": "",
+      "circleFillColorHex": "",
+      "circlePulseColorHex": "",
+      "circlePulseSec": 0
     }
   ]
 }

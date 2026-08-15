@@ -19,7 +19,8 @@ namespace OneStrokeDemon.Fields
             float durationSeconds,
             int poolPrewarm,
             PersistentFieldReplacementPolicy replacementPolicy,
-            in SquareWallDefinition squareWall)
+            in SquareWallDefinition squareWall,
+            in CircleDamageDefinition circleDamage)
         {
             if (string.IsNullOrWhiteSpace(fieldId))
             {
@@ -56,12 +57,23 @@ namespace OneStrokeDemon.Fields
                 throw new ArgumentException("Circle fields cannot carry square-wall parameters.", nameof(squareWall));
             }
 
+            if (gestureType == GestureType.Circle && !circleDamage.IsConfigured)
+            {
+                throw new ArgumentException("Circle fields require a configured damage definition.", nameof(circleDamage));
+            }
+
+            if (gestureType == GestureType.Square && circleDamage.IsConfigured)
+            {
+                throw new ArgumentException("Square fields cannot carry circle-damage parameters.", nameof(circleDamage));
+            }
+
             FieldId = fieldId;
             GestureType = gestureType;
             DurationSeconds = durationSeconds;
             PoolPrewarm = poolPrewarm;
             ReplacementPolicy = replacementPolicy;
             SquareWall = squareWall;
+            CircleDamage = circleDamage;
         }
 
         public string FieldId { get; }
@@ -70,5 +82,6 @@ namespace OneStrokeDemon.Fields
         public int PoolPrewarm { get; }
         public PersistentFieldReplacementPolicy ReplacementPolicy { get; }
         public SquareWallDefinition SquareWall { get; }
+        public CircleDamageDefinition CircleDamage { get; }
     }
 }

@@ -62,7 +62,7 @@ OneStrokeDemon.Combat        -> Core, Config, Input
 OneStrokeDemon.Actors        -> Core, Config, Combat
 OneStrokeDemon.Skills        -> Core, Config, Combat, Actors
 OneStrokeDemon.Levels        -> Core, Config, Actors, Skills
-OneStrokeDemon.Presentation  -> Core, Config, Input, Fields, Combat, Actors, Levels
+OneStrokeDemon.Presentation  -> Core, Config, Input, Fields, Combat, Actors, Skills, Levels
 OneStrokeDemon.Platform      -> Core
 OneStrokeDemon.Bootstrap     -> all runtime modules
 Tests.EditMode / Tests.PlayMode
@@ -96,7 +96,7 @@ Tests.EditMode / Tests.PlayMode
 - 生产敌人按各自首次推进时刻建立独立移动年龄，不能把关卡累计时间直接当作新出生敌人的路径时间；出生点、朝向、路径、速度与精英速度倍率均来自配置。
 - 玩家与敌人的身体`Collider2D`只用于接触判定；未相交时攻击演出不得直接扣玩家HP，相交后按`Enemies.contactDamage`结算并复用玩家受击无敌帧。投射物生成/可切事件与身体接触伤害保持分离。
 - `SkillService`：Skill → EffectGroup → 有序Effect执行器。
-- `PersistentFieldRuntime`：无`MonoBehaviour`依赖地池化管理最多一个Square场域和一个Circle场域，推进配置寿命和同类替换，并独占Square当前耐久与击破释放；墙阻挡由Bootstrap世界集成，Circle Tick由T699Q接入。
+- `PersistentFieldRuntime`：无`MonoBehaviour`依赖地池化管理最多一个Square场域和一个Circle场域，推进配置寿命和同类替换，独占Square当前耐久与Circle伤害定义；墙阻挡与圆阵目标查询由Bootstrap世界集成。
 - `ObjectPoolService`：敌人、投射物、VFX和数字复用并完整重置。
 - `CombatFeedbackService`：消费只读战斗结果，按`FeedbackCues`发布停顿、闪白、震屏、池化VFX/数字、预载音频与可关闭震动命令；不修改伤害真相。
 
@@ -132,7 +132,8 @@ Tests.EditMode / Tests.PlayMode
 - `SquareWallGeometry`是无Unity依赖的唯一阻挡规则：把手绘四条有限边界解释为配置厚度的粗线段，使用上一帧到当前帧的连续扫描与身体半径处理墙外进入、墙内离开和单帧高速穿越；未跨过有限边段、无实体全屏效果和直接伤害不受阻挡。普通怪、精英、Boss和弹体必须复用该规则，不能依赖逐敌人专属MonoBehaviour或Collider回调作为玩法真相。
 - 敌人被约束在原侧；近战/冲锋跨墙时由配置攻击伤害消耗墙耐久而不伤玩家。敌方当前归属投射物跨越墙边界后精确回池并按自身配置伤害消耗墙耐久；已反弹玩家归属投射物穿过且不消耗耐久。墙不把投射物命中玩家、画笔切断和反弹三条既有真相链合并。
 - `SquareWallView`只按配置投影边线、半透明填充、参考像素厚度和受击闪白，不挂玩法Collider。`ProductionSquareWallRuntime`只同步Fields快照到世界与视图；到期、耐久归零、同类替换、Restart和Dispose必须同时清除约束、视图与池租约。
-- 圆形法阵以固定容量缓冲查询当前区域目标并按Gameplay Tick结算；新进入者开始受伤，离开者停止，热路径不创建临时集合。
+- `CircleFieldGeometry`以手绘中心/半径和目标身体半径判断当次Tick是否在区内；`CircleFieldTickScheduler`按激活实例ID重置节拍，只消费Gameplay delta且将单帧消费限制在场域剩余寿命。每个到期Tick重新查询当前活动敌人，因此后来进入者从下一Tick受伤、离开者立即停止，暂停传0不累计。
+- `CircleDamageFieldView`预建64段闭合边线和填充网格，只投影配置线宽、颜色与Tick脉冲，不挂玩法Collider；替换、到期、Restart和Dispose必须同时隐藏并清空节拍。查询使用复用ID缓冲，不在逐帧热路径创建临时集合。
 
 ## 7. 敌人与技能的数据驱动边界
 
@@ -141,7 +142,7 @@ Tests.EditMode / Tests.PlayMode
 - Skill只描述触发、目标、CD、能量、EffectGroup。
 - Effect执行器使用显式注册表，不使用运行时反射。
 - Boss阶段由条件、阈值、策略、倍率和进入技能组成，百分比不硬编码。
-- 三角、方形、圆形CD继续由`SkillService`单调玩法时钟维护；Presenter只读取不可变冷却快照，三张状态卡不接受点击或拦截指针。
+- 三角、方形、圆形CD由`SkillService`按skillId和单调Gameplay时间独立维护；只有效果链中`ActivateField`实际返回正受影响数才写入新CD，冷却拒绝和效果失败均保留原截止时间。`GestureCooldownHudRuntime`只读取不可变冷却快照，三张状态卡没有Button且全部Graphic关闭射线；卡片状态不得中断普通轨迹、命中或伤害流水线。
 - 隐身是配置驱动的显形/预警/隐藏/显形纯状态规则；直接轨迹可选中性与场域显形事实必须分离。
 - 炸弹是有配置生命周期的危险目标：不向玩家推进、自然到期不结算奖励，收到玩家伤害才发布反噬和回收事实。
 

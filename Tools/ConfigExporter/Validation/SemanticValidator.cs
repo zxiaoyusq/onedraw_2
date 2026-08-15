@@ -14,6 +14,7 @@ internal static partial class SemanticValidator
         ValidateStrokeTrailColors(context);
         ValidateStrokeChargeVfxAssets(context);
         ValidatePersistentFields(context);
+        ValidateFieldActivationEffects(context);
         ValidateGlobalTypedUnion(context);
         ValidateOrderedPairs(context);
         ValidateGroupOrders(context);
@@ -23,7 +24,7 @@ internal static partial class SemanticValidator
         ValidateBossPhases(context);
     }
 
-    // 持续场域只允许方形和圆形；方墙专属参数必须完整，圆形不得携带尚未消费的墙参数。
+    // 持续场域只允许方形和圆形；两类场域必须只携带各自会被运行时消费的参数。
     private static void ValidatePersistentFields(ConfigValidationContext context)
     {
         var table = context.Document.GetRequiredTable("PersistentFields");
@@ -57,6 +58,13 @@ internal static partial class SemanticValidator
             string edgeColor = ConfigValues.String(row, "edgeColorHex");
             string fillColor = ConfigValues.String(row, "fillColorHex");
             string hitColor = ConfigValues.String(row, "hitColorHex");
+            long tickDamage = ConfigValues.Integer(row, "tickDamage");
+            decimal tickInterval = ConfigValues.Number(row, "tickIntervalSec");
+            decimal circleLineWidth = ConfigValues.Number(row, "circleLineWidthRefPx");
+            decimal circlePulseSeconds = ConfigValues.Number(row, "circlePulseSec");
+            string circleEdgeColor = ConfigValues.String(row, "circleEdgeColorHex");
+            string circleFillColor = ConfigValues.String(row, "circleFillColorHex");
+            string circlePulseColor = ConfigValues.String(row, "circlePulseColorHex");
             if (gestureType == "Square")
             {
                 if (maximumDurability <= 0L || boundaryThickness <= 0m || hitFlashSeconds <= 0m)
@@ -86,20 +94,61 @@ internal static partial class SemanticValidator
                             fieldName);
                     }
                 }
+
+                if (tickDamage != 0L || tickInterval != 0m || circleLineWidth != 0m ||
+                    circlePulseSeconds != 0m || circleEdgeColor.Length != 0 ||
+                    circleFillColor.Length != 0 || circlePulseColor.Length != 0)
+                {
+                    throw Failure(
+                        "CFG009",
+                        "Square persistent fields must leave circle damage and visual parameters disabled.",
+                        table,
+                        row,
+                        "tickDamage");
+                }
             }
-            else if (maximumDurability != 0L ||
-                     boundaryThickness != 0m ||
-                     hitFlashSeconds != 0m ||
-                     edgeColor.Length != 0 ||
-                     fillColor.Length != 0 ||
-                     hitColor.Length != 0)
+            else
             {
-                throw Failure(
-                    "CFG009",
-                    "Circle persistent fields must leave square-wall durability and visual parameters disabled.",
-                    table,
-                    row,
-                    "maxDurability");
+                if (maximumDurability != 0L || boundaryThickness != 0m ||
+                    hitFlashSeconds != 0m || edgeColor.Length != 0 ||
+                    fillColor.Length != 0 || hitColor.Length != 0)
+                {
+                    throw Failure(
+                        "CFG009",
+                        "Circle persistent fields must leave square-wall durability and visual parameters disabled.",
+                        table,
+                        row,
+                        "maxDurability");
+                }
+
+                if (tickDamage <= 0L || tickInterval <= 0m || circleLineWidth <= 0m ||
+                    circlePulseSeconds <= 0m)
+                {
+                    throw Failure(
+                        "CFG009",
+                        "Circle persistent fields require positive damage, tick interval, line width and pulse time.",
+                        table,
+                        row,
+                        "tickDamage");
+                }
+
+                foreach (var (fieldName, color) in new[]
+                         {
+                             ("circleEdgeColorHex", circleEdgeColor),
+                             ("circleFillColorHex", circleFillColor),
+                             ("circlePulseColorHex", circlePulseColor),
+                         })
+                {
+                    if (!ColorHexRegex().IsMatch(color))
+                    {
+                        throw Failure(
+                            "CFG009",
+                            $"Circle persistent field color '{color}' must use #RRGGBBAA.",
+                            table,
+                            row,
+                            fieldName);
+                    }
+                }
             }
         }
 
@@ -109,6 +158,42 @@ internal static partial class SemanticValidator
                 "CFG009",
                 "PersistentFields must define exactly one Square and one Circle entry.",
                 "PersistentFields");
+        }
+    }
+
+    // 场域效果通过稳定fieldId绑定空间场域；其他效果必须留空，避免未消费配置误导策划。
+    private static void ValidateFieldActivationEffects(ConfigValidationContext context)
+    {
+        var fieldIds = context.Document.GetRequiredTable("PersistentFields").Rows
+            .Select(row => ConfigValues.String(row, "fieldId"))
+            .ToHashSet(StringComparer.Ordinal);
+        var table = context.Document.GetRequiredTable("SkillEffects");
+        foreach (var row in table.Rows)
+        {
+            string effectType = ConfigValues.String(row, "effectType");
+            string targetType = ConfigValues.String(row, "targetType");
+            string fieldId = ConfigValues.String(row, "fieldId");
+            if (effectType == "ActivateField")
+            {
+                if (targetType != "Battle" || !fieldIds.Contains(fieldId))
+                {
+                    throw Failure(
+                        "CFG009",
+                        "ActivateField requires targetType Battle and an existing PersistentFields.fieldId.",
+                        table,
+                        row,
+                        "fieldId");
+                }
+            }
+            else if (fieldId.Length != 0)
+            {
+                throw Failure(
+                    "CFG009",
+                    "Only ActivateField may populate fieldId.",
+                    table,
+                    row,
+                    "fieldId");
+            }
         }
     }
 

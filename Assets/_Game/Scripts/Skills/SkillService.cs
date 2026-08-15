@@ -58,6 +58,27 @@ namespace OneStrokeDemon.Skills
                 : 0d;
         }
 
+        /// <summary>读取技能在指定玩法时间的不可变冷却状态；该查询不改变服务时钟或冷却截止时间。</summary>
+        public SkillCooldownSnapshot GetCooldownSnapshot(string skillId, double timestamp)
+        {
+            if (string.IsNullOrWhiteSpace(skillId))
+            {
+                throw new ArgumentException("Skill id must be non-empty.", nameof(skillId));
+            }
+
+            if (double.IsNaN(timestamp) || double.IsInfinity(timestamp) || timestamp < 0d)
+            {
+                throw new ArgumentOutOfRangeException(nameof(timestamp));
+            }
+
+            SkillConfig skill = configProvider.GetSkill(skillId);
+            return new SkillCooldownSnapshot(
+                skill.SkillId,
+                timestamp,
+                GetCooldownUntil(skill.SkillId),
+                skill.CooldownSec);
+        }
+
         // 执行 ExecuteEffectGroup 对应的技能逻辑，并保持条件、目标与效果结果一致。
         public IReadOnlyList<SkillEffectStepResult> ExecuteEffectGroup(
             string effectGroupId,
@@ -142,6 +163,20 @@ namespace OneStrokeDemon.Skills
                 effects,
                 effectContext,
                 skill.SkillId);
+            // ActivateField 的受影响数代表场域是否真正落地；失败时不得写入冷却。
+            for (int index = 0; index < steps.Count; index++)
+            {
+                if (string.Equals(steps[index].EffectType, SkillEffectTypes.ActivateField, StringComparison.Ordinal) &&
+                    steps[index].AffectedCount == 0)
+                {
+                    return new SkillActivationResult(
+                        SkillActivationStatus.EffectFailed,
+                        skill.SkillId,
+                        skill.EffectGroupId,
+                        cooldownUntil,
+                        steps);
+                }
+            }
 
             cooldownUntilBySkill[skill.SkillId] = nextCooldownUntil;
             return new SkillActivationResult(

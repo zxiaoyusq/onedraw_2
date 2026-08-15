@@ -19,6 +19,7 @@ namespace OneStrokeDemon.Skills
         public const string IncrementCounter = "IncrementCounter";
         public const string PlayVfx = "PlayVfx";
         public const string ClearProjectiles = "ClearProjectiles";
+        public const string ActivateField = "ActivateField";
     }
 
     // 定义 SkillTargetTypes 的技能领域契约，明确条件、目标或效果执行边界。
@@ -113,6 +114,12 @@ namespace OneStrokeDemon.Skills
             double timestamp);
 
         void PlayAudio(string audioKey, string sourceId, double timestamp);
+    }
+
+    /// <summary>由持有笔势空间上下文的战斗世界实现，使通用技能层可以按配置激活场域。</summary>
+    public interface IPersistentFieldEffectWorld
+    {
+        int ActivatePersistentField(string fieldId, string sourceId, double timestamp);
     }
 
     // 定义 SkillEffectContext 的技能领域契约，明确条件、目标或效果执行边界。
@@ -224,7 +231,9 @@ namespace OneStrokeDemon.Skills
         CooldownActive = 5,
         WrongStance = 6,
         InsufficientEnergy = 7,
-        PlayerDead = 8
+        PlayerDead = 8,
+        /// <summary>请求通过前置检查，但要求成功落地的效果没有影响任何对象。</summary>
+        EffectFailed = 9
     }
 
     // 定义 SkillActivationRequest 的技能领域契约，明确条件、目标或效果执行边界。

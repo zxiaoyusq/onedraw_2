@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699Q
+current_task: T699R
 current_task_status: READY
 unity:
   project_root: .
@@ -43,10 +43,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 10
-  content_version: 0.10.0-sample
-  content_hash: 58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1
-  workbook_sha256: 754a10be9926015da10734a6247163ad96c01da1b6df885ade8b657f6eba6f61
+  schema_version: 11
+  content_version: 0.11.0-sample
+  content_hash: e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e
+  workbook_sha256: bb9f02b71085d8dcfa33f44da674e422c24c196857ceb752ab9d2e32fb9e65de
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -56,9 +56,9 @@ config:
     status: pass
     test_count: 8
     exported_tables: 31
-    exported_records: 757
-    output_bytes: 263580
-    output_sha256: 45989954afe1420547e97c37ec29e08ddf4abc77e9f7f390d0dcf0142366d718
+    exported_records: 772
+    output_bytes: 270355
+    output_sha256: 329acf4021e100d041a6187a8d6f9f1eea97fc9dc4a70b251d8fdfe6718527e2
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -72,14 +72,14 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_10_content_0_10_x
+    compatibility: schema_11_content_0_11_x
     dto_tables: 31
-    dto_fields: 294
-    loaded_records: 757
-    readonly_primary_indexes: 331
-    readonly_group_indexes: 51
-    full_editmode_tests: 234
-    full_playmode_tests: 63
+    dto_fields: 302
+    loaded_records: 772
+    readonly_primary_indexes: 335
+    readonly_group_indexes: 53
+    full_editmode_tests: 237
+    full_playmode_tests: 64
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -100,23 +100,23 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 263580
-    generated_json_sha256: 45989954afe1420547e97c37ec29e08ddf4abc77e9f7f390d0dcf0142366d718
+    generated_json_bytes: 270355
+    generated_json_sha256: 329acf4021e100d041a6187a8d6f9f1eea97fc9dc4a70b251d8fdfe6718527e2
     generated_hash_bytes: 65
-    generated_hash_sha256: 974d361c1dc9a4038ff564baffdbb7e909f8a9ddfbc235949a87c9f5324a4b6c
-    generated_ids_bytes: 46867
-    generated_ids_sha256: 61945201ce152e8aadd946dc5afe3949aaa2f3a001b4902bc531ce24a0a4b167
+    generated_hash_sha256: 9754e27eeeb885e4ceab1a1c0d47d7314e168df853e4f6016153741a9e64872e
+    generated_ids_bytes: 47616
+    generated_ids_sha256: 9061acce65033fde1fd35fb9f5defcb564ceac64c5189cb393ef70709df8d0c2
     id_sets: 30
-    id_constants: 365
+    id_constants: 371
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699P
+    task: T699Q
     sheet_count: 32
     sheet_purpose_chinese_count: 32
-    visible_chinese_field_labels: 304
-    documented_business_fields: 294
-    documented_enum_values: 100
+    visible_chinese_field_labels: 312
+    documented_business_fields: 302
+    documented_enum_values: 101
     enum_reference_fields: 27
     placeholder_descriptions: 0
     minimum_description_length: none
@@ -424,10 +424,10 @@ gesture_classification:
   result: immutable_GestureMatchResult
   config_mapping: GestureRuleSetFactory
   config_source: IConfigProvider.GetStrokeRules
-  gesture_types: [Any, Horizontal, Vertical, Diagonal, Arc, Circle, Charged, Triangle]
+  gesture_types: [Any, Horizontal, Vertical, Diagonal, Arc, Circle, Charged, Triangle, Square]
   threshold_fields: [minLengthRefPx, directionToleranceDeg, closeDistanceRefPx, minAreaRefPx2, minArcCurvature, chargeHoldSec, shapeFitToleranceRefPx, minCornerAngleDeg]
   metrics: [confidence, length, average_speed, undirected_angle, normalized_curvature, closure_ratio, closure_distance, area, initial_hold]
-  precedence: [Triangle, Circle, Charged, Arc, Directional, Any]
+  precedence: [Square, Triangle, Circle, Charged, Arc, Directional, Any]
   same_priority_tiebreak: [confidence_desc, rule_id_ordinal]
   charged_hold_source: begin_to_first_accepted_sample
   charged_hold_progress: explicit_unscaled_clock_until_first_accepted_sample
@@ -437,7 +437,7 @@ gesture_classification:
   triangle_close_distance_ref_px: 55
   triangle_shape_fit_tolerance_ref_px: 40
   triangle_effect_mapping: StrokeRules.onMatchSkillId_to_Skills_to_SkillEffects
-  ordinary_battle_rules: [Any, Charged, Triangle]
+  ordinary_battle_rules: [Square, Triangle, Circle, Charged, Any]
   triangle_editmode_tests: 6
   deterministic_replay: pass
   editmode_tests: 21
@@ -1048,8 +1048,8 @@ t699o_field_foundation:
   persistent_field_types: [Circle, Square]
   replacement_policy: ReplaceSameType
   gameplay_time_pause_safe: true
-  wall_blocking: deferred_to_T699P
-  circle_tick_and_cooldown_ui: deferred_to_T699Q
+  wall_blocking: completed_by_T699P
+  circle_tick_and_cooldown_ui: completed_by_T699Q
   config_exporter_tests: 64_of_64
   focused_editmode_tests: 4_of_4
   focused_playmode_tests: 2_of_2
@@ -1075,10 +1075,30 @@ t699p_square_wall:
   t699o_regression_playmode: 2_of_2
   full_editmode_tests: 234_of_234
   full_playmode_tests: 63_of_63
+t699q_circle_and_cooldown:
+  status: complete
+  schema_version: 11
+  content_version: 0.11.0-sample
+  gesture_skill_cooldowns_sec: {Triangle: 8, Square: 10, Circle: 7}
+  energy_costs: {Triangle: 0, Square: 0, Circle: 0}
+  field_activation_effect: SkillEffects.ActivateField_to_PersistentFields.fieldId
+  circle_field: {duration_sec: 4, tick_damage: 10, tick_interval_sec: 0.5, line_width_ref_px: 12, pulse_sec: 0.14}
+  circle_query: current_enemy_center_and_body_radius_each_global_tick
+  cooldown_start_policy: only_after_effect_lands
+  cooldown_redraw_policy: ordinary_stroke_pipeline_continues_without_replacement_or_reset
+  cooldown_hud: three_readonly_non_button_non_raycast_cards
+  screenshot: artifacts/evals/T699Q/production-circle-cooldown.png
+  screenshot_sha256: 9bd10b194684012ee3e81672f10dcf9dc62161e58becd428c00f5a05bb095fb7
+  config_exporter_tests: 64_of_64
+  focused_editmode_tests: 3_of_3
+  focused_playmode_tests: 1_of_1
+  t699o_t699p_compatibility_tests: 12_of_12
+  full_editmode_tests: 237_of_237
+  full_playmode_tests: 64_of_64
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T699Q
+  next_content_task: T699R
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

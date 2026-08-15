@@ -131,6 +131,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
             Assert.That(view.IsVisible, Is.False);
             Assert.That(view.EdgeRenderer.positionCount, Is.Zero);
 
+            session.Advance(10f);
             yield return DrawSquare(0.50f, 0.64f, 0.29f, 0.71f);
             Assert.That(session.ActivePersistentFieldCount, Is.EqualTo(1));
             uint generation = root.SessionGeneration;

@@ -36,15 +36,15 @@ namespace OneStrokeDemon.Tests.PlayMode.T230
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*schema=10.*content=0\\.10\\.0-sample.*tables=31.*records=757"));
+                new Regex("CONFIG_RUNTIME_READY.*schema=11.*content=0\\.11\\.0-sample.*tables=31.*records=772"));
 
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
 
             Assert.That(GameplayConfigRuntime.IsReady, Is.True);
-            Assert.That(GameplayConfigRuntime.CurrentSummary.RecordCount, Is.EqualTo(757));
+            Assert.That(GameplayConfigRuntime.CurrentSummary.RecordCount, Is.EqualTo(772));
             Assert.That(GameplayConfigRuntime.Current.ContentHash, Is.EqualTo(
-                "58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1"));
+                "e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e"));
             Assert.That(GameplayConfigRuntime.Current.GetEnemy("boss_tomb_king").Tier, Is.EqualTo("Boss"));
         }
 

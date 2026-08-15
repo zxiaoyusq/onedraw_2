@@ -14,7 +14,7 @@ using UnityEngine;
 namespace OneStrokeDemon.Bootstrap
 {
     // 定义 ProductionBattleWorld 的入口装配契约，集中管理场景、服务与战斗会话所有权。
-    public sealed class ProductionBattleWorld : IBossLevelWorld, IDisposable
+    public sealed class ProductionBattleWorld : IBossLevelWorld, IPersistentFieldEffectWorld, IDisposable
     {
         private readonly IConfigProvider config;
         private readonly IAssetRegistry assets;
@@ -26,19 +26,22 @@ namespace OneStrokeDemon.Bootstrap
         private readonly ProductionSlowVfxRuntime slowVfx;
         private readonly ProductionTriangleSlowFieldVfxRuntime triangleSlowFieldVfx;
         private readonly ProductionSquareWallRuntime squareWall;
+        private readonly ProductionCircleDamageFieldRuntime circleDamageField;
+        private readonly PersistentFieldRuntime persistentFields;
         private readonly Dictionary<long, ActiveEnemy> active =
             new Dictionary<long, ActiveEnemy>();
         private readonly List<long> projectileDefeatedIds = new List<long>();
+        private readonly List<long> fieldDefeatedIds = new List<long>();
         private readonly float referenceWidth;
         private readonly float referenceHeight;
         private readonly AudioSource audioSource;
         private SkillService skills;
         private BattleFlowCoordinator flow;
         private ISkillEffectTarget primaryTarget;
-        private GestureSpatialResult pendingTriangleVfx;
+        private GestureSpatialResult pendingGestureSpatialResult;
         private long nextEntityId = 1L;
         private float nextStrokeDamageMultiplier = 1f;
-        private bool hasPendingTriangleVfx;
+        private bool hasPendingGestureSpatialResult;
         private bool disposed;
 
         // 初始化 ProductionBattleWorld，并建立生产入口或战斗会话的依赖关系。
@@ -57,10 +60,12 @@ namespace OneStrokeDemon.Bootstrap
                     "Production player must expose a body Collider2D.",
                     nameof(playerController));
             root = configuredRoot ?? throw new ArgumentNullException(nameof(configuredRoot));
+            this.persistentFields = persistentFields ?? throw new ArgumentNullException(nameof(persistentFields));
             referenceWidth = ReadReference(config, ConfigIds.GlobalKeys.ReferenceWidth);
             referenceHeight = ReadReference(config, ConfigIds.GlobalKeys.ReferenceHeight);
             pool = new EnemyArchetypePool(config, assets, root);
             squareWall = new ProductionSquareWallRuntime(persistentFields, root);
+            circleDamageField = new ProductionCircleDamageFieldRuntime(persistentFields, root);
             projectiles = new ProductionProjectileRuntime(
                 config,
                 assets,
@@ -83,6 +88,8 @@ namespace OneStrokeDemon.Bootstrap
 
         public event Action<long> EnemyDefeatedByProjectile;
 
+        public event Action<long> EnemyDefeatedByField;
+
         public event Action<EnemyAttackAction> AttackExecuted;
 
         public int ActiveCount => active.Count;
@@ -95,11 +102,27 @@ namespace OneStrokeDemon.Bootstrap
 
         public SquareWallView SquareWallView => squareWall.View;
 
+        public CircleDamageFieldView CircleDamageFieldView => circleDamageField.View;
+
         public PoolServiceSnapshot ProjectilePoolSnapshot => projectiles.GetPoolSnapshot();
 
-        /// <summary>在持续场域推进或激活后同步方墙表现和碰撞可用性。</summary>
-        public void SynchronizePersistentFields(float gameplayDeltaSeconds) =>
+        /// <summary>在场域寿命扣减前按玩法时间推进方墙反馈与圆阵伤害。</summary>
+        public void AdvancePersistentFields(float gameplayDeltaSeconds, double gameplayTimestamp)
+        {
             squareWall.Synchronize(gameplayDeltaSeconds);
+            circleDamageField.Advance(
+                gameplayDeltaSeconds,
+                snapshot => ApplyCircleDamageTick(snapshot, gameplayTimestamp));
+        }
+
+        /// <summary>场域激活、到期或重开后立即同步可见状态，不额外推进伤害节拍。</summary>
+        public void SynchronizePersistentFields(double gameplayTimestamp)
+        {
+            squareWall.Synchronize(0f);
+            circleDamageField.Advance(
+                0f,
+                snapshot => ApplyCircleDamageTick(snapshot, gameplayTimestamp));
+        }
 
         // 获取 GetActiveProjectile 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public ProjectileController GetActiveProjectile(int index) =>
@@ -451,27 +474,44 @@ namespace OneStrokeDemon.Bootstrap
             }
         }
 
-        /// <summary>在同步技能效果链执行期间暂存同一次三角识别结果，供Battle范围VFX消费。</summary>
-        public void SetPendingTriangleVfx(in GestureSpatialResult spatialResult)
+        /// <summary>在同步技能效果链执行期间暂存同一次识别的空间结果，供场域或三角VFX消费。</summary>
+        public void SetPendingGestureSpatialResult(in GestureSpatialResult spatialResult)
         {
-            if (!spatialResult.IsValid ||
-                spatialResult.GestureType != GestureType.Triangle ||
-                spatialResult.VertexCount != 3)
+            if (!spatialResult.IsValid)
             {
                 throw new ArgumentException(
-                    "Pending triangle VFX requires a valid triangle spatial result.",
+                    "Pending gesture effects require a valid spatial result.",
                     nameof(spatialResult));
             }
 
-            pendingTriangleVfx = spatialResult;
-            hasPendingTriangleVfx = true;
+            pendingGestureSpatialResult = spatialResult;
+            hasPendingGestureSpatialResult = true;
         }
 
-        /// <summary>技能效果链完成后清除短生命周期表现上下文，防止其他技能复用旧顶点。</summary>
-        public void ClearPendingTriangleVfx()
+        /// <summary>技能效果链完成后清除短生命周期空间上下文，防止其他技能复用旧几何。</summary>
+        public void ClearPendingGestureSpatialResult()
         {
-            pendingTriangleVfx = default;
-            hasPendingTriangleVfx = false;
+            pendingGestureSpatialResult = default;
+            hasPendingGestureSpatialResult = false;
+        }
+
+        /// <summary>消费当前笔势空间结果并按配置fieldId激活场域；成功后立即同步生产表现。</summary>
+        public int ActivatePersistentField(string fieldId, string sourceId, double timestamp)
+        {
+            ThrowIfDisposed();
+            if (!hasPendingGestureSpatialResult)
+            {
+                throw new InvalidOperationException(
+                    "ActivateField requires the spatial result from the gesture being resolved.");
+            }
+
+            if (!persistentFields.TryActivate(fieldId, pendingGestureSpatialResult))
+            {
+                return 0;
+            }
+
+            SynchronizePersistentFields(timestamp);
+            return 1;
         }
 
         // 处理 MarkStrokeTarget 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -595,9 +635,10 @@ namespace OneStrokeDemon.Bootstrap
                     ConfigIds.VfxCues.VfxTriangleSlowField,
                     StringComparison.Ordinal))
             {
-                if (hasPendingTriangleVfx)
+                if (hasPendingGestureSpatialResult &&
+                    pendingGestureSpatialResult.GestureType == GestureType.Triangle)
                 {
-                    triangleSlowFieldVfx.Play(pendingTriangleVfx);
+                    triangleSlowFieldVfx.Play(pendingGestureSpatialResult);
                 }
 
                 return;
@@ -651,6 +692,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             projectiles.Dispose();
+            circleDamageField.Dispose();
             squareWall.Dispose();
             triangleSlowFieldVfx.Dispose();
             slowVfx.Dispose();
@@ -658,6 +700,7 @@ namespace OneStrokeDemon.Bootstrap
             EnemySpawned = null;
             EnemyReleased = null;
             EnemyDefeatedByProjectile = null;
+            EnemyDefeatedByField = null;
             AttackExecuted = null;
             disposed = true;
         }
@@ -803,6 +846,41 @@ namespace OneStrokeDemon.Bootstrap
             for (int index = 0; index < projectileDefeatedIds.Count; index++)
             {
                 EnemyDefeatedByProjectile?.Invoke(projectileDefeatedIds[index]);
+            }
+        }
+
+        // 每个圆阵节拍重新查询活动敌人，因此后来进入者会受伤，离开者会立即停止。
+        private void ApplyCircleDamageTick(
+            PersistentFieldSnapshot snapshot,
+            double gameplayTimestamp)
+        {
+            fieldDefeatedIds.Clear();
+            long[] ids = GetActiveIds();
+            for (int index = 0; index < ids.Length; index++)
+            {
+                ActiveEnemy item = active[ids[index]];
+                if (!item.Controller.IsAlive ||
+                    !CircleFieldGeometry.ContainsTarget(
+                        snapshot.SpatialResult,
+                        item.GameObject.transform.localPosition,
+                        GetReferenceRadius(item.BodyCollider)))
+                {
+                    continue;
+                }
+
+                EnemyDamageResult damage = item.Controller.ApplyDamage(
+                    snapshot.CircleDamage.TickDamage,
+                    $"field:{snapshot.FieldId}",
+                    Math.Max(ActorTimestamp(), item.Controller.State.LastTimestamp));
+                if (damage.DeathTriggered)
+                {
+                    fieldDefeatedIds.Add(ids[index]);
+                }
+            }
+
+            for (int index = 0; index < fieldDefeatedIds.Count; index++)
+            {
+                EnemyDefeatedByField?.Invoke(fieldDefeatedIds[index]);
             }
         }
 

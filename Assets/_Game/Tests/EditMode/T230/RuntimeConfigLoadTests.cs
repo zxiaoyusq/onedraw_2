@@ -58,15 +58,15 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(10));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.10.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1"));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(11));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.11.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e"));
             Assert.That(summary.TableCount, Is.EqualTo(31));
-            Assert.That(summary.RecordCount, Is.EqualTo(757));
+            Assert.That(summary.RecordCount, Is.EqualTo(772));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=757"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=772"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
@@ -80,8 +80,13 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.Throws<NotSupportedException>(() => mutableLevels.Add(levels[0]));
             Assert.That(service.GetEnemyAttacks("attackset_boss_phase1"), Is.Not.Empty);
             Assert.That(service.GetSkill("skill_triangle_slow").TriggerType, Is.EqualTo("Gesture"));
+            Assert.That(service.GetSkill(ConfigIds.Skills.SkillCircleField).CooldownSec, Is.EqualTo(7f));
+            Assert.That(service.GetSkill(ConfigIds.Skills.SkillSquareWall).CooldownSec, Is.EqualTo(10f));
             Assert.Throws<GameplayConfigException>(() => service.GetSkill("skill_ultimate_seal"));
             Assert.That(service.GetSkillEffects("fx_triangle_slow").Count, Is.EqualTo(2));
+            Assert.That(
+                service.GetSkillEffects(ConfigIds.EffectGroups.FxCircleField)[0].FieldId,
+                Is.EqualTo(ConfigIds.PersistentFields.FieldCircleDamage));
             Assert.That(service.GetWaves("lv_001_tutorial").Count, Is.EqualTo(6));
             Assert.That(service.GetWaves("lv_002_cave").Count, Is.EqualTo(8));
             Assert.That(service.GetBossPhases("boss_tomb_king").Count, Is.EqualTo(3));
@@ -100,6 +105,9 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.That(
                 service.GetPersistentField(ConfigIds.PersistentFields.FieldSquareWall).GestureType,
                 Is.EqualTo("Square"));
+            Assert.That(
+                service.GetPersistentField(ConfigIds.PersistentFields.FieldCircleDamage).TickDamage,
+                Is.EqualTo(10f));
             Assert.That(service.GetPersistentFields().Count, Is.EqualTo(2));
 
             IReadOnlyList<WaveConfig> waves = service.GetWaves("lv_001_tutorial");

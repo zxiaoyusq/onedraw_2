@@ -61,6 +61,7 @@ namespace OneStrokeDemon.Skills
                 configProvider,
                 new IEffectExecutor[]
                 {
+                    new ActivateFieldEffectExecutor(),
                     new ApplyBuffEffectExecutor(configProvider),
                     new ClearProjectilesEffectExecutor(),
                     new DamageEffectExecutor(),
@@ -160,6 +161,19 @@ namespace OneStrokeDemon.Skills
                         Failure("PlayVfx requires vfxKey.", effect);
                     }
                     break;
+                case SkillEffectTypes.ActivateField:
+                    if (!string.Equals(effect.TargetType, SkillTargetTypes.Battle, StringComparison.Ordinal) ||
+                        string.IsNullOrWhiteSpace(effect.FieldId))
+                    {
+                        Failure("ActivateField requires targetType Battle and fieldId.", effect);
+                    }
+                    break;
+            }
+
+            if (effect.EffectType != SkillEffectTypes.ActivateField &&
+                !string.IsNullOrEmpty(effect.FieldId))
+            {
+                Failure("Only ActivateField may populate fieldId.", effect);
             }
         }
 
@@ -225,6 +239,27 @@ namespace OneStrokeDemon.Skills
             SkillEffectConfig effect,
             SkillEffectContext context,
             string sourceId);
+    }
+
+    /// <summary>把配置中的场域ID交给生产战斗世界，并由世界消费当前笔势空间结果。</summary>
+    internal sealed class ActivateFieldEffectExecutor : IEffectExecutor
+    {
+        public string EffectType => SkillEffectTypes.ActivateField;
+
+        public int Execute(
+            SkillEffectConfig effect,
+            SkillEffectContext context,
+            IReadOnlyList<ISkillEffectTarget> targets,
+            string sourceId)
+        {
+            if (!(context.World is IPersistentFieldEffectWorld fieldWorld))
+            {
+                throw new InvalidOperationException(
+                    "ActivateField requires a world implementing IPersistentFieldEffectWorld.");
+            }
+
+            return fieldWorld.ActivatePersistentField(effect.FieldId, sourceId, context.Timestamp);
+        }
     }
 
     // 定义 DamageEffectExecutor 的技能领域契约，明确条件、目标或效果执行边界。

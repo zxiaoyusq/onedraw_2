@@ -71,6 +71,8 @@ T660专项必须覆盖：主菜单标题/开始/选择文案和Levels按钮只�
 
 T699O专项必须覆盖：矩形和倾斜四边形识别为Square，圆、三角和开放折线不能误判为Square；Circle/Square/Triangle的中心、边界、半径和顶点来自分类使用的同一处理点集。场域纯规则测试必须覆盖同类替换、不同类型并存、暂停不消耗寿命、到期回池、重开世代失效和Dispose；PlayMode必须以生产Bootstrap→MainMenu→Battle真实输入画圆，断言普通战斗输出Circle并创建配置化空间场域，而不是回退为Any。T699O完成门为ConfigExporter 64/64、专项EditMode 4/4、专项PlayMode 2/2、全量EditMode 231/231、PlayMode 61/61和Console Error/Warning为0。
 
+T699Q专项必须覆盖：圆形目标查询包含身体半径边界，Tick在进入后生效、离开后停止、暂停不推进、替换后重置节拍且大delta不越过剩余寿命；Triangle/Square/Circle的8/10/7秒CD互不影响，场域效果失败不写入新CD，冷却中重画不重置截止时间。HUD EditMode必须断言三张卡按配置映射技能、显示就绪/剩余时间/拒绝/完成、没有Button且全部Graphic关闭射线。PlayMode必须从Bootstrap→MainMenu→Battle使用InputSystem真实圆形笔迹，验证圆阵可见、配置Tick扣血、离开/暂停语义、冷却拒绝不替换旧场域且普通笔迹完成计数继续增长，Restart后全部卡恢复就绪。T699Q完成门为ConfigExporter 64/64、专项EditMode 3/3、专项PlayMode 1/1、T699O/T699P兼容回归12/12、全量EditMode 237/237和PlayMode 64/64，并保留真实Battle截图。
+
 ## 证据模板
 
 每个任务写`artifacts/evals/TASK-ID/verification.md`。模板真相源为`templates/verification.md`和`templates/change-whitelist.md`，可用下列命令初始化且不会覆盖已有证据：

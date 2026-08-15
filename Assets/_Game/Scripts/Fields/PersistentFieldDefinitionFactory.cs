@@ -34,7 +34,8 @@ namespace OneStrokeDemon.Fields
                     row.DurationSec,
                     checked((int)row.PoolPrewarm),
                     ParseReplacementPolicy(row),
-                    CreateSquareWall(row));
+                    CreateSquareWall(row),
+                    CreateCircleDamage(row));
             }
 
             return Array.AsReadOnly(definitions);
@@ -79,6 +80,23 @@ namespace OneStrokeDemon.Fields
                 ParseColor(row, nameof(row.FillColorHex), row.FillColorHex),
                 ParseColor(row, nameof(row.HitColorHex), row.HitColorHex),
                 row.HitFlashSec);
+        }
+
+        private static CircleDamageDefinition CreateCircleDamage(PersistentFieldConfig row)
+        {
+            if (!string.Equals(row.GestureType, "Circle", StringComparison.Ordinal))
+            {
+                return default;
+            }
+
+            return new CircleDamageDefinition(
+                row.TickDamage,
+                row.TickIntervalSec,
+                row.CircleLineWidthRefPx,
+                ParseColor(row, nameof(row.CircleEdgeColorHex), row.CircleEdgeColorHex),
+                ParseColor(row, nameof(row.CircleFillColorHex), row.CircleFillColorHex),
+                ParseColor(row, nameof(row.CirclePulseColorHex), row.CirclePulseColorHex),
+                row.CirclePulseSec);
         }
 
         private static Color32 ParseColor(PersistentFieldConfig row, string fieldName, string value)

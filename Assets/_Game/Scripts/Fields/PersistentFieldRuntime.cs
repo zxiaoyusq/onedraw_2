@@ -16,6 +16,7 @@ namespace OneStrokeDemon.Fields
 
         private readonly ObjectPoolService pools = new ObjectPoolService();
         private readonly ActiveSlot[] slots;
+        private long nextActivationId = 1L;
         private bool disposed;
 
         public PersistentFieldRuntime(IConfigProvider config)
@@ -89,6 +90,37 @@ namespace OneStrokeDemon.Fields
                     nameof(spatialResult));
             }
 
+            return TryActivateSlot(slotIndex, spatialResult);
+        }
+
+        /// <summary>按稳定场域ID激活配置实例，使技能效果不会依赖重复的笔势到场域映射。</summary>
+        public bool TryActivate(string fieldId, in GestureSpatialResult spatialResult)
+        {
+            ThrowIfDisposed();
+            if (string.IsNullOrWhiteSpace(fieldId))
+            {
+                throw new ArgumentException("Persistent field ID must be non-empty.", nameof(fieldId));
+            }
+
+            int slotIndex = FindSlot(fieldId);
+            if (slotIndex < 0)
+            {
+                return false;
+            }
+
+            if (!spatialResult.IsValid ||
+                spatialResult.GestureType != slots[slotIndex].Definition.GestureType)
+            {
+                throw new ArgumentException(
+                    "Persistent field activation requires a valid spatial result matching the configured field.",
+                    nameof(spatialResult));
+            }
+
+            return TryActivateSlot(slotIndex, spatialResult);
+        }
+
+        private bool TryActivateSlot(int slotIndex, in GestureSpatialResult spatialResult)
+        {
             ActiveSlot slot = slots[slotIndex];
             ReleaseSlot(ref slot, PoolReleaseReason.ReusedOldest);
             PoolAcquireResult result = pools.Acquire(GetPoolId(slot.Definition.FieldId));
@@ -101,7 +133,7 @@ namespace OneStrokeDemon.Fields
             var item = (PersistentFieldPoolItem)result.Item;
             try
             {
-                item.Configure(slot.Definition, spatialResult);
+                item.Configure(slot.Definition, spatialResult, nextActivationId++);
                 slot.Item = item;
                 slot.Lease = result.Lease;
                 slots[slotIndex] = slot;
@@ -230,6 +262,19 @@ namespace OneStrokeDemon.Fields
             return -1;
         }
 
+        private int FindSlot(string fieldId)
+        {
+            for (int index = 0; index < slots.Length; index++)
+            {
+                if (string.Equals(slots[index].Definition.FieldId, fieldId, StringComparison.Ordinal))
+                {
+                    return index;
+                }
+            }
+
+            return -1;
+        }
+
         private void ReleaseSlot(ref ActiveSlot slot, PoolReleaseReason reason)
         {
             if (!slot.Lease.IsValid)
@@ -273,6 +318,7 @@ namespace OneStrokeDemon.Fields
             private GestureSpatialResult spatialResult;
             private float remainingSeconds;
             private long currentDurability;
+            private long activationId;
 
             public bool IsPoolActive { get; private set; }
 
@@ -287,12 +333,14 @@ namespace OneStrokeDemon.Fields
                 spatialResult = default;
                 remainingSeconds = 0f;
                 currentDurability = 0L;
+                activationId = 0L;
                 IsPoolActive = true;
             }
 
             public void Configure(
                 in PersistentFieldDefinition configuredDefinition,
-                in GestureSpatialResult configuredSpatialResult)
+                in GestureSpatialResult configuredSpatialResult,
+                long configuredActivationId)
             {
                 if (!IsPoolActive)
                 {
@@ -300,6 +348,7 @@ namespace OneStrokeDemon.Fields
                 }
 
                 definition = configuredDefinition;
+                activationId = configuredActivationId;
                 spatialResult = configuredSpatialResult;
                 remainingSeconds = configuredDefinition.DurationSeconds;
                 currentDurability = configuredDefinition.SquareWall.IsConfigured
@@ -327,10 +376,12 @@ namespace OneStrokeDemon.Fields
 
                 return new PersistentFieldSnapshot(
                     definition.FieldId,
+                    activationId,
                     definition.GestureType,
                     remainingSeconds,
                     currentDurability,
                     definition.SquareWall,
+                    definition.CircleDamage,
                     spatialResult);
             }
 
@@ -358,6 +409,7 @@ namespace OneStrokeDemon.Fields
                 spatialResult = default;
                 remainingSeconds = 0f;
                 currentDurability = 0L;
+                activationId = 0L;
                 IsPoolActive = false;
             }
         }

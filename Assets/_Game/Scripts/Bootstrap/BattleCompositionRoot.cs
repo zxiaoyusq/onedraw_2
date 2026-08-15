@@ -206,6 +206,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly SystemRandomSource random = new SystemRandomSource();
         private readonly BattleHudStateBinding hudBinding;
         private readonly BattleHudRuntime hud;
+        private readonly GestureCooldownHudRuntime gestureCooldownHud;
         private readonly TutorialOverlayRuntime tutorialOverlay;
         private readonly CombatFeedbackRuntime feedbackRuntime;
         private readonly CombatFeedbackService feedback;
@@ -304,6 +305,7 @@ namespace OneStrokeDemon.Bootstrap
             world.EnemySpawned += OnEnemySpawned;
             world.EnemyReleased += OnEnemyReleased;
             world.EnemyDefeatedByProjectile += OnEnemyDefeatedByProjectile;
+            world.EnemyDefeatedByField += OnEnemyDefeatedByField;
             world.AttackExecuted += OnAttackExecuted;
 
             StrokeRuleConfig sampling = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeAny);
@@ -381,6 +383,12 @@ namespace OneStrokeDemon.Bootstrap
                 this,
                 BattleHudLanguage.ZhCN,
                 root.transform);
+            gestureCooldownHud = GestureCooldownHudRuntime.Create(
+                config,
+                skills,
+                BattleHudLanguage.ZhCN,
+                hud.View.SafeAreaRoot);
+            gestureCooldownHud.Advance(0d);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (tutorial != null)
             {
@@ -425,6 +433,8 @@ namespace OneStrokeDemon.Bootstrap
 
         public BattleHudView HudView => hud.View;
 
+        public GestureCooldownHudRuntime GestureCooldownHud => gestureCooldownHud;
+
         public TutorialOverlayView TutorialView => tutorialOverlay?.View;
 
         public PlayerCombatController Player => player;
@@ -443,6 +453,13 @@ namespace OneStrokeDemon.Bootstrap
 
         /// <summary>获取当前会话复用的方墙生产表现。</summary>
         public SquareWallView SquareWallView => world.SquareWallView;
+
+        /// <summary>获取当前会话复用的圆形伤害法阵表现。</summary>
+        public CircleDamageFieldView CircleDamageFieldView => world.CircleDamageFieldView;
+
+        /// <summary>读取技能服务的只读冷却投影，供生产输入和HUD验收复用同一真相源。</summary>
+        public SkillCooldownSnapshot GetSkillCooldown(string skillId) =>
+            skills.GetCooldownSnapshot(skillId, GameplayTimestamp);
 
         /// <summary>读取生产投射物池计数，验证墙拦截和重开没有遗留活动租约。</summary>
         public PoolServiceSnapshot ProjectilePoolSnapshot => world.ProjectilePoolSnapshot;
@@ -481,8 +498,9 @@ namespace OneStrokeDemon.Bootstrap
             double gameplayTimestamp = report.Time.Current.GameplayElapsedSeconds;
             float gameplayDeltaSeconds = (float)(gameplayTimestamp - lastBackgroundGameplayTimestamp);
             backgroundView.Advance(gameplayDeltaSeconds);
+            world.AdvancePersistentFields(gameplayDeltaSeconds, gameplayTimestamp);
             persistentFields.Advance(gameplayDeltaSeconds);
-            world.SynchronizePersistentFields(gameplayDeltaSeconds);
+            world.SynchronizePersistentFields(gameplayTimestamp);
             lastBackgroundGameplayTimestamp = gameplayTimestamp;
             if (report.State == BattleFlowState.Playing)
             {
@@ -490,6 +508,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             combo.AdvanceTime(gameplayTimestamp);
+            gestureCooldownHud.Advance(gameplayTimestamp);
             world.Advance(battle.Level.ElapsedSeconds, gameplayTimestamp);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (boss != null)
@@ -503,7 +522,7 @@ namespace OneStrokeDemon.Bootstrap
             if (report.SettledThisAdvance && receipt == null)
             {
                 persistentFields.Restart();
-                world.SynchronizePersistentFields(0f);
+                world.SynchronizePersistentFields(gameplayTimestamp);
                 Settle(report.State);
             }
         }
@@ -603,6 +622,7 @@ namespace OneStrokeDemon.Bootstrap
             world.EnemySpawned -= OnEnemySpawned;
             world.EnemyReleased -= OnEnemyReleased;
             world.EnemyDefeatedByProjectile -= OnEnemyDefeatedByProjectile;
+            world.EnemyDefeatedByField -= OnEnemyDefeatedByField;
             world.AttackExecuted -= OnAttackExecuted;
             strokeCollector.StrokeStarted -= OnStrokeStarted;
             strokeCollector.StrokePointAdded -= OnStrokePointAdded;
@@ -612,6 +632,7 @@ namespace OneStrokeDemon.Bootstrap
             strokeCollector.Dispose();
             trailPool.Clear();
             tutorialOverlay?.Dispose();
+            gestureCooldownHud.Dispose();
             hud?.Dispose();
             hudBinding.Dispose();
             feedbackRuntime.Dispose();
@@ -658,11 +679,6 @@ namespace OneStrokeDemon.Bootstrap
             if (!gesture.IsMatch)
             {
                 return;
-            }
-
-            if (persistentFields.TryActivate(gesture.GestureType, gesture.SpatialResult))
-            {
-                world.SynchronizePersistentFields(0f);
             }
 
             // 攻击动画只消费已确认的普通有效笔势，不通过动画事件驱动命中或伤害。
@@ -797,25 +813,17 @@ namespace OneStrokeDemon.Bootstrap
                 return;
             }
 
-            bool hasTriangleVfxContext = false;
-            if (gesture.GestureType == GestureType.Triangle)
+            bool hasSpatialContext = false;
+            if (gesture.SpatialResult.IsValid)
             {
-                if (!gesture.SpatialResult.IsValid ||
-                    gesture.SpatialResult.GestureType != GestureType.Triangle ||
-                    gesture.SpatialResult.VertexCount != 3)
-                {
-                    throw new InvalidOperationException(
-                        "A classified triangle must carry its recognized spatial result.");
-                }
-
-                world.SetPendingTriangleVfx(gesture.SpatialResult);
-                hasTriangleVfxContext = true;
+                world.SetPendingGestureSpatialResult(gesture.SpatialResult);
+                hasSpatialContext = true;
             }
 
             try
             {
                 // SkillService统一使用玩法时钟维护冷却；生产目标适配器负责转换为角色状态机时钟。
-                skills.TryActivate(
+                SkillActivationResult activation = skills.TryActivate(
                     new SkillActivationRequest(
                         rule.OnMatchSkillId,
                         SkillTriggerTypes.Gesture,
@@ -824,12 +832,13 @@ namespace OneStrokeDemon.Bootstrap
                         stroke.Duration,
                         gameplayTimestamp),
                     new SkillEffectContext(world, gameplayTimestamp));
+                gestureCooldownHud.NotifyActivation(activation, gameplayTimestamp);
             }
             finally
             {
-                if (hasTriangleVfxContext)
+                if (hasSpatialContext)
                 {
-                    world.ClearPendingTriangleVfx();
+                    world.ClearPendingGestureSpatialResult();
                 }
             }
         }
@@ -953,6 +962,12 @@ namespace OneStrokeDemon.Bootstrap
 
         // 响应反弹投射物造成的敌人死亡，并复用既有关卡记账、死亡反馈和实体回收链。
         private void OnEnemyDefeatedByProjectile(long entityId)
+        {
+            NotifyEnemyDefeated(entityId);
+        }
+
+        // 响应圆阵Tick造成的敌人死亡，并复用既有关卡记账、死亡反馈和实体回收链。
+        private void OnEnemyDefeatedByField(long entityId)
         {
             NotifyEnemyDefeated(entityId);
         }

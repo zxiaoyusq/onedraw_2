@@ -43,7 +43,7 @@
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 10
+      "const": 11
     },
     "contentVersion": {
       "type": "string",
@@ -1058,7 +1058,8 @@
         "buffId",
         "vfxKey",
         "audioKey",
-        "condition"
+        "condition",
+        "fieldId"
       ],
       "properties": {
         "effectGroupId": {
@@ -1082,7 +1083,8 @@
             "IncrementCounter",
             "PlayVfx",
             "Heal",
-            "ClearProjectiles"
+            "ClearProjectiles",
+            "ActivateField"
           ]
         },
         "targetType": {
@@ -1119,6 +1121,9 @@
           "type": "string"
         },
         "condition": {
+          "type": "string"
+        },
+        "fieldId": {
           "type": "string"
         }
       }
@@ -1857,7 +1862,14 @@
         "edgeColorHex",
         "fillColorHex",
         "hitColorHex",
-        "hitFlashSec"
+        "hitFlashSec",
+        "tickDamage",
+        "tickIntervalSec",
+        "circleLineWidthRefPx",
+        "circleEdgeColorHex",
+        "circleFillColorHex",
+        "circlePulseColorHex",
+        "circlePulseSec"
       ],
       "properties": {
         "fieldId": {
@@ -1912,6 +1924,34 @@
           "type": "string"
         },
         "hitFlashSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "tickDamage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tickIntervalSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "circleLineWidthRefPx": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "circleEdgeColorHex": {
+          "type": "string"
+        },
+        "circleFillColorHex": {
+          "type": "string"
+        },
+        "circlePulseColorHex": {
+          "type": "string"
+        },
+        "circlePulseSec": {
           "type": "number",
           "minimum": 0,
           "maximum": 2
