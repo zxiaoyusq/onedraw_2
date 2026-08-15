@@ -50,6 +50,7 @@ internal static class ConfigContract
         Sheet(FieldDictionarySheetName, "fieldDictionary"),
         Sheet("FeedbackCues", "feedbackCues", "feedbackId"),
         Sheet("StrokeTrailStyles", "strokeTrailStyles", "styleId"),
+        Sheet("PersistentFields", "persistentFields", "fieldId"),
     };
 
     public static readonly IReadOnlyList<string> WorkbookSheetOrder = new[] { ReadmeSheetName }
@@ -116,6 +117,9 @@ internal static class ConfigContract
                 StringComparer.Ordinal),
             ["FeedbackVibrationPattern"] = new HashSet<string>(
                 new[] { "Heavy", "Light", "Medium", "Off" },
+                StringComparer.Ordinal),
+            ["FieldReplacementPolicy"] = new HashSet<string>(
+                new[] { "ReplaceSameType" },
                 StringComparer.Ordinal),
         };
 

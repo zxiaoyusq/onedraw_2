@@ -39,12 +39,16 @@ namespace OneStrokeDemon.Bootstrap
         public int ActiveCount => activeLease.IsValid ? 1 : 0;
 
         /// <summary>用识别器确认的同一组三角顶点播放一次区域特效；刷新时替换旧实例。</summary>
-        public void Play(in TriangleGestureMatch match)
+        public void Play(in GestureSpatialResult spatialResult)
         {
             ThrowIfDisposed();
-            if (!match.IsMatch)
+            if (!spatialResult.IsValid ||
+                spatialResult.GestureType != GestureType.Triangle ||
+                spatialResult.VertexCount != 3)
             {
-                throw new ArgumentException("Triangle field VFX requires a valid match.", nameof(match));
+                throw new ArgumentException(
+                    "Triangle field VFX requires a valid triangle spatial result.",
+                    nameof(spatialResult));
             }
 
             ReleaseActive(PoolReleaseReason.ReusedOldest);
@@ -64,11 +68,14 @@ namespace OneStrokeDemon.Bootstrap
                     "Triangle slow field Prefab must contain TriangleSlowFieldVfxView.");
             }
 
-            Vector2 center = (match.First + match.Second + match.Third) / 3f;
+            Vector2 first = spatialResult.GetVertex(0);
+            Vector2 second = spatialResult.GetVertex(1);
+            Vector2 third = spatialResult.GetVertex(2);
+            Vector2 center = (first + second + third) / 3f;
             view.ConfigureTriangle(
-                match.First - center,
-                match.Second - center,
-                match.Third - center);
+                first - center,
+                second - center,
+                third - center);
             Vector3 worldPosition = root.TransformPoint(new Vector3(center.x, center.y, 0f));
             item.Play(null, worldPosition, Color.white, 1f);
             activeItem = item;

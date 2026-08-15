@@ -69,6 +69,8 @@ T650专项必须覆盖：提示、高亮目标、手势与跳过/回看文案只
 
 T660专项必须覆盖：主菜单标题/开始/选择文案和Levels按钮只来自配置，锁定状态只来自ProgressSnapshot，非法或未解锁跨场景选择不得进入Battle；当前菜单精确显示两关且不存在第三关入口。PlayMode必须从Bootstrap进入生产MainMenu，触发实际Button监听器选择教学关，并断言Battle开发灰盒`BattleGraybox`保持inactive，再以InputSystem鼠标笔迹命中屏内真实敌人、扣减HP、刷新HUD；按下后的首点与每个满足配置采样门的点必须在释放前实时延长可见轨迹，完成后的残留轨迹继续使用同一处理几何。LineRenderer本体必须位于单位变换层，参考坐标和`Stances.strokeWidthRefPx`宽度通过独立参考空间转换，画面不得出现开发灰盒白板或异常粗线；架势切换等技能音效必须沿`AudioCues.audioKey -> assetKey -> AssetRegistry`配置链解析。还要解锁第二关并验证教程/HUD存在、Defeat结算、Restart全新会话和MainMenu返回；Bootstrap→Battle暂停/重开/Dispose后不得创建终极按钮、终极状态或终极公开API。专项须保存1920×1080图形设备菜单截图并目检；全量EditMode/PlayMode必须排除生产EventSystem、场景卸载和测试顺序回归。人工Unity窗口点击若缺可用UI控制链必须明确标为BLOCKED，不能用自动化截图冒充。
 
+T699O专项必须覆盖：矩形和倾斜四边形识别为Square，圆、三角和开放折线不能误判为Square；Circle/Square/Triangle的中心、边界、半径和顶点来自分类使用的同一处理点集。场域纯规则测试必须覆盖同类替换、不同类型并存、暂停不消耗寿命、到期回池、重开世代失效和Dispose；PlayMode必须以生产Bootstrap→MainMenu→Battle真实输入画圆，断言普通战斗输出Circle并创建配置化空间场域，而不是回退为Any。T699O完成门为ConfigExporter 64/64、专项EditMode 4/4、专项PlayMode 2/2、全量EditMode 231/231、PlayMode 61/61和Console Error/Warning为0。
+
 ## 证据模板
 
 每个任务写`artifacts/evals/TASK-ID/verification.md`。模板真相源为`templates/verification.md`和`templates/change-whitelist.md`，可用下列命令初始化且不会覆盖已有证据：

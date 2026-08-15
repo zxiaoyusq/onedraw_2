@@ -109,6 +109,12 @@ namespace OneStrokeDemon.Config
         /// <summary>获取全部画笔表现配置的只读列表。</summary>
         IReadOnlyList<StrokeTrailStyleConfig> GetStrokeTrailStyles();
 
+        /// <summary>按场域 ID 获取持续场域配置。</summary>
+        PersistentFieldConfig GetPersistentField(string fieldId);
+
+        /// <summary>获取全部持续场域配置的只读列表。</summary>
+        IReadOnlyList<PersistentFieldConfig> GetPersistentFields();
+
         /// <summary>按资源键获取资源清单配置。</summary>
         AssetManifestConfig GetAsset(string assetKey);
 

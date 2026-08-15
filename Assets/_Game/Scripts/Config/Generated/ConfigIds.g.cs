@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 8;
+        public const int SchemaVersion = 9;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.8.0-sample";
+        public const string ContentVersion = "0.9.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90";
+        public const string ContentHash = "97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44";
         // 本文件包含的稳定ID分组数量。
-        public const int IdSetCount = 29;
+        public const int IdSetCount = 30;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 362;
+        public const int IdConstantCount = 365;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -98,6 +98,8 @@ namespace OneStrokeDemon.Config
             public const string StrokeDiagonal = "stroke_diagonal";
             // 配置ID：stroke_horizontal。
             public const string StrokeHorizontal = "stroke_horizontal";
+            // 配置ID：stroke_square。
+            public const string StrokeSquare = "stroke_square";
             // 配置ID：stroke_triangle。
             public const string StrokeTriangle = "stroke_triangle";
             // 配置ID：stroke_vertical。
@@ -885,6 +887,15 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：stroke_trail_lightning_c。
             public const string StrokeTrailLightningC = "stroke_trail_lightning_c";
+        }
+
+        // 汇总来自PersistentFields.fieldId的稳定配置ID。
+        public static class PersistentFields
+        {
+            // 配置ID：field_circle_damage。
+            public const string FieldCircleDamage = "field_circle_damage";
+            // 配置ID：field_square_wall。
+            public const string FieldSquareWall = "field_square_wall";
         }
     }
 }

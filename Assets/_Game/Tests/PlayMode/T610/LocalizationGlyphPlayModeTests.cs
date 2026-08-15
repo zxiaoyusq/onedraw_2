@@ -45,7 +45,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*content=0\\.8\\.0-sample.*records=741"));
+                new Regex("CONFIG_RUNTIME_READY.*content=0\\.9\\.0-sample.*records=751"));
             LogAssert.Expect(LogType.Log, new Regex("ASSET_REGISTRY_READY.*entries=75"));
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);

@@ -458,3 +458,12 @@
 - 决定：存档升级到v3。v2→v3从当前配置图取得根关卡、合法解锁关卡和教程集合，保留根关卡成绩、当前两关解锁、积分、幂等结算ID和仍存在的教程标记；清除旧第二关成绩以避免把有限关记录冒充未来无尽纪录，同时删除第三关与旧功能解锁。迁移不在产品代码硬编码内容ID，也不凭推断生成无尽成绩。
 - 理由：只把按钮隐藏会留下可被旧存档、反射或配置重新触发的半废弃路径；显式升级Schema、运行时和存档合同能让后续Square/Circle/CD与无尽导演建立在单一、可验证的基线上。
 - 限制：T699N不把`lv_002_cave`改造成无尽关，不实现Square、普通Circle、持续场域、三笔势CD、特殊怪或无尽导演；这些仍严格归T699O–T699T。
+
+## D-054 · T699O以统一空间结果和独立Fields程序集承接持续笔势
+
+- 状态：ACCEPTED
+- 决定：`GestureClassifier`在一次分类中同时产出不可变`GestureSpatialResult`。Circle的中心、边界和半径，Triangle/Square的中心、边界、半径与候选顶点，全部来自分类实际消费的同一处理点集；后续表现、场域和命中消费者不得从原始笔迹重新拟合另一份几何。
+- 决定：新增无`MonoBehaviour`依赖的`OneStrokeDemon.Fields`程序集，只引用Core、Config和Input。`PersistentFieldRuntime`按`PersistentFields`配置注册对象池，每种笔势只有一个活动槽位；`ReplaceSameType`先精确释放旧租约再激活新租约，Gameplay delta为0时寿命不变，结算、重开与Dispose统一回收。
+- 决定：生产普通战斗固定装配`Square/Triangle/Circle/Charged/Any`，但只有配置存在的Square/Circle会激活持续场域。Triangle继续沿既有技能与VFX链消费同一空间结果；识别层和Fields层都不引用具体墙阻挡、伤害、Buff或UI。
+- 理由：把形状空间、效果行为和Unity表现分开，可以保证“识别到哪里”和“效果落在哪里”不分叉，同时让方墙与圆阵共享可测试的所有权/时钟基础而不形成包含所有玩法的巨型组合根。
+- 限制：T699O只交付识别、空间和生命周期合同；Square场域尚不阻挡敌人/投射物，Circle场域尚不造成Tick伤害，三笔势也尚无生产CD卡。对应能力分别归T699P和T699Q。

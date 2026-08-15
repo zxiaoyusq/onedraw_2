@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 8,
-  "contentVersion": "0.8.0-sample",
-  "contentHash": "1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90",
+  "schemaVersion": 9,
+  "contentVersion": "0.9.0-sample",
+  "contentHash": "97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -46,7 +46,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 8,
+      "intValue": 9,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.8.0-sample",
+      "stringValue": "0.9.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -370,6 +370,24 @@
       "hitRadiusRefPx": 20,
       "shapeFitToleranceRefPx": 0,
       "minCornerAngleDeg": 0,
+      "onMatchSkillId": ""
+    },
+    {
+      "ruleId": "stroke_square",
+      "gestureType": "Square",
+      "minPointDistanceRefPx": 8,
+      "maxStrokeLengthRefPx": 1600,
+      "rdpEpsilonRefPx": 5,
+      "maxPointCount": 80,
+      "minLengthRefPx": 260,
+      "directionToleranceDeg": 45,
+      "closeDistanceRefPx": 60,
+      "minAreaRefPx2": 10000,
+      "minArcCurvature": 0,
+      "chargeHoldSec": 0,
+      "hitRadiusRefPx": 18,
+      "shapeFitToleranceRefPx": 18,
+      "minCornerAngleDeg": 35,
       "onMatchSkillId": ""
     },
     {
@@ -3723,6 +3741,12 @@
       "description": "不请求平台震动。"
     },
     {
+      "enumType": "FieldReplacementPolicy",
+      "value": "ReplaceSameType",
+      "displayName": "同类替换",
+      "description": "同一笔势类型的新场域激活时，先回收旧场域租约，再用新位置、形状和完整持续时间替换；不同类型场域互不影响。"
+    },
+    {
       "enumType": "GestureType",
       "value": "Any",
       "displayName": "Any",
@@ -3757,6 +3781,12 @@
       "value": "Horizontal",
       "displayName": "Horizontal",
       "description": "要求笔迹主方向接近水平线；允许偏差由所用StrokeRules.directionToleranceDeg控制。"
+    },
+    {
+      "enumType": "GestureType",
+      "value": "Square",
+      "displayName": "方形",
+      "description": "要求笔迹首尾近似闭合，并能由四个角点及四条直边拟合为四边形；矩形和倾斜四边形均可，闭合、面积、边偏差和角度阈值读取StrokeRules。"
     },
     {
       "enumType": "GestureType",
@@ -4382,7 +4412,7 @@
       "max": null,
       "enumType": "GestureType",
       "foreignKey": "",
-      "description": "笔势类型：决定该笔势规则最终识别的输入类别；分类还会继续受到长度、方向、闭合、面积、曲率或蓄力阈值约束。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值。 配置约束：不得留空。"
+      "description": "笔势类型：决定该笔势规则最终识别的输入类别；分类还会继续受到长度、方向、闭合、面积、曲率或蓄力阈值约束。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值；Square=要求首尾近似闭合且四条边、四个角点满足配置拟合阈值。 配置约束：不得留空。"
     },
     {
       "sheet": "StrokeRules",
@@ -4718,7 +4748,7 @@
       "max": null,
       "enumType": "GestureType",
       "foreignKey": "",
-      "description": "要求笔势：决定攻击护甲或触发有效破防所需的笔势；不匹配时改走wrongGestureDamageMultiplier和reflectDamage规则。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值。 配置约束：不得留空。"
+      "description": "要求笔势：决定攻击护甲或触发有效破防所需的笔势；不匹配时改走wrongGestureDamageMultiplier和reflectDamage规则。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值；Square=要求首尾近似闭合且四条边、四个角点满足配置拟合阈值。 配置约束：不得留空。"
     },
     {
       "sheet": "DefenseRules",
@@ -5306,7 +5336,7 @@
       "max": null,
       "enumType": "GestureType",
       "foreignKey": "",
-      "description": "打断笔势：决定敌人攻击前摇期间允许哪类笔势打断；还必须命中interruptStartSec到interruptEndSec窗口。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值。 配置约束：不得留空。"
+      "description": "打断笔势：决定敌人攻击前摇期间允许哪类笔势打断；还必须命中interruptStartSec到interruptEndSec窗口。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值；Square=要求首尾近似闭合且四条边、四个角点满足配置拟合阈值。 配置约束：不得留空。"
     },
     {
       "sheet": "EnemyAttacks",
@@ -5678,7 +5708,7 @@
       "max": null,
       "enumType": "GestureType",
       "foreignKey": "",
-      "description": "笔势类型：决定Gesture技能接受的笔势；Passive不依赖该笔势，但字段仍需填写有效协议值。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求水平线；Vertical=要求竖直线；Diagonal=要求斜线；Arc=要求达到弧度阈值；Circle=要求首尾闭合并达到面积阈值；Charged=要求持续按住达到蓄力时长；Triangle=要求闭合且满足三边三角拟合。 配置约束：不得留空。"
+      "description": "笔势类型：决定Gesture技能接受的笔势；Passive不依赖该笔势，但字段仍需填写有效协议值。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求水平线；Vertical=要求竖直线；Diagonal=要求斜线；Arc=要求达到弧度阈值；Circle=要求首尾闭合并达到面积阈值；Charged=要求持续按住达到蓄力时长；Triangle=要求闭合且满足三边三角拟合；Square=要求首尾近似闭合且四条边、四个角点满足配置拟合阈值。 配置约束：不得留空。"
     },
     {
       "sheet": "Skills",
@@ -6746,7 +6776,7 @@
       "max": null,
       "enumType": "GestureType",
       "foreignKey": "",
-      "description": "笔势类型：决定该教程步骤期望玩家完成的笔势；实际完成还要由completeEvent到达，不能只靠显示提示。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值。 配置约束：不得留空。"
+      "description": "笔势类型：决定该教程步骤期望玩家完成的笔势；实际完成还要由completeEvent到达，不能只靠显示提示。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值；Square=要求首尾近似闭合且四条边、四个角点满足配置拟合阈值。 配置约束：不得留空。"
     },
     {
       "sheet": "Texts",
@@ -7443,6 +7473,66 @@
       "enumType": "",
       "foreignKey": "AssetManifest.assetKey",
       "description": "蓄力特效资源键：停留蓄力使用的独立粒子Prefab；换皮或新增样式只修改此引用。配置约束：不得留空；必须引用AssetManifest.assetKey的现有值，不存在时导出失败。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "fieldId",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "场域ID：持续场域定义的稳定主键，供运行时按配置建立对象池并定位当前激活实例；删除或改名必须同步所有代码引用，该ID不直接展示给玩家。 配置约束：不得留空。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "gestureType",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "GestureType",
+      "foreignKey": "",
+      "description": "触发笔势：指定哪一种识别结果激活此场域。 允许值及作用：Any=本表当前不允许配置；Horizontal=本表当前不允许配置；Vertical=本表当前不允许配置；Diagonal=本表当前不允许配置；Arc=本表当前不允许配置；Circle=创建圆形持续伤害区的生命周期实例；Charged=本表当前不允许配置；Triangle=本表当前不允许配置；Square=创建方墙场域的生命周期实例。 当前语义校验只接受Circle和Square，其他协议值用于保持GestureType枚举镜像完整但导出会失败。 配置约束：不得留空；必须取Enums.GestureType中已有值。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "durationSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0.1,
+      "max": 120,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "持续时间(秒)：场域激活后按玩法时间累计的存活秒数；暂停时不推进，达到该值立即回收，替换后从完整时长重新计时。 配置约束：不得留空；有效范围0.1到120。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "poolPrewarm",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 16,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "池预热数：初始化时为该场域类型提前创建的可复用实例数量；不改变同类最多一个活动实例的限制，0表示首次激活时再创建。 配置约束：不得留空；有效范围0到16。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "replacementPolicy",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "FieldReplacementPolicy",
+      "foreignKey": "",
+      "description": "替换策略：决定同一笔势类型已有场域尚未结束时如何处理新场域。 允许值及作用：ReplaceSameType=先安全回收旧租约，再以新空间结果和完整持续时间激活新实例；不同笔势类型的场域互不替换。 配置约束：不得留空；必须取Enums.FieldReplacementPolicy中已有值。"
     }
   ],
   "feedbackCues": [
@@ -7571,6 +7661,22 @@
       "branchWidthMultiplier": 0.14,
       "branchSegmentCount": 3,
       "chargeVfxAssetKey": "vfx_stroke_charge"
+    }
+  ],
+  "persistentFields": [
+    {
+      "fieldId": "field_circle_damage",
+      "gestureType": "Circle",
+      "durationSec": 4,
+      "poolPrewarm": 1,
+      "replacementPolicy": "ReplaceSameType"
+    },
+    {
+      "fieldId": "field_square_wall",
+      "gestureType": "Square",
+      "durationSec": 4,
+      "poolPrewarm": 1,
+      "replacementPolicy": "ReplaceSameType"
     }
   ]
 }

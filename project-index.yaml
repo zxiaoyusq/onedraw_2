@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699O
+current_task: T699P
 current_task_status: READY
 unity:
   project_root: .
@@ -43,10 +43,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 8
-  content_version: 0.8.0-sample
-  content_hash: 1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90
-  workbook_sha256: 96a2f9861572c92c701b616e7d012930083176f0a864bbaa342fe542285b5fa0
+  schema_version: 9
+  content_version: 0.9.0-sample
+  content_hash: 97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44
+  workbook_sha256: 2d63ae7cb60d7a1f5cf95f2c05ba1544c25ea11af293dc4ec333c1c38a564e20
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -55,10 +55,10 @@ config:
     xlsx_library: DocumentFormat.OpenXml@3.5.1
     status: pass
     test_count: 8
-    exported_tables: 30
-    exported_records: 741
-    output_bytes: 255516
-    output_sha256: 439ff5ece82fcb0059fd0d9d72a9469dd872670380fe300aa027a60efadfb902
+    exported_tables: 31
+    exported_records: 751
+    output_bytes: 260402
+    output_sha256: b81182f5dcb27861640a12bb2fd9909466180b06677b26574dbb5046aa4a0bba
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -72,14 +72,14 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_8_content_0_8_x
-    dto_tables: 30
-    dto_fields: 283
-    loaded_records: 741
-    readonly_primary_indexes: 328
+    compatibility: schema_9_content_0_9_x
+    dto_tables: 31
+    dto_fields: 288
+    loaded_records: 751
+    readonly_primary_indexes: 331
     readonly_group_indexes: 51
-    full_editmode_tests: 227
-    full_playmode_tests: 59
+    full_editmode_tests: 231
+    full_playmode_tests: 61
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -100,24 +100,24 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 255516
-    generated_json_sha256: 439ff5ece82fcb0059fd0d9d72a9469dd872670380fe300aa027a60efadfb902
+    generated_json_bytes: 260402
+    generated_json_sha256: b81182f5dcb27861640a12bb2fd9909466180b06677b26574dbb5046aa4a0bba
     generated_hash_bytes: 65
-    generated_hash_sha256: f1772a8f2820912cab0ac610192e762270d128621b52969350ddb3f4b6db7d18
-    generated_ids_bytes: 46382
-    generated_ids_sha256: 049c53f16ebe410da0858cceca02e82f5d7ce7a699cd675c6faecabc2a7eee6c
-    id_sets: 29
-    id_constants: 362
+    generated_hash_sha256: b6a47c7fc130d88ba27e7e9dbeac7b5ffe33dc2af199b8b6ef50ae78218c5ebe
+    generated_ids_bytes: 46865
+    generated_ids_sha256: 48a8d4dadd6df396862d5b6444f06b96d42485700f62f225c9b3289a1172a5e4
+    id_sets: 30
+    id_constants: 365
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699N
-    sheet_count: 31
-    sheet_purpose_chinese_count: 31
-    visible_chinese_field_labels: 293
-    documented_business_fields: 283
-    documented_enum_values: 98
-    enum_reference_fields: 25
+    task: T699O
+    sheet_count: 32
+    sheet_purpose_chinese_count: 32
+    visible_chinese_field_labels: 298
+    documented_business_fields: 288
+    documented_enum_values: 100
+    enum_reference_fields: 27
     placeholder_descriptions: 0
     minimum_description_length: none
     label_row: 3
@@ -125,8 +125,8 @@ config:
     data_start_row: 5
     field_dictionary_self_recursive: false
     formula_errors: 0
-    rendered_sheets_before: 31
-    rendered_sheets_after: 31
+    rendered_sheets_before: 32
+    rendered_sheets_after: 32
     focused_dotnet_tests: 0
     full_dotnet_tests: 64
     config_editmode_tests: 19
@@ -1039,10 +1039,26 @@ t699n_removal:
   full_editmode_tests: 227_of_227
   full_playmode_tests: 59_of_59
   production_entry_playmode: 1_of_1
+t699o_field_foundation:
+  status: complete
+  schema_version: 9
+  content_version: 0.9.0-sample
+  production_gesture_priority: [Square, Triangle, Circle, Charged, Any]
+  spatial_result: same_processed_points_center_bounds_radius_and_vertices
+  persistent_field_types: [Circle, Square]
+  replacement_policy: ReplaceSameType
+  gameplay_time_pause_safe: true
+  wall_blocking: deferred_to_T699P
+  circle_tick_and_cooldown_ui: deferred_to_T699Q
+  config_exporter_tests: 64_of_64
+  focused_editmode_tests: 4_of_4
+  focused_playmode_tests: 2_of_2
+  full_editmode_tests: 231_of_231
+  full_playmode_tests: 61_of_61
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T699O
+  next_content_task: T699P
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

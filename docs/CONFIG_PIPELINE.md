@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `8` / content `0.8.0-sample` / content hash `1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90`。
-- 权威工作簿与模板镜像均为125,747字节、SHA-256 `96a2f9861572c92c701b616e7d012930083176f0a864bbaa342fe542285b5fa0`，字节完全一致。
-- 受管JSON为255,516字节、文件SHA-256 `439ff5ece82fcb0059fd0d9d72a9469dd872670380fe300aa027a60efadfb902`，包含30个数据表、741条记录；`ConfigIds.g.cs`为29组362个常量。
-- T699N从权威源移除终极玩家外键、终极触发枚举/技能/效果/教学/资源清单和独立第三关入口；FieldDictionary为283条、Enums为98条，Registry同步为75键。31个Sheet公式扫描0错误，默认只读生成/漂移门与ConfigExporter 64项、Unity全量EditMode 227项、PlayMode 59项通过。
+- schema `9` / content `0.9.0-sample` / content hash `97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44`。
+- 权威工作簿、模板镜像与交付副本均为128,225字节、SHA-256 `2d63ae7cb60d7a1f5cf95f2c05ba1544c25ea11af293dc4ec333c1c38a564e20`，字节完全一致。
+- 受管JSON为260,402字节、文件SHA-256 `b81182f5dcb27861640a12bb2fd9909466180b06677b26574dbb5046aa4a0bba`，包含31个数据表、751条记录；`ConfigIds.g.cs`为30组365个常量。
+- T699O新增Square规则、普通Circle空间结果及`PersistentFields`生命周期表；FieldDictionary为288条、Enums为100条，Registry保持75键未变。32个Sheet公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 231项、PlayMode 61项通过。
 
 ## 已实现命令
 
@@ -84,7 +84,7 @@ dotnet run --project Tools/ConfigExporter -- \
 
 ## 导出阶段
 
-1. 固定库版本读取工作簿；验证31个Sheet名称/顺序和第4行表头。
+1. 固定库版本读取工作簿；验证32个Sheet名称/顺序和第4行表头。
 2. 依据FieldDictionary解析类型、Trim字符串、应用明确空值语义；不读取README公式结果。
 3. 根据 `docs/CONFIG_SCHEMA.md` 的固定表序与排序键构造完整内存模型。
 4. 对完整模型执行主键、必填、范围、枚举、普通/分组/通配符/conditional外键、策略登记和跨表语义校验；Schema镜像漂移也在此阻断。
@@ -92,7 +92,7 @@ dotnet run --project Tools/ConfigExporter -- \
 6. 对排除 `contentHash` 后的规范化完整对象计算SHA-256：递归Ordinal键序、稳定数组序、UTF-8无BOM、紧凑JSON、无区域格式。
 7. 写入 `contentHash` 后以固定缩进和UTF-8无BOM序列化；生成时间只写日志。
 8. 先写目标同目录 `<output>.tmp`，落盘后重新读取并完成属性顺序、版本、记录数与hash自校验，再原子替换正式JSON；失败时保留旧输出并清理临时文件。
-9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的29组/当前362项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
+9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的30组/当前365项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
 10. 同一输入连续两次导出并比较全部生成文件，必须字节完全相同；测试还会反转源数据行，证明稳定排序不依赖Excel行号。
 
 ## T250生成物与漂移门
@@ -101,15 +101,15 @@ dotnet run --project Tools/ConfigExporter -- \
 2. `verify`只读重建预期字节并逐文件比较，不更新时间戳或修正文件；缺失、任意字节漂移、C#标识符冲突或输出路径冲突均以`CFG013`失败。
 3. `ConfigIds.g.cs`只包含稳定ID/Key和schema/content/hash元数据，不包含HP、CD、伤害或Unity对象引用；Runtime内容仍由JSON加载。
 4. 一键脚本会在临时目录再次生成并执行`cmp`；漂移时输出受管文件与预期文件的unified diff，验证通过后运行.NET 64项及Unity分类测试。
-5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，29组362常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
+5. Unity T250测试断言hash旁车、生成元数据、JSON Runtime hash一致，C#实际编入`OneStrokeDemon.Config.dll`，30组365常量均为稳定ID，并用代表性常量完成类型化配置/Registry查询。
 
 T220坏配置清单位于 `Tools/ConfigExporter/Tests/Fixtures/invalid-config-cases.json`。测试只克隆并修改内存中的原始单元格，不生成或提交派生坏xlsx；每个用例都断言稳定错误码、Sheet、Excel数据行和字段。
 
 ## Runtime加载阶段
 
 1. Bootstrap只把受管JSON作为 `TextAsset` 资源引用交给 `GameplayConfigRuntime`，Runtime不读取文件系统，也不解析xlsx。
-2. `GameplayConfigService`每个实例只允许一次加载；使用显式30表DTO严格拒绝注释、未知、缺失、重复和非法null属性，并在局部候选对象上完成全部检查。
-3. 兼容合同固定为schema `8`和content `0.8.x`；根版本必须与Global对应行一致，`contentHash`必须与导出器相同的规范化SHA-256算法吻合。
+2. `GameplayConfigService`每个实例只允许一次加载；使用显式31表DTO严格拒绝注释、未知、缺失、重复和非法null属性，并在局部候选对象上完成全部检查。
+3. 兼容合同固定为schema `9`和content `0.9.x`；根版本必须与Global对应行一致，`contentHash`必须与导出器相同的规范化SHA-256算法吻合。
 4. 所有检查通过后才原子发布只读主键字典和分组列表；失败状态不发布部分索引，也不允许同一服务实例重试。
 5. 业务层只依赖 `IConfigProvider` 的显式O(1)查询，不在热路径反序列化，不遍历可变根数组，也不通过反射选择战斗行为。
 6. 启动日志固定输出来源、schema、content、hash、表数、记录数和索引数；不兼容或损坏配置留在Bootstrap并阻断进入MainMenu/Battle。

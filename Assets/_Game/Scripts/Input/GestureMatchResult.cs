@@ -16,7 +16,8 @@ namespace OneStrokeDemon.Input
             float closureRatio,
             float closureDistanceReferencePixels,
             float areaReferencePixelsSquared,
-            double initialHoldSeconds)
+            double initialHoldSeconds,
+            in GestureSpatialResult spatialResult)
         {
             StrokeId = strokeId;
             RuleId = ruleId ?? string.Empty;
@@ -30,6 +31,7 @@ namespace OneStrokeDemon.Input
             ClosureDistanceReferencePixels = closureDistanceReferencePixels;
             AreaReferencePixelsSquared = areaReferencePixelsSquared;
             InitialHoldSeconds = initialHoldSeconds;
+            SpatialResult = spatialResult;
         }
 
         /// <summary>获取来源笔迹 ID。</summary>
@@ -70,5 +72,8 @@ namespace OneStrokeDemon.Input
 
         /// <summary>获取起笔到首次有效移动之间的停留秒数。</summary>
         public double InitialHoldSeconds { get; }
+
+        /// <summary>获取与本次分类共用同一处理点集计算出的不可变空间结果。</summary>
+        public GestureSpatialResult SpatialResult { get; }
     }
 }

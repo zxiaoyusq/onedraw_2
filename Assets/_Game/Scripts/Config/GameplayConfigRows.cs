@@ -466,6 +466,17 @@ namespace OneStrokeDemon.Config
         [JsonProperty("chargeVfxAssetKey", Required = JsonRequired.Always)] public string ChargeVfxAssetKey { get; private set; } = string.Empty;
     }
 
+    /// <summary>描述由方形或圆形笔势激活的持续场域生命周期配置。</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class PersistentFieldConfig
+    {
+        [JsonProperty("fieldId", Required = JsonRequired.Always)] public string FieldId { get; private set; } = string.Empty;
+        [JsonProperty("gestureType", Required = JsonRequired.Always)] public string GestureType { get; private set; } = string.Empty;
+        [JsonProperty("durationSec", Required = JsonRequired.Always)] public float DurationSec { get; private set; }
+        [JsonProperty("poolPrewarm", Required = JsonRequired.Always)] public long PoolPrewarm { get; private set; }
+        [JsonProperty("replacementPolicy", Required = JsonRequired.Always)] public string ReplacementPolicy { get; private set; } = string.Empty;
+    }
+
     /// <summary>描述配置资源键所要求的 Unity 资源类型、路径和 MVP 必需性。</summary>
     [JsonObject(MemberSerialization.OptIn)]
     public sealed class AssetManifestConfig

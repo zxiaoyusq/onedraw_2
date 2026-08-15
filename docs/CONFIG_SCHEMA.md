@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 8`、`contentVersion = 0.8.0-sample`。
+- 当前冻结版本：`schemaVersion = 9`、`contentVersion = 0.9.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -23,11 +23,11 @@
 
 ## 3. 工作簿物理结构
 
-- 工作簿固定31个Sheet：1个 `README` 加30个数据Sheet；名称和顺序属于契约。
+- 工作簿固定32个Sheet：1个 `README` 加31个数据Sheet；名称和顺序属于契约。
 - 每个数据Sheet第1行为标题、第2行为说明、第3行留空、第4行为唯一表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有283条记录，完整描述其余29个数据Sheet（包括 `Enums`、`FeedbackCues` 和 `StrokeTrailStyles`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有288条记录，完整描述其余30个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles` 和 `PersistentFields`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -64,6 +64,7 @@
 | FieldDictionary | sheet+field | 不自描述 | 字段类型、约束与说明 |
 | FeedbackCues | feedbackId | `vfxKey/audioKey`引用提示表 | 事件反馈的停顿、闪白、震屏、数字、特效、音频和震动强度 |
 | StrokeTrailStyles | styleId | `chargeVfxAssetKey`引用Prefab资源 | 画笔三层颜色/宽度、确定性电弧参数与蓄力特效资源 |
+| PersistentFields | fieldId | `gestureType`当前只接受Circle/Square | 持续场域的笔势映射、寿命、预热和同类替换策略 |
 
 `attackSetId`、`effectGroupId`、`rewardTableId`和 `tutorialId` 是分组ID；引用校验要求目标组至少存在一行，不能把分组字段单独误判为行主键。
 
@@ -109,7 +110,7 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 8. 稳定排序与contentHash
 
-- JSON顶层属性顺序固定为：`schemaVersion`、`contentVersion`、`contentHash`，随后按工作簿中的30个数据Sheet顺序使用lowerCamelCase数组名。
+- JSON顶层属性顺序固定为：`schemaVersion`、`contentVersion`、`contentHash`，随后按工作簿中的31个数据Sheet顺序使用lowerCamelCase数组名。
 - 简单表按行主键Ordinal升序；组合表按组合键依次升序。
 - 玩法分组表的稳定顺序为：EnemyAttacks按 `attackSetId, order, attackId`；SkillEffects按 `effectGroupId, order`；Waves按 `levelId, order, waveId`；BossPhases按 `enemyId, order, bossPhaseId`；Rewards按 `rewardTableId, order`；Tutorials按 `tutorialId, order`。
 - Enums按 `enumType, value`；FieldDictionary按固定Sheet顺序和该Sheet表头顺序。排序不得依赖当前Excel行号、系统区域设置或字典遍历顺序。
@@ -120,7 +121,7 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 9. 必须校验
 
-- 31个Sheet名称/顺序、每个表头、FieldDictionary覆盖和Schema定义一致。
+- 32个Sheet名称/顺序、每个表头、FieldDictionary覆盖和Schema定义一致。
 - 主键/组合键唯一；FieldDictionary必填字段非空；类型、范围、布尔、枚举和Trim规则有效。
 - 全部普通、分组、通配符和conditional外键符合第7节。
 - SkillEffects、EnemyAttacks、Waves、Rewards、Tutorials和BossPhases的组内order从1连续且不重复。
@@ -131,7 +132,7 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 10. Runtime约定
 
-- JSON根包含 `schemaVersion`、`contentVersion`、`contentHash` 和30个表数组。
+- JSON根包含 `schemaVersion`、`contentVersion`、`contentHash` 和31个表数组。
 - `GameplayConfigService` 启动时一次性反序列化、校验版本并构建只读索引。
 - 业务代码通过 `IConfigProvider.GetEnemy(id)` 等API访问，不直接遍历或修改原始DTO。
 - 启动日志打印配置来源、版本、hash、记录数和校验摘要。
@@ -355,15 +356,15 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - T699G不改变JSON字段形状、FieldDictionary、枚举或schema，content升级为`0.6.11-sample`。底层`GestureClassifier`和全部`StrokeRules`继续保留，供回放、调试和后续普通形状扩展使用；当时生产普通战斗只以`Any`与`Charged`两条规则分类，横、竖、斜、弧和普通圆形轨迹统一输出`Any`并使用`stroke_any`命中半径。
 - `Charged`继续要求起笔停留达到`stroke_charged.chargeHoldSec`后再划出满足最小长度的有效笔迹，并继续使用`stroke_charged`规则、独立蓄力Prefab、石甲龟防御规则和第二关教学。纯长按抬手仍不是攻击；架势要求、护甲、投射物和弱点规则不因本次简化改变。
 - 当前除`defense_turtle_shell.requiredGestureType=Charged`外，全部防御行的`requiredGestureType=Any`；全部`EnemyAttacks.gestureInterruptType=Any`。因此普通敌人和Boss的攻击打断只由弱点命中能力与配置时间窗决定，方向/闭合形状不再触发减伤或反伤分支。
-- T699N已删除终极Circle技能与教学；`skill_talisman_bind.gestureType=Any`保留。Circle的普通形状识别与场域空间结果归T699O，本任务之前画圆仍回落为普通`Any`。
+- T699N已删除终极Circle技能与教学；`skill_talisman_bind.gestureType=Any`保留。T699O随后把Circle接入普通战斗分类并生成普通圆形空间结果，不恢复任何终极语义。
 
 ## 39. T699H三角形识别与配置技能映射语义
 
 - T699H把schema升级为`7`、content升级为`0.7.0-sample`。`StrokeRules`新增三个必填字段：`shapeFitToleranceRefPx`表示处理后笔迹点允许偏离候选形状边界的最大参考像素距离，0表示该规则不使用形状边缘拟合；`minCornerAngleDeg`表示候选多边形允许的最小内角，0表示该规则不检查角度；`onMatchSkillId`表示该规则在普通笔迹分类成功后触发的`Skills.skillId`，空字符串表示只分类和命中、不额外释放技能。非空值必须通过外键和跨表语义校验。
 - `Enums.GestureType`新增`Triangle`。当前`stroke_triangle`要求长度至少240参考像素、首尾距离不超过55参考像素、面积至少8,000参考像素²、每个内角至少22度，且所有处理后采样点到候选三边的最近距离不超过40参考像素；命中半径为18参考像素。方向容差、弧度和蓄力字段对该类型不参与判定，但仍按统一行结构保留合法值。
 - `stroke_triangle.onMatchSkillId=skill_triangle_slow`；该技能由`Gesture/Triangle`触发，不消耗能量且无冷却，沿`fx_triangle_slow`对`AllEnemies`施加`buff_slow_30`。效果行`durationSec=0`表示使用Buff自身配置，因此当前为移动速度降低30%、持续2秒、最多1层并按`Refresh`刷新；减速数值和持续时间不得复制到识别器、场景或Inspector。
-- 普通战斗分类器当前装配`Any/Charged/Triangle`。识别层只返回`Triangle`与规则ID，具体技能和效果只由上述配置链决定；以后新增形状应新增枚举、规则阈值、纯识别器与映射配置，并补充相邻形状反例，不得在通用几何处理器中硬编码Buff。
-- 当前受管快照包含30个数据表、741条记录、283条FieldDictionary说明、98个Enums值和29组362个稳定ID常量；31个Sheet中文用途说明、293个可见中文字段名、全部字段/枚举说明与Schema镜像已通过严格校验，公式错误为0。
+- T699H当时的普通战斗分类器装配`Any/Charged/Triangle`；T699O已扩展为`Square/Triangle/Circle/Charged/Any`。识别层只返回类型、规则ID和不可变空间结果，具体技能和效果仍只由配置链决定；以后新增形状应新增枚举、规则阈值、纯识别器与映射配置，并补充相邻形状反例，不得在通用几何处理器中硬编码Buff。
+- T699N完成后的受管快照包含30个数据表、741条记录、283条FieldDictionary说明、98个Enums值和29组362个稳定ID常量；当前快照以第44节为准。
 
 ## 40. T699J三角区域VFX配置与识别几何语义
 
@@ -392,3 +393,11 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - `Levels`当前只包含`lv_001_tutorial`和`lv_002_cave`，旧`lv_003_boss`的Level/Wave/Spawn/奖励/教学/文案及专用出生点退出。Boss敌人、攻击集和`BossPhases`属于可复用内容，保留给T699S的可选无尽压力模板，但不构成第三关或可选菜单入口。
 - `ProgressSave`当前版本为v3。内建v2→v3迁移从当前配置图注入根关卡、合法解锁关卡和教程集合，不在产品代码复制ID；它保留根关卡成绩、当前两关解锁、幂等结算ID、积分与仍存在的教程标记。旧第二关成绩被清除，避免把有限关成绩伪装成未来无尽纪录，第三关和旧功能解锁被删除。迁移后仍须按当前配置目录校验并确定性写回。
 - 受管快照为30个数据表、741条记录、283条FieldDictionary说明、98个Enums值和29组362个稳定ID常量。AssetManifest与Canonical Registry均为75键：Prefab 43、Sprite 16、AudioClip 15、Scene 1。
+
+## 44. T699O方形/圆形空间结果与持续场域配置语义
+
+- T699O把schema升级为`9`、content升级为`0.9.0-sample`。`Enums.GestureType`新增`Square`，`StrokeRules.stroke_square`以长度、闭合距离、面积、边缘最大偏差和最小内角描述手绘四边形；不要求标准正方形或坐标轴对齐，矩形和倾斜四边形均可。Circle继续使用既有闭合、面积与曲率阈值，但现在进入生产普通战斗分类。
+- 分类结果新增不可变`GestureSpatialResult`：中心、轴对齐边界和半径由分类消费的同一处理点集计算，Triangle/Square的三/四个候选顶点也随同一次匹配冻结；表现、命中和场域消费者不得重新分析原始笔迹得到另一套几何。
+- 新增`PersistentFields`表，当前只有`field_circle_damage/Circle`与`field_square_wall/Square`。`durationSec`按Gameplay时间推进，暂停时不消耗；`poolPrewarm`只控制预热，不改变同类最多一个活动实例；`replacementPolicy=ReplaceSameType`表示先精确回收同类型旧租约，再以新空间结果和完整寿命激活，不影响另一类型。
+- 本表在T699O只建立生命周期合同，不包含墙耐久、碰撞、伤害Tick或视觉资源字段；方墙阻挡归T699P，圆形伤害和三笔势CD归T699Q。运行时不得在Inspector或代码补第二套时长/预热/替换数值。
+- 当前受管快照为31个数据表、751条记录、288条FieldDictionary说明、100个Enums值和30组365个稳定ID常量；32个Sheet中文用途说明、298个可见中文字段名、27个枚举引用字段和Schema镜像均通过严格校验，公式错误为0。content hash为`97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44`。

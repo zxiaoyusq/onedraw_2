@@ -32,7 +32,7 @@ namespace OneStrokeDemon.Bootstrap
         private SkillService skills;
         private BattleFlowCoordinator flow;
         private ISkillEffectTarget primaryTarget;
-        private TriangleGestureMatch pendingTriangleVfx;
+        private GestureSpatialResult pendingTriangleVfx;
         private long nextEntityId = 1L;
         private float nextStrokeDamageMultiplier = 1f;
         private bool hasPendingTriangleVfx;
@@ -406,14 +406,18 @@ namespace OneStrokeDemon.Bootstrap
         }
 
         /// <summary>在同步技能效果链执行期间暂存同一次三角识别结果，供Battle范围VFX消费。</summary>
-        public void SetPendingTriangleVfx(in TriangleGestureMatch match)
+        public void SetPendingTriangleVfx(in GestureSpatialResult spatialResult)
         {
-            if (!match.IsMatch)
+            if (!spatialResult.IsValid ||
+                spatialResult.GestureType != GestureType.Triangle ||
+                spatialResult.VertexCount != 3)
             {
-                throw new ArgumentException("Pending triangle VFX requires a valid match.", nameof(match));
+                throw new ArgumentException(
+                    "Pending triangle VFX requires a valid triangle spatial result.",
+                    nameof(spatialResult));
             }
 
-            pendingTriangleVfx = match;
+            pendingTriangleVfx = spatialResult;
             hasPendingTriangleVfx = true;
         }
 

@@ -66,10 +66,10 @@ namespace OneStrokeDemon.Tests.EditMode.T230
         public void DuplicateJsonPropertyFailsStrictParsing()
         {
             string source = RuntimeConfigTestFixture.LoadJson();
-            const string firstProperty = "\"schemaVersion\": 8,";
+            const string firstProperty = "\"schemaVersion\": 9,";
             string duplicate = source.Replace(
                 firstProperty,
-                firstProperty + "\n  \"schemaVersion\": 8,");
+                firstProperty + "\n  \"schemaVersion\": 9,");
 
             AssertFailure(new GameplayConfigService(), "CFGRT002", duplicate);
         }
@@ -112,7 +112,7 @@ namespace OneStrokeDemon.Tests.EditMode.T230
         [Test]
         public void RootAndGlobalVersionsMustAgreeEvenWhenHashIsValid()
         {
-            string json = RuntimeConfigTestFixture.MutateAndRehash(root => root["contentVersion"] = "0.8.1");
+            string json = RuntimeConfigTestFixture.MutateAndRehash(root => root["contentVersion"] = "0.9.1");
 
             GameplayConfigException exception = AssertFailure(new GameplayConfigService(), "CFGRT004", json);
             Assert.That(exception.Context, Is.EqualTo("Global.content_version"));

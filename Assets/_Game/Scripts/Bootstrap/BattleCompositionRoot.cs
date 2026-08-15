@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using OneStrokeDemon.Actors;
 using OneStrokeDemon.Combat;
 using OneStrokeDemon.Config;
+using OneStrokeDemon.Fields;
 using OneStrokeDemon.Input;
 using OneStrokeDemon.Levels;
 using OneStrokeDemon.Presentation;
@@ -198,6 +199,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly Material trailMaterial;
         private readonly StrokeRuleConfig chargedStrokeRule;
         private readonly GestureClassifier normalGestureClassifier;
+        private readonly PersistentFieldRuntime persistentFields;
         private readonly StrokeHitResolver resolver;
         private readonly HitRecord[] hits;
         private readonly SystemRandomSource random = new SystemRandomSource();
@@ -305,7 +307,7 @@ namespace OneStrokeDemon.Bootstrap
                     "Charged stroke feedback requires positive chargeHoldSec and hitRadiusRefPx values.");
             }
 
-            // 普通战斗保留Any/Charged，并加入可配置效果的Triangle；其他方向和形状仍不改变命中语义。
+            // 生产普通战斗只装配实际玩法入口需要的五类规则，并使用固定形状优先级裁决。
             normalGestureClassifier = new GestureClassifier(new[]
             {
                 GestureRuleSetFactory.FromConfig(
@@ -317,7 +319,14 @@ namespace OneStrokeDemon.Bootstrap
                 GestureRuleSetFactory.FromConfig(
                     config,
                     ConfigIds.StrokeRules.StrokeTriangle),
+                GestureRuleSetFactory.FromConfig(
+                    config,
+                    ConfigIds.StrokeRules.StrokeSquare),
+                GestureRuleSetFactory.FromConfig(
+                    config,
+                    ConfigIds.StrokeRules.StrokeCircle),
             });
+            persistentFields = new PersistentFieldRuntime(config);
             StrokeHitResolverSettings resolverSettings =
                 StrokeHitSettingsFactory.CreateResolverSettings(config);
             resolver = new StrokeHitResolver(
@@ -423,6 +432,15 @@ namespace OneStrokeDemon.Bootstrap
 
         public int LastResolvedHitCount => lastResolvedHitCount;
 
+        /// <summary>获取当前活动的方形/圆形持续场域数量。</summary>
+        public int ActivePersistentFieldCount => persistentFields.ActiveCount;
+
+        /// <summary>读取生产战斗中指定笔势类型的持续场域快照。</summary>
+        public bool TryGetPersistentField(
+            GestureType gestureType,
+            out PersistentFieldSnapshot snapshot) =>
+            persistentFields.TryGetActive(gestureType, out snapshot);
+
         // 处理 Advance 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public void Advance(float unscaledDeltaSeconds)
         {
@@ -449,7 +467,9 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             double gameplayTimestamp = report.Time.Current.GameplayElapsedSeconds;
-            backgroundView.Advance((float)(gameplayTimestamp - lastBackgroundGameplayTimestamp));
+            float gameplayDeltaSeconds = (float)(gameplayTimestamp - lastBackgroundGameplayTimestamp);
+            backgroundView.Advance(gameplayDeltaSeconds);
+            persistentFields.Advance(gameplayDeltaSeconds);
             lastBackgroundGameplayTimestamp = gameplayTimestamp;
             if (report.State == BattleFlowState.Playing)
             {
@@ -469,6 +489,7 @@ namespace OneStrokeDemon.Bootstrap
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (report.SettledThisAdvance && receipt == null)
             {
+                persistentFields.Restart();
                 Settle(report.State);
             }
         }
@@ -580,6 +601,7 @@ namespace OneStrokeDemon.Bootstrap
             hud?.Dispose();
             hudBinding.Dispose();
             feedbackRuntime.Dispose();
+            persistentFields.Dispose();
             boss?.Dispose();
             world.Dispose();
             Destroy(root);
@@ -623,6 +645,8 @@ namespace OneStrokeDemon.Bootstrap
             {
                 return;
             }
+
+            persistentFields.TryActivate(gesture.GestureType, gesture.SpatialResult);
 
             // 攻击动画只消费已确认的普通有效笔势，不通过动画事件驱动命中或伤害。
             if (playerAnimator != null)
@@ -741,13 +765,12 @@ namespace OneStrokeDemon.Bootstrap
                 }
             }
 
-            ResolveMatchedGestureSkill(stroke, geometry, gesture, gameplayTimestamp);
+            ResolveMatchedGestureSkill(stroke, gesture, gameplayTimestamp);
         }
 
         /// <summary>按命中规则配置的技能ID触发效果，使形状识别层不直接依赖具体减速或伤害实现。</summary>
         private void ResolveMatchedGestureSkill(
             StrokeData stroke,
-            StrokeGeometryData geometry,
             GestureMatchResult gesture,
             double gameplayTimestamp)
         {
@@ -760,19 +783,15 @@ namespace OneStrokeDemon.Bootstrap
             bool hasTriangleVfxContext = false;
             if (gesture.GestureType == GestureType.Triangle)
             {
-                if (!TriangleGestureMatcher.TryMatch(
-                        geometry.Points,
-                        rule.CloseDistanceRefPx,
-                        rule.MinAreaRefPx2,
-                        rule.ShapeFitToleranceRefPx,
-                        rule.MinCornerAngleDeg,
-                        out TriangleGestureMatch triangleMatch))
+                if (!gesture.SpatialResult.IsValid ||
+                    gesture.SpatialResult.GestureType != GestureType.Triangle ||
+                    gesture.SpatialResult.VertexCount != 3)
                 {
                     throw new InvalidOperationException(
-                        "A classified triangle must reproduce its recognized vertices.");
+                        "A classified triangle must carry its recognized spatial result.");
                 }
 
-                world.SetPendingTriangleVfx(triangleMatch);
+                world.SetPendingTriangleVfx(gesture.SpatialResult);
                 hasTriangleVfxContext = true;
             }
 

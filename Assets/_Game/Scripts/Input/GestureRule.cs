@@ -75,15 +75,15 @@ namespace OneStrokeDemon.Input
             ShapeFitToleranceReferencePixels = shapeFitToleranceReferencePixels;
             MinimumCornerAngleDegrees = minimumCornerAngleDegrees;
 
-            // 三角形必须显式提供全部形状门槛，避免零值把任意闭合涂鸦识别成三角形。
-            if (gestureType == GestureType.Triangle &&
+            // 多边形必须显式提供全部形状门槛，避免零值把任意闭合涂鸦识别成有效形状。
+            if ((gestureType == GestureType.Triangle || gestureType == GestureType.Square) &&
                 (closeDistanceReferencePixels <= 0f ||
                  minimumAreaReferencePixelsSquared <= 0f ||
                  shapeFitToleranceReferencePixels <= 0f ||
                  minimumCornerAngleDegrees <= 0f))
             {
                 throw new ArgumentException(
-                    "Triangle rules require positive closure, area, shape-fit, and corner thresholds.",
+                    "Polygon rules require positive closure, area, shape-fit, and corner thresholds.",
                     nameof(gestureType));
             }
         }
@@ -127,6 +127,7 @@ namespace OneStrokeDemon.Input
                    gestureType == GestureType.Diagonal ||
                    gestureType == GestureType.Arc ||
                    gestureType == GestureType.Circle ||
+                   gestureType == GestureType.Square ||
                    gestureType == GestureType.Triangle ||
                    gestureType == GestureType.Charged;
         }

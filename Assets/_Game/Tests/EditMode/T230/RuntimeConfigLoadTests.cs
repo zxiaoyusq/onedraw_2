@@ -45,6 +45,7 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 ["FieldDictionaryRow"] = typeof(FieldDictionaryConfig),
                 ["FeedbackCuesRow"] = typeof(FeedbackCueConfig),
                 ["StrokeTrailStylesRow"] = typeof(StrokeTrailStyleConfig),
+                ["PersistentFieldsRow"] = typeof(PersistentFieldConfig),
             };
 
         [Test]
@@ -57,15 +58,15 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(8));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.8.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("1d48c9ade3c05dfa9e76dc965fdd127a846522aaa0b1fa8bb3756662c168ef90"));
-            Assert.That(summary.TableCount, Is.EqualTo(30));
-            Assert.That(summary.RecordCount, Is.EqualTo(741));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(9));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.9.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44"));
+            Assert.That(summary.TableCount, Is.EqualTo(31));
+            Assert.That(summary.RecordCount, Is.EqualTo(751));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=741"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=751"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
@@ -96,6 +97,10 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.That(
                 service.GetStrokeTrailStyle(ConfigIds.StrokeTrailStyles.StrokeTrailLightningC).CoreColorHex,
                 Is.EqualTo("#FFFFFFFF"));
+            Assert.That(
+                service.GetPersistentField(ConfigIds.PersistentFields.FieldSquareWall).GestureType,
+                Is.EqualTo("Square"));
+            Assert.That(service.GetPersistentFields().Count, Is.EqualTo(2));
 
             IReadOnlyList<WaveConfig> waves = service.GetWaves("lv_001_tutorial");
             var mutableWaves = waves as IList<WaveConfig>;

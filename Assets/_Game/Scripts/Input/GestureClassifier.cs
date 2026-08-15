@@ -65,12 +65,18 @@ namespace OneStrokeDemon.Input
 
             GestureMetrics metrics = CalculateMetrics(geometry);
             GestureRule bestRule = null;
+            GestureSpatialResult bestSpatialResult = default;
             float bestConfidence = 0f;
             int bestPriority = int.MinValue;
             for (int index = 0; index < rules.Length; index++)
             {
                 GestureRule rule = rules[index];
-                if (!TryMatch(rule, geometry, metrics, out float confidence))
+                if (!TryMatch(
+                        rule,
+                        geometry,
+                        metrics,
+                        out float confidence,
+                        out GestureSpatialResult spatialResult))
                 {
                     continue;
                 }
@@ -86,10 +92,16 @@ namespace OneStrokeDemon.Input
                     bestRule = rule;
                     bestConfidence = confidence;
                     bestPriority = priority;
+                    bestSpatialResult = spatialResult;
                 }
             }
 
-            return CreateResult(geometry.StrokeId, bestRule, bestConfidence, metrics);
+            return CreateResult(
+                geometry.StrokeId,
+                bestRule,
+                bestConfidence,
+                metrics,
+                bestSpatialResult);
         }
 
         /// <summary>从处理后几何快照计算方向、速度、曲率、闭合、面积和停留指标。</summary>
@@ -135,8 +147,10 @@ namespace OneStrokeDemon.Input
             GestureRule rule,
             StrokeGeometryData geometry,
             GestureMetrics metrics,
-            out float confidence)
+            out float confidence,
+            out GestureSpatialResult spatialResult)
         {
+            spatialResult = default;
             if (metrics.LengthReferencePixels < rule.MinimumLengthReferencePixels)
             {
                 confidence = 0f;
@@ -172,18 +186,40 @@ namespace OneStrokeDemon.Input
                         rule.MinimumNormalizedCurvature,
                         ref confidence);
                 case GestureType.Circle:
-                    return MatchUpperBound(
-                               metrics.ClosureDistanceReferencePixels,
-                               rule.CloseDistanceReferencePixels,
-                               ref confidence) &&
-                           MatchLowerBound(
-                               metrics.AreaReferencePixelsSquared,
-                               rule.MinimumAreaReferencePixelsSquared,
-                               ref confidence) &&
-                           MatchLowerBound(
-                               metrics.NormalizedCurvature,
-                               rule.MinimumNormalizedCurvature,
-                               ref confidence);
+                    if (!MatchUpperBound(
+                            metrics.ClosureDistanceReferencePixels,
+                            rule.CloseDistanceReferencePixels,
+                            ref confidence) ||
+                        !MatchLowerBound(
+                            metrics.AreaReferencePixelsSquared,
+                            rule.MinimumAreaReferencePixelsSquared,
+                            ref confidence) ||
+                        !MatchLowerBound(
+                            metrics.NormalizedCurvature,
+                            rule.MinimumNormalizedCurvature,
+                            ref confidence))
+                    {
+                        return false;
+                    }
+
+                    spatialResult = GestureSpatialResult.FromCircle(geometry.Points);
+                    return true;
+                case GestureType.Square:
+                    if (!SquareGestureMatcher.TryMatch(
+                            geometry.Points,
+                            rule.CloseDistanceReferencePixels,
+                            rule.MinimumAreaReferencePixelsSquared,
+                            rule.ShapeFitToleranceReferencePixels,
+                            rule.MinimumCornerAngleDegrees,
+                            out SquareGestureMatch squareMatch))
+                    {
+                        confidence = 0f;
+                        return false;
+                    }
+
+                    confidence = Math.Min(confidence, squareMatch.Confidence);
+                    spatialResult = GestureSpatialResult.FromSquare(geometry.Points, squareMatch);
+                    return true;
                 case GestureType.Triangle:
                     if (!TriangleGestureMatcher.TryMatch(
                             geometry.Points,
@@ -191,13 +227,14 @@ namespace OneStrokeDemon.Input
                             rule.MinimumAreaReferencePixelsSquared,
                             rule.ShapeFitToleranceReferencePixels,
                             rule.MinimumCornerAngleDegrees,
-                            out float shapeConfidence))
+                            out TriangleGestureMatch triangleMatch))
                     {
                         confidence = 0f;
                         return false;
                     }
 
-                    confidence = Math.Min(confidence, shapeConfidence);
+                    confidence = Math.Min(confidence, triangleMatch.Confidence);
+                    spatialResult = GestureSpatialResult.FromTriangle(geometry.Points, triangleMatch);
                     return true;
                 case GestureType.Charged:
                     return MatchLowerBound(
@@ -308,6 +345,8 @@ namespace OneStrokeDemon.Input
         {
             switch (gestureType)
             {
+                case GestureType.Square:
+                    return 7;
                 case GestureType.Triangle:
                     return 6;
                 case GestureType.Circle:
@@ -332,7 +371,8 @@ namespace OneStrokeDemon.Input
             ulong strokeId,
             GestureRule rule,
             float confidence,
-            GestureMetrics metrics)
+            GestureMetrics metrics,
+            in GestureSpatialResult spatialResult)
         {
             return new GestureMatchResult(
                 strokeId,
@@ -346,7 +386,8 @@ namespace OneStrokeDemon.Input
                 metrics.ClosureRatio,
                 metrics.ClosureDistanceReferencePixels,
                 metrics.AreaReferencePixelsSquared,
-                metrics.InitialHoldSeconds);
+                metrics.InitialHoldSeconds,
+                spatialResult);
         }
 
         /// <summary>按规则 ID 的序数顺序比较两条规则。</summary>

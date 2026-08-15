@@ -53,6 +53,14 @@ namespace OneStrokeDemon.Config
                 source);
             StrokeTrailStyleEntries = new ReadOnlyCollection<StrokeTrailStyleConfig>(
                 (StrokeTrailStyleConfig[])document.StrokeTrailStyleRows.Clone());
+            PersistentFields = BuildIndex(
+                document.PersistentFieldRows,
+                row => row.FieldId,
+                "PersistentFields",
+                "fieldId",
+                source);
+            PersistentFieldEntries = new ReadOnlyCollection<PersistentFieldConfig>(
+                (PersistentFieldConfig[])document.PersistentFieldRows.Clone());
             AssetManifestEntries = new ReadOnlyCollection<AssetManifestConfig>(
                 (AssetManifestConfig[])document.AssetManifestRows.Clone());
 
@@ -102,7 +110,8 @@ namespace OneStrokeDemon.Config
                 DamageFormulas.Count + DefenseRules.Count + WeakpointRules.Count + MovePatterns.Count +
                 Enemies.Count + EnemyAttacks.Count + Projectiles.Count + Buffs.Count + Skills.Count + Levels.Count +
                 Waves.Count + SpawnPoints.Count + EnemyModifiers.Count + Spawns.Count + BossPhases.Count + Texts.Count +
-                AudioCues.Count + VfxCues.Count + Assets.Count + FeedbackCues.Count + StrokeTrailStyles.Count;
+                AudioCues.Count + VfxCues.Count + Assets.Count + FeedbackCues.Count + StrokeTrailStyles.Count +
+                PersistentFields.Count;
             GroupIndexCount = AttacksBySet.Count + EffectsByGroup.Count + WavesByLevel.Count + SpawnsByWave.Count +
                 PhasesByEnemy.Count + RewardsByTable.Count + TutorialsById.Count;
         }
@@ -138,6 +147,8 @@ namespace OneStrokeDemon.Config
         public IReadOnlyDictionary<string, FeedbackCueConfig> FeedbackCues { get; }
         public IReadOnlyDictionary<string, StrokeTrailStyleConfig> StrokeTrailStyles { get; }
         public IReadOnlyList<StrokeTrailStyleConfig> StrokeTrailStyleEntries { get; }
+        public IReadOnlyDictionary<string, PersistentFieldConfig> PersistentFields { get; }
+        public IReadOnlyList<PersistentFieldConfig> PersistentFieldEntries { get; }
         public IReadOnlyList<AssetManifestConfig> AssetManifestEntries { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<EnemyAttackConfig>> AttacksBySet { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<SkillEffectConfig>> EffectsByGroup { get; }

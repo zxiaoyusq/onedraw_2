@@ -77,6 +77,7 @@ Assets/_Game/
 │  ├─ Core/                     # 无业务方向依赖的核心接口、场景名和对象池
 │  ├─ Config/                   # Runtime DTO、解析、只读索引与资源 Registry
 │  ├─ Input/                    # 指针、采样、几何处理和笔势识别
+│  ├─ Fields/                   # 持续场域配置映射、池化租约和玩法时间生命周期
 │  ├─ Combat/                   # 命中、伤害、投射物、连斩、评分规则
 │  ├─ Actors/                   # 玩家、敌人、弱点、防御与行为策略
 │  ├─ Skills/                   # Skill → EffectGroup → Effect 执行链与 Boss 阶段
@@ -98,14 +99,15 @@ Assets/_Game/
 
 ```text
 OneStrokeDemon.Core
-├─ OneStrokeDemon.Config
-├─ OneStrokeDemon.Input
-│  └─ OneStrokeDemon.Combat ── Config
-│     └─ OneStrokeDemon.Actors ── Config
-│        └─ OneStrokeDemon.Skills ── Config, Combat
-│           └─ OneStrokeDemon.Levels ── Config, Actors
-├─ OneStrokeDemon.Platform
-└─ OneStrokeDemon.Presentation ── Config, Combat, Actors, Levels
+OneStrokeDemon.Config ── Core
+OneStrokeDemon.Input ── Core
+OneStrokeDemon.Fields ── Core, Config, Input
+OneStrokeDemon.Combat ── Core, Config, Input
+OneStrokeDemon.Actors ── Core, Config, Combat
+OneStrokeDemon.Skills ── Core, Config, Combat, Actors
+OneStrokeDemon.Levels ── Core, Config, Actors, Skills
+OneStrokeDemon.Platform ── Core
+OneStrokeDemon.Presentation ── Core, Config, Combat, Actors, Levels
 
 OneStrokeDemon.Bootstrap ── 所有 Runtime 模块
 ```
@@ -117,6 +119,7 @@ OneStrokeDemon.Bootstrap ── 所有 Runtime 模块
 | `OneStrokeDemon.Core` | 稳定接口、场景常量、通用对象池合同 | 无 |
 | `OneStrokeDemon.Config` | 配置解析、版本/哈希校验、只读索引、AssetRegistry | Core |
 | `OneStrokeDemon.Input` | 输入统一、Safe Area 映射、采样、几何和识别 | Core |
+| `OneStrokeDemon.Fields` | Square/Circle持续场域定义、对象池租约与玩法时间生命周期 | Core、Config、Input |
 | `OneStrokeDemon.Combat` | 笔迹命中、伤害、评分、连斩和投射物 | Core、Config、Input |
 | `OneStrokeDemon.Actors` | 玩家和通用敌人运行时 | Core、Config、Combat |
 | `OneStrokeDemon.Skills` | 技能效果链和 Boss 阶段控制 | Core、Config、Combat、Actors |
@@ -265,7 +268,7 @@ Tools/CI/new-task-evidence.sh TASK-ID
 - 本文描述的是当前工程结构，不是未来目录愿望；目录或装配职责变化时应同步更新。
 - 当前生产路径为 `Bootstrap → MainMenu → Battle`，三个 MVP 关卡通过配置和进度选择进入生产战斗会话。
 - 微信标准 Web 构建与转换已有分层证据，但开发者工具和真机验证仍受外部环境约束，不能把转换成功等同于发布可用。
-- `T700` 是当前排期中的 READY 任务，负责补齐纯规则 EditMode 回归矩阵；本文档创建不代表 `T700` 已开始或完成。
+- `T699P` 是当前排期中的 READY 任务，负责实现方墙对敌人与投射物的阻挡；本文档更新不代表 `T699P` 已开始或完成。
 
 ## 11. 相关权威文档
 

@@ -13,6 +13,7 @@ internal static partial class SemanticValidator
         ValidateFeedbackColors(context);
         ValidateStrokeTrailColors(context);
         ValidateStrokeChargeVfxAssets(context);
+        ValidatePersistentFields(context);
         ValidateGlobalTypedUnion(context);
         ValidateOrderedPairs(context);
         ValidateGroupOrders(context);
@@ -20,6 +21,44 @@ internal static partial class SemanticValidator
         ValidateRewardConditions(context);
         ValidateLevelWaveSpawnGraph(context);
         ValidateBossPhases(context);
+    }
+
+    // 当前场域基础只允许方形和圆形，并要求每种笔势恰好映射一条定义，避免同类替换出现歧义。
+    private static void ValidatePersistentFields(ConfigValidationContext context)
+    {
+        var table = context.Document.GetRequiredTable("PersistentFields");
+        var configuredTypes = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in table.Rows)
+        {
+            string gestureType = ConfigValues.String(row, "gestureType");
+            if (gestureType != "Square" && gestureType != "Circle")
+            {
+                throw Failure(
+                    "CFG009",
+                    $"Persistent field gestureType '{gestureType}' is not supported; expected Square or Circle.",
+                    table,
+                    row,
+                    "gestureType");
+            }
+
+            if (!configuredTypes.Add(gestureType))
+            {
+                throw Failure(
+                    "CFG009",
+                    $"Persistent field gestureType '{gestureType}' must be unique.",
+                    table,
+                    row,
+                    "gestureType");
+            }
+        }
+
+        if (!configuredTypes.SetEquals(new[] { "Square", "Circle" }))
+        {
+            throw new ConfigExportException(
+                "CFG009",
+                "PersistentFields must define exactly one Square and one Circle entry.",
+                "PersistentFields");
+        }
     }
 
     // 蓄力效果键不仅要存在，还必须指向Prefab，避免运行时拿到Sprite或音频后才失败。

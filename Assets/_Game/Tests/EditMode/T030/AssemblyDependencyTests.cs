@@ -15,6 +15,8 @@ namespace OneStrokeDemon.Tests.EditMode
                 ["OneStrokeDemon.Core"] = Array.Empty<string>(),
                 ["OneStrokeDemon.Config"] = new[] { "OneStrokeDemon.Core" },
                 ["OneStrokeDemon.Input"] = new[] { "OneStrokeDemon.Core" },
+                ["OneStrokeDemon.Fields"] = new[]
+                    { "OneStrokeDemon.Core", "OneStrokeDemon.Config", "OneStrokeDemon.Input" },
                 ["OneStrokeDemon.Combat"] = new[]
                     { "OneStrokeDemon.Core", "OneStrokeDemon.Config", "OneStrokeDemon.Input" },
                 ["OneStrokeDemon.Actors"] = new[]
@@ -32,7 +34,7 @@ namespace OneStrokeDemon.Tests.EditMode
                 ["OneStrokeDemon.Bootstrap"] = new[]
                 {
                     "OneStrokeDemon.Core", "OneStrokeDemon.Config", "OneStrokeDemon.Input",
-                    "OneStrokeDemon.Combat", "OneStrokeDemon.Actors", "OneStrokeDemon.Skills",
+                    "OneStrokeDemon.Fields", "OneStrokeDemon.Combat", "OneStrokeDemon.Actors", "OneStrokeDemon.Skills",
                     "OneStrokeDemon.Levels", "OneStrokeDemon.Presentation", "OneStrokeDemon.Platform"
                 }
             };

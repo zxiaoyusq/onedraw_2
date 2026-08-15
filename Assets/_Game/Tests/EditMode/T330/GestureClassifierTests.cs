@@ -28,7 +28,7 @@ namespace OneStrokeDemon.Tests.EditMode.T330
         {
             IReadOnlyList<StrokeRuleConfig> rows = config.GetStrokeRules();
             var mutableRows = rows as IList<StrokeRuleConfig>;
-            Assert.That(rows.Count, Is.EqualTo(8));
+            Assert.That(rows.Count, Is.EqualTo(9));
             Assert.That(mutableRows, Is.Not.Null);
             Assert.That(mutableRows.IsReadOnly, Is.True);
             Assert.Throws<NotSupportedException>(() => mutableRows.Add(rows[0]));
@@ -52,6 +52,11 @@ namespace OneStrokeDemon.Tests.EditMode.T330
             Assert.That(triangle.MinimumAreaReferencePixelsSquared, Is.EqualTo(8000f));
             Assert.That(triangle.ShapeFitToleranceReferencePixels, Is.EqualTo(40f));
             Assert.That(triangle.MinimumCornerAngleDegrees, Is.EqualTo(22f));
+            GestureRule square = FindRule(rules, ConfigIds.StrokeRules.StrokeSquare);
+            Assert.That(square.GestureType, Is.EqualTo(GestureType.Square));
+            Assert.That(square.CloseDistanceReferencePixels, Is.EqualTo(60f));
+            Assert.That(square.ShapeFitToleranceReferencePixels, Is.EqualTo(18f));
+            Assert.That(square.MinimumCornerAngleDegrees, Is.EqualTo(35f));
         }
 
         [TestCase(200f, 0f, GestureType.Horizontal, 0f)]
@@ -346,8 +351,8 @@ namespace OneStrokeDemon.Tests.EditMode.T330
         }
 
         [Test]
-        [Category("T699G")]
-        public void NormalCombatCollapsesOrdinaryShapesButKeepsChargedAndTriangle()
+        [Category("T699O")]
+        public void NormalCombatKeepsThreeSpecialShapesAndCollapsesOtherOrdinaryStrokes()
         {
             var normalCombat = new GestureClassifier(new[]
             {
@@ -360,6 +365,12 @@ namespace OneStrokeDemon.Tests.EditMode.T330
                 GestureRuleSetFactory.FromConfig(
                     config,
                     ConfigIds.StrokeRules.StrokeTriangle),
+                GestureRuleSetFactory.FromConfig(
+                    config,
+                    ConfigIds.StrokeRules.StrokeSquare),
+                GestureRuleSetFactory.FromConfig(
+                    config,
+                    ConfigIds.StrokeRules.StrokeCircle),
             });
             StrokeGeometryData[] ordinaryShapes =
             {
@@ -376,7 +387,6 @@ namespace OneStrokeDemon.Tests.EditMode.T330
                     new Vector2(0f, 200f),
                 }),
                 CreateGeometry(CreateArc(100f, 0f, 90f, 12, close: false)),
-                CreateGeometry(CreateArc(100f, 0f, 360f, 32, close: true)),
             };
             for (int index = 0; index < ordinaryShapes.Length; index++)
             {
@@ -399,12 +409,24 @@ namespace OneStrokeDemon.Tests.EditMode.T330
                 new Vector2(70f, 130f),
                 new Vector2(3f, 4f),
             }));
-            GestureMatchResult ultimateCircle = classifier.Classify(ordinaryShapes[3]);
+            GestureMatchResult square = normalCombat.Classify(CreateGeometry(new[]
+            {
+                Vector2.zero,
+                new Vector2(180f, 20f),
+                new Vector2(200f, 160f),
+                new Vector2(20f, 140f),
+                new Vector2(2f, 2f),
+            }));
+            GestureMatchResult circle = normalCombat.Classify(CreateGeometry(
+                CreateArc(100f, 0f, 360f, 32, close: true)));
             Assert.That(charged.GestureType, Is.EqualTo(GestureType.Charged));
             Assert.That(charged.RuleId, Is.EqualTo(ConfigIds.StrokeRules.StrokeCharged));
             Assert.That(triangle.GestureType, Is.EqualTo(GestureType.Triangle));
             Assert.That(triangle.RuleId, Is.EqualTo(ConfigIds.StrokeRules.StrokeTriangle));
-            Assert.That(ultimateCircle.GestureType, Is.EqualTo(GestureType.Circle));
+            Assert.That(square.GestureType, Is.EqualTo(GestureType.Square));
+            Assert.That(square.RuleId, Is.EqualTo(ConfigIds.StrokeRules.StrokeSquare));
+            Assert.That(circle.GestureType, Is.EqualTo(GestureType.Circle));
+            Assert.That(circle.RuleId, Is.EqualTo(ConfigIds.StrokeRules.StrokeCircle));
         }
 
         [Test]

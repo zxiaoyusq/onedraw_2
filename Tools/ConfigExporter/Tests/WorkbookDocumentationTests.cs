@@ -33,7 +33,7 @@ public sealed class WorkbookDocumentationTests
         Sheet[] sheets = workbook.Sheets?.Elements<Sheet>().ToArray()
             ?? Array.Empty<Sheet>();
 
-        Assert.Equal(31, sheets.Length);
+        Assert.Equal(32, sheets.Length);
         int documentedHeaderCount = 0;
         foreach (Sheet sheet in sheets)
         {
@@ -70,11 +70,11 @@ public sealed class WorkbookDocumentationTests
             }
         }
 
-        Assert.Equal(293, documentedHeaderCount);
+        Assert.Equal(298, documentedHeaderCount);
     }
 
     /// <summary>
-    /// 验证283个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
+    /// 验证288个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
     /// </summary>
     [Fact]
     public void FieldDictionaryDescriptionsAreSpecificAndMatchVisibleLabels()
@@ -126,7 +126,7 @@ public sealed class WorkbookDocumentationTests
             documentedFieldCount++;
         }
 
-        Assert.Equal(283, documentedFieldCount);
+        Assert.Equal(288, documentedFieldCount);
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class WorkbookDocumentationTests
             documentedEnumCount++;
         }
 
-        Assert.Equal(98, documentedEnumCount);
+        Assert.Equal(100, documentedEnumCount);
 
         WorksheetPart dictionaryPart = GetWorksheetPart(workbookPart, sheets["FieldDictionary"]);
         SheetData dictionaryData = dictionaryPart.Worksheet?.GetFirstChild<SheetData>()
@@ -210,7 +210,7 @@ public sealed class WorkbookDocumentationTests
             enumFieldCount++;
         }
 
-        Assert.Equal(25, enumFieldCount);
+        Assert.Equal(27, enumFieldCount);
         Assert.Contains("以哪个业务事件作为startDelaySec的计时基准", descriptions["Waves.startTrigger"]);
         Assert.Contains("不是本波总生成数", descriptions["Waves.maxAlive"]);
         Assert.Contains("单独修改不会自动改变飞行、碰撞层或移动", descriptions["SpawnPoints.lane"]);

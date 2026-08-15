@@ -37,12 +37,13 @@
     "enums",
     "fieldDictionary",
     "feedbackCues",
-    "strokeTrailStyles"
+    "strokeTrailStyles",
+    "persistentFields"
   ],
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 8
+      "const": 9
     },
     "contentVersion": {
       "type": "string",
@@ -231,6 +232,12 @@
       "items": {
         "$ref": "#/$defs/StrokeTrailStylesRow"
       }
+    },
+    "persistentFields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PersistentFieldsRow"
+      }
     }
   },
   "$defs": {
@@ -415,7 +422,8 @@
             "Arc",
             "Circle",
             "Charged",
-            "Triangle"
+            "Triangle",
+            "Square"
           ]
         },
         "minPointDistanceRefPx": {
@@ -558,7 +566,8 @@
             "Arc",
             "Circle",
             "Charged",
-            "Triangle"
+            "Triangle",
+            "Square"
           ]
         },
         "requiredStanceId": {
@@ -830,7 +839,8 @@
             "Arc",
             "Circle",
             "Charged",
-            "Triangle"
+            "Triangle",
+            "Square"
           ]
         },
         "interruptStartSec": {
@@ -1015,7 +1025,8 @@
             "Arc",
             "Circle",
             "Charged",
-            "Triangle"
+            "Triangle",
+            "Square"
           ]
         },
         "inputWindowSec": {
@@ -1533,7 +1544,8 @@
             "Arc",
             "Circle",
             "Charged",
-            "Triangle"
+            "Triangle",
+            "Square"
           ]
         }
       }
@@ -1828,6 +1840,52 @@
         },
         "chargeVfxAssetKey": {
           "type": "string"
+        }
+      }
+    },
+    "PersistentFieldsRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fieldId",
+        "gestureType",
+        "durationSec",
+        "poolPrewarm",
+        "replacementPolicy"
+      ],
+      "properties": {
+        "fieldId": {
+          "type": "string"
+        },
+        "gestureType": {
+          "type": "string",
+          "enum": [
+            "Any",
+            "Horizontal",
+            "Vertical",
+            "Diagonal",
+            "Arc",
+            "Circle",
+            "Charged",
+            "Triangle",
+            "Square"
+          ]
+        },
+        "durationSec": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 120
+        },
+        "poolPrewarm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "replacementPolicy": {
+          "type": "string",
+          "enum": [
+            "ReplaceSameType"
+          ]
         }
       }
     },

@@ -96,6 +96,8 @@ namespace OneStrokeDemon.Combat
                     return GestureType.Arc;
                 case "Circle":
                     return GestureType.Circle;
+                case "Square":
+                    return GestureType.Square;
                 case "Triangle":
                     return GestureType.Triangle;
                 case "Charged":
