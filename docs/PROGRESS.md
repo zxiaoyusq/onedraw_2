@@ -2,19 +2,20 @@
 
 - 日期：2026-08-16
 - 当前成熟度：P7质量与发布准备
-- 当前任务：T699P
+- 当前任务：T699Q
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 9 / content 0.9.0-sample / hash `97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44`
+- 配置版本：schema 10 / content 0.10.0-sample / hash `58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1`
 
 ## 进行中
 
-- 无。下一原子任务T699P处于`READY`，本次未提前实现。
+- 无。下一原子任务T699Q处于`READY`，本次未提前实现。
 
 ## 已完成
 
+- T699P：方形场域现在按配置生成6秒青白半透明方墙，初始耐久180、参考像素厚度18、受击闪白0.12秒；同类重新绘制会精确替换旧墙。纯C# `SquareWallGeometry`以有限长度粗线段连续检测统一裁决普通怪、精英、Boss和敌方投射物的跨墙行为，覆盖墙外进入、墙内离开、身体半径与单帧高速穿越；近战/冲锋被墙吸收并结算耐久，五类敌方投射物命墙后精确回池，玩家归属的反弹弹体穿墙且不消耗耐久。表现层只投影配置颜色、厚度、填充和受击反馈，不以Collider作为玩法真相；墙到期、击破、替换、暂停、重开与Dispose均清理状态。配置升级为schema 10/content `0.10.0-sample`，31表757条、FieldDictionary 294条、Enums 100条、30组365个ID常量，hash `58bc43f8...64c1`；三份工作簿129,643字节且SHA-256均为`754a10be...f61`，JSON 263,580字节且SHA-256为`45989954...718`。32个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699P EditMode 3/3、生产PlayMode 2/2、T699O回归4/4及2/2、最终全量EditMode 234/234和PlayMode 63/63通过。真实Battle截图确认方墙位于玩家与右侧敌群之间，SHA-256为`da8da9dd...f571c`；全量首轮发现的4项旧配置断言和1项旧记录数断言已同步后重跑全绿，域刷新0用例初始化任务未计入测试结论。
 - T699O：新增纯C# `SquareGestureMatcher`，以闭合、最远点对、对角线两侧顶点、面积、最小内角和全部处理点到四条边的最大偏差识别矩形及倾斜四边形；圆、三角和开放折线反例保持失败。`GestureMatchResult`统一携带不可变`GestureSpatialResult`，Circle/Square/Triangle的中心、边界、半径和顶点全部来自分类使用的同一处理点集，生产普通战斗固定装配`Square/Triangle/Circle/Charged/Any`并以真实圆形输入验证Circle不再回退为Any。新增独立`OneStrokeDemon.Fields`程序集和配置化`PersistentFieldRuntime`，使用Core对象池租约管理Square/Circle同类替换、Gameplay时间寿命、暂停、到期、重开和Dispose；本任务没有提前接入墙阻挡、圆形Tick或CD UI。配置升级为schema 9/content `0.9.0-sample`，新增`PersistentFields`、`GestureType.Square`和`FieldReplacementPolicy.ReplaceSameType`，31表751条、FieldDictionary 288条、Enums 100条、30组365个ID常量，hash `97b678cb...6b44`；三份工作簿128,225字节且SHA-256均为`2d63ae7c...4e20`。32个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699O EditMode 4/4、PlayMode 2/2、全量EditMode 231/231和PlayMode 61/61通过，最终Console Error/Warning为0；两次域刷新后的首次EditMode任务均在0用例时初始化超时，清理后有效定向与全量执行全绿。
 - T699N：生产配置、运行时和UI已彻底移除大招：`Players.ultimateSkillId`、`SkillTriggerType.Ultimate`、`skill_ultimate_seal`、终极效果/教学/音效/VFX/图标、HUD能量行与终极按钮、`UltimateDrawing`状态及相关订阅均不再存在；底层能量模型暂留给仍有能量消费的普通技能，但不再向HUD暴露终极语义。独立`lv_003_boss`入口及其关卡/Wave/Spawn/奖励/文案已移除，现行目录只有`lv_001_tutorial`与待T699S/T699T改造成无尽模式的`lv_002_cave`；Boss敌人、攻击与阶段运行时作为未来无尽压力模板保留。存档升级到v3：迁移从当前配置图取得根关卡、合法解锁关卡和教程集合，不在产品代码复制ID；旧v2保留根关卡历史，清除旧第二关成绩以避免伪造未来无尽纪录，删除第三关进度，同时保留当前两关解锁、结算幂等记录与有效教程标记。配置升级为schema 8/content `0.8.0-sample`，30表741条、FieldDictionary 283条、Enums 98条、29组362个ID常量，JSON 255,516字节、content hash `1d48c9ad...ef90`；双工作簿125,747字节且SHA-256均为`96a2f986...fa0`。Registry通过Unity作者工具同步删除5个终极无消费者键，现为75键/43 Prefab/16 Sprite/15 AudioClip/1 Scene。31个Sheet结构与渲染复核、公式错误0，ConfigExporter 64/64、最终全量EditMode 227/227、PlayMode 59/59及T699N生产入口专项1/1通过；一次失焦导致的PlayMode初始化0测试超时与一次EditMode后遗留的Test Runner初始化孤儿任务均未执行用例、不计入结论，恢复Bootstrap后的有效全量回归全绿。
 - T699M：用户确认把目标玩法重构为固定教学关加无尽生存关，取消大招、终极按钮、终极蓄能、`UltimateDrawing`和独立第三关入口；普通战斗目标笔势为Triangle/Square/Circle/Charged/Any，三种特殊形状各有独立CD和不可点击状态卡。方墙按手绘范围阻挡敌人及敌方投射物、允许玩家反弹弹体穿过；圆形生成持续伤害法阵；幽灵周期隐身，炸弹不推进玩家且无人攻击时自然消失。无尽关采用配置化难度阶段、威胁预算、固定种子导演和无连接线遭遇模板，死亡后结算最佳纪录。因既有T699I–T699L已用于特效、背景与识别修复，本轮任务重排为T699M–T699T，旧T700转为依赖T699T的BACKLOG，T699N成为唯一READY。当前配置/代码/资源未改，schema 7/content `0.7.3-sample`及既有测试证据保持；本任务只更新权威玩法、范围、技术、决策、任务图与索引。
@@ -268,9 +269,9 @@
 6. 长Web构建后Unity MCP实例桥接未自动恢复，见BUG-0003；Unity batch测试与Web运行未受影响。
 7. PSD主角和怪物大多为单张Sprite；T610两个静态TMP资产约2.78MB，实际Web压缩包、运行内存和真机触摸延迟仍需T730及平台门验证。
 8. T630已替换18个Sprite和40个Prefab视觉占位，但17个AudioClip仍使用T240静音占位；目前只有火鱼与主角具备正式动画，生产玩家/敌人身体碰撞由运行时按主Sprite边界装配，尚未逐对象进行美术轮廓调校；ImageGen补图与PSD原画的细节密度存在差异，全部美术仅获原型授权，不能外推为发布品质。
-9. 当前生产运行时已移除终极与第三关入口，并已具备Square/Circle空间识别和持续场域生命周期基础；但第二关仍是有限时间轴`lv_002_cave`，方墙阻挡、圆形伤害、三笔势CD、特殊怪和无尽导演尚未实现。T699P–T699T完成前不能把目标无尽玩法误报为已实现产品。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据也不能外推为平台持久化、多设备布局或真机体验。
+9. 当前生产运行时已移除终极与第三关入口，并已具备Square/Circle空间识别、持续场域生命周期及方墙对敌人和敌方投射物的阻挡；但第二关仍是有限时间轴`lv_002_cave`，圆形伤害、三笔势CD、特殊怪和无尽导演尚未实现。T699Q–T699T完成前不能把目标无尽玩法误报为已实现产品。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据也不能外推为平台持久化、多设备布局或真机体验。
 10. Windows在`core.autocrlf=true`时把索引中的LF Shell脚本检出为CRLF，而`.gitattributes`未固定`*.sh`，导致`verify-config.sh`和`run-unity-tests.sh`在Bash解析阶段失败（BUG-0009）；修复前Windows内容作者应使用Unity随附.NET 8及Test Runner/MCP，不能把脚本解析错误误判为配置或产品失败。
 11. T699敌人接触PlayMode用例在完整顺序中偶发首帧位移等于起点，隔离复跑通过（BUG-0011）；T700需连同BUG-0010建立稳定复现并消除测试顺序/首帧依赖。
 ## 下一步
 
-执行T699P：实现方墙阻挡怪物与敌方投射物。只在该原子任务内接入墙的空间、耐久、敌人/弹体阻挡和表现，不提前实现圆形Tick、CD卡、特殊怪或无尽导演。
+执行T699Q：实现圆形持续伤害、Triangle/Square/Circle三笔势独立CD及不可点击状态UI。只在该原子任务内接入圆阵Tick、冷却裁决和状态投影，不提前实现隐身幽灵、炸弹怪或无尽导演。

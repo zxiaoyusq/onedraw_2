@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 9`、`contentVersion = 0.9.0-sample`。
+- 当前冻结版本：`schemaVersion = 10`、`contentVersion = 0.10.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -24,10 +24,10 @@
 ## 3. 工作簿物理结构
 
 - 工作簿固定32个Sheet：1个 `README` 加31个数据Sheet；名称和顺序属于契约。
-- 每个数据Sheet第1行为标题、第2行为说明、第3行留空、第4行为唯一表头、第5行起为数据。
+- 每个数据Sheet第1行为标题、第2行为说明、第3行为策划阅读用中文字段名、第4行为唯一英文API表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有288条记录，完整描述其余30个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles` 和 `PersistentFields`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有294条记录，完整描述其余30个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles` 和 `PersistentFields`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -64,7 +64,7 @@
 | FieldDictionary | sheet+field | 不自描述 | 字段类型、约束与说明 |
 | FeedbackCues | feedbackId | `vfxKey/audioKey`引用提示表 | 事件反馈的停顿、闪白、震屏、数字、特效、音频和震动强度 |
 | StrokeTrailStyles | styleId | `chargeVfxAssetKey`引用Prefab资源 | 画笔三层颜色/宽度、确定性电弧参数与蓄力特效资源 |
-| PersistentFields | fieldId | `gestureType`当前只接受Circle/Square | 持续场域的笔势映射、寿命、预热和同类替换策略 |
+| PersistentFields | fieldId | `gestureType`当前只接受Circle/Square | 持续场域的笔势映射、寿命、预热、同类替换；Square还配置墙耐久、参考像素厚度、边线/填充/受击颜色与闪白时长 |
 
 `attackSetId`、`effectGroupId`、`rewardTableId`和 `tutorialId` 是分组ID；引用校验要求目标组至少存在一行，不能把分组字段单独误判为行主键。
 
@@ -399,5 +399,12 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - T699O把schema升级为`9`、content升级为`0.9.0-sample`。`Enums.GestureType`新增`Square`，`StrokeRules.stroke_square`以长度、闭合距离、面积、边缘最大偏差和最小内角描述手绘四边形；不要求标准正方形或坐标轴对齐，矩形和倾斜四边形均可。Circle继续使用既有闭合、面积与曲率阈值，但现在进入生产普通战斗分类。
 - 分类结果新增不可变`GestureSpatialResult`：中心、轴对齐边界和半径由分类消费的同一处理点集计算，Triangle/Square的三/四个候选顶点也随同一次匹配冻结；表现、命中和场域消费者不得重新分析原始笔迹得到另一套几何。
 - 新增`PersistentFields`表，当前只有`field_circle_damage/Circle`与`field_square_wall/Square`。`durationSec`按Gameplay时间推进，暂停时不消耗；`poolPrewarm`只控制预热，不改变同类最多一个活动实例；`replacementPolicy=ReplaceSameType`表示先精确回收同类型旧租约，再以新空间结果和完整寿命激活，不影响另一类型。
-- 本表在T699O只建立生命周期合同，不包含墙耐久、碰撞、伤害Tick或视觉资源字段；方墙阻挡归T699P，圆形伤害和三笔势CD归T699Q。运行时不得在Inspector或代码补第二套时长/预热/替换数值。
-- 当前受管快照为31个数据表、751条记录、288条FieldDictionary说明、100个Enums值和30组365个稳定ID常量；32个Sheet中文用途说明、298个可见中文字段名、27个枚举引用字段和Schema镜像均通过严格校验，公式错误为0。content hash为`97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44`。
+- 本表在T699O完成时只建立生命周期合同，当时尚不包含墙耐久、碰撞、伤害Tick或视觉资源字段；T699P已补齐方墙字段与阻挡，圆形伤害和三笔势CD仍归T699Q。运行时不得在Inspector或代码补第二套时长、耐久、表现或替换数值。
+- T699O完成时的受管快照为31个数据表、751条记录、288条FieldDictionary说明、100个Enums值和30组365个稳定ID常量；32个Sheet中文用途说明、298个可见中文字段名、27个枚举引用字段和Schema镜像均通过严格校验，公式错误为0。content hash为`97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44`。
+
+## 45. T699P方墙耐久、视觉与阻挡语义
+
+- T699P把schema升级为`10`、content升级为`0.10.0-sample`。`PersistentFields`新增`maxDurability`、`boundaryThicknessRefPx`、`edgeColorHex`、`fillColorHex`、`hitColorHex`和`hitFlashSec`六个字段；FieldDictionary逐项说明其触发对象、单位、空值和运行时效果。Square行要求耐久、厚度和闪白时长为正，颜色严格使用`#RRGGBBAA`；Circle行的墙数值为0、颜色为空，表示不启用墙语义，不能被当作隐藏兜底值。
+- 当前`field_square_wall`持续6秒、初始耐久180、厚度18参考像素，边线/填充/受击色依次为`#79F6FFFF`、`#1E8BB34D`、`#FFFFFFFF`，受击闪白0.12秒；`poolPrewarm=1`且`replacementPolicy=ReplaceSameType`。这些值只来自工作簿，Scene、Prefab、Inspector和C#不得复制。
+- Square活动快照携带当前耐久。普通怪、精英、Boss的身体跨越以及近战/冲锋攻击统一由墙几何裁决；敌方投射物命墙后按自身伤害扣墙耐久并精确回池。玩家归属的反弹投射物穿墙且不扣耐久。耐久降至0立即击破并释放活动租约，Gameplay暂停时寿命和受击反馈均不推进；到期、替换、重开与Dispose必须清空玩法及表现状态。
+- 当前受管快照为31个数据表、757条记录、294条FieldDictionary说明、100个Enums值和30组365个稳定ID常量；32个Sheet中文用途说明、304个可见中文字段名和27个枚举引用字段通过严格校验，公式错误为0。content hash为`58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1`。

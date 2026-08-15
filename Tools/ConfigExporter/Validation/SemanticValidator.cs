@@ -23,7 +23,7 @@ internal static partial class SemanticValidator
         ValidateBossPhases(context);
     }
 
-    // 当前场域基础只允许方形和圆形，并要求每种笔势恰好映射一条定义，避免同类替换出现歧义。
+    // 持续场域只允许方形和圆形；方墙专属参数必须完整，圆形不得携带尚未消费的墙参数。
     private static void ValidatePersistentFields(ConfigValidationContext context)
     {
         var table = context.Document.GetRequiredTable("PersistentFields");
@@ -49,6 +49,57 @@ internal static partial class SemanticValidator
                     table,
                     row,
                     "gestureType");
+            }
+
+            long maximumDurability = ConfigValues.Integer(row, "maxDurability");
+            decimal boundaryThickness = ConfigValues.Number(row, "boundaryThicknessRefPx");
+            decimal hitFlashSeconds = ConfigValues.Number(row, "hitFlashSec");
+            string edgeColor = ConfigValues.String(row, "edgeColorHex");
+            string fillColor = ConfigValues.String(row, "fillColorHex");
+            string hitColor = ConfigValues.String(row, "hitColorHex");
+            if (gestureType == "Square")
+            {
+                if (maximumDurability <= 0L || boundaryThickness <= 0m || hitFlashSeconds <= 0m)
+                {
+                    throw Failure(
+                        "CFG009",
+                        "Square persistent fields require positive durability, boundary thickness and hit flash time.",
+                        table,
+                        row,
+                        "maxDurability");
+                }
+
+                foreach (var (fieldName, color) in new[]
+                         {
+                             ("edgeColorHex", edgeColor),
+                             ("fillColorHex", fillColor),
+                             ("hitColorHex", hitColor),
+                         })
+                {
+                    if (!ColorHexRegex().IsMatch(color))
+                    {
+                        throw Failure(
+                            "CFG009",
+                            $"Square persistent field color '{color}' must use #RRGGBBAA.",
+                            table,
+                            row,
+                            fieldName);
+                    }
+                }
+            }
+            else if (maximumDurability != 0L ||
+                     boundaryThickness != 0m ||
+                     hitFlashSeconds != 0m ||
+                     edgeColor.Length != 0 ||
+                     fillColor.Length != 0 ||
+                     hitColor.Length != 0)
+            {
+                throw Failure(
+                    "CFG009",
+                    "Circle persistent fields must leave square-wall durability and visual parameters disabled.",
+                    table,
+                    row,
+                    "maxDurability");
             }
         }
 

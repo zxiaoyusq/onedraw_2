@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using OneStrokeDemon.Config;
 using OneStrokeDemon.Input;
+using UnityEngine;
 
 namespace OneStrokeDemon.Fields
 {
@@ -32,7 +33,8 @@ namespace OneStrokeDemon.Fields
                     ParseGestureType(row),
                     row.DurationSec,
                     checked((int)row.PoolPrewarm),
-                    ParseReplacementPolicy(row));
+                    ParseReplacementPolicy(row),
+                    CreateSquareWall(row));
             }
 
             return Array.AsReadOnly(definitions);
@@ -61,6 +63,33 @@ namespace OneStrokeDemon.Fields
 
             throw new ArgumentException(
                 $"Persistent field '{row.FieldId}' has unsupported replacementPolicy '{row.ReplacementPolicy}'.");
+        }
+
+        private static SquareWallDefinition CreateSquareWall(PersistentFieldConfig row)
+        {
+            if (!string.Equals(row.GestureType, "Square", StringComparison.Ordinal))
+            {
+                return default;
+            }
+
+            return new SquareWallDefinition(
+                row.MaxDurability,
+                row.BoundaryThicknessRefPx,
+                ParseColor(row, nameof(row.EdgeColorHex), row.EdgeColorHex),
+                ParseColor(row, nameof(row.FillColorHex), row.FillColorHex),
+                ParseColor(row, nameof(row.HitColorHex), row.HitColorHex),
+                row.HitFlashSec);
+        }
+
+        private static Color32 ParseColor(PersistentFieldConfig row, string fieldName, string value)
+        {
+            if (!ColorUtility.TryParseHtmlString(value, out Color color))
+            {
+                throw new ArgumentException(
+                    $"Persistent field '{row.FieldId}' has invalid {fieldName} '{value}'.");
+            }
+
+            return color;
         }
     }
 }

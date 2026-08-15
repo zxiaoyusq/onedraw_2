@@ -475,6 +475,12 @@ namespace OneStrokeDemon.Config
         [JsonProperty("durationSec", Required = JsonRequired.Always)] public float DurationSec { get; private set; }
         [JsonProperty("poolPrewarm", Required = JsonRequired.Always)] public long PoolPrewarm { get; private set; }
         [JsonProperty("replacementPolicy", Required = JsonRequired.Always)] public string ReplacementPolicy { get; private set; } = string.Empty;
+        [JsonProperty("maxDurability", Required = JsonRequired.Always)] public long MaxDurability { get; private set; }
+        [JsonProperty("boundaryThicknessRefPx", Required = JsonRequired.Always)] public float BoundaryThicknessRefPx { get; private set; }
+        [JsonProperty("edgeColorHex", Required = JsonRequired.Always)] public string EdgeColorHex { get; private set; } = string.Empty;
+        [JsonProperty("fillColorHex", Required = JsonRequired.Always)] public string FillColorHex { get; private set; } = string.Empty;
+        [JsonProperty("hitColorHex", Required = JsonRequired.Always)] public string HitColorHex { get; private set; } = string.Empty;
+        [JsonProperty("hitFlashSec", Required = JsonRequired.Always)] public float HitFlashSec { get; private set; }
     }
 
     /// <summary>描述配置资源键所要求的 Unity 资源类型、路径和 MVP 必需性。</summary>

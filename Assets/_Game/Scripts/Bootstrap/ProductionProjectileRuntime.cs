@@ -58,6 +58,13 @@ namespace OneStrokeDemon.Bootstrap
         /// <summary>获取当前仍处于活动生命周期的真实投射物数量。</summary>
         public int ActiveCount => active.Count;
 
+        /// <summary>读取投射物对象池计数，验证墙拦截是否精确结束租约。</summary>
+        public PoolServiceSnapshot GetPoolSnapshot()
+        {
+            ThrowIfDisposed();
+            return pool.GetSnapshot();
+        }
+
         /// <summary>返回指定索引处的活动投射物，供生产集成测试读取可见状态。</summary>
         public ProjectileController GetActiveProjectile(int index)
         {
@@ -142,7 +149,8 @@ namespace OneStrokeDemon.Bootstrap
         /// </summary>
         public void Advance(
             double gameplayTimestamp,
-            Func<ProjectileController, double, bool> reflectedImpactResolver)
+            Func<ProjectileController, double, bool> reflectedImpactResolver,
+            Func<ProjectileController, Vector2, Vector2, bool> hostileWallResolver)
         {
             ThrowIfDisposed();
             float deltaSeconds = SynchronizeClock(gameplayTimestamp);
@@ -151,9 +159,20 @@ namespace OneStrokeDemon.Bootstrap
             for (int index = active.Count - 1; index >= 0; index--)
             {
                 ActiveProjectile item = active[index];
+                Vector2 previousPosition = item.Controller.ReferencePosition;
                 ProjectileReleaseSnapshot release = item.Controller.Tick(deltaSeconds);
                 if (release.IsValid)
                 {
+                    ReleaseAt(index, PoolReleaseReason.Completed);
+                }
+                else if (item.Controller.Ownership.CurrentOwner.Faction == ProjectileFaction.Enemy &&
+                         hostileWallResolver != null &&
+                         hostileWallResolver(
+                             item.Controller,
+                             previousPosition,
+                             item.Controller.ReferencePosition))
+                {
+                    item.Controller.Release(ProjectileReleaseReason.WallImpact);
                     ReleaseAt(index, PoolReleaseReason.Completed);
                 }
             }

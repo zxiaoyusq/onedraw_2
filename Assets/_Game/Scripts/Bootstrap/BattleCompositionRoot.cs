@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using OneStrokeDemon.Actors;
 using OneStrokeDemon.Combat;
 using OneStrokeDemon.Config;
+using OneStrokeDemon.Core;
 using OneStrokeDemon.Fields;
 using OneStrokeDemon.Input;
 using OneStrokeDemon.Levels;
@@ -260,7 +261,13 @@ namespace OneStrokeDemon.Bootstrap
             playerAnimator = playerObject.GetComponent<Animator>();
             player = playerObject.AddComponent<PlayerCombatController>();
             player.Initialize(config, playerConfig.PlayerId);
-            world = new ProductionBattleWorld(config, assets, player, referenceRoot);
+            persistentFields = new PersistentFieldRuntime(config);
+            world = new ProductionBattleWorld(
+                config,
+                assets,
+                player,
+                persistentFields,
+                referenceRoot);
 
             LevelConfig level = config.GetLevel(LevelId);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
@@ -326,7 +333,6 @@ namespace OneStrokeDemon.Bootstrap
                     config,
                     ConfigIds.StrokeRules.StrokeCircle),
             });
-            persistentFields = new PersistentFieldRuntime(config);
             StrokeHitResolverSettings resolverSettings =
                 StrokeHitSettingsFactory.CreateResolverSettings(config);
             resolver = new StrokeHitResolver(
@@ -435,6 +441,12 @@ namespace OneStrokeDemon.Bootstrap
         /// <summary>获取当前活动的方形/圆形持续场域数量。</summary>
         public int ActivePersistentFieldCount => persistentFields.ActiveCount;
 
+        /// <summary>获取当前会话复用的方墙生产表现。</summary>
+        public SquareWallView SquareWallView => world.SquareWallView;
+
+        /// <summary>读取生产投射物池计数，验证墙拦截和重开没有遗留活动租约。</summary>
+        public PoolServiceSnapshot ProjectilePoolSnapshot => world.ProjectilePoolSnapshot;
+
         /// <summary>读取生产战斗中指定笔势类型的持续场域快照。</summary>
         public bool TryGetPersistentField(
             GestureType gestureType,
@@ -470,6 +482,7 @@ namespace OneStrokeDemon.Bootstrap
             float gameplayDeltaSeconds = (float)(gameplayTimestamp - lastBackgroundGameplayTimestamp);
             backgroundView.Advance(gameplayDeltaSeconds);
             persistentFields.Advance(gameplayDeltaSeconds);
+            world.SynchronizePersistentFields(gameplayDeltaSeconds);
             lastBackgroundGameplayTimestamp = gameplayTimestamp;
             if (report.State == BattleFlowState.Playing)
             {
@@ -490,6 +503,7 @@ namespace OneStrokeDemon.Bootstrap
             if (report.SettledThisAdvance && receipt == null)
             {
                 persistentFields.Restart();
+                world.SynchronizePersistentFields(0f);
                 Settle(report.State);
             }
         }
@@ -646,7 +660,10 @@ namespace OneStrokeDemon.Bootstrap
                 return;
             }
 
-            persistentFields.TryActivate(gesture.GestureType, gesture.SpatialResult);
+            if (persistentFields.TryActivate(gesture.GestureType, gesture.SpatialResult))
+            {
+                world.SynchronizePersistentFields(0f);
+            }
 
             // 攻击动画只消费已确认的普通有效笔势，不通过动画事件驱动命中或伤害。
             if (playerAnimator != null)

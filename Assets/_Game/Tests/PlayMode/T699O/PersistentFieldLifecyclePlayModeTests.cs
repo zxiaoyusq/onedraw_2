@@ -71,7 +71,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699O
             Assert.That(runtime.TryActivate(GestureType.Square, square.SpatialResult), Is.True);
             Assert.That(runtime.ActiveCount, Is.EqualTo(1));
             yield return null;
-            runtime.Advance(4f);
+            runtime.Advance(6f);
             Assert.That(runtime.GetPoolSnapshot().ActiveCount, Is.Zero);
 
             runtime.TryActivate(GestureType.Square, square.SpatialResult);

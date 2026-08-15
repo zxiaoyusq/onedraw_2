@@ -43,7 +43,7 @@
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 9
+      "const": 10
     },
     "contentVersion": {
       "type": "string",
@@ -1851,7 +1851,13 @@
         "gestureType",
         "durationSec",
         "poolPrewarm",
-        "replacementPolicy"
+        "replacementPolicy",
+        "maxDurability",
+        "boundaryThicknessRefPx",
+        "edgeColorHex",
+        "fillColorHex",
+        "hitColorHex",
+        "hitFlashSec"
       ],
       "properties": {
         "fieldId": {
@@ -1886,6 +1892,29 @@
           "enum": [
             "ReplaceSameType"
           ]
+        },
+        "maxDurability": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "boundaryThicknessRefPx": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "edgeColorHex": {
+          "type": "string"
+        },
+        "fillColorHex": {
+          "type": "string"
+        },
+        "hitColorHex": {
+          "type": "string"
+        },
+        "hitFlashSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
         }
       }
     },

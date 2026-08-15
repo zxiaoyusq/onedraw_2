@@ -4,9 +4,11 @@ using OneStrokeDemon.Actors;
 using OneStrokeDemon.Combat;
 using OneStrokeDemon.Config;
 using OneStrokeDemon.Core;
+using OneStrokeDemon.Fields;
 using OneStrokeDemon.Input;
 using OneStrokeDemon.Levels;
 using OneStrokeDemon.Skills;
+using OneStrokeDemon.Presentation;
 using UnityEngine;
 
 namespace OneStrokeDemon.Bootstrap
@@ -23,6 +25,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly ProductionProjectileRuntime projectiles;
         private readonly ProductionSlowVfxRuntime slowVfx;
         private readonly ProductionTriangleSlowFieldVfxRuntime triangleSlowFieldVfx;
+        private readonly ProductionSquareWallRuntime squareWall;
         private readonly Dictionary<long, ActiveEnemy> active =
             new Dictionary<long, ActiveEnemy>();
         private readonly List<long> projectileDefeatedIds = new List<long>();
@@ -43,6 +46,7 @@ namespace OneStrokeDemon.Bootstrap
             IConfigProvider configProvider,
             IAssetRegistry assetRegistry,
             PlayerCombatController playerController,
+            PersistentFieldRuntime persistentFields,
             Transform configuredRoot)
         {
             config = configProvider ?? throw new ArgumentNullException(nameof(configProvider));
@@ -56,6 +60,7 @@ namespace OneStrokeDemon.Bootstrap
             referenceWidth = ReadReference(config, ConfigIds.GlobalKeys.ReferenceWidth);
             referenceHeight = ReadReference(config, ConfigIds.GlobalKeys.ReferenceHeight);
             pool = new EnemyArchetypePool(config, assets, root);
+            squareWall = new ProductionSquareWallRuntime(persistentFields, root);
             projectiles = new ProductionProjectileRuntime(
                 config,
                 assets,
@@ -87,6 +92,14 @@ namespace OneStrokeDemon.Bootstrap
         public int ActiveSlowVfxCount => slowVfx.ActiveCount;
 
         public int ActiveTriangleSlowFieldVfxCount => triangleSlowFieldVfx.ActiveCount;
+
+        public SquareWallView SquareWallView => squareWall.View;
+
+        public PoolServiceSnapshot ProjectilePoolSnapshot => projectiles.GetPoolSnapshot();
+
+        /// <summary>在持续场域推进或激活后同步方墙表现和碰撞可用性。</summary>
+        public void SynchronizePersistentFields(float gameplayDeltaSeconds) =>
+            squareWall.Synchronize(gameplayDeltaSeconds);
 
         // 获取 GetActiveProjectile 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public ProjectileController GetActiveProjectile(int index) =>
@@ -272,7 +285,20 @@ namespace OneStrokeDemon.Bootstrap
                 double movementAge = item.MovementClock.GetScaledElapsedSeconds(
                     movementElapsedSeconds,
                     item.Request.Modifier.SpeedMultiplier * item.Controller.MovementMultiplier);
+                Vector2 previousPosition = item.GameObject.transform.localPosition;
                 item.Pooled.Actor.AdvanceMovement(movementAge);
+                Vector2 desiredPosition = item.GameObject.transform.localPosition;
+                if (squareWall.TryConstrainMovement(
+                        previousPosition,
+                        desiredPosition,
+                        GetReferenceRadius(item.BodyCollider),
+                        out Vector2 resolvedPosition))
+                {
+                    item.GameObject.transform.localPosition = new Vector3(
+                        resolvedPosition.x,
+                        resolvedPosition.y,
+                        0f);
+                }
             }
 
             Physics2D.SyncTransforms();
@@ -318,6 +344,7 @@ namespace OneStrokeDemon.Bootstrap
             bool touchingPlayer = false;
             if (boss != null)
             {
+                Vector2 previousPosition = boss.GameObject.transform.localPosition;
                 boss.Controller.Buffs.Tick(timestamp);
                 double movementAge = boss.MovementClock.GetScaledElapsedSeconds(
                     flow.Flow.Time.Current.GameplayElapsedSeconds,
@@ -328,6 +355,18 @@ namespace OneStrokeDemon.Bootstrap
                     (float)sample.XReferencePixels,
                     (float)sample.YReferencePixels,
                     0f);
+                Vector2 desiredPosition = boss.GameObject.transform.localPosition;
+                if (squareWall.TryConstrainMovement(
+                        previousPosition,
+                        desiredPosition,
+                        GetReferenceRadius(boss.BodyCollider),
+                        out Vector2 resolvedPosition))
+                {
+                    boss.GameObject.transform.localPosition = new Vector3(
+                        resolvedPosition.x,
+                        resolvedPosition.y,
+                        0f);
+                }
                 Physics2D.SyncTransforms();
                 touchingPlayer = IsTouchingPlayer(boss);
                 ApplyContactDamage(
@@ -360,6 +399,13 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             double gameplayTimestamp = flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d;
+            Vector2 playerReferencePosition = root.InverseTransformPoint(player.transform.position);
+            if (squareWall.TryAbsorbEnemyAttack(source, action, playerReferencePosition))
+            {
+                AttackExecuted?.Invoke(action);
+                return;
+            }
+
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (!string.IsNullOrEmpty(action.ProjectileId))
             {
@@ -605,6 +651,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             projectiles.Dispose();
+            squareWall.Dispose();
             triangleSlowFieldVfx.Dispose();
             slowVfx.Dispose();
             pool.Dispose();
@@ -749,7 +796,10 @@ namespace OneStrokeDemon.Bootstrap
         private void AdvanceProjectiles(double gameplayTimestamp)
         {
             projectileDefeatedIds.Clear();
-            projectiles.Advance(gameplayTimestamp, TryResolveReflectedProjectileImpact);
+            projectiles.Advance(
+                gameplayTimestamp,
+                TryResolveReflectedProjectileImpact,
+                squareWall.TryAbsorbHostileProjectile);
             for (int index = 0; index < projectileDefeatedIds.Count; index++)
             {
                 EnemyDefeatedByProjectile?.Invoke(projectileDefeatedIds[index]);
@@ -810,6 +860,15 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             return null;
+        }
+
+        // 把世界空间碰撞体包围盒半径换算回参考像素，确保Sprite缩放和相机比例不改变墙阻挡距离。
+        private float GetReferenceRadius(Collider2D body)
+        {
+            Bounds bounds = body.bounds;
+            Vector3 horizontal = root.InverseTransformVector(new Vector3(bounds.extents.x, 0f, 0f));
+            Vector3 vertical = root.InverseTransformVector(new Vector3(0f, bounds.extents.y, 0f));
+            return Mathf.Max(horizontal.magnitude, vertical.magnitude);
         }
 
         // 处理 ResolveSupportTarget 对应的入口装配逻辑，并维护会话所有权和跨场景边界。

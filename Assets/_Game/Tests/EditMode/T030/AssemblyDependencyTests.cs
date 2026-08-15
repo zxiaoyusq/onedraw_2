@@ -27,8 +27,9 @@ namespace OneStrokeDemon.Tests.EditMode
                     { "OneStrokeDemon.Core", "OneStrokeDemon.Config", "OneStrokeDemon.Actors", "OneStrokeDemon.Skills" },
                 ["OneStrokeDemon.Presentation"] = new[]
                 {
-                    "OneStrokeDemon.Core", "OneStrokeDemon.Config", "OneStrokeDemon.Combat",
-                    "OneStrokeDemon.Actors", "OneStrokeDemon.Levels"
+                    "OneStrokeDemon.Core", "OneStrokeDemon.Config", "OneStrokeDemon.Input",
+                    "OneStrokeDemon.Fields", "OneStrokeDemon.Combat", "OneStrokeDemon.Actors",
+                    "OneStrokeDemon.Levels"
                 },
                 ["OneStrokeDemon.Platform"] = new[] { "OneStrokeDemon.Core" },
                 ["OneStrokeDemon.Bootstrap"] = new[]

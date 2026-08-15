@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699P
+current_task: T699Q
 current_task_status: READY
 unity:
   project_root: .
@@ -43,10 +43,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 9
-  content_version: 0.9.0-sample
-  content_hash: 97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44
-  workbook_sha256: 2d63ae7cb60d7a1f5cf95f2c05ba1544c25ea11af293dc4ec333c1c38a564e20
+  schema_version: 10
+  content_version: 0.10.0-sample
+  content_hash: 58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1
+  workbook_sha256: 754a10be9926015da10734a6247163ad96c01da1b6df885ade8b657f6eba6f61
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -56,9 +56,9 @@ config:
     status: pass
     test_count: 8
     exported_tables: 31
-    exported_records: 751
-    output_bytes: 260402
-    output_sha256: b81182f5dcb27861640a12bb2fd9909466180b06677b26574dbb5046aa4a0bba
+    exported_records: 757
+    output_bytes: 263580
+    output_sha256: 45989954afe1420547e97c37ec29e08ddf4abc77e9f7f390d0dcf0142366d718
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -72,14 +72,14 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_9_content_0_9_x
+    compatibility: schema_10_content_0_10_x
     dto_tables: 31
-    dto_fields: 288
-    loaded_records: 751
+    dto_fields: 294
+    loaded_records: 757
     readonly_primary_indexes: 331
     readonly_group_indexes: 51
-    full_editmode_tests: 231
-    full_playmode_tests: 61
+    full_editmode_tests: 234
+    full_playmode_tests: 63
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -100,22 +100,22 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 260402
-    generated_json_sha256: b81182f5dcb27861640a12bb2fd9909466180b06677b26574dbb5046aa4a0bba
+    generated_json_bytes: 263580
+    generated_json_sha256: 45989954afe1420547e97c37ec29e08ddf4abc77e9f7f390d0dcf0142366d718
     generated_hash_bytes: 65
-    generated_hash_sha256: b6a47c7fc130d88ba27e7e9dbeac7b5ffe33dc2af199b8b6ef50ae78218c5ebe
-    generated_ids_bytes: 46865
-    generated_ids_sha256: 48a8d4dadd6df396862d5b6444f06b96d42485700f62f225c9b3289a1172a5e4
+    generated_hash_sha256: 974d361c1dc9a4038ff564baffdbb7e909f8a9ddfbc235949a87c9f5324a4b6c
+    generated_ids_bytes: 46867
+    generated_ids_sha256: 61945201ce152e8aadd946dc5afe3949aaa2f3a001b4902bc531ce24a0a4b167
     id_sets: 30
     id_constants: 365
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699O
+    task: T699P
     sheet_count: 32
     sheet_purpose_chinese_count: 32
-    visible_chinese_field_labels: 298
-    documented_business_fields: 288
+    visible_chinese_field_labels: 304
+    documented_business_fields: 294
     documented_enum_values: 100
     enum_reference_fields: 27
     placeholder_descriptions: 0
@@ -1055,10 +1055,30 @@ t699o_field_foundation:
   focused_playmode_tests: 2_of_2
   full_editmode_tests: 231_of_231
   full_playmode_tests: 61_of_61
+t699p_square_wall:
+  status: complete
+  schema_version: 10
+  content_version: 0.10.0-sample
+  duration_sec: 6
+  initial_durability: 180
+  thickness_ref_px: 18
+  wall_geometry: finite_thick_edges_with_continuous_sweep_and_body_radius
+  enemy_policy: block_normal_elite_boss_from_both_sides_and_absorb_melee_charge
+  projectile_policy: hostile_release_and_damage_wall_reflected_player_owned_passes
+  lifecycle: expire_break_replace_restart_dispose_exact_release
+  screenshot: artifacts/evals/T699P/production-square-wall.png
+  screenshot_sha256: da8da9ddfd7f959d54a13e4e23a5100ebb1997f1dcef665063a5c060ce1f571c
+  config_exporter_tests: 64_of_64
+  focused_editmode_tests: 3_of_3
+  focused_playmode_tests: 2_of_2
+  t699o_regression_editmode: 4_of_4
+  t699o_regression_playmode: 2_of_2
+  full_editmode_tests: 234_of_234
+  full_playmode_tests: 63_of_63
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T699P
+  next_content_task: T699Q
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

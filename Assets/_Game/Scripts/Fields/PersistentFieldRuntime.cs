@@ -7,7 +7,7 @@ using OneStrokeDemon.Input;
 namespace OneStrokeDemon.Fields
 {
     /// <summary>
-    /// 管理配置驱动的持续场域租约、同类替换、玩法时间寿命、重开和释放边界；本层不实现阻挡或伤害。
+    /// 管理配置驱动的持续场域租约、同类替换、玩法时间寿命、方墙耐久、重开和释放边界；几何阻挡由生产消费者执行。
     /// </summary>
     public sealed class PersistentFieldRuntime : IDisposable
     {
@@ -152,6 +152,33 @@ namespace OneStrokeDemon.Fields
             return false;
         }
 
+        /// <summary>让当前方墙承受一次正伤害；耐久归零时立即精确回收对应池租约。</summary>
+        public bool TryApplySquareWallImpact(long damage, out SquareWallImpactResult result)
+        {
+            ThrowIfDisposed();
+            if (damage <= 0L)
+            {
+                throw new ArgumentOutOfRangeException(nameof(damage));
+            }
+
+            int slotIndex = FindSlot(GestureType.Square);
+            if (slotIndex < 0 || !slots[slotIndex].Lease.IsValid)
+            {
+                result = default;
+                return false;
+            }
+
+            ActiveSlot slot = slots[slotIndex];
+            result = slot.Item.ApplyImpact(damage);
+            if (result.Destroyed)
+            {
+                ReleaseSlot(ref slot, PoolReleaseReason.Completed);
+                slots[slotIndex] = slot;
+            }
+
+            return true;
+        }
+
         /// <summary>回收全部活动场域并推进池世代，使重开前的租约全部失效。</summary>
         public PoolRestartReport Restart()
         {
@@ -245,6 +272,7 @@ namespace OneStrokeDemon.Fields
             private PersistentFieldDefinition definition;
             private GestureSpatialResult spatialResult;
             private float remainingSeconds;
+            private long currentDurability;
 
             public bool IsPoolActive { get; private set; }
 
@@ -258,6 +286,7 @@ namespace OneStrokeDemon.Fields
                 definition = default;
                 spatialResult = default;
                 remainingSeconds = 0f;
+                currentDurability = 0L;
                 IsPoolActive = true;
             }
 
@@ -273,6 +302,9 @@ namespace OneStrokeDemon.Fields
                 definition = configuredDefinition;
                 spatialResult = configuredSpatialResult;
                 remainingSeconds = configuredDefinition.DurationSeconds;
+                currentDurability = configuredDefinition.SquareWall.IsConfigured
+                    ? configuredDefinition.SquareWall.MaximumDurability
+                    : 0L;
             }
 
             public bool Advance(float gameplayDeltaSeconds)
@@ -297,7 +329,27 @@ namespace OneStrokeDemon.Fields
                     definition.FieldId,
                     definition.GestureType,
                     remainingSeconds,
+                    currentDurability,
+                    definition.SquareWall,
                     spatialResult);
+            }
+
+            public SquareWallImpactResult ApplyImpact(long damage)
+            {
+                if (!IsPoolActive || !definition.SquareWall.IsConfigured || currentDurability <= 0L)
+                {
+                    throw new InvalidOperationException("Only an active configured square wall can receive damage.");
+                }
+
+                long before = currentDurability;
+                long applied = Math.Min(before, damage);
+                currentDurability = before - applied;
+                return new SquareWallImpactResult(
+                    definition.FieldId,
+                    before,
+                    currentDurability,
+                    applied,
+                    currentDurability == 0L);
             }
 
             public void ReleaseToPool(in PoolReleaseContext context)
@@ -305,6 +357,7 @@ namespace OneStrokeDemon.Fields
                 definition = default;
                 spatialResult = default;
                 remainingSeconds = 0f;
+                currentDurability = 0L;
                 IsPoolActive = false;
             }
         }

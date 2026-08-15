@@ -9,11 +9,15 @@ namespace OneStrokeDemon.Fields
             string fieldId,
             GestureType gestureType,
             float remainingSeconds,
+            long currentDurability,
+            in SquareWallDefinition squareWall,
             in GestureSpatialResult spatialResult)
         {
             FieldId = fieldId;
             GestureType = gestureType;
             RemainingSeconds = remainingSeconds;
+            CurrentDurability = currentDurability;
+            SquareWall = squareWall;
             SpatialResult = spatialResult;
             IsActive = true;
         }
@@ -22,6 +26,8 @@ namespace OneStrokeDemon.Fields
         public string FieldId { get; }
         public GestureType GestureType { get; }
         public float RemainingSeconds { get; }
+        public long CurrentDurability { get; }
+        public SquareWallDefinition SquareWall { get; }
         public GestureSpatialResult SpatialResult { get; }
     }
 }

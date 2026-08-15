@@ -11,7 +11,8 @@ namespace OneStrokeDemon.Combat
         Cut = 1,
         Impact = 2,
         LifetimeExpired = 3,
-        Manual = 4
+        Manual = 4,
+        WallImpact = 5
     }
 
     /// <summary>保存投射物回收前的 ID、归属、位置和寿命快照。</summary>

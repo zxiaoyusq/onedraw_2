@@ -62,7 +62,7 @@ OneStrokeDemon.Combat        -> Core, Config, Input
 OneStrokeDemon.Actors        -> Core, Config, Combat
 OneStrokeDemon.Skills        -> Core, Config, Combat, Actors
 OneStrokeDemon.Levels        -> Core, Config, Actors, Skills
-OneStrokeDemon.Presentation  -> Core, Config, Combat, Actors, Levels
+OneStrokeDemon.Presentation  -> Core, Config, Input, Fields, Combat, Actors, Levels
 OneStrokeDemon.Platform      -> Core
 OneStrokeDemon.Bootstrap     -> all runtime modules
 Tests.EditMode / Tests.PlayMode
@@ -96,7 +96,7 @@ Tests.EditMode / Tests.PlayMode
 - 生产敌人按各自首次推进时刻建立独立移动年龄，不能把关卡累计时间直接当作新出生敌人的路径时间；出生点、朝向、路径、速度与精英速度倍率均来自配置。
 - 玩家与敌人的身体`Collider2D`只用于接触判定；未相交时攻击演出不得直接扣玩家HP，相交后按`Enemies.contactDamage`结算并复用玩家受击无敌帧。投射物生成/可切事件与身体接触伤害保持分离。
 - `SkillService`：Skill → EffectGroup → 有序Effect执行器。
-- `PersistentFieldRuntime`：无`MonoBehaviour`依赖地池化管理最多一个Square场域和一个Circle场域，当前只推进配置寿命和同类替换；耐久、阻挡与Tick由T699P/T699Q的消费者接入。
+- `PersistentFieldRuntime`：无`MonoBehaviour`依赖地池化管理最多一个Square场域和一个Circle场域，推进配置寿命和同类替换，并独占Square当前耐久与击破释放；墙阻挡由Bootstrap世界集成，Circle Tick由T699Q接入。
 - `ObjectPoolService`：敌人、投射物、VFX和数字复用并完整重置。
 - `CombatFeedbackService`：消费只读战斗结果，按`FeedbackCues`发布停顿、闪白、震屏、池化VFX/数字、预载音频与可关闭震动命令；不修改伤害真相。
 
@@ -129,8 +129,9 @@ Tests.EditMode / Tests.PlayMode
 
 - 方墙和圆形法阵只消费`GestureSpatialResult`与配置定义；识别器不引用场域、Buff或敌人。
 - 同类型场域最多一个，新实例精确释放旧租约后替换；暂停、结算、重开和场景释放均走同一所有权边界。
-- 方墙的四条边界在Reference Pixel World中保持与玩家所画四边形一致。敌人跨越边界时由单一世界端口阻挡或攻击墙，不能依赖逐敌人专属MonoBehaviour。
-- 敌方当前归属投射物跨越墙边界后回池并按配置伤害消耗墙耐久；已反弹玩家归属投射物穿过。墙不把投射物命中玩家、画笔切断和反弹三条既有真相链合并。
+- `SquareWallGeometry`是无Unity依赖的唯一阻挡规则：把手绘四条有限边界解释为配置厚度的粗线段，使用上一帧到当前帧的连续扫描与身体半径处理墙外进入、墙内离开和单帧高速穿越；未跨过有限边段、无实体全屏效果和直接伤害不受阻挡。普通怪、精英、Boss和弹体必须复用该规则，不能依赖逐敌人专属MonoBehaviour或Collider回调作为玩法真相。
+- 敌人被约束在原侧；近战/冲锋跨墙时由配置攻击伤害消耗墙耐久而不伤玩家。敌方当前归属投射物跨越墙边界后精确回池并按自身配置伤害消耗墙耐久；已反弹玩家归属投射物穿过且不消耗耐久。墙不把投射物命中玩家、画笔切断和反弹三条既有真相链合并。
+- `SquareWallView`只按配置投影边线、半透明填充、参考像素厚度和受击闪白，不挂玩法Collider。`ProductionSquareWallRuntime`只同步Fields快照到世界与视图；到期、耐久归零、同类替换、Restart和Dispose必须同时清除约束、视图与池租约。
 - 圆形法阵以固定容量缓冲查询当前区域目标并按Gameplay Tick结算；新进入者开始受伤，离开者停止，热路径不创建临时集合。
 
 ## 7. 敌人与技能的数据驱动边界

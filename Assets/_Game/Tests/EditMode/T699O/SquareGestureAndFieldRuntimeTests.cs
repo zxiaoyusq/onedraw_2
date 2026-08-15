@@ -158,13 +158,13 @@ namespace OneStrokeDemon.Tests.EditMode.T699O
             Assert.That(runtime.TryActivate(GestureType.Square, secondSquare.SpatialResult), Is.True);
             Assert.That(runtime.ActiveCount, Is.EqualTo(1));
             Assert.That(runtime.TryGetActive(GestureType.Square, out PersistentFieldSnapshot replaced), Is.True);
-            Assert.That(replaced.RemainingSeconds, Is.EqualTo(4f));
+            Assert.That(replaced.RemainingSeconds, Is.EqualTo(6f));
             Assert.That(replaced.SpatialResult.CenterReferencePixels,
                 Is.EqualTo(secondSquare.SpatialResult.CenterReferencePixels));
 
             Assert.That(runtime.TryActivate(GestureType.Circle, circle.SpatialResult), Is.True);
             Assert.That(runtime.ActiveCount, Is.EqualTo(2));
-            runtime.Advance(4f);
+            runtime.Advance(6f);
             Assert.That(runtime.ActiveCount, Is.Zero);
             Assert.That(runtime.GetPoolSnapshot().ActiveCount, Is.Zero);
 

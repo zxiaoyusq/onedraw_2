@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 9,
-  "contentVersion": "0.9.0-sample",
-  "contentHash": "97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44",
+  "schemaVersion": 10,
+  "contentVersion": "0.10.0-sample",
+  "contentHash": "58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -46,7 +46,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 9,
+      "intValue": 10,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.9.0-sample",
+      "stringValue": "0.10.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -7533,6 +7533,78 @@
       "enumType": "FieldReplacementPolicy",
       "foreignKey": "",
       "description": "替换策略：决定同一笔势类型已有场域尚未结束时如何处理新场域。 允许值及作用：ReplaceSameType=先安全回收旧租约，再以新空间结果和完整持续时间激活新实例；不同笔势类型的场域互不替换。 配置约束：不得留空；必须取Enums.FieldReplacementPolicy中已有值。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "maxDurability",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "最大耐久：方墙激活时拥有的完整耐久值；敌人近战/冲锋和敌方投射物命中时按对应攻击伤害扣减，归零后本次方墙立即击破并回收。Circle行填0表示该场域不使用耐久。配置约束：不得留空；不得小于0；Square必须大于0。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "boundaryThicknessRefPx",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 256,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "边界厚度(参考像素)：方墙四条边用于敌人身体和敌方投射物连续碰撞检测的可见厚度，单位为参考像素；数值越大越容易提前拦截。Circle行填0表示不使用墙边界。配置约束：不得留空；有效范围0到256；Square必须大于0。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "edgeColorHex",
+      "type": "string",
+      "required": "false",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "边缘颜色：方墙常态四边轮廓颜色，使用#RRGGBBAA格式；Square必须填写并由生产表现直接消费，Circle留空表示不使用方墙轮廓。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "fillColorHex",
+      "type": "string",
+      "required": "false",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "填充颜色：方墙内部半透明填充颜色，使用#RRGGBBAA格式；只改变可读性，不改变碰撞区域。Square必须填写，Circle留空。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "hitColorHex",
+      "type": "string",
+      "required": "false",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "受击颜色：方墙吸收敌人攻击或敌方投射物时短暂切换的轮廓颜色，使用#RRGGBBAA格式；Square必须填写，Circle留空。"
+    },
+    {
+      "sheet": "PersistentFields",
+      "field": "hitFlashSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 2,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "受击闪光(秒)：方墙每次实际承受正伤害后保持受击颜色的玩法时间，暂停时不推进；Circle行填0表示无墙体闪光。配置约束：不得留空；有效范围0到2；Square必须大于0。"
     }
   ],
   "feedbackCues": [
@@ -7669,14 +7741,26 @@
       "gestureType": "Circle",
       "durationSec": 4,
       "poolPrewarm": 1,
-      "replacementPolicy": "ReplaceSameType"
+      "replacementPolicy": "ReplaceSameType",
+      "maxDurability": 0,
+      "boundaryThicknessRefPx": 0,
+      "edgeColorHex": "",
+      "fillColorHex": "",
+      "hitColorHex": "",
+      "hitFlashSec": 0
     },
     {
       "fieldId": "field_square_wall",
       "gestureType": "Square",
-      "durationSec": 4,
+      "durationSec": 6,
       "poolPrewarm": 1,
-      "replacementPolicy": "ReplaceSameType"
+      "replacementPolicy": "ReplaceSameType",
+      "maxDurability": 180,
+      "boundaryThicknessRefPx": 18,
+      "edgeColorHex": "#79F6FFFF",
+      "fillColorHex": "#1E8BB34D",
+      "hitColorHex": "#FFFFFFFF",
+      "hitFlashSec": 0.12
     }
   ]
 }

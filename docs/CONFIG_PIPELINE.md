@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `9` / content `0.9.0-sample` / content hash `97b678cb41fcfe88d563d4dabe24027232881b78b6775606dfff09c0ddba6b44`。
-- 权威工作簿、模板镜像与交付副本均为128,225字节、SHA-256 `2d63ae7cb60d7a1f5cf95f2c05ba1544c25ea11af293dc4ec333c1c38a564e20`，字节完全一致。
-- 受管JSON为260,402字节、文件SHA-256 `b81182f5dcb27861640a12bb2fd9909466180b06677b26574dbb5046aa4a0bba`，包含31个数据表、751条记录；`ConfigIds.g.cs`为30组365个常量。
-- T699O新增Square规则、普通Circle空间结果及`PersistentFields`生命周期表；FieldDictionary为288条、Enums为100条，Registry保持75键未变。32个Sheet公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 231项、PlayMode 61项通过。
+- schema `10` / content `0.10.0-sample` / content hash `58bc43f861fb6776f0bf870d89b8b872a987806b7f246d0e9348429608ad64c1`。
+- 权威工作簿、模板镜像与交付副本均为129,643字节、SHA-256 `754a10be9926015da10734a6247163ad96c01da1b6df885ade8b657f6eba6f61`，字节完全一致。
+- 受管JSON为263,580字节、文件SHA-256 `45989954afe1420547e97c37ec29e08ddf4abc77e9f7f390d0dcf0142366d718`，包含31个数据表、757条记录；`ConfigIds.g.cs`为30组365个常量。
+- T699P为`PersistentFields`补齐Square墙耐久、厚度、颜色与受击闪白字段；FieldDictionary为294条、Enums为100条，Registry保持75键未变。32个Sheet公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 234项、PlayMode 63项通过。
 
 ## 已实现命令
 
