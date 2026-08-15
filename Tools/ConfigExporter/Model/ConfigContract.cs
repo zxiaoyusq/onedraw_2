@@ -52,6 +52,10 @@ internal static class ConfigContract
         Sheet("StrokeTrailStyles", "strokeTrailStyles", "styleId"),
         Sheet("PersistentFields", "persistentFields", "fieldId"),
         Sheet("EnemyBehaviors", "enemyBehaviors", "behaviorId"),
+        Sheet("EndlessStages", "endlessStages", "levelId", "order", "stageId"),
+        Sheet("EnemyPools", "enemyPools", "poolId", "order"),
+        Sheet("EncounterTemplates", "encounterTemplates", "levelId", "templateId"),
+        Sheet("EncounterSlots", "encounterSlots", "templateId", "order"),
     };
 
     public static readonly IReadOnlyList<string> WorkbookSheetOrder = new[] { ReadmeSheetName }
@@ -86,6 +90,9 @@ internal static class ConfigContract
         new GroupOrderContract("EnemyAttacks", "attackSetId", "order"),
         new GroupOrderContract("SkillEffects", "effectGroupId", "order"),
         new GroupOrderContract("Waves", "levelId", "order"),
+        new GroupOrderContract("EndlessStages", "levelId", "order"),
+        new GroupOrderContract("EnemyPools", "poolId", "order"),
+        new GroupOrderContract("EncounterSlots", "templateId", "order"),
         new GroupOrderContract("BossPhases", "enemyId", "order"),
         new GroupOrderContract("Rewards", "rewardTableId", "order"),
         new GroupOrderContract("Tutorials", "tutorialId", "order"),
@@ -125,6 +132,15 @@ internal static class ConfigContract
             ["EnemyBehaviorType"] = new HashSet<string>(
                 new[] { "BombHazard", "None", "StealthGhost" },
                 StringComparer.Ordinal),
+            ["LevelMode"] = new HashSet<string>(
+                new[] { "Endless", "Timeline" },
+                StringComparer.Ordinal),
+            ["EncounterTemplateType"] = new HashSet<string>(
+                new[] { "BossPressure", "Combat", "Rest" },
+                StringComparer.Ordinal),
+            ["EncounterEnemyRole"] = new HashSet<string>(
+                new[] { "Armored", "Bomb", "Boss", "Elite", "Fodder", "Ranged", "Stealth", "Support" },
+                StringComparer.Ordinal),
         };
 
     public static SheetContract GetDataSheet(string sheetName)
@@ -139,6 +155,8 @@ internal static class ConfigContract
         {
             "EnemyAttacks" => new[] { "attackId" },
             "Waves" => new[] { "waveId" },
+            "EnemyPools" => new[] { "poolId", "order" },
+            "EncounterSlots" => new[] { "templateId", "order" },
             "BossPhases" => new[] { "bossPhaseId" },
             FieldDictionarySheetName => new[] { "sheet", "field" },
             _ => GetDataSheet(sheetName).SortFields,

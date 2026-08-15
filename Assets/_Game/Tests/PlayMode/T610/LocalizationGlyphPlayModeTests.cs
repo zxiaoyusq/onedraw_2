@@ -45,7 +45,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*content=0\\.12\\.0-sample.*records=800"));
+                new Regex("CONFIG_RUNTIME_READY.*content=0\\.13\\.0-sample.*records=876"));
             LogAssert.Expect(LogType.Log, new Regex("ASSET_REGISTRY_READY.*entries=76"));
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
@@ -104,7 +104,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T610
             AssertVisibleText(view.gameObject, primary);
             Assert.That(view.ResultTitleText.text, Is.EqualTo("胜利"));
             Assert.That(view.LastRendered.RewardsBody, Is.EqualTo(
-                "解锁关卡: 百鬼回廊\n镇妖积分: +100"));
+                "解锁关卡: 无尽镇妖\n镇妖积分: +100"));
         }
 
         private static TMP_Text CreateDamageNumber(Transform parent, TMP_FontAsset font)

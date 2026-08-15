@@ -81,7 +81,7 @@ Assets/_Game/
 │  ├─ Combat/                   # 命中、伤害、投射物、连斩、评分规则
 │  ├─ Actors/                   # 玩家、敌人、弱点、防御与行为策略
 │  ├─ Skills/                   # Skill → EffectGroup → Effect 执行链与 Boss 阶段
-│  ├─ Levels/                   # 波次、关卡、教程、流程、结算和进度
+│  ├─ Levels/                   # 时间轴、确定性无尽导演、教程、流程、结算和进度
 │  ├─ Presentation/             # 轨迹、HUD、教程遮罩和战斗反馈
 │  ├─ Platform/                 # 平台相关实现与平台冒烟探针
 │  ├─ Bootstrap/                # 场景流、生产组合根和战斗会话装配
@@ -123,7 +123,7 @@ OneStrokeDemon.Bootstrap ── 所有 Runtime 模块
 | `OneStrokeDemon.Combat` | 笔迹命中、伤害、评分、连斩和投射物 | Core、Config、Input |
 | `OneStrokeDemon.Actors` | 玩家、通用敌人与配置化特殊行为纯规则 | Core、Config、Combat |
 | `OneStrokeDemon.Skills` | 技能效果链和 Boss 阶段控制 | Core、Config、Combat、Actors |
-| `OneStrokeDemon.Levels` | 关卡、波次、流程、教程、结算和存档模型 | Core、Config、Actors、Skills |
+| `OneStrokeDemon.Levels` | 关卡模式、固定波次、确定性无尽导演、流程、教程、结算和存档模型 | Core、Config、Actors、Skills |
 | `OneStrokeDemon.Presentation` | HUD、三形CD卡、场域/敌人行为视图、轨迹、教程和战斗反馈 | Core、Config、Input、Fields、Combat、Actors、Skills、Levels |
 | `OneStrokeDemon.Platform` | 平台实现边界和平台探针 | Core |
 | `OneStrokeDemon.Bootstrap` | 唯一生产装配层，连接所有 Runtime 模块 | 所有 Runtime 模块 |
@@ -191,6 +191,8 @@ Combat、Actors、Skills、Levels、Presentation、Bootstrap
 
 `Enemies.behaviorId -> EnemyBehaviors`把敌人主数据与特殊行为组合起来。Actors中的`EnemyBehaviorRuntime`独占显隐、显形、停顿和非击杀移除状态；Presentation中的`EnemyBehaviorView`只投影身体透明度与配置化位置提示，Bootstrap负责把笔迹、方墙、圆阵和反弹投射物事实接到同一行为实例。
 
+`Levels.mode`把教学关的`WaveRuntime`与第二关的`EndlessDirector`分开。后者在Levels程序集内用`EndlessDefinitions.cs`构建不可变阶段/池/模板/槽位目录，用`EndlessDirector.cs`按固定种子和`IEndlessDirectorWorld`活动事实提交遭遇；Bootstrap只组合生产世界端口，不复制预算、间隔、位置或公平阈值。
+
 维护规则：
 
 - 游戏运行时不解析 xlsx。
@@ -255,7 +257,7 @@ Tools/CI/new-task-evidence.sh TASK-ID
 | 命中、伤害、投射物、评分 | `Scripts/Combat` | 纯规则优先，补 EditMode 测试 |
 | 玩家或敌人状态与策略 | `Scripts/Actors` | 内容组合来自配置，不为每种敌人新增继承树 |
 | 技能或效果执行器 | `Scripts/Skills` | 同步策略登记、配置校验和测试 |
-| 关卡、波次、教程、结算 | `Scripts/Levels` | 关卡内容、时间轴、条件和文案来自配置 |
+| 关卡、波次、无尽导演、教程、结算 | `Scripts/Levels` | 关卡模式、时间轴、难度阶段、遭遇内容、条件和文案来自配置 |
 | HUD、轨迹、VFX、教程表现 | `Scripts/Presentation` | 只消费状态和事件，不反写战斗真相 |
 | 场景组合或跨场景装配 | `Scripts/Bootstrap` | 只接线，不复制子系统业务规则 |
 | Unity 作者工具或构建工具 | `Scripts/Editor` | 确保不进入 Runtime 程序集 |
@@ -268,7 +270,7 @@ Tools/CI/new-task-evidence.sh TASK-ID
 ## 10. 维护边界与当前状态
 
 - 本文描述的是当前工程结构，不是未来目录愿望；目录或装配职责变化时应同步更新。
-- 当前生产路径为 `Bootstrap → MainMenu → Battle`，三个 MVP 关卡通过配置和进度选择进入生产战斗会话。
+- 当前生产路径为 `Bootstrap → MainMenu → Battle`，教学关与无尽关两个入口通过配置和进度选择进入生产战斗会话。
 - 微信标准 Web 构建与转换已有分层证据，但开发者工具和真机验证仍受外部环境约束，不能把转换成功等同于发布可用。
 - `T699P` 是当前排期中的 READY 任务，负责实现方墙对敌人与投射物的阻挡；本文档更新不代表 `T699P` 已开始或完成。
 

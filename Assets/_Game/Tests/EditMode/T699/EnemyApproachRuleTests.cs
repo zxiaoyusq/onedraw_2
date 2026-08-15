@@ -51,11 +51,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699
                 Assert.That(enemy.ContactDamage, Is.GreaterThan(0L), enemy.EnemyId);
             }
 
-            string[] levelIds =
-            {
-                ConfigIds.Levels.Lv001Tutorial,
-                ConfigIds.Levels.Lv002Cave,
-            };
+            string[] levelIds = { ConfigIds.Levels.Lv001Tutorial };
             for (int levelIndex = 0; levelIndex < levelIds.Length; levelIndex++)
             {
                 LevelDefinition level = LevelCatalog.Create(config, levelIds[levelIndex]);

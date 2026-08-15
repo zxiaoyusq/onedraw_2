@@ -82,6 +82,18 @@ namespace OneStrokeDemon.Config
         /// <summary>按波次 ID 获取有序出生配置。</summary>
         IReadOnlyList<SpawnConfig> GetSpawns(string waveId);
 
+        /// <summary>按关卡 ID 获取有序无尽难度阶段。</summary>
+        IReadOnlyList<EndlessStageConfig> GetEndlessStages(string levelId);
+
+        /// <summary>按敌人池 ID 获取有序候选。</summary>
+        IReadOnlyList<EnemyPoolConfig> GetEnemyPool(string poolId);
+
+        /// <summary>按关卡 ID 获取遭遇模板。</summary>
+        IReadOnlyList<EncounterTemplateConfig> GetEncounterTemplates(string levelId);
+
+        /// <summary>按模板 ID 获取有序遭遇槽位。</summary>
+        IReadOnlyList<EncounterSlotConfig> GetEncounterSlots(string templateId);
+
         /// <summary>按敌人 ID 获取有序 Boss 阶段配置。</summary>
         IReadOnlyList<BossPhaseConfig> GetBossPhases(string enemyId);
 

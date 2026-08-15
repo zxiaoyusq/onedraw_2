@@ -23,6 +23,7 @@ internal static partial class SemanticValidator
         ValidateRewardConditions(context);
         ValidateLevelWaveSpawnGraph(context);
         ValidateBossPhases(context);
+        ValidateEndlessConfiguration(context);
     }
 
     // 特殊行为按类型消费互斥字段组，避免普通敌人意外继承危险数值或危险目标带入接触伤害、得分。
@@ -618,7 +619,8 @@ internal static partial class SemanticValidator
         foreach (var level in levels.Rows)
         {
             var levelId = ConfigValues.String(level, "levelId");
-            if (!wavesByLevel.Contains(levelId))
+            var mode = ConfigValues.String(level, "mode");
+            if (string.Equals(mode, "Timeline", StringComparison.Ordinal) && !wavesByLevel.Contains(levelId))
             {
                 throw Failure(
                     "CFG010",
@@ -626,6 +628,16 @@ internal static partial class SemanticValidator
                     levels,
                     level,
                     "levelId");
+            }
+
+            if (string.Equals(mode, "Endless", StringComparison.Ordinal) && wavesByLevel.Contains(levelId))
+            {
+                throw Failure(
+                    "CFG010",
+                    $"Endless level '{levelId}' must not contain fixed Waves rows.",
+                    levels,
+                    level,
+                    "mode");
             }
         }
 
@@ -669,6 +681,145 @@ internal static partial class SemanticValidator
                 spawn,
                 "spawnPointId");
         }
+    }
+
+    // 无尽配置在导出阶段拒绝模式混用、断裂阶段、空模板、角色错配和必然违反预算的内容。
+    private static void ValidateEndlessConfiguration(ConfigValidationContext context)
+    {
+        var levels = context.Document.GetRequiredTable("Levels");
+        var stages = context.Document.GetRequiredTable("EndlessStages");
+        var pools = context.Document.GetRequiredTable("EnemyPools");
+        var templates = context.Document.GetRequiredTable("EncounterTemplates");
+        var slots = context.Document.GetRequiredTable("EncounterSlots");
+        var enemies = context.Document.GetRequiredTable("Enemies");
+        var behaviors = context.Document.GetRequiredTable("EnemyBehaviors");
+        var modifiers = context.Document.GetRequiredTable("EnemyModifiers");
+        var global = context.Document.GetRequiredTable("Global");
+
+        var stagesByLevel = stages.Rows.ToLookup(row => ConfigValues.String(row, "levelId"), StringComparer.Ordinal);
+        var templatesByLevel = templates.Rows.ToLookup(row => ConfigValues.String(row, "levelId"), StringComparer.Ordinal);
+        var slotsByTemplate = slots.Rows.ToLookup(row => ConfigValues.String(row, "templateId"), StringComparer.Ordinal);
+        var poolsById = pools.Rows.ToLookup(row => ConfigValues.String(row, "poolId"), StringComparer.Ordinal);
+        var enemyById = enemies.Rows.ToDictionary(row => ConfigValues.String(row, "enemyId"), StringComparer.Ordinal);
+        var behaviorTypeById = behaviors.Rows.ToDictionary(
+            row => ConfigValues.String(row, "behaviorId"),
+            row => ConfigValues.String(row, "behaviorType"),
+            StringComparer.Ordinal);
+        var modifierById = modifiers.Rows.ToDictionary(row => ConfigValues.String(row, "modifierId"), StringComparer.Ordinal);
+
+        decimal playerAnchorX = ReadGlobalNumber(global, "player_anchor_x_normalized");
+        decimal playerAnchorY = ReadGlobalNumber(global, "player_anchor_y_normalized");
+        if (playerAnchorX is < 0m or > 1m || playerAnchorY is < 0m or > 1m)
+        {
+            throw Failure("CFG009", "Player anchor normalized coordinates must remain inside [0,1].", global,
+                global.Rows.First(row => ConfigValues.String(row, "key") == "player_anchor_x_normalized"), "floatValue");
+        }
+
+        foreach (var level in levels.Rows)
+        {
+            string levelId = ConfigValues.String(level, "levelId");
+            string mode = ConfigValues.String(level, "mode");
+            long seed = ConfigValues.Integer(level, "directorSeed");
+            long duration = ConfigValues.Integer(level, "durationLimitSec");
+            if (mode == "Timeline")
+            {
+                if (seed != 0L || duration <= 0L || stagesByLevel.Contains(levelId) || templatesByLevel.Contains(levelId))
+                    throw Failure("CFG009", $"Timeline level '{levelId}' requires duration, seed 0, and no endless rows.", levels, level, "mode");
+                continue;
+            }
+
+            if (mode != "Endless" || seed <= 0L || duration != 0L ||
+                !stagesByLevel.Contains(levelId) || !templatesByLevel.Contains(levelId))
+                throw Failure("CFG009", $"Endless level '{levelId}' requires seed, duration 0, stages and templates.", levels, level, "mode");
+
+            ConfigRow[] orderedStages = stagesByLevel[levelId].OrderBy(row => ConfigValues.Integer(row, "order")).ToArray();
+            decimal previousStart = -1m;
+            for (int index = 0; index < orderedStages.Length; index++)
+            {
+                decimal start = ConfigValues.Number(orderedStages[index], "startSec");
+                if (ConfigValues.Integer(orderedStages[index], "order") != index + 1 ||
+                    (index == 0 ? start != 0m : start <= previousStart))
+                    throw Failure("CFG009", $"Endless stages for '{levelId}' must be contiguous and start at 0 with increasing startSec.", stages, orderedStages[index], "order");
+                if (ConfigValues.Integer(orderedStages[index], "maxBombActive") > ConfigValues.Integer(orderedStages[index], "maxDangerousActive") ||
+                    ConfigValues.Integer(orderedStages[index], "maxEliteActive") > ConfigValues.Integer(orderedStages[index], "maxDangerousActive"))
+                    throw Failure("CFG009", "Bomb/elite caps cannot exceed the dangerous cap.", stages, orderedStages[index], "maxDangerousActive");
+                previousStart = start;
+            }
+
+            bool hasEnabledCombat = false;
+            bool hasEnabledRest = false;
+            foreach (ConfigRow template in templatesByLevel[levelId])
+            {
+                string templateId = ConfigValues.String(template, "templateId");
+                string type = ConfigValues.String(template, "templateType");
+                bool enabled = ConfigValues.Boolean(template, "enabled");
+                int slotCount = slotsByTemplate[templateId].Count();
+                if (type == "Rest")
+                {
+                    if (slotCount != 0 || ConfigValues.Boolean(template, "isDangerous") || ConfigValues.Boolean(template, "isHighPressure"))
+                        throw Failure("CFG009", $"Rest template '{templateId}' must have no slots or danger flags.", templates, template, "templateType");
+                    hasEnabledRest |= enabled;
+                }
+                else
+                {
+                    if (slotCount == 0)
+                        throw Failure("CFG009", $"Combat template '{templateId}' requires at least one slot.", templates, template, "templateType");
+                    hasEnabledCombat |= enabled && type == "Combat";
+                    decimal restAfter = ConfigValues.Number(template, "restAfterSec");
+                    if (ConfigValues.Boolean(template, "isHighPressure") && (restAfter < 3m || restAfter > 5m))
+                        throw Failure("CFG009", $"High-pressure template '{templateId}' requires 3-5 seconds restAfterSec.", templates, template, "restAfterSec");
+                }
+            }
+            if (!hasEnabledCombat || !hasEnabledRest)
+                throw Failure("CFG009", $"Endless level '{levelId}' requires enabled combat and rest templates.", levels, level, "mode");
+        }
+
+        foreach (var group in poolsById)
+        {
+            ConfigRow[] ordered = group.OrderBy(row => ConfigValues.Integer(row, "order")).ToArray();
+            for (int index = 0; index < ordered.Length; index++)
+            {
+                ConfigRow row = ordered[index];
+                if (ConfigValues.Integer(row, "order") != index + 1)
+                    throw Failure("CFG009", $"Enemy pool '{group.Key}' order must be contiguous from 1.", pools, row, "order");
+                string enemyId = ConfigValues.String(row, "enemyId");
+                ConfigRow enemy = enemyById[enemyId];
+                string role = ConfigValues.String(row, "role");
+                string behavior = behaviorTypeById[ConfigValues.String(enemy, "behaviorId")];
+                string modifierId = ConfigValues.String(row, "modifierId");
+                bool validRole = role switch
+                {
+                    "Bomb" => behavior == "BombHazard",
+                    "Stealth" => behavior == "StealthGhost",
+                    "Elite" => modifierId == "modifier_elite",
+                    "Boss" => ConfigValues.String(enemy, "tier") == "Boss",
+                    _ => behavior == "None" && ConfigValues.String(enemy, "tier") != "Boss",
+                };
+                if (!validRole || !modifierById.ContainsKey(modifierId))
+                    throw Failure("CFG009", $"Enemy pool role '{role}' does not match enemy '{enemyId}' or modifier '{modifierId}'.", pools, row, "role");
+            }
+        }
+
+        foreach (var template in templates.Rows)
+        {
+            string templateId = ConfigValues.String(template, "templateId");
+            ConfigRow[] ordered = slotsByTemplate[templateId].OrderBy(row => ConfigValues.Integer(row, "order")).ToArray();
+            for (int index = 0; index < ordered.Length; index++)
+            {
+                ConfigRow slot = ordered[index];
+                if (ConfigValues.Integer(slot, "order") != index + 1)
+                    throw Failure("CFG009", $"Encounter slots for '{templateId}' must be contiguous from 1.", slots, slot, "order");
+                if (!poolsById.Contains(ConfigValues.String(slot, "poolId")))
+                    throw Failure("CFG010", $"Encounter slot pool does not exist.", slots, slot, "poolId");
+            }
+        }
+    }
+
+    private static decimal ReadGlobalNumber(ConfigTable global, string key)
+    {
+        ConfigRow row = global.Rows.First(item => ConfigValues.String(item, "key") == key);
+        string type = ConfigValues.String(row, "valueType");
+        return type == "int" ? ConfigValues.Integer(row, "intValue") : ConfigValues.Number(row, "floatValue");
     }
 
     private static void ValidateBossPhases(ConfigValidationContext context)

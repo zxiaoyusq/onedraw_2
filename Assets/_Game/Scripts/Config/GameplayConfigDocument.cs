@@ -22,7 +22,7 @@ namespace OneStrokeDemon.Config
         [JsonProperty("contentHash", Required = JsonRequired.Always)]
         public string ContentHash { get; private set; } = string.Empty;
 
-        // 以下数组与冻结 JSON Schema 的32张表一一对应，仅供快照构建器建立只读索引。
+        // 以下数组与冻结 JSON Schema 的36张表一一对应，仅供快照构建器建立只读索引。
         [JsonProperty("global", Required = JsonRequired.Always)] internal GlobalConfig[] GlobalRows { get; private set; } = Array.Empty<GlobalConfig>();
         [JsonProperty("players", Required = JsonRequired.Always)] internal PlayerConfig[] PlayerRows { get; private set; } = Array.Empty<PlayerConfig>();
         [JsonProperty("stances", Required = JsonRequired.Always)] internal StanceConfig[] StanceRows { get; private set; } = Array.Empty<StanceConfig>();
@@ -42,6 +42,10 @@ namespace OneStrokeDemon.Config
         [JsonProperty("spawnPoints", Required = JsonRequired.Always)] internal SpawnPointConfig[] SpawnPointRows { get; private set; } = Array.Empty<SpawnPointConfig>();
         [JsonProperty("enemyModifiers", Required = JsonRequired.Always)] internal EnemyModifierConfig[] EnemyModifierRows { get; private set; } = Array.Empty<EnemyModifierConfig>();
         [JsonProperty("spawns", Required = JsonRequired.Always)] internal SpawnConfig[] SpawnRows { get; private set; } = Array.Empty<SpawnConfig>();
+        [JsonProperty("endlessStages", Required = JsonRequired.Always)] internal EndlessStageConfig[] EndlessStageRows { get; private set; } = Array.Empty<EndlessStageConfig>();
+        [JsonProperty("enemyPools", Required = JsonRequired.Always)] internal EnemyPoolConfig[] EnemyPoolRows { get; private set; } = Array.Empty<EnemyPoolConfig>();
+        [JsonProperty("encounterTemplates", Required = JsonRequired.Always)] internal EncounterTemplateConfig[] EncounterTemplateRows { get; private set; } = Array.Empty<EncounterTemplateConfig>();
+        [JsonProperty("encounterSlots", Required = JsonRequired.Always)] internal EncounterSlotConfig[] EncounterSlotRows { get; private set; } = Array.Empty<EncounterSlotConfig>();
         [JsonProperty("bossPhases", Required = JsonRequired.Always)] internal BossPhaseConfig[] BossPhaseRows { get; private set; } = Array.Empty<BossPhaseConfig>();
         [JsonProperty("rewards", Required = JsonRequired.Always)] internal RewardConfig[] RewardRows { get; private set; } = Array.Empty<RewardConfig>();
         [JsonProperty("tutorials", Required = JsonRequired.Always)] internal TutorialConfig[] TutorialRows { get; private set; } = Array.Empty<TutorialConfig>();
@@ -62,7 +66,8 @@ namespace OneStrokeDemon.Config
             DamageFormulaRows.Length + DefenseRuleRows.Length + WeakpointRuleRows.Length +
             MovePatternRows.Length + EnemyRows.Length + EnemyAttackRows.Length + ProjectileRows.Length +
             BuffRows.Length + SkillRows.Length + SkillEffectRows.Length + LevelRows.Length + WaveRows.Length +
-            SpawnPointRows.Length + EnemyModifierRows.Length + SpawnRows.Length + BossPhaseRows.Length +
+            SpawnPointRows.Length + EnemyModifierRows.Length + SpawnRows.Length + EndlessStageRows.Length +
+            EnemyPoolRows.Length + EncounterTemplateRows.Length + EncounterSlotRows.Length + BossPhaseRows.Length +
             RewardRows.Length + TutorialRows.Length + TextRows.Length + AudioCueRows.Length + VfxCueRows.Length +
             AssetManifestRows.Length + EnumRows.Length + FieldDictionaryRows.Length + FeedbackCueRows.Length +
             StrokeTrailStyleRows.Length + PersistentFieldRows.Length + EnemyBehaviorRows.Length;

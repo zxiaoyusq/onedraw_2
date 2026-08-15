@@ -119,13 +119,34 @@ namespace OneStrokeDemon.Config
         /// <summary>获取全部关卡配置的只读列表。</summary>
         public IReadOnlyList<LevelConfig> GetLevels() => RequireSnapshot().LevelEntries;
         /// <summary>按关卡 ID 获取有序波次配置。</summary>
-        public IReadOnlyList<WaveConfig> GetWaves(string levelId) => GetGroup(RequireSnapshot().WavesByLevel, "Waves", "levelId", levelId);
+        public IReadOnlyList<WaveConfig> GetWaves(string levelId)
+        {
+            GameplayConfigSnapshot current = RequireSnapshot();
+            return GetOptionalGroup(current.WavesByLevel, current.Levels, "Waves", "levelId", levelId);
+        }
         /// <summary>按出生点 ID 获取出生点配置。</summary>
         public SpawnPointConfig GetSpawnPoint(string spawnPointId) => Get(RequireSnapshot().SpawnPoints, "SpawnPoints", "spawnPointId", spawnPointId);
         /// <summary>按修饰器 ID 获取敌人修饰配置。</summary>
         public EnemyModifierConfig GetEnemyModifier(string modifierId) => Get(RequireSnapshot().EnemyModifiers, "EnemyModifiers", "modifierId", modifierId);
         /// <summary>按波次 ID 获取有序出生配置。</summary>
         public IReadOnlyList<SpawnConfig> GetSpawns(string waveId) => GetGroup(RequireSnapshot().SpawnsByWave, "Spawns", "waveId", waveId);
+        /// <summary>按关卡 ID 获取有序无尽难度阶段。</summary>
+        public IReadOnlyList<EndlessStageConfig> GetEndlessStages(string levelId) => GetGroup(RequireSnapshot().EndlessStagesByLevel, "EndlessStages", "levelId", levelId);
+        /// <summary>按敌人池 ID 获取有序候选。</summary>
+        public IReadOnlyList<EnemyPoolConfig> GetEnemyPool(string poolId) => GetGroup(RequireSnapshot().EnemyPoolsById, "EnemyPools", "poolId", poolId);
+        /// <summary>按关卡 ID 获取遭遇模板。</summary>
+        public IReadOnlyList<EncounterTemplateConfig> GetEncounterTemplates(string levelId) => GetGroup(RequireSnapshot().EncounterTemplatesByLevel, "EncounterTemplates", "levelId", levelId);
+        /// <summary>按模板 ID 获取有序遭遇槽位。</summary>
+        public IReadOnlyList<EncounterSlotConfig> GetEncounterSlots(string templateId)
+        {
+            GameplayConfigSnapshot current = RequireSnapshot();
+            return GetOptionalGroup(
+                current.EncounterSlotsByTemplate,
+                current.EncounterTemplates,
+                "EncounterSlots",
+                "templateId",
+                templateId);
+        }
         /// <summary>按敌人 ID 获取有序 Boss 阶段配置。</summary>
         public IReadOnlyList<BossPhaseConfig> GetBossPhases(string enemyId) => GetGroup(RequireSnapshot().PhasesByEnemy, "BossPhases", "enemyId", enemyId);
         /// <summary>按奖励表 ID 获取有序奖励配置。</summary>
@@ -226,6 +247,21 @@ namespace OneStrokeDemon.Config
                 return value;
             }
 
+            throw UnknownId(table, field, id);
+        }
+
+        /// <summary>已知父记录允许没有子行，未知父ID仍维持严格失败语义。</summary>
+        private IReadOnlyList<T> GetOptionalGroup<T, TParent>(
+            IReadOnlyDictionary<string, IReadOnlyList<T>> index,
+            IReadOnlyDictionary<string, TParent> parents,
+            string table,
+            string field,
+            string id)
+        {
+            if (id != null && index.TryGetValue(id, out IReadOnlyList<T> value))
+                return value;
+            if (id != null && parents.ContainsKey(id))
+                return Array.Empty<T>();
             throw UnknownId(table, field, id);
         }
 

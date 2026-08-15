@@ -39,12 +39,16 @@
     "feedbackCues",
     "strokeTrailStyles",
     "persistentFields",
-    "enemyBehaviors"
+    "enemyBehaviors",
+    "endlessStages",
+    "enemyPools",
+    "encounterTemplates",
+    "encounterSlots"
   ],
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 12
+      "const": 13
     },
     "contentVersion": {
       "type": "string",
@@ -244,6 +248,30 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/EnemyBehaviorsRow"
+      }
+    },
+    "endlessStages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EndlessStagesRow"
+      }
+    },
+    "enemyPools": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EnemyPoolsRow"
+      }
+    },
+    "encounterTemplates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EncounterTemplatesRow"
+      }
+    },
+    "encounterSlots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EncounterSlotsRow"
       }
     }
   },
@@ -1144,6 +1172,8 @@
       "additionalProperties": false,
       "required": [
         "levelId",
+        "mode",
+        "directorSeed",
         "displayNameKey",
         "sceneKey",
         "backgroundAssetKey",
@@ -1159,6 +1189,17 @@
       "properties": {
         "levelId": {
           "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Timeline",
+            "Endless"
+          ]
+        },
+        "directorSeed": {
+          "type": "integer",
+          "minimum": 0
         },
         "displayNameKey": {
           "type": "string"
@@ -2061,6 +2102,89 @@
           "type": "number",
           "minimum": 0
         }
+      }
+    },
+    "EndlessStagesRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stageId", "levelId", "order", "startSec", "threatBudget", "maxActive",
+        "encounterGapSec", "minReactionSec", "maxDangerousActive", "maxBombActive",
+        "maxEliteActive", "maxDangerousStreak", "bombClearanceRefPx", "hpMultiplier", "speedMultiplier"
+      ],
+      "properties": {
+        "stageId": { "type": "string" },
+        "levelId": { "type": "string" },
+        "order": { "type": "integer", "minimum": 1 },
+        "startSec": { "type": "number", "minimum": 0 },
+        "threatBudget": { "type": "integer", "minimum": 1 },
+        "maxActive": { "type": "integer", "minimum": 1, "maximum": 18 },
+        "encounterGapSec": { "type": "number", "minimum": 0.1 },
+        "minReactionSec": { "type": "number", "minimum": 0.1 },
+        "maxDangerousActive": { "type": "integer", "minimum": 0 },
+        "maxBombActive": { "type": "integer", "minimum": 0 },
+        "maxEliteActive": { "type": "integer", "minimum": 0 },
+        "maxDangerousStreak": { "type": "integer", "minimum": 0 },
+        "bombClearanceRefPx": { "type": "number", "minimum": 0 },
+        "hpMultiplier": { "type": "number", "minimum": 1 },
+        "speedMultiplier": { "type": "number", "minimum": 1 }
+      }
+    },
+    "EnemyPoolsRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["poolId", "order", "enemyId", "modifierId", "weight", "threatCost", "role"],
+      "properties": {
+        "poolId": { "type": "string" },
+        "order": { "type": "integer", "minimum": 1 },
+        "enemyId": { "type": "string" },
+        "modifierId": { "type": "string" },
+        "weight": { "type": "integer", "minimum": 1 },
+        "threatCost": { "type": "integer", "minimum": 1 },
+        "role": {
+          "type": "string",
+          "enum": ["Fodder", "Armored", "Ranged", "Support", "Stealth", "Bomb", "Elite", "Boss"]
+        }
+      }
+    },
+    "EncounterTemplatesRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "templateId", "levelId", "minStageOrder", "weight", "cooldownSec", "templateType",
+        "isDangerous", "isHighPressure", "restAfterSec", "enabled"
+      ],
+      "properties": {
+        "templateId": { "type": "string" },
+        "levelId": { "type": "string" },
+        "minStageOrder": { "type": "integer", "minimum": 1 },
+        "weight": { "type": "integer", "minimum": 1 },
+        "cooldownSec": { "type": "number", "minimum": 0 },
+        "templateType": { "type": "string", "enum": ["Combat", "Rest", "BossPressure"] },
+        "isDangerous": { "type": "boolean" },
+        "isHighPressure": { "type": "boolean" },
+        "restAfterSec": { "type": "number", "minimum": 0 },
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "EncounterSlotsRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "templateId", "order", "poolId", "spawnPointId", "offsetXNormalized",
+        "offsetYNormalized", "delaySec", "count", "intervalSec", "spawnPattern"
+      ],
+      "properties": {
+        "templateId": { "type": "string" },
+        "order": { "type": "integer", "minimum": 1 },
+        "poolId": { "type": "string" },
+        "spawnPointId": { "type": "string" },
+        "offsetXNormalized": { "type": "number", "minimum": -1, "maximum": 1 },
+        "offsetYNormalized": { "type": "number", "minimum": -1, "maximum": 1 },
+        "delaySec": { "type": "number", "minimum": 0 },
+        "count": { "type": "integer", "minimum": 1 },
+        "intervalSec": { "type": "number", "minimum": 0 },
+        "spawnPattern": { "type": "string", "enum": ["Line", "Scatter", "Single", "Stagger"] }
       }
     },
     "AssetManifestRow": {

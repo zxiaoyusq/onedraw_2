@@ -149,9 +149,10 @@ Tests.EditMode / Tests.PlayMode
 ## 7.1 无尽导演的数据驱动边界
 
 - 教学关继续复用T500固定Wave/Spawn时间轴；无尽关使用独立`EndlessDirector`，二者通过`Levels.mode`选择，不在同一调度器中堆条件分支。
-- `EndlessDirector`是无MonoBehaviour依赖的纯规则，只消费配置、Gameplay时间、当前活动摘要和注入式`IRandomSource`，输出明确的遭遇提交请求。
+- `EndlessDirector`是无MonoBehaviour依赖的纯规则，只消费不可变配置定义、Gameplay增量、`IEndlessDirectorWorld`活动事实和由`Levels.directorSeed`创建的局部`IEndlessRandomSource`，输出明确的遭遇提交请求；不读取Unity全局随机，也不与Combat暴击随机接口形成程序集反向依赖。
 - 难度阶段、威胁预算、最大活动数、模板权重/冷却、敌人槽位、位置偏移、倍率和休整全部来自配置；Runtime只保存当前预算、阶段、随机状态和模板冷却。
-- 随机选择先过滤活动上限、危险重复、反应时间、炸弹重叠及活动法阵占位，再加权抽取；同配置、种子和外部事实必须生成相同序列。
+- 随机选择先过滤活动上限、威胁预算、阶段标签、模板冷却、危险重复、反应时间、炸弹重叠及活动法阵占位，再加权抽取；同配置、种子和外部事实必须生成相同序列。若当前没有安全模板，导演按配置间隔退避，不绕过公平门。
+- 生产`BattleFlowCoordinator`按`LevelMode`互斥持有`WaveRuntime`或`EndlessDirector`；无尽模式不会因清场、持续时间或模板完成自动Victory，只在玩家死亡时进入Defeat。`ProductionBattleWorld`只实现出生提交和活动事实端口，表现与物理不拥有导演状态。
 - 第一版模板只有普通空间阵型，不包含连接线、连接组、按顺序命中或连线奖励。
 
 ## 8. 性能内部目标
@@ -170,7 +171,7 @@ Tests.EditMode / Tests.PlayMode
 - 命名空间 `OneStrokeDemon.*`。
 - 组合优于继承。
 - 纯规则不得依赖MonoBehaviour、Time或全局Random。
-- 随机通过可注入 `IRandomSource`，测试固定种子。
+- 随机必须通过所属模块的可注入接口；Combat使用`IRandomSource`，Levels无尽导演使用`IEndlessRandomSource`，测试均固定种子。
 - Runtime配置只读；临时状态单独存储。
 - 错误必须包含配置ID和上下文；不吞异常，不半份回退。
 - `.unity/.prefab/.asset` 由Unity Editor或MCP保存，任务未授权时禁止手改YAML。

@@ -51,9 +51,9 @@ T510专项必须覆盖：配置倒计时到Playing的delta切分；统一时间�
 
 T520专项必须覆盖：正式配置映射5步/6波/15怪与180秒上限；错误触发、未来完成事件和计时器单独推进均不改变步骤；正确动作可在最短展示前锁存并于边界完成；`StrokeHitCount>=3`严格拒绝2并接受3；Active步骤阻止波次结算而Waiting步骤不阻塞。PlayMode必须从Bootstrap真实配置走完普通斩、弱点、同笔三目标、切弹与实际架势切换，断言5次开始、5次完成、1次教程完成、15次出生和最终Victory；配置与事件协议不得包含终极步骤。
 
-T530专项必须覆盖：正式配置映射`lv_002_cave`的8波、23条出生行、45个敌人、六种非Boss原型和第5/7/8波精英修饰请求；四个双波战术段人口递进，`maxAlive`足以承载配置组合，不同架势危险目标至少错开1秒。EditMode必须用内存配置变体证明出生时间、数量与容量只改表即可改变重载结果；PlayMode必须从Bootstrap真实配置经T500/T510流程实际出生并击败45怪，覆盖投射物、冲撞、近战和支援动作，断言210秒内Victory且敌人池活动租约为0。
+T530原有限第二关的8波/45怪/Victory断言在T699S随`lv_002_cave`切换为`mode=Endless`退出当前回归矩阵；文件与分类名保留为历史追溯。当前PlayMode必须从Bootstrap解锁并选择第二关，断言生产会话实际装配Endless、首阶段提交遭遇、清场和时间都不自动Victory、暂停冻结导演Gameplay时间，并在Restart后创建新世代且不泄漏旧终态。T699T会把稳定ID迁移为`lv_002_endless`并补齐玩家死亡结算和纪录路径。
 
-T540原独立Boss关E2E在T699N随`lv_003_boss`生产入口退出，不再列入当前回归矩阵。`BossPhases`、Boss攻击和`BossLevelCoordinator`作为可复用运行时仍由其纯规则/集成测试覆盖，T699S把Boss接入可选无尽压力模板时必须重新建立生产路径验收。
+T540原独立Boss关E2E在T699N随`lv_003_boss`生产入口退出，不再列入当前回归矩阵。`BossPhases`、Boss攻击和`BossLevelCoordinator`作为可复用运行时仍由其纯规则/集成测试覆盖；T699S保留`enc_boss_pressure`作者模板但明确禁用，未来只有配置启用该模板时才需要重新建立Boss无尽生产路径验收。
 
 T550专项必须覆盖：最终分数按配置拆分T360战斗分、弹反、无伤与剩余整秒，Victory使用Levels阈值得星并按Rewards顺序执行解锁/非付费积分，Defeat不发胜利奖励；相同settlementId重复结算不得再次写盘、加币、解锁或增加通关次数，写盘异常不得发布候选快照。SaveMigrationTests必须覆盖缺失、确定性往返、畸形JSON、未来版本、显式v0→v1、v1→v2和v2→v3迁移及未知配置ID回退；v2→v3必须保留第一关事实而清除旧第二关成绩、第三关和旧功能解锁，不能伪造无尽纪录。PlayMode必须从Bootstrap真实配置连续Restart三次再用胜利结果进入配置后继关，断言旧会话、GameObject和活动池租约全部释放。
 
@@ -74,6 +74,8 @@ T699O专项必须覆盖：矩形和倾斜四边形识别为Square，圆、三角
 T699Q专项必须覆盖：圆形目标查询包含身体半径边界，Tick在进入后生效、离开后停止、暂停不推进、替换后重置节拍且大delta不越过剩余寿命；Triangle/Square/Circle的8/10/7秒CD互不影响，场域效果失败不写入新CD，冷却中重画不重置截止时间。HUD EditMode必须断言三张卡按配置映射技能、显示就绪/剩余时间/拒绝/完成、没有Button且全部Graphic关闭射线。PlayMode必须从Bootstrap→MainMenu→Battle使用InputSystem真实圆形笔迹，验证圆阵可见、配置Tick扣血、离开/暂停语义、冷却拒绝不替换旧场域且普通笔迹完成计数继续增长，Restart后全部卡恢复就绪。T699Q完成门为ConfigExporter 64/64、专项EditMode 3/3、专项PlayMode 1/1、T699O/T699P兼容回归12/12、全量EditMode 237/237和PlayMode 64/64，并保留真实Battle截图。
 
 T699R专项必须覆盖：幽灵显形/预警/隐身周期边界、隐藏直接笔迹不可选中、接近/方墙/圆阵显形和方墙停顿；炸弹静止、无接触/攻击伤害、自然到期非击杀移除、笔迹/圆阵/反弹弹体反噬，以及直接笔迹危险优先消费。PlayMode必须从Bootstrap生产Battle验证隐藏提示可见而身体不可直接命中、法阵与墙能反制幽灵、炸弹自然消失不奖励且任一玩家伤害触发配置反噬；Restart/回池后不得残留透明度、时钟、指示环或危险标记。T699R完成门为ConfigExporter 64/64、专项EditMode 4/4、专项PlayMode 3/3、全量EditMode 241/241和PlayMode 67/67；截图必须同时能辨认隐身位置提示与炸弹危险提示，且提示LineRenderer参考像素宽度需经世界空间换算验证。
+
+T699S专项必须覆盖：同一配置、种子和逐帧外部事实得到完全相同的模板/出生序列；10分钟模拟跨越全部四个难度阶段并持续推进，活动数不超过阶段上限、同时炸弹不超过1，炸弹重叠、活动圆阵占位、最短反应距离与危险模板连续违规均为0；活动上限或Circle覆盖所有候选时只延后不绕过公平门、也不死锁。配置语义门必须拒绝模式与Wave并存、阶段不连续、预算不可达、空启用模板、非法槽位/池引用及不安全炸弹组合。生产PlayMode必须从Bootstrap实际选择第二关，断言Endless模式提交敌人、暂停冻结、清场/时长不胜利并可Restart换代。T699S完成门为ConfigExporter 64/64、专项EditMode 3/3、全量EditMode 243/243、PlayMode 67/67和Console Error/Warning为0。
 
 ## 证据模板
 

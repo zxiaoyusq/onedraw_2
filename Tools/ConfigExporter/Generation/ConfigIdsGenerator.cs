@@ -51,6 +51,9 @@ internal sealed class ConfigIdsGenerator
         Set("StrokeTrailStyles", "StrokeTrailStyles", "styleId"),
         Set("PersistentFields", "PersistentFields", "fieldId"),
         Set("EnemyBehaviors", "EnemyBehaviors", "behaviorId"),
+        Set("EndlessStages", "EndlessStages", "stageId"),
+        Set("EnemyPools", "EnemyPools", "poolId"),
+        Set("EncounterTemplates", "EncounterTemplates", "templateId"),
     };
 
     // 读取全部受管ID分组，按稳定顺序输出带中文说明的C#源码。

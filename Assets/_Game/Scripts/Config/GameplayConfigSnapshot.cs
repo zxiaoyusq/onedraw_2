@@ -39,6 +39,8 @@ namespace OneStrokeDemon.Config
             SpawnPoints = BuildIndex(document.SpawnPointRows, row => row.SpawnPointId, "SpawnPoints", "spawnPointId", source);
             EnemyModifiers = BuildIndex(document.EnemyModifierRows, row => row.ModifierId, "EnemyModifiers", "modifierId", source);
             Spawns = BuildIndex(document.SpawnRows, row => row.SpawnId, "Spawns", "spawnId", source);
+            EndlessStages = BuildIndex(document.EndlessStageRows, row => row.StageId, "EndlessStages", "stageId", source);
+            EncounterTemplates = BuildIndex(document.EncounterTemplateRows, row => row.TemplateId, "EncounterTemplates", "templateId", source);
             BossPhases = BuildIndex(document.BossPhaseRows, row => row.BossPhaseId, "BossPhases", "bossPhaseId", source);
             Texts = BuildIndex(document.TextRows, row => row.TextKey, "Texts", "textKey", source);
             AudioCues = BuildIndex(document.AudioCueRows, row => row.AudioKey, "AudioCues", "audioKey", source);
@@ -77,11 +79,27 @@ namespace OneStrokeDemon.Config
             EffectsByGroup = BuildGroups(document.SkillEffectRows, row => row.EffectGroupId, "SkillEffects", "effectGroupId", source);
             WavesByLevel = BuildGroups(document.WaveRows, row => row.LevelId, "Waves", "levelId", source);
             SpawnsByWave = BuildGroups(document.SpawnRows, row => row.WaveId, "Spawns", "waveId", source);
+            EndlessStagesByLevel = BuildGroups(document.EndlessStageRows, row => row.LevelId, "EndlessStages", "levelId", source);
+            EnemyPoolsById = BuildGroups(document.EnemyPoolRows, row => row.PoolId, "EnemyPools", "poolId", source);
+            EncounterTemplatesByLevel = BuildGroups(document.EncounterTemplateRows, row => row.LevelId, "EncounterTemplates", "levelId", source);
+            EncounterSlotsByTemplate = BuildGroups(document.EncounterSlotRows, row => row.TemplateId, "EncounterSlots", "templateId", source);
             PhasesByEnemy = BuildGroups(document.BossPhaseRows, row => row.EnemyId, "BossPhases", "enemyId", source);
             RewardsByTable = BuildGroups(document.RewardRows, row => row.RewardTableId, "Rewards", "rewardTableId", source);
             TutorialsById = BuildGroups(document.TutorialRows, row => row.TutorialId, "Tutorials", "tutorialId", source);
 
             // 没有单列主键的表必须额外验证业务复合键，避免静默覆盖配置行。
+            ValidateCompositeKeys(
+                document.EnemyPoolRows,
+                row => $"{row.PoolId}\u001f{row.Order}",
+                "EnemyPools",
+                "poolId+order",
+                source);
+            ValidateCompositeKeys(
+                document.EncounterSlotRows,
+                row => $"{row.TemplateId}\u001f{row.Order}",
+                "EncounterSlots",
+                "templateId+order",
+                source);
             ValidateCompositeKeys(
                 document.SkillEffectRows,
                 row => $"{row.EffectGroupId}\u001f{row.Order}",
@@ -119,9 +137,10 @@ namespace OneStrokeDemon.Config
                 Enemies.Count + EnemyAttacks.Count + Projectiles.Count + Buffs.Count + Skills.Count + Levels.Count +
                 Waves.Count + SpawnPoints.Count + EnemyModifiers.Count + Spawns.Count + BossPhases.Count + Texts.Count +
                 AudioCues.Count + VfxCues.Count + Assets.Count + FeedbackCues.Count + StrokeTrailStyles.Count +
-                PersistentFields.Count + EnemyBehaviors.Count;
+                PersistentFields.Count + EnemyBehaviors.Count + EndlessStages.Count + EncounterTemplates.Count;
             GroupIndexCount = AttacksBySet.Count + EffectsByGroup.Count + WavesByLevel.Count + SpawnsByWave.Count +
-                PhasesByEnemy.Count + RewardsByTable.Count + TutorialsById.Count;
+                EndlessStagesByLevel.Count + EnemyPoolsById.Count + EncounterTemplatesByLevel.Count +
+                EncounterSlotsByTemplate.Count + PhasesByEnemy.Count + RewardsByTable.Count + TutorialsById.Count;
         }
 
         // 以下属性均为构造完成后不再变化的只读配置视图。
@@ -147,6 +166,8 @@ namespace OneStrokeDemon.Config
         public IReadOnlyDictionary<string, SpawnPointConfig> SpawnPoints { get; }
         public IReadOnlyDictionary<string, EnemyModifierConfig> EnemyModifiers { get; }
         public IReadOnlyDictionary<string, SpawnConfig> Spawns { get; }
+        public IReadOnlyDictionary<string, EndlessStageConfig> EndlessStages { get; }
+        public IReadOnlyDictionary<string, EncounterTemplateConfig> EncounterTemplates { get; }
         public IReadOnlyDictionary<string, BossPhaseConfig> BossPhases { get; }
         public IReadOnlyDictionary<string, TextConfig> Texts { get; }
         public IReadOnlyDictionary<string, AudioCueConfig> AudioCues { get; }
@@ -164,6 +185,10 @@ namespace OneStrokeDemon.Config
         public IReadOnlyDictionary<string, IReadOnlyList<SkillEffectConfig>> EffectsByGroup { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<WaveConfig>> WavesByLevel { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<SpawnConfig>> SpawnsByWave { get; }
+        public IReadOnlyDictionary<string, IReadOnlyList<EndlessStageConfig>> EndlessStagesByLevel { get; }
+        public IReadOnlyDictionary<string, IReadOnlyList<EnemyPoolConfig>> EnemyPoolsById { get; }
+        public IReadOnlyDictionary<string, IReadOnlyList<EncounterTemplateConfig>> EncounterTemplatesByLevel { get; }
+        public IReadOnlyDictionary<string, IReadOnlyList<EncounterSlotConfig>> EncounterSlotsByTemplate { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<BossPhaseConfig>> PhasesByEnemy { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<RewardConfig>> RewardsByTable { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<TutorialConfig>> TutorialsById { get; }

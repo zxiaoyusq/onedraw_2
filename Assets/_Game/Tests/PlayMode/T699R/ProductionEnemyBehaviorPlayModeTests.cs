@@ -51,19 +51,17 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             BattleCompositionRoot root = null;
             yield return LoadLevel(found => root = found);
             ProductionBattleSession session = root.CurrentSession;
-            EnemyController bomb = null;
-            EnemyController normal = null;
-            yield return WaitForEnemy(
-                enemy => enemy.Definition.EnemyId == ConfigIds.Enemies.EnemyBombHazard,
-                found => bomb = found);
-            yield return WaitForEnemy(
-                enemy => enemy.Definition.EnemyId != ConfigIds.Enemies.EnemyBombHazard,
-                found => normal = found);
-            GetPrivateField<MonoBehaviour>(session, "driver").enabled = false;
             ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            long bombEntityId = SpawnConfiguredEnemy(
+                session,
+                ConfigIds.Enemies.EnemyBombHazard);
+            Assert.That(world.TryGetEnemyController(bombEntityId, out EnemyController bomb), Is.True);
+            EnemyController normal = FindActiveEnemyExcept(ConfigIds.Enemies.EnemyBombHazard);
+            Assert.That(normal, Is.Not.Null, "炸弹遭遇应保留至少一个同组普通目标供危险优先级验证。");
             Assert.That(
-                world.TryGetByHitTarget(bomb.Damage.HitTargetId, out long bombEntityId, out _),
+                world.TryGetByHitTarget(bomb.Damage.HitTargetId, out long mappedBombEntityId, out _),
                 Is.True);
+            Assert.That(mappedBombEntityId, Is.EqualTo(bombEntityId));
             Assert.That(session.TryGetEnemyBehavior(bombEntityId, out EnemyBehaviorSnapshot bombState), Is.True);
             Assert.That(bombState.IsBombHazard, Is.True);
             EnemyBehaviorView bombView = bomb.GetComponent<EnemyBehaviorView>();
@@ -78,6 +76,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             Color[] pooledColors = ReadColors(bomb);
             MoveToScreen(bomb.transform, new Vector2(Screen.width * 0.62f, Screen.height * 0.36f));
             MoveToScreen(normal.transform, new Vector2(Screen.width * 0.62f, Screen.height * 0.66f));
+            MoveOtherEnemiesOffscreen(bomb, normal);
             Physics2D.SyncTransforms();
 
             yield return DrawPolygon(
@@ -105,11 +104,11 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             Assert.That(root.SessionGeneration, Is.Not.EqualTo(generation));
             session = root.CurrentSession;
             yield return WaitForPlaying(session);
-            bomb = null;
-            yield return WaitForEnemy(
-                enemy => enemy.Definition.EnemyId == ConfigIds.Enemies.EnemyBombHazard,
-                found => bomb = found);
-            GetPrivateField<MonoBehaviour>(session, "driver").enabled = false;
+            world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            bombEntityId = SpawnConfiguredEnemy(
+                session,
+                ConfigIds.Enemies.EnemyBombHazard);
+            Assert.That(world.TryGetEnemyController(bombEntityId, out bomb), Is.True);
             long hpBeforeExpiry = session.Player.Current.CurrentHp;
             session.Advance(7.6f);
             Assert.That(bomb.IsSpawned, Is.False);
@@ -135,12 +134,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             MoveToScreen(
                 ghost.transform,
                 new Vector2(Screen.width * 0.64f, Screen.height * 0.56f));
-            EnemyController bomb = FindActiveEnemy(ConfigIds.Enemies.EnemyBombHazard);
-            Assert.That(bomb, Is.Not.Null);
-            MoveToScreen(
-                bomb.transform,
-                new Vector2(Screen.width * 0.80f, Screen.height * 0.56f));
-            MoveOtherEnemiesOffscreen(ghost, bomb);
+            MoveOtherEnemiesOffscreen(ghost);
             session.Advance(0f);
             EnemyBehaviorView view = ghost.GetComponent<EnemyBehaviorView>();
             Assert.That(view.IsIndicatorVisible, Is.True);
@@ -333,30 +327,61 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
 
         private static long SpawnConfiguredEnemy(ProductionBattleSession session, string enemyId)
         {
-            LevelDefinition level = LevelCatalog.Create(
-                GameplayConfigRuntime.Current,
-                ConfigIds.Levels.Lv002Cave);
-            LevelSpawnRequest request = default;
-            bool found = false;
-            for (int waveIndex = 0; waveIndex < level.Waves.Count && !found; waveIndex++)
+            GetPrivateField<MonoBehaviour>(session, "driver").enabled = false;
+            ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            BattleFlowCoordinator battle = GetPrivateField<BattleFlowCoordinator>(session, "battle");
+            for (int step = 0; step < 3000; step++)
             {
-                var scheduler = new SpawnScheduler(level.Waves[waveIndex]);
-                while (scheduler.TryGetNextDue(1000d, out LevelSpawnRequest candidate))
+                session.Advance(0.1f);
+                EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(
+                    FindObjectsSortMode.None);
+                EnemyController target = null;
+                long targetEntityId = 0L;
+                for (int index = 0; index < enemies.Length; index++)
                 {
-                    scheduler.Commit(candidate);
-                    if (candidate.EnemyId == enemyId)
+                    if (!enemies[index].IsAlive ||
+                        !world.TryGetByHitTarget(
+                            enemies[index].Damage.HitTargetId,
+                            out long entityId,
+                            out _))
                     {
-                        request = candidate;
-                        found = true;
-                        break;
+                        continue;
+                    }
+                    if (target == null &&
+                        string.Equals(enemies[index].Definition.EnemyId, enemyId, StringComparison.Ordinal))
+                    {
+                        target = enemies[index];
+                        targetEntityId = entityId;
                     }
                 }
+
+                bool keepBombEncounterCompanions =
+                    string.Equals(enemyId, ConfigIds.Enemies.EnemyBombHazard, StringComparison.Ordinal) &&
+                    string.Equals(
+                        session.EndlessSnapshot.LastTemplateId,
+                        ConfigIds.EncounterTemplates.EncBombBreak,
+                        StringComparison.Ordinal);
+                for (int index = 0; index < enemies.Length; index++)
+                {
+                    if (!enemies[index].IsAlive || ReferenceEquals(enemies[index], target) ||
+                        keepBombEncounterCompanions)
+                        continue;
+                    if (world.TryGetByHitTarget(
+                            enemies[index].Damage.HitTargetId,
+                            out long entityId,
+                            out _))
+                    {
+                        battle.NotifyEnemyRemoved(entityId);
+                        world.Release(entityId, PoolReleaseReason.Manual);
+                    }
+                }
+
+                if (target != null)
+                    return targetEntityId;
             }
 
-            Assert.That(found, Is.True, enemyId);
-            ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
-            Assert.That(world.TrySpawn(request, out long entityId), Is.True);
-            return entityId;
+            Assert.Fail($"Endless director did not produce configured enemy '{enemyId}'.");
+            return 0L;
         }
 
         private static void MoveOtherEnemiesOffscreen(params EnemyController[] exceptions)
@@ -389,6 +414,21 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             for (int index = 0; index < enemies.Length; index++)
             {
                 if (enemies[index].IsAlive && enemies[index].Definition.EnemyId == enemyId)
+                {
+                    return enemies[index];
+                }
+            }
+
+            return null;
+        }
+
+        private static EnemyController FindActiveEnemyExcept(string enemyId)
+        {
+            EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+            for (int index = 0; index < enemies.Length; index++)
+            {
+                if (enemies[index].IsAlive &&
+                    !string.Equals(enemies[index].Definition.EnemyId, enemyId, StringComparison.Ordinal))
                 {
                     return enemies[index];
                 }

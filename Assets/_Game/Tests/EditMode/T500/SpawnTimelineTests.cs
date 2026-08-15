@@ -20,30 +20,16 @@ namespace OneStrokeDemon.Tests.EditMode.T500
         }
 
         [Test]
-        public void CatalogMapsEveryConfiguredWaveSpawnRegionAndModifier()
+        public void CatalogMapsTheSixConfiguredTutorialWaves()
         {
             LevelDefinition tutorial = LevelCatalog.Create(
                 config,
                 ConfigIds.Levels.Lv001Tutorial);
-            LevelDefinition cave = LevelCatalog.Create(
-                config,
-                ConfigIds.Levels.Lv002Cave);
             Assert.That(tutorial.Waves.Count, Is.EqualTo(6));
-            Assert.That(cave.Waves.Count, Is.EqualTo(8));
-            Assert.That(CountSpawnRows(tutorial, cave), Is.EqualTo(30));
-            Assert.That(CountScheduledEnemies(tutorial, cave), Is.EqualTo(61));
-
-            WaveDefinition eliteWave = cave.Waves[4];
-            SpawnDefinition elite = FindSpawn(
-                eliteWave,
-                ConfigIds.Spawns.Spawn00205A);
-            Assert.That(elite.EnemyId, Is.EqualTo(ConfigIds.Enemies.EnemySoulPuppet));
-            Assert.That(elite.Modifier.ModifierId, Is.EqualTo(ConfigIds.EnemyModifiers.ModifierElite));
-            Assert.That(elite.Modifier.HpMultiplier, Is.EqualTo(1.6d).Within(0.000001d));
-            Assert.That(elite.Modifier.DamageMultiplier, Is.EqualTo(1.25d).Within(0.000001d));
-            Assert.That(elite.Modifier.SpeedMultiplier, Is.EqualTo(1.1d).Within(0.000001d));
-            Assert.That(elite.Modifier.ScoreMultiplier, Is.EqualTo(1.8d).Within(0.000001d));
-            Assert.That(elite.Modifier.ExtraBuffId, Is.EqualTo(ConfigIds.Buffs.BuffVulnerable));
+            Assert.That(CountSpawnRows(tutorial), Is.EqualTo(6));
+            Assert.That(CountScheduledEnemies(tutorial), Is.EqualTo(15));
+            Assert.That(config.GetLevel(ConfigIds.Levels.Lv002Cave).Mode, Is.EqualTo("Endless"));
+            Assert.That(config.GetWaves(ConfigIds.Levels.Lv002Cave), Is.Empty);
         }
 
         [Test]
@@ -76,11 +62,7 @@ namespace OneStrokeDemon.Tests.EditMode.T500
         [Test]
         public void EverySpawnPatternStaysInsideConfiguredNormalizedRegion()
         {
-            string[] levelIds =
-            {
-                ConfigIds.Levels.Lv001Tutorial,
-                ConfigIds.Levels.Lv002Cave,
-            };
+            string[] levelIds = { ConfigIds.Levels.Lv001Tutorial };
 
             var observedPatterns = new HashSet<SpawnPattern>();
             for (int levelIndex = 0; levelIndex < levelIds.Length; levelIndex++)
@@ -121,7 +103,6 @@ namespace OneStrokeDemon.Tests.EditMode.T500
                     SpawnPattern.Line,
                     SpawnPattern.Scatter,
                     SpawnPattern.Single,
-                    SpawnPattern.Stagger,
                 }));
         }
 

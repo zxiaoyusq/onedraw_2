@@ -105,21 +105,31 @@ namespace OneStrokeDemon.Tests.EditMode.T699R
         public void NonKillRemovalReleasesWaveCapacity()
         {
             var world = new RecordingWorld();
-            var runner = new LevelRunner(
-                config,
-                ConfigIds.Levels.Lv002Cave,
+            var director = new EndlessDirector(
+                EndlessCatalog.Create(config, ConfigIds.Levels.Lv002Cave),
                 world);
-            runner.Advance(1d);
-            long bombEntity = world.FindEntity(ConfigIds.Enemies.EnemyBombHazard);
-            int before = runner.CurrentWave.ActiveCount;
+            long bombEntity = 0L;
+            for (int step = 0; step < 2400 && bombEntity == 0L; step++)
+            {
+                director.Advance(0.1d);
+                IReadOnlyList<long> harmless = world.GetNonBombEntityIds();
+                for (int index = 0; index < harmless.Count; index++)
+                {
+                    Assert.That(director.NotifyEnemyRemoved(harmless[index]), Is.True);
+                    world.Remove(harmless[index]);
+                }
+                bombEntity = world.FindEntity(ConfigIds.Enemies.EnemyBombHazard);
+            }
+            int before = director.Snapshot.ActiveTrackedCount;
 
             Assert.That(bombEntity, Is.GreaterThan(0L));
-            Assert.That(runner.NotifyEnemyRemoved(bombEntity), Is.True);
-            Assert.That(runner.CurrentWave.ActiveCount, Is.EqualTo(before - 1));
-            Assert.That(runner.NotifyEnemyRemoved(bombEntity), Is.False);
+            Assert.That(director.NotifyEnemyRemoved(bombEntity), Is.True);
+            world.Remove(bombEntity);
+            Assert.That(director.Snapshot.ActiveTrackedCount, Is.EqualTo(before - 1));
+            Assert.That(director.NotifyEnemyRemoved(bombEntity), Is.False);
         }
 
-        private sealed class RecordingWorld : ILevelSpawnWorld
+        private sealed class RecordingWorld : IEndlessDirectorWorld
         {
             private readonly Dictionary<long, LevelSpawnRequest> requests =
                 new Dictionary<long, LevelSpawnRequest>();
@@ -143,6 +153,34 @@ namespace OneStrokeDemon.Tests.EditMode.T699R
                 }
 
                 return 0L;
+            }
+
+            public IReadOnlyList<long> GetNonBombEntityIds()
+            {
+                var result = new List<long>();
+                foreach (KeyValuePair<long, LevelSpawnRequest> pair in requests)
+                {
+                    if (pair.Value.EnemyId != ConfigIds.Enemies.EnemyBombHazard)
+                        result.Add(pair.Key);
+                }
+                return result;
+            }
+
+            public void Remove(long entityId) => requests.Remove(entityId);
+
+            public EndlessDirectorFacts CaptureEndlessFacts()
+            {
+                int bombs = FindEntity(ConfigIds.Enemies.EnemyBombHazard) > 0L ? 1 : 0;
+                return new EndlessDirectorFacts(
+                    requests.Count,
+                    bombs,
+                    bombs,
+                    0,
+                    System.Array.Empty<EndlessOccupiedTarget>(),
+                    false,
+                    0d,
+                    0d,
+                    0d);
             }
         }
     }

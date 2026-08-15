@@ -47,6 +47,10 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 ["StrokeTrailStylesRow"] = typeof(StrokeTrailStyleConfig),
                 ["PersistentFieldsRow"] = typeof(PersistentFieldConfig),
                 ["EnemyBehaviorsRow"] = typeof(EnemyBehaviorConfig),
+                ["EndlessStagesRow"] = typeof(EndlessStageConfig),
+                ["EnemyPoolsRow"] = typeof(EnemyPoolConfig),
+                ["EncounterTemplatesRow"] = typeof(EncounterTemplateConfig),
+                ["EncounterSlotsRow"] = typeof(EncounterSlotConfig),
             };
 
         [Test]
@@ -59,15 +63,15 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(12));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.12.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e"));
-            Assert.That(summary.TableCount, Is.EqualTo(32));
-            Assert.That(summary.RecordCount, Is.EqualTo(800));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(13));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.13.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd"));
+            Assert.That(summary.TableCount, Is.EqualTo(36));
+            Assert.That(summary.RecordCount, Is.EqualTo(876));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=800"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=876"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
@@ -91,7 +95,11 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 service.GetSkillEffects(ConfigIds.EffectGroups.FxCircleField)[0].FieldId,
                 Is.EqualTo(ConfigIds.PersistentFields.FieldCircleDamage));
             Assert.That(service.GetWaves("lv_001_tutorial").Count, Is.EqualTo(6));
-            Assert.That(service.GetWaves("lv_002_cave").Count, Is.EqualTo(8));
+            Assert.That(service.GetWaves("lv_002_cave"), Is.Empty);
+            Assert.That(service.GetEndlessStages("lv_002_cave").Count, Is.EqualTo(4));
+            Assert.That(service.GetEnemyPool("pool_fodder").Count, Is.EqualTo(3));
+            Assert.That(service.GetEncounterTemplates("lv_002_cave").Count, Is.EqualTo(10));
+            Assert.That(service.GetEncounterSlots("enc_v_formation").Count, Is.EqualTo(5));
             Assert.That(service.GetBossPhases("boss_tomb_king").Count, Is.EqualTo(3));
             Assert.That(service.GetRewards("reward_level_001"), Is.Not.Empty);
             Assert.That(service.GetTutorialSteps("tutorial_level_001"), Is.Not.Empty);

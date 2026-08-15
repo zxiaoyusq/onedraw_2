@@ -433,6 +433,13 @@ namespace OneStrokeDemon.Bootstrap
 
         public BattleFlowState FlowState => battle.Flow.State;
 
+        /// <summary>公开当前关卡调度模式，供HUD、调试与生产验收区分时间轴和无尽模式。</summary>
+        public LevelMode LevelMode => battle.Mode;
+
+        /// <summary>无尽模式下返回导演器只读快照；时间轴模式返回默认值。</summary>
+        public EndlessDirectorSnapshot EndlessSnapshot =>
+            battle.Endless != null ? battle.Endless.Snapshot : default;
+
         public BattleHudView HudView => hud.View;
 
         public GestureCooldownHudRuntime GestureCooldownHud => gestureCooldownHud;
@@ -515,7 +522,7 @@ namespace OneStrokeDemon.Bootstrap
 
             combo.AdvanceTime(gameplayTimestamp);
             gestureCooldownHud.Advance(gameplayTimestamp);
-            world.Advance(battle.Level.ElapsedSeconds, gameplayTimestamp);
+            world.Advance(battle.ElapsedSeconds, gameplayTimestamp);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (boss != null)
             {
@@ -1134,8 +1141,8 @@ namespace OneStrokeDemon.Bootstrap
             float width = ReadReference(ConfigIds.GlobalKeys.ReferenceWidth);
             float height = ReadReference(ConfigIds.GlobalKeys.ReferenceHeight);
             playerObject.transform.localPosition = new Vector3(
-                width * 0.16f,
-                height * 0.34f,
+                width * ReadUnitFloat(ConfigIds.GlobalKeys.PlayerAnchorXNormalized),
+                height * ReadUnitFloat(ConfigIds.GlobalKeys.PlayerAnchorYNormalized),
                 0f);
             BoxCollider2D body = playerObject.GetComponent<BoxCollider2D>();
             if (body == null)
@@ -1163,6 +1170,21 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             return row.IntValue.Value;
+        }
+
+        private float ReadUnitFloat(string key)
+        {
+            GlobalConfig row = config.GetGlobal(key);
+            if (!row.FloatValue.HasValue ||
+                float.IsNaN(row.FloatValue.Value) ||
+                float.IsInfinity(row.FloatValue.Value) ||
+                row.FloatValue.Value < 0f || row.FloatValue.Value > 1f)
+            {
+                throw new InvalidOperationException(
+                    $"Global '{key}' must define a float inside [0,1].");
+            }
+
+            return row.FloatValue.Value;
         }
 
         private bool ReadBackgroundScrollEnabled()

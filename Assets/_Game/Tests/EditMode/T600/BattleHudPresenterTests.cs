@@ -86,7 +86,7 @@ namespace OneStrokeDemon.Tests.EditMode.T600
             Assert.That(view.Last.ResultTitle, Is.EqualTo("胜利"));
             Assert.That(view.Last.ResultScoreValue, Is.EqualTo("4480"));
             Assert.That(view.Last.RewardsBody, Is.EqualTo(
-                "解锁关卡: 百鬼回廊\n镇妖积分: +100"));
+                "解锁关卡: 无尽镇妖\n镇妖积分: +100"));
             Assert.That(view.Last.NextLevelVisible, Is.True);
 
             view.RequestRestart();

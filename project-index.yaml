@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699S
+current_task: T699T
 current_task_status: READY
 unity:
   project_root: .
@@ -35,7 +35,8 @@ gameplay_rework:
     reflected_player_owned: pass_through
   stealth_ghost: warning_hidden_reveal_with_wall_and_circle_counters
   bomb_hazard: stationary_auto_expire_and_backlash_only_when_damaged
-  endless_randomness: injected_seeded_encounter_template_director
+  endless_randomness: implemented_seeded_encounter_template_director
+  current_level_ids: [lv_001_tutorial, lv_002_cave]
   connected_enemy_lines: disabled
   quality_task_after_rework: T700
 config:
@@ -43,10 +44,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 12
-  content_version: 0.12.0-sample
-  content_hash: d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e
-  workbook_sha256: 1754123501b7f6048e35f8a8d597ab62b9afda22cd71321b0edb59d70c67605d
+  schema_version: 13
+  content_version: 0.13.0-sample
+  content_hash: 635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd
+  workbook_sha256: 8d60f98c6f88a4f3a91da8eeb13da32471047633bd7c42ae14183db149c314eb
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -55,10 +56,10 @@ config:
     xlsx_library: DocumentFormat.OpenXml@3.5.1
     status: pass
     test_count: 8
-    exported_tables: 32
-    exported_records: 800
-    output_bytes: 281652
-    output_sha256: a0ad1fd9bbf051b61e7c0bfaddcf33a5d0ae9d799546e5c5ed20af60b74ec98a
+    exported_tables: 36
+    exported_records: 876
+    output_bytes: 306108
+    output_sha256: 0a005062ba008b7aa1c9997d0daafaa30f73f4b40dc034de1f1ecf78c713446f
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -72,13 +73,13 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_12_content_0_12_x
-    dto_tables: 32
-    dto_fields: 319
-    loaded_records: 800
-    readonly_primary_indexes: 343
-    readonly_group_indexes: 54
-    full_editmode_tests: 241
+    compatibility: schema_13_content_0_13_x
+    dto_tables: 36
+    dto_fields: 363
+    loaded_records: 876
+    readonly_primary_indexes: 327
+    readonly_group_indexes: 65
+    full_editmode_tests: 243
     full_playmode_tests: 67
     bootstrap_smoke: pass
   asset_registry:
@@ -100,24 +101,24 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 281652
-    generated_json_sha256: a0ad1fd9bbf051b61e7c0bfaddcf33a5d0ae9d799546e5c5ed20af60b74ec98a
+    generated_json_bytes: 306108
+    generated_json_sha256: 0a005062ba008b7aa1c9997d0daafaa30f73f4b40dc034de1f1ecf78c713446f
     generated_hash_bytes: 65
-    generated_hash_sha256: 9469cee13d4da40520d0a5aa72f99ab2b53299500910ac7b566aa7238aeee3b5
-    generated_ids_bytes: 48828
-    generated_ids_sha256: 3d62434780afcde854549e56d7301b4e0f2a2abf831e1224ed7e2d037357c100
-    id_sets: 31
-    id_constants: 380
+    generated_hash_sha256: adb748549177958d7751026e8b011edbad2b353d0e1b74cad003f0f021a5db51
+    generated_ids_bytes: 48557
+    generated_ids_sha256: 5f5454fa854e53d412ba9c9a7890f68cf0fa2f0c18f19bfd59aabaefbff7661b
+    id_sets: 34
+    id_constants: 373
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699R
-    sheet_count: 33
-    sheet_purpose_chinese_count: 33
-    visible_chinese_field_labels: 329
-    documented_business_fields: 319
-    documented_enum_values: 104
-    enum_reference_fields: 28
+    task: T699S
+    sheet_count: 37
+    sheet_purpose_chinese_count: 37
+    visible_chinese_field_labels: 373
+    documented_business_fields: 363
+    documented_enum_values: 117
+    enum_reference_fields: 32
     placeholder_descriptions: 0
     minimum_description_length: none
     label_row: 3
@@ -125,8 +126,8 @@ config:
     data_start_row: 5
     field_dictionary_self_recursive: false
     formula_errors: 0
-    rendered_sheets_before: 33
-    rendered_sheets_after: 33
+    rendered_sheets_before: 37
+    rendered_sheets_after: 37
     focused_dotnet_tests: 0
     full_dotnet_tests: 64
     config_editmode_tests: 19
@@ -198,12 +199,12 @@ localization_fonts:
   upstream_commit: 2894aab31764f10f29c421bdfd2340d3b382d384
   license: SIL_OFL_1_1
   upstream_source_committed: false
-  delivered_subset_bytes: 125424
-  delivered_subset_sha256: 31474c152ac9141d1f966f4c8a7443fcab2d37fd2ab16a0a6a1bca5529a692eb
-  character_inventory: 294
+  delivered_subset_bytes: 125816
+  delivered_subset_sha256: 5241ce1228adc8f6f1694777f098a6d71b96622fa6c20961883dd496f306bca7
+  character_inventory: 296
   character_sources: [all_Texts_zhCN, printable_ASCII, NBSP, common_zhCN_UI_punctuation]
   primary: {characters: 96, atlas: 512x512, population: Static, multi_atlas: false}
-  fallback: {characters: 198, atlas: 1024x1024, population: Static, multi_atlas: false}
+  fallback: {characters: 200, atlas: 1024x1024, population: Static, multi_atlas: false}
   tmp_essential_retained_bytes: 20172
   hud_font_resource: "Fonts/OneStrokeDemon UI Latin SDF"
   screenshot: artifacts/evals/T610/chinese-hud-1920x1080.png
@@ -1118,10 +1119,34 @@ t699r_enemy_behaviors:
   focused_playmode_tests: 3_of_3
   full_editmode_tests: 241_of_241
   full_playmode_tests: 67_of_67
+t699s_endless_director:
+  status: complete
+  schema_version: 13
+  content_version: 0.13.0-sample
+  level_id: lv_002_cave
+  level_mode: Endless
+  final_id_migration_task: T699T
+  director_seed: 69913
+  stage_start_seconds: [0, 90, 210, 420]
+  stage_max_active: [8, 11, 14, 18]
+  stage_threat_budget: [5, 8, 11, 14]
+  stage_base_interval_sec: [3.2, 2.6, 2.1, 1.7]
+  authored_templates: 10
+  enabled_templates: 9
+  disabled_template: enc_boss_pressure
+  connected_enemy_lines: absent
+  random_source: local_seeded_xorshift_via_IEndlessRandomSource
+  fairness_gates: [active_cap, threat_budget, stage_tags, template_cooldown, dangerous_repeat, reaction_distance, bomb_overlap, active_circle_occupancy]
+  simulation: {duration_sec: 600, max_active: 18, max_bombs: 1, fairness_violations: 0, deadlock: false}
+  font_subset: {characters: 296, bytes: 125816, sha256: 5241ce1228adc8f6f1694777f098a6d71b96622fa6c20961883dd496f306bca7}
+  config_exporter_tests: 64_of_64
+  focused_editmode_tests: 3_of_3
+  full_editmode_tests: 243_of_243
+  full_playmode_tests: 67_of_67
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T699S
+  next_content_task: T699T
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

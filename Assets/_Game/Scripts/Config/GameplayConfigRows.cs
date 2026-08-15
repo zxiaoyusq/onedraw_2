@@ -283,6 +283,8 @@ namespace OneStrokeDemon.Config
     {
         // SceneKey 和 BackgroundAssetKey 均通过资源注册表解析为 Unity 资源。
         [JsonProperty("levelId", Required = JsonRequired.Always)] public string LevelId { get; private set; } = string.Empty;
+        [JsonProperty("mode", Required = JsonRequired.Always)] public string Mode { get; private set; } = string.Empty;
+        [JsonProperty("directorSeed", Required = JsonRequired.Always)] public long DirectorSeed { get; private set; }
         [JsonProperty("displayNameKey", Required = JsonRequired.Always)] public string DisplayNameKey { get; private set; } = string.Empty;
         [JsonProperty("sceneKey", Required = JsonRequired.Always)] public string SceneKey { get; private set; } = string.Empty;
         [JsonProperty("backgroundAssetKey", Required = JsonRequired.Always)] public string BackgroundAssetKey { get; private set; } = string.Empty;
@@ -357,6 +359,72 @@ namespace OneStrokeDemon.Config
         [JsonProperty("spawnPointId", Required = JsonRequired.Always)] public string SpawnPointId { get; private set; } = string.Empty;
         [JsonProperty("spawnPattern", Required = JsonRequired.Always)] public string SpawnPattern { get; private set; } = string.Empty;
         [JsonProperty("modifierId", Required = JsonRequired.Always)] public string ModifierId { get; private set; } = string.Empty;
+    }
+
+    /// <summary>描述无尽关随玩法时间切换的离散难度阶段和公平上限。</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class EndlessStageConfig
+    {
+        [JsonProperty("stageId", Required = JsonRequired.Always)] public string StageId { get; private set; } = string.Empty;
+        [JsonProperty("levelId", Required = JsonRequired.Always)] public string LevelId { get; private set; } = string.Empty;
+        [JsonProperty("order", Required = JsonRequired.Always)] public long Order { get; private set; }
+        [JsonProperty("startSec", Required = JsonRequired.Always)] public float StartSec { get; private set; }
+        [JsonProperty("threatBudget", Required = JsonRequired.Always)] public long ThreatBudget { get; private set; }
+        [JsonProperty("maxActive", Required = JsonRequired.Always)] public long MaxActive { get; private set; }
+        [JsonProperty("encounterGapSec", Required = JsonRequired.Always)] public float EncounterGapSec { get; private set; }
+        [JsonProperty("minReactionSec", Required = JsonRequired.Always)] public float MinReactionSec { get; private set; }
+        [JsonProperty("maxDangerousActive", Required = JsonRequired.Always)] public long MaxDangerousActive { get; private set; }
+        [JsonProperty("maxBombActive", Required = JsonRequired.Always)] public long MaxBombActive { get; private set; }
+        [JsonProperty("maxEliteActive", Required = JsonRequired.Always)] public long MaxEliteActive { get; private set; }
+        [JsonProperty("maxDangerousStreak", Required = JsonRequired.Always)] public long MaxDangerousStreak { get; private set; }
+        [JsonProperty("bombClearanceRefPx", Required = JsonRequired.Always)] public float BombClearanceRefPx { get; private set; }
+        [JsonProperty("hpMultiplier", Required = JsonRequired.Always)] public float HpMultiplier { get; private set; }
+        [JsonProperty("speedMultiplier", Required = JsonRequired.Always)] public float SpeedMultiplier { get; private set; }
+    }
+
+    /// <summary>描述遭遇槽位可按权重选择的敌人、角色、修饰器和威胁成本。</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class EnemyPoolConfig
+    {
+        [JsonProperty("poolId", Required = JsonRequired.Always)] public string PoolId { get; private set; } = string.Empty;
+        [JsonProperty("order", Required = JsonRequired.Always)] public long Order { get; private set; }
+        [JsonProperty("enemyId", Required = JsonRequired.Always)] public string EnemyId { get; private set; } = string.Empty;
+        [JsonProperty("modifierId", Required = JsonRequired.Always)] public string ModifierId { get; private set; } = string.Empty;
+        [JsonProperty("weight", Required = JsonRequired.Always)] public long Weight { get; private set; }
+        [JsonProperty("threatCost", Required = JsonRequired.Always)] public long ThreatCost { get; private set; }
+        [JsonProperty("role", Required = JsonRequired.Always)] public string Role { get; private set; } = string.Empty;
+    }
+
+    /// <summary>描述无尽导演按权重挑选的一组作者化空间阵型。</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class EncounterTemplateConfig
+    {
+        [JsonProperty("templateId", Required = JsonRequired.Always)] public string TemplateId { get; private set; } = string.Empty;
+        [JsonProperty("levelId", Required = JsonRequired.Always)] public string LevelId { get; private set; } = string.Empty;
+        [JsonProperty("minStageOrder", Required = JsonRequired.Always)] public long MinStageOrder { get; private set; }
+        [JsonProperty("weight", Required = JsonRequired.Always)] public long Weight { get; private set; }
+        [JsonProperty("cooldownSec", Required = JsonRequired.Always)] public float CooldownSec { get; private set; }
+        [JsonProperty("templateType", Required = JsonRequired.Always)] public string TemplateType { get; private set; } = string.Empty;
+        [JsonProperty("isDangerous", Required = JsonRequired.Always)] public bool IsDangerous { get; private set; }
+        [JsonProperty("isHighPressure", Required = JsonRequired.Always)] public bool IsHighPressure { get; private set; }
+        [JsonProperty("restAfterSec", Required = JsonRequired.Always)] public float RestAfterSec { get; private set; }
+        [JsonProperty("enabled", Required = JsonRequired.Always)] public bool Enabled { get; private set; }
+    }
+
+    /// <summary>描述一个遭遇模板中按时间展开的敌人池、出生点和空间偏移。</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class EncounterSlotConfig
+    {
+        [JsonProperty("templateId", Required = JsonRequired.Always)] public string TemplateId { get; private set; } = string.Empty;
+        [JsonProperty("order", Required = JsonRequired.Always)] public long Order { get; private set; }
+        [JsonProperty("poolId", Required = JsonRequired.Always)] public string PoolId { get; private set; } = string.Empty;
+        [JsonProperty("spawnPointId", Required = JsonRequired.Always)] public string SpawnPointId { get; private set; } = string.Empty;
+        [JsonProperty("offsetXNormalized", Required = JsonRequired.Always)] public float OffsetXNormalized { get; private set; }
+        [JsonProperty("offsetYNormalized", Required = JsonRequired.Always)] public float OffsetYNormalized { get; private set; }
+        [JsonProperty("delaySec", Required = JsonRequired.Always)] public float DelaySec { get; private set; }
+        [JsonProperty("count", Required = JsonRequired.Always)] public long Count { get; private set; }
+        [JsonProperty("intervalSec", Required = JsonRequired.Always)] public float IntervalSec { get; private set; }
+        [JsonProperty("spawnPattern", Required = JsonRequired.Always)] public string SpawnPattern { get; private set; } = string.Empty;
     }
 
     /// <summary>描述 Boss 在指定生命比例范围内的阶段行为和入场效果。</summary>

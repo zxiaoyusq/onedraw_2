@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 12`、`contentVersion = 0.12.0-sample`。
+- 当前冻结版本：`schemaVersion = 13`、`contentVersion = 0.13.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -23,11 +23,11 @@
 
 ## 3. 工作簿物理结构
 
-- 工作簿固定33个Sheet：1个 `README` 加32个数据Sheet；名称和顺序属于契约。
+- 工作簿固定37个Sheet：1个 `README` 加36个数据Sheet；名称和顺序属于契约。
 - 每个数据Sheet第1行为标题、第2行为说明、第3行为策划阅读用中文字段名、第4行为唯一英文API表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有319条记录，完整描述其余31个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles`、`PersistentFields` 和 `EnemyBehaviors`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有363条记录，完整描述其余35个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles`、`PersistentFields`、`EnemyBehaviors` 和四张无尽内容表），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -66,6 +66,10 @@
 | StrokeTrailStyles | styleId | `chargeVfxAssetKey`引用Prefab资源 | 画笔三层颜色/宽度、确定性电弧参数与蓄力特效资源 |
 | PersistentFields | fieldId | `gestureType`当前只接受Circle/Square | 持续场域的笔势映射、寿命、预热、同类替换；Square配置墙耐久/阻挡表现，Circle配置周期伤害/Tick与圆阵表现 |
 | EnemyBehaviors | behaviorId | `Enemies.behaviorId`引用；behaviorType选择规则 | 普通、隐身幽灵和炸弹危险目标的Gameplay时钟、反制、反噬与提示表现参数 |
+| EndlessStages | stageId | `levelId+order`形成无尽关内连续阶段 | 阶段起始时间、活动上限、威胁预算、遭遇间隔和倍率上限 |
+| EnemyPools | poolId+order | `enemyId/modifierId`引用敌人与出生修饰 | 导演模板槽位可抽取的敌人候选、权重与威胁成本 |
+| EncounterTemplates | templateId | `levelId`引用无尽关；`order`稳定排序 | 遭遇权重、冷却、危险标签、启用状态及休整/压力类型 |
+| EncounterSlots | templateId+order | 每个启用非休整模板的有序出生槽位 | 敌人池、出生点、延迟、位置偏移和倍率；明确描述整组空间阵型 |
 
 `attackSetId`、`effectGroupId`、`rewardTableId`和 `tutorialId` 是分组ID；引用校验要求目标组至少存在一行，不能把分组字段单独误判为行主键。
 
@@ -85,7 +89,7 @@
 - 稳定ID/Key必须匹配 `^[a-z][a-z0-9_]*$`，区分大小写，发布后不可复用为其他语义。
 - 枚举值不是ID；枚举值使用 `Enums` 中声明的大小写，禁止自动改写大小写或接受未知值。
 - 不同命名空间互相独立。`enemyId`、`displayNameKey`和 `assetKey` 不要求同名；修正玩法ID不得顺带改文案键或资源键。
-- 当前生产关卡目录只有`lv_001_tutorial`与`lv_002_cave`；后者将在T699S/T699T沿目标合同迁移为无尽模式。`lv_003_boss`不再是关卡入口，但Boss敌人ID `boss_tomb_king`及其攻击/阶段内容保留为未来无尽压力模板。
+- 当前生产关卡目录只有`lv_001_tutorial`与`lv_002_cave`；后者已经是`mode=Endless`的无尽关，稳定ID将在T699T随存档与菜单迁移为`lv_002_endless`。`lv_003_boss`不再是关卡入口，但Boss敌人ID `boss_tomb_king`及其攻击/阶段内容保留为当前禁用、可选开启的无尽压力模板。
 - `text_level_001`、`reward_level_001`、`tutorial_level_001`和 `boss_tomb_armor_king`（资源键）属于各自独立命名空间，不因上述玩法ID修正而改名。
 - `*` 不是普通ID，只允许作为 `SpawnPoints.levelId`，表示所有关卡可使用该出生点；其他Sheet/字段出现 `*` 必须失败。
 
@@ -111,31 +115,34 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 T699R新增的`Enemies.behaviorId -> EnemyBehaviors.behaviorId`是必填普通外键。普通敌人显式引用`behavior_none`；特殊行为必须按behaviorId组合，运行时不得从enemyId、Prefab名或资源键推断隐身/炸弹语义。
 
+T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`与`EncounterTemplates.levelId`引用`Levels.levelId`，`EnemyPools.enemyId/modifierId`引用敌人和修饰，`EncounterSlots.templateId/poolId/spawnPointId`引用模板、敌人池与出生点。只有`Levels.mode=Endless`的关卡可以拥有阶段/模板且不得拥有Wave；只有`Timeline`关卡可以拥有Wave且必须至少一波。
+
 ## 8. 稳定排序与contentHash
 
-- JSON顶层属性顺序固定为：`schemaVersion`、`contentVersion`、`contentHash`，随后按工作簿中的32个数据Sheet顺序使用lowerCamelCase数组名。
+- JSON顶层属性顺序固定为：`schemaVersion`、`contentVersion`、`contentHash`，随后按工作簿中的36个数据Sheet顺序使用lowerCamelCase数组名。
 - 简单表按行主键Ordinal升序；组合表按组合键依次升序。
-- 玩法分组表的稳定顺序为：EnemyAttacks按 `attackSetId, order, attackId`；SkillEffects按 `effectGroupId, order`；Waves按 `levelId, order, waveId`；BossPhases按 `enemyId, order, bossPhaseId`；Rewards按 `rewardTableId, order`；Tutorials按 `tutorialId, order`。
+- 玩法分组表的稳定顺序为：EnemyAttacks按 `attackSetId, order, attackId`；SkillEffects按 `effectGroupId, order`；Waves按 `levelId, order, waveId`；EndlessStages按`levelId, order, stageId`；EnemyPools按`poolId, order`；EncounterTemplates按`levelId, order, templateId`；EncounterSlots按`templateId, order`；BossPhases按 `enemyId, order, bossPhaseId`；Rewards按 `rewardTableId, order`；Tutorials按 `tutorialId, order`。
 - Enums按 `enumType, value`；FieldDictionary按固定Sheet顺序和该Sheet表头顺序。排序不得依赖当前Excel行号、系统区域设置或字典遍历顺序。
 - `contentHash` 为小写64位SHA-256，输入是排除 `contentHash` 属性后的完整配置对象：对象键递归按Ordinal升序、数组保持上述稳定导出顺序、UTF-8无BOM、紧凑JSON无多余空白、Unicode直接写入UTF-8并只做JSON必要转义、数字使用不带区域格式的最短合法表示。
 - 生成时间只写日志，不写入内容或hash。相同输入连续两次导出必须字节完全相同。
 - hash旁车固定为64位小写`contentHash`加单个LF，不带BOM或其他元数据。
-- `ConfigIds.g.cs`固定由配置定义表的稳定主键/Key及四类分组ID生成；集合和值均按Ordinal排序，标识符冲突必须失败。文件同时嵌入schema/content/hash和当前ID组/常量计数，使Unity编译测试可核对三生成物同源。
+- `ConfigIds.g.cs`固定由配置定义表的稳定主键/Key及导出器登记的分组ID生成；集合和值均按Ordinal排序，标识符冲突必须失败。文件同时嵌入schema/content/hash和当前ID组/常量计数，使Unity编译测试可核对三生成物同源。
 
 ## 9. 必须校验
 
-- 33个Sheet名称/顺序、每个表头、FieldDictionary覆盖和Schema定义一致。
+- 37个Sheet名称/顺序、每个表头、FieldDictionary覆盖和Schema定义一致。
 - 主键/组合键唯一；FieldDictionary必填字段非空；类型、范围、布尔、枚举和Trim规则有效。
 - 全部普通、分组、通配符和conditional外键符合第7节。
-- SkillEffects、EnemyAttacks、Waves、Rewards、Tutorials和BossPhases的组内order从1连续且不重复。
-- Level → Wave → Spawn完整；时间非负；星级阈值严格递增。
+- SkillEffects、EnemyAttacks、Waves、EndlessStages、EnemyPools、EncounterTemplates、EncounterSlots、Rewards、Tutorials和BossPhases的组内order从1连续且不重复。
+- Timeline的Level → Wave → Spawn完整；Endless关卡至少有一个从0秒开始的阶段和一个启用模板，且不允许Wave；时间非负；星级阈值严格递增。
+- 无尽阶段起始时间严格递增，活动上限、预算、倍率与间隔合法；启用模板必须可由预算容纳，非休整模板必须有槽位，休整模板不得有槽位。炸弹模板最多一只、不得与其他实体重叠，模板首个威胁与玩家之间必须满足反应距离；禁用Boss压力模板不进入抽取集合。
 - Boss阶段覆盖1到0，阈值严格递减、前后相接且无重叠/空洞。
 - 敌人引用的策略ID/特殊行为ID、`EnemyBehaviorType`、`EffectType`执行器和`TargetType`选择器由代码显式注册；工作簿Enums、JSON Schema和导出器注册集合必须精确一致；文案、音频、VFX和资源键存在。
 - 任意错误都阻止整份配置进入战斗；错误必须定位Sheet、Excel行、字段和稳定错误码。
 
 ## 10. Runtime约定
 
-- JSON根包含 `schemaVersion`、`contentVersion`、`contentHash` 和32个表数组。
+- JSON根包含 `schemaVersion`、`contentVersion`、`contentHash` 和36个表数组。
 - `GameplayConfigService` 启动时一次性反序列化、校验版本并构建只读索引。
 - 业务代码通过 `IConfigProvider.GetEnemy(id)` 等API访问，不直接遍历或修改原始DTO。
 - 启动日志打印配置来源、版本、hash、记录数和校验摘要。
@@ -250,10 +257,11 @@ T699R新增的`Enemies.behaviorId -> EnemyBehaviors.behaviorId`是必填普通�
 - `triggerEvent`与`completeEvent`使用显式协议注册表；当前支持战斗就绪、弱点出现、多目标波、投射物、重甲和幽魂等触发，以及有效笔迹、弱点命中、命中数阈值、切弹、破甲和架势切换等完成事件。阈值语法只允许`event>=positiveInteger`，当前`StrokeHitCount>=3`在值2时拒绝、值3时成立；未知事件、未知手势或非法阈值在创建运行时定义时失败。
 - 每一步先处于`WaitingForTrigger`，只接受当前配置触发；触发后进入`Active`并开始累计未暂停的玩法展示时间。只有当前配置完成事件和手势匹配才锁存完成事实；若玩家动作早于`minDisplaySec`，事实保持锁存并在达到边界时完成，不要求玩家重复。单独推进任意长时间、错误事件或未来步骤事件都不能完成当前步骤。
 - `blockProgress=true`只在步骤已经触发且仍为Active时阻止当前波次结算，不冻结关卡时钟、出生、敌人或战斗输入；步骤完成并等待下个触发时立即解除。这样教学提示可以观察真实玩法事件，又不会让计时器或清空敌人跨过尚未完成的动作。暂停时T510提供的玩法未缩放delta为0，教学展示时间也不推进；慢动作只缩放战斗世界，不延长配置的真实展示下限。
-- 最后一波使用`PlayerConfirmed`结束条件，但只有整个教学序列因配置终极技能的有效Circle结果完成后，协调器才向T500当前门发送一次确认。终极仍必须先通过T510单调gestureEventId门和T410技能/能量/输入窗门；教学事件不能伪造技能成功。T520只实现纯编排与原型玩家路径，不制作T650正式遮罩、手势示意、跳过/回看或复杂剧情。
+- 最后一波使用`PlayerConfirmed`结束条件；当前五步教学在配置要求的架势切换完成后结束，协调器才向T500当前门发送一次确认。教学事件不能伪造动作成功。T520的原型遮罩已由T650正式遮罩、手势示意和跳过/回看接替；T699T将重编当前教学内容以覆盖三种特殊笔势、幽灵和炸弹。
 
 ## 23. T530混合怪物普通关编排语义
 
+- 本节记录T530交付时的历史快照；从T699S起该8波有限关内容已经退出权威工作簿，当前合同以第48节的Endless模式为准。
 - T530不改变JSON字段形状或schema，content升级为`0.5.3-sample`。`lv_002_cave`完全沿既有`Levels -> Waves -> Spawns -> SpawnPoints/EnemyModifiers`合同编排为8波、23条出生行和45个敌人实例；只引用T450目录中5种普通怪与1种精英怪，不增加关卡专用敌人、策略分支或Inspector数值。
 - 八波按四个双波战术段递进：先建立基础近战/投射物混合，再加入耐久前排，然后引入精英支援，最后组合六种原型。第5、7、8波的摄魂道傀出生行引用既有精英修饰器；修饰器由T500请求透传到世界端口，关卡表不复制敌人基础属性。
 - `maxAlive`按波次从5递进到8，并不得低于该波配置可能达到的合理并发需求；容量满时继续服从T500背压合同，不吞怪。需要不同架势处理的危险目标，其配置出生时刻至少错开当前最大架势切换冷却1秒，避免把同时互斥输入制造成不可解组合。
@@ -425,3 +433,11 @@ T699R新增的`Enemies.behaviorId -> EnemyBehaviors.behaviorId`是必填普通�
 - `behavior_stealth_ghost`以`visibleSec=2.8`、`warningSec=0.8`、`hiddenSec=2.2`循环推进；隐身体透明度为0.18并保留配置化青色位置提示，但直接笔迹目标查询必须排除。距离玩家280参考像素内、被圆阵作用或碰方墙会显形；碰墙同时按`revealStunSec=0.65`停顿。预警/隐藏透明度、提示半径、线宽、颜色和脉冲均来自本表，表现不拥有显隐真相。
 - `enemy_bomb_hazard`引用`behavior_bomb_hazard`，移动速度、接触伤害、攻击伤害和击杀分均为0。它不向玩家推进，7.5秒后以非击杀事实无害移除，不增加击杀、奖励或死亡反馈；笔迹、圆阵或玩家反弹投射物产生的任何玩家伤害先触发22点反噬再移除。直接笔迹触发炸弹后整笔停止普通伤害与形状效果，确保危险目标优先结算。
 - 当前受管快照为32个数据表、800条记录、319条FieldDictionary说明、104个Enums值和31组380个稳定ID常量；33个Sheet中文用途说明和Schema镜像通过严格校验，公式错误为0。content hash为`d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e`。
+
+## 48. T699S确定性无尽导演与遭遇内容语义
+
+- T699S把schema升级为`13`、content升级为`0.13.0-sample`。`Levels`新增`mode`和`directorSeed`：`Timeline`要求正时限、至少一波且种子为0；`Endless`要求时限为0、正种子、至少一个阶段和启用模板，且不得再有Wave。原第二关暂保留`lv_002_cave`以隔离T699T存档迁移，但当前已经按`mode=Endless`运行。
+- 新增`EndlessStages`、`EnemyPools`、`EncounterTemplates`与`EncounterSlots`。当前四个阶段从0/90/210/420秒开始，最大活动数为8/11/14/18，单次威胁预算为5/8/11/14，基础遭遇间隔为3.2/2.6/2.1/1.7秒；生命和速度倍率上限均为1.1，不做无限增长。
+- 当前启用基础队列、斜向、双路、V形、重甲带队、幽灵混入、炸弹休整、精英支援与纯休整模板；Boss压力模板保留但`enabled=false`。导演按阶段允许标签、活动上限、预算、模板冷却、危险连续、反应窗口、炸弹重叠与活动Circle占位过滤，再按配置权重使用`Levels.directorSeed`确定性抽取。模板是整组空间编排，禁止逐只完全随机，也不包含连接线、连接组、顺序命中或连线奖励。
+- `Global.player_anchor_x_normalized/player_anchor_y_normalized`定义公平校验使用的玩家参考锚点。槽位位置来自`SpawnPoints`并叠加归一化偏移；导演在提交前用参考分辨率、身体半径和当前世界事实判定安全。运行时只保存Gameplay时间、随机状态、模板冷却和上次危险模板，不在Scene、Inspector或C#复制阶段/模板数值。
+- 当前受管快照为36个数据表、876条记录、363条FieldDictionary说明、117个Enums值和34组373个稳定ID常量；37个Sheet中文用途说明、373个可见中文字段名、32个枚举引用字段和Schema镜像通过严格校验，公式错误为0。content hash为`635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd`。

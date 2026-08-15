@@ -14,7 +14,7 @@ using UnityEngine;
 namespace OneStrokeDemon.Bootstrap
 {
     // 定义 ProductionBattleWorld 的入口装配契约，集中管理场景、服务与战斗会话所有权。
-    public sealed class ProductionBattleWorld : IBossLevelWorld, IPersistentFieldEffectWorld, IDisposable
+    public sealed class ProductionBattleWorld : IBossLevelWorld, IEndlessDirectorWorld, IPersistentFieldEffectWorld, IDisposable
     {
         private readonly IConfigProvider config;
         private readonly IAssetRegistry assets;
@@ -112,6 +112,46 @@ namespace OneStrokeDemon.Bootstrap
         public CircleDamageFieldView CircleDamageFieldView => circleDamageField.View;
 
         public PoolServiceSnapshot ProjectilePoolSnapshot => projectiles.GetPoolSnapshot();
+
+        /// <summary>仅在导演准备下一遭遇时抓取活动摘要，避免逐帧分配占位集合。</summary>
+        public EndlessDirectorFacts CaptureEndlessFacts()
+        {
+            ThrowIfDisposed();
+            long[] ids = GetActiveIds();
+            var occupied = new EndlessOccupiedTarget[ids.Length];
+            int dangerous = 0;
+            int bombs = 0;
+            int elites = 0;
+            for (int index = 0; index < ids.Length; index++)
+            {
+                ActiveEnemy item = active[ids[index]];
+                bool bomb = item.BehaviorSnapshot.IsBombHazard;
+                bool stealth = item.Behavior.Definition.Type == EnemyBehaviorType.StealthGhost;
+                bool elite = string.Equals(
+                    item.Request.Modifier.ModifierId,
+                    ConfigIds.EnemyModifiers.ModifierElite,
+                    StringComparison.Ordinal);
+                if (bomb) bombs++;
+                if (elite) elites++;
+                if (bomb || stealth || elite || item.Request.IsBoss) dangerous++;
+                Vector2 position = item.GameObject.transform.localPosition;
+                occupied[index] = new EndlessOccupiedTarget(position.x, position.y, bomb);
+            }
+
+            bool hasCircle = persistentFields.TryGetActive(
+                GestureType.Circle,
+                out PersistentFieldSnapshot circle);
+            return new EndlessDirectorFacts(
+                ids.Length,
+                dangerous,
+                bombs,
+                elites,
+                Array.AsReadOnly(occupied),
+                hasCircle,
+                hasCircle ? circle.SpatialResult.CenterReferencePixels.x : 0d,
+                hasCircle ? circle.SpatialResult.CenterReferencePixels.y : 0d,
+                hasCircle ? circle.SpatialResult.RadiusReferencePixels : 0d);
+        }
 
         /// <summary>在场域寿命扣减前按玩法时间推进方墙反馈与圆阵伤害。</summary>
         public void AdvancePersistentFields(float gameplayDeltaSeconds, double gameplayTimestamp)

@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 12;
+        public const int SchemaVersion = 13;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.12.0-sample";
+        public const string ContentVersion = "0.13.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e";
+        public const string ContentHash = "635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd";
         // 本文件包含的稳定ID分组数量。
-        public const int IdSetCount = 31;
+        public const int IdSetCount = 34;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 380;
+        public const int IdConstantCount = 373;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -51,6 +51,10 @@ namespace OneStrokeDemon.Config
             public const string MaxActiveVfx = "max_active_vfx";
             // 配置ID：pause_on_focus_lost。
             public const string PauseOnFocusLost = "pause_on_focus_lost";
+            // 配置ID：player_anchor_x_normalized。
+            public const string PlayerAnchorXNormalized = "player_anchor_x_normalized";
+            // 配置ID：player_anchor_y_normalized。
+            public const string PlayerAnchorYNormalized = "player_anchor_y_normalized";
             // 配置ID：projectile_pool_exhaustion_policy。
             public const string ProjectilePoolExhaustionPolicy = "projectile_pool_exhaustion_policy";
             // 配置ID：projectile_pool_prewarm_per_type。
@@ -361,22 +365,6 @@ namespace OneStrokeDemon.Config
             public const string Wave00105 = "wave_001_05";
             // 配置ID：wave_001_06。
             public const string Wave00106 = "wave_001_06";
-            // 配置ID：wave_002_01。
-            public const string Wave00201 = "wave_002_01";
-            // 配置ID：wave_002_02。
-            public const string Wave00202 = "wave_002_02";
-            // 配置ID：wave_002_03。
-            public const string Wave00203 = "wave_002_03";
-            // 配置ID：wave_002_04。
-            public const string Wave00204 = "wave_002_04";
-            // 配置ID：wave_002_05。
-            public const string Wave00205 = "wave_002_05";
-            // 配置ID：wave_002_06。
-            public const string Wave00206 = "wave_002_06";
-            // 配置ID：wave_002_07。
-            public const string Wave00207 = "wave_002_07";
-            // 配置ID：wave_002_08。
-            public const string Wave00208 = "wave_002_08";
         }
 
         // 汇总来自SpawnPoints.spawnPointId的稳定配置ID。
@@ -414,54 +402,6 @@ namespace OneStrokeDemon.Config
             public const string Spawn00105A = "spawn_001_05_a";
             // 配置ID：spawn_001_06_a。
             public const string Spawn00106A = "spawn_001_06_a";
-            // 配置ID：spawn_002_01_a。
-            public const string Spawn00201A = "spawn_002_01_a";
-            // 配置ID：spawn_002_01_b。
-            public const string Spawn00201B = "spawn_002_01_b";
-            // 配置ID：spawn_002_01_c。
-            public const string Spawn00201C = "spawn_002_01_c";
-            // 配置ID：spawn_002_02_a。
-            public const string Spawn00202A = "spawn_002_02_a";
-            // 配置ID：spawn_002_02_b。
-            public const string Spawn00202B = "spawn_002_02_b";
-            // 配置ID：spawn_002_03_a。
-            public const string Spawn00203A = "spawn_002_03_a";
-            // 配置ID：spawn_002_03_b。
-            public const string Spawn00203B = "spawn_002_03_b";
-            // 配置ID：spawn_002_04_a。
-            public const string Spawn00204A = "spawn_002_04_a";
-            // 配置ID：spawn_002_04_b。
-            public const string Spawn00204B = "spawn_002_04_b";
-            // 配置ID：spawn_002_05_a。
-            public const string Spawn00205A = "spawn_002_05_a";
-            // 配置ID：spawn_002_05_b。
-            public const string Spawn00205B = "spawn_002_05_b";
-            // 配置ID：spawn_002_05_c。
-            public const string Spawn00205C = "spawn_002_05_c";
-            // 配置ID：spawn_002_06_a。
-            public const string Spawn00206A = "spawn_002_06_a";
-            // 配置ID：spawn_002_06_b。
-            public const string Spawn00206B = "spawn_002_06_b";
-            // 配置ID：spawn_002_06_c。
-            public const string Spawn00206C = "spawn_002_06_c";
-            // 配置ID：spawn_002_07_a。
-            public const string Spawn00207A = "spawn_002_07_a";
-            // 配置ID：spawn_002_07_b。
-            public const string Spawn00207B = "spawn_002_07_b";
-            // 配置ID：spawn_002_07_c。
-            public const string Spawn00207C = "spawn_002_07_c";
-            // 配置ID：spawn_002_08_a。
-            public const string Spawn00208A = "spawn_002_08_a";
-            // 配置ID：spawn_002_08_b。
-            public const string Spawn00208B = "spawn_002_08_b";
-            // 配置ID：spawn_002_08_c。
-            public const string Spawn00208C = "spawn_002_08_c";
-            // 配置ID：spawn_002_08_d。
-            public const string Spawn00208D = "spawn_002_08_d";
-            // 配置ID：spawn_002_08_e。
-            public const string Spawn00208E = "spawn_002_08_e";
-            // 配置ID：spawn_002_08_f。
-            public const string Spawn00208F = "spawn_002_08_f";
         }
 
         // 汇总来自BossPhases.bossPhaseId的稳定配置ID。
@@ -931,6 +871,67 @@ namespace OneStrokeDemon.Config
             public const string BehaviorNone = "behavior_none";
             // 配置ID：behavior_stealth_ghost。
             public const string BehaviorStealthGhost = "behavior_stealth_ghost";
+        }
+
+        // 汇总来自EndlessStages.stageId的稳定配置ID。
+        public static class EndlessStages
+        {
+            // 配置ID：endless_stage_01。
+            public const string EndlessStage01 = "endless_stage_01";
+            // 配置ID：endless_stage_02。
+            public const string EndlessStage02 = "endless_stage_02";
+            // 配置ID：endless_stage_03。
+            public const string EndlessStage03 = "endless_stage_03";
+            // 配置ID：endless_stage_04。
+            public const string EndlessStage04 = "endless_stage_04";
+        }
+
+        // 汇总来自EnemyPools.poolId的稳定配置ID。
+        public static class EnemyPools
+        {
+            // 配置ID：pool_air。
+            public const string PoolAir = "pool_air";
+            // 配置ID：pool_armored。
+            public const string PoolArmored = "pool_armored";
+            // 配置ID：pool_bomb。
+            public const string PoolBomb = "pool_bomb";
+            // 配置ID：pool_boss。
+            public const string PoolBoss = "pool_boss";
+            // 配置ID：pool_elite。
+            public const string PoolElite = "pool_elite";
+            // 配置ID：pool_fodder。
+            public const string PoolFodder = "pool_fodder";
+            // 配置ID：pool_ground。
+            public const string PoolGround = "pool_ground";
+            // 配置ID：pool_stealth。
+            public const string PoolStealth = "pool_stealth";
+            // 配置ID：pool_support。
+            public const string PoolSupport = "pool_support";
+        }
+
+        // 汇总来自EncounterTemplates.templateId的稳定配置ID。
+        public static class EncounterTemplates
+        {
+            // 配置ID：enc_armored_lead。
+            public const string EncArmoredLead = "enc_armored_lead";
+            // 配置ID：enc_basic_line。
+            public const string EncBasicLine = "enc_basic_line";
+            // 配置ID：enc_bomb_break。
+            public const string EncBombBreak = "enc_bomb_break";
+            // 配置ID：enc_boss_pressure。
+            public const string EncBossPressure = "enc_boss_pressure";
+            // 配置ID：enc_diagonal。
+            public const string EncDiagonal = "enc_diagonal";
+            // 配置ID：enc_dual_lane。
+            public const string EncDualLane = "enc_dual_lane";
+            // 配置ID：enc_elite_support。
+            public const string EncEliteSupport = "enc_elite_support";
+            // 配置ID：enc_ghost_mix。
+            public const string EncGhostMix = "enc_ghost_mix";
+            // 配置ID：enc_rest。
+            public const string EncRest = "enc_rest";
+            // 配置ID：enc_v_formation。
+            public const string EncVFormation = "enc_v_formation";
         }
     }
 }

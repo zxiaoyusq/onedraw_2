@@ -25,6 +25,14 @@ internal static class ConfigValues
                 $"Expected {fieldName} on Excel row {row.ExcelRowNumber} to be an integer.");
     }
 
+    public static bool Boolean(ConfigRow row, string fieldName)
+    {
+        return row.GetValue(fieldName) is bool value
+            ? value
+            : throw new InvalidOperationException(
+                $"Expected {fieldName} on Excel row {row.ExcelRowNumber} to be a boolean.");
+    }
+
     public static decimal Number(ConfigRow row, string fieldName)
     {
         return row.GetValue(fieldName) switch

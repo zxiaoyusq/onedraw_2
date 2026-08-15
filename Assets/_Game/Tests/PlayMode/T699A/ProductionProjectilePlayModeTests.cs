@@ -55,6 +55,9 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
                 session,
                 ConfigIds.Projectiles.ProjGhostFire,
                 found => projectile = found);
+            GetPrivateField<MonoBehaviour>(session, "driver").enabled = false;
+            ReleaseOtherProjectiles(session, projectile);
+            ReleaseAllEnemies(session);
 
             Assert.That(
                 projectile.Rules.ProjectileId,
@@ -84,7 +87,9 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
                 }
             };
 
-            yield return new WaitForSecondsRealtime(0.25f);
+            session.Advance(0.25f);
+            ReleaseAllEnemies(session);
+            yield return null;
 
             Assert.That(projectile.ReferencePosition.x, Is.LessThan(initialX));
             Assert.That(session.Player.Current.CurrentHp, Is.EqualTo(hpBefore));
@@ -96,6 +101,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
             for (int step = 0; step < 220 && session.Player.Current.CurrentHp == hpBefore; step++)
             {
                 session.Advance(0.05f);
+                ReleaseAllEnemies(session);
             }
 
             Assert.That(
@@ -327,6 +333,47 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
             }
 
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(sceneName));
+        }
+
+        private static void ReleaseOtherProjectiles(
+            ProductionBattleSession session,
+            ProjectileController retained)
+        {
+            for (int index = session.ActiveProjectileCount - 1; index >= 0; index--)
+            {
+                ProjectileController candidate = session.GetActiveProjectile(index);
+                if (!ReferenceEquals(candidate, retained))
+                    candidate.Release(ProjectileReleaseReason.Manual);
+            }
+            session.Advance(0f);
+        }
+
+        private static void ReleaseAllEnemies(ProductionBattleSession session)
+        {
+            ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            BattleFlowCoordinator battle = GetPrivateField<BattleFlowCoordinator>(session, "battle");
+            EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(
+                FindObjectsSortMode.None);
+            for (int index = 0; index < enemies.Length; index++)
+            {
+                if (!enemies[index].IsAlive ||
+                    !world.TryGetByHitTarget(
+                        enemies[index].Damage.HitTargetId,
+                        out long entityId,
+                        out _))
+                    continue;
+                battle.NotifyEnemyRemoved(entityId);
+                world.Release(entityId, PoolReleaseReason.Manual);
+            }
+        }
+
+        private static T GetPrivateField<T>(object owner, string fieldName)
+        {
+            FieldInfo field = owner.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, fieldName);
+            return (T)field.GetValue(owner);
         }
     }
 }

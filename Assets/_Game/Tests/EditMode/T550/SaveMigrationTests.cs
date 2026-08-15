@@ -133,7 +133,7 @@ namespace OneStrokeDemon.Tests.EditMode.T550
                 Is.EqualTo(new[] { ConfigIds.Levels.Lv001Tutorial, ConfigIds.Levels.Lv002Cave }));
             Assert.That(service.Current.UnlockedFeatureIds, Is.Empty);
             Assert.That(service.Current.CompletedTutorialIds,
-                Is.EqualTo(new[] { ConfigIds.Tutorials.TutorialLevel001, ConfigIds.Tutorials.TutorialLevel002 }));
+                Is.EqualTo(new[] { ConfigIds.Tutorials.TutorialLevel001 }));
             Assert.That(service.Current.HasAppliedSettlement("legacy_settlement"), Is.True);
             Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(3));
         }

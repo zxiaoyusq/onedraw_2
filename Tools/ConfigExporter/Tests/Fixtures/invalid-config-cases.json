@@ -231,7 +231,7 @@
       "expectedSheet": "Spawns",
       "expectedField": "spawnPointId",
       "mutations": [
-        { "operation": "set", "sheet": "SpawnPoints", "match": { "spawnPointId": "spawn_air_high" }, "values": { "levelId": "lv_001_tutorial" } }
+        { "operation": "set", "sheet": "SpawnPoints", "match": { "spawnPointId": "spawn_air_high" }, "values": { "levelId": "lv_002_cave" } }
       ]
     },
     {
@@ -249,7 +249,7 @@
       "expectedSheet": "Levels",
       "expectedField": "bossEnemyId",
       "mutations": [
-        { "operation": "set", "sheet": "Levels", "match": { "levelId": "lv_002_cave" }, "values": { "bossEnemyId": "boss_tomb_king" } }
+        { "operation": "set", "sheet": "Levels", "match": { "levelId": "lv_001_tutorial" }, "values": { "bossEnemyId": "boss_tomb_king" } }
       ]
     },
     {
@@ -258,8 +258,8 @@
       "expectedSheet": "Levels",
       "expectedField": "bossEnemyId",
       "mutations": [
-        { "operation": "set", "sheet": "Levels", "match": { "levelId": "lv_002_cave" }, "values": { "bossEnemyId": "boss_tomb_king" } },
-        { "operation": "set", "sheet": "Waves", "match": { "waveId": "wave_002_08" }, "values": { "endCondition": "BossDefeated" } }
+        { "operation": "set", "sheet": "Levels", "match": { "levelId": "lv_001_tutorial" }, "values": { "bossEnemyId": "boss_tomb_king" } },
+        { "operation": "set", "sheet": "Waves", "match": { "waveId": "wave_001_06" }, "values": { "endCondition": "BossDefeated" } }
       ]
     },
     {

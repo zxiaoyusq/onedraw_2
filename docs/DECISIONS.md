@@ -494,3 +494,13 @@
 - 决定：`EnemyBehaviorView`只投影快照，位置环线宽从参考像素通过Reference Root变换换算为世界单位；回池、Restart和Dispose统一恢复身体Alpha、隐藏提示、行为时钟和危险标记。新增“爆裂鬼火”文案缺字时，仍按T610固定来源重建字体子集与静态TMP图集，不允许运行时动态字体兜底。
 - 理由：显隐、可命中和视觉透明度若绑定为同一状态，会让隐藏提示、法阵反制和画笔规则互相污染；自然消失若冒充死亡，又会错误增加击杀、奖励和死亡反馈。显式行为快照与非击杀移除事实让特殊怪复用通用敌人池、关卡计数和表现层，同时保持玩法真相可测试。
 - 限制：当前只有`None/StealthGhost/BombHazard`三种行为，不实现连接线、破墙、分裂、吞符或行为叠加；炸弹尚未由无尽导演按公平门生成，第二关仍是有限时间轴，该部分归T699S。
+
+## D-058 · T699S以作者模板和局部固定种子驱动无尽遭遇
+
+- 状态：ACCEPTED
+- 决定：配置升级到schema `13`、content `0.13.0-sample`。`Levels.mode`互斥选择`Timeline`或`Endless`；教学关继续拥有Wave/Spawn，第二关暂保留`lv_002_cave`稳定ID但改为无Wave、无时限的Endless。ID重命名、旧档迁移、无尽纪录与最终菜单文案统一留给T699T，避免在导演任务中半迁移持久化合同。
+- 决定：`EndlessStages`独占时间阶段、活动上限、预算、间隔与倍率上限；`EnemyPools`独占候选权重和威胁成本；`EncounterTemplates/EncounterSlots`独占整组阵型、危险标签、冷却、位置和倍率。导演先按活动事实和安全门过滤再加权抽取模板，不逐只完全随机，不允许Runtime为“保证出怪”绕过活动上限、反应距离、炸弹重叠或Circle占位。
+- 决定：Levels程序集定义局部`IEndlessRandomSource`，默认由`Levels.directorSeed`构造固定xorshift状态；不引用Combat的`IRandomSource`，也不读取Unity全局Random。`EndlessDirector`只推进Gameplay delta并通过`IEndlessDirectorWorld`查询活动事实、提交出生；事件列表仅在确有输出时分配，正常逐帧空推进不产生临时集合。
+- 决定：`BattleFlowCoordinator`按模式互斥拥有时间轴或无尽导演。无尽关不因持续时间、清场、模板完成或Boss死亡进入Victory，只在玩家死亡时Defeat；生产世界继续负责池、敌人行为和场域事实，不反向拥有导演随机状态。当前Boss压力模板保留但禁用。
+- 理由：作者化模板能确保空间构图与反应题目可读，受约束权重随机提供可复现变化；把模式、随机和世界端口显式分层，可以在纯C#中做10分钟公平模拟，也避免组合根堆积关卡规则或让配置数值散落到Inspector。
+- 限制：本任务不改第二关稳定ID、不重做教学/菜单/结算/纪录，不启用Boss压力模板，也不实现连接线、连接组、顺序攻击或无限HP/速度增长；这些边界分别由T699T或未来独立任务处理。
