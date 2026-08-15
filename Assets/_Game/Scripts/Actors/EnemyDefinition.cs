@@ -120,7 +120,8 @@ namespace OneStrokeDemon.Actors
             long contactDamage,
             long scoreValue,
             string assetKey,
-            int poolPrewarm)
+            int poolPrewarm,
+            string behaviorId)
         {
             EnemyId = enemyId;
             DisplayNameKey = displayNameKey;
@@ -136,6 +137,7 @@ namespace OneStrokeDemon.Actors
             ScoreValue = scoreValue;
             AssetKey = assetKey;
             PoolPrewarm = poolPrewarm;
+            BehaviorId = behaviorId;
             IsConfigured = true;
         }
 
@@ -166,6 +168,9 @@ namespace OneStrokeDemon.Actors
         public string AssetKey { get; }
 
         public int PoolPrewarm { get; }
+
+        /// <summary>引用 EnemyBehaviors 的可组合行为配置，不由敌人 ID 隐式推断。</summary>
+        public string BehaviorId { get; }
 
         public bool IsConfigured { get; }
     }
@@ -238,7 +243,9 @@ namespace OneStrokeDemon.Actors
             RequireNonEmpty(enemy.EnemyId, nameof(attackSetId), attackSetId);
             RequireNonEmpty(enemy.EnemyId, nameof(defenseRuleId), defenseRuleId);
             RequireNonEmpty(enemy.EnemyId, nameof(weakpointRuleId), weakpointRuleId);
+            RequireNonEmpty(enemy.EnemyId, nameof(enemy.BehaviorId), enemy.BehaviorId);
             configProvider.GetMovePattern(movePatternId);
+            configProvider.GetEnemyBehavior(enemy.BehaviorId);
             // 检查当前条件并处理对应边界，避免角色状态沿错误路径继续推进。
             if (configProvider.GetEnemyAttacks(attackSetId).Count == 0)
             {
@@ -323,7 +330,8 @@ namespace OneStrokeDemon.Actors
                 enemy.ContactDamage,
                 enemy.ScoreValue,
                 enemy.AssetKey,
-                checked((int)enemy.PoolPrewarm));
+                checked((int)enemy.PoolPrewarm),
+                enemy.BehaviorId);
         }
 
         // 处理 ParseTier 对应的角色逻辑，并返回或发布一致的状态结果。

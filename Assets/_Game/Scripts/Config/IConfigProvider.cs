@@ -115,6 +115,12 @@ namespace OneStrokeDemon.Config
         /// <summary>获取全部持续场域配置的只读列表。</summary>
         IReadOnlyList<PersistentFieldConfig> GetPersistentFields();
 
+        /// <summary>按行为 ID 获取敌人特殊行为配置。</summary>
+        EnemyBehaviorConfig GetEnemyBehavior(string behaviorId);
+
+        /// <summary>获取全部敌人特殊行为配置的只读列表。</summary>
+        IReadOnlyList<EnemyBehaviorConfig> GetEnemyBehaviors();
+
         /// <summary>按资源键获取资源清单配置。</summary>
         AssetManifestConfig GetAsset(string assetKey);
 

@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 11`、`contentVersion = 0.11.0-sample`。
+- 当前冻结版本：`schemaVersion = 12`、`contentVersion = 0.12.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -23,11 +23,11 @@
 
 ## 3. 工作簿物理结构
 
-- 工作簿固定32个Sheet：1个 `README` 加31个数据Sheet；名称和顺序属于契约。
+- 工作簿固定33个Sheet：1个 `README` 加32个数据Sheet；名称和顺序属于契约。
 - 每个数据Sheet第1行为标题、第2行为说明、第3行为策划阅读用中文字段名、第4行为唯一英文API表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有302条记录，完整描述其余30个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles` 和 `PersistentFields`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有319条记录，完整描述其余31个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles`、`PersistentFields` 和 `EnemyBehaviors`），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -42,7 +42,7 @@
 | DefenseRules | defenseRuleId | — | 护甲、蓄力/架势门、破甲 |
 | WeakpointRules | weakpointRuleId | — | 弱点位置、窗口、倍率 |
 | MovePatterns | movePatternId | — | 移动策略参数 |
-| Enemies | enemyId | attackSetId引用攻击分组 | 敌人主数据与策略ID |
+| Enemies | enemyId | attackSetId引用攻击分组；behaviorId引用特殊行为 | 敌人主数据、策略ID与可组合行为ID |
 | EnemyAttacks | attackId | attackSetId+order形成连续攻击组 | 前摇、伤害、弹幕、打断窗口 |
 | Projectiles | projectileId | — | 弹道、切断、反弹 |
 | Buffs | buffId | — | 状态效果与叠层 |
@@ -65,6 +65,7 @@
 | FeedbackCues | feedbackId | `vfxKey/audioKey`引用提示表 | 事件反馈的停顿、闪白、震屏、数字、特效、音频和震动强度 |
 | StrokeTrailStyles | styleId | `chargeVfxAssetKey`引用Prefab资源 | 画笔三层颜色/宽度、确定性电弧参数与蓄力特效资源 |
 | PersistentFields | fieldId | `gestureType`当前只接受Circle/Square | 持续场域的笔势映射、寿命、预热、同类替换；Square配置墙耐久/阻挡表现，Circle配置周期伤害/Tick与圆阵表现 |
+| EnemyBehaviors | behaviorId | `Enemies.behaviorId`引用；behaviorType选择规则 | 普通、隐身幽灵和炸弹危险目标的Gameplay时钟、反制、反噬与提示表现参数 |
 
 `attackSetId`、`effectGroupId`、`rewardTableId`和 `tutorialId` 是分组ID；引用校验要求目标组至少存在一行，不能把分组字段单独误判为行主键。
 
@@ -108,9 +109,11 @@ T698新增的`Stances.strokeTrailStyleId -> StrokeTrailStyles.styleId`也是必�
 
 T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是必填普通外键，且语义校验要求目标`assetType=Prefab`。运行时必须沿该键从AssetRegistry取得蓄力特效，不得在场景、Inspector或代码维护样式到Prefab的第二映射。
 
+T699R新增的`Enemies.behaviorId -> EnemyBehaviors.behaviorId`是必填普通外键。普通敌人显式引用`behavior_none`；特殊行为必须按behaviorId组合，运行时不得从enemyId、Prefab名或资源键推断隐身/炸弹语义。
+
 ## 8. 稳定排序与contentHash
 
-- JSON顶层属性顺序固定为：`schemaVersion`、`contentVersion`、`contentHash`，随后按工作簿中的31个数据Sheet顺序使用lowerCamelCase数组名。
+- JSON顶层属性顺序固定为：`schemaVersion`、`contentVersion`、`contentHash`，随后按工作簿中的32个数据Sheet顺序使用lowerCamelCase数组名。
 - 简单表按行主键Ordinal升序；组合表按组合键依次升序。
 - 玩法分组表的稳定顺序为：EnemyAttacks按 `attackSetId, order, attackId`；SkillEffects按 `effectGroupId, order`；Waves按 `levelId, order, waveId`；BossPhases按 `enemyId, order, bossPhaseId`；Rewards按 `rewardTableId, order`；Tutorials按 `tutorialId, order`。
 - Enums按 `enumType, value`；FieldDictionary按固定Sheet顺序和该Sheet表头顺序。排序不得依赖当前Excel行号、系统区域设置或字典遍历顺序。
@@ -121,18 +124,18 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 
 ## 9. 必须校验
 
-- 32个Sheet名称/顺序、每个表头、FieldDictionary覆盖和Schema定义一致。
+- 33个Sheet名称/顺序、每个表头、FieldDictionary覆盖和Schema定义一致。
 - 主键/组合键唯一；FieldDictionary必填字段非空；类型、范围、布尔、枚举和Trim规则有效。
 - 全部普通、分组、通配符和conditional外键符合第7节。
 - SkillEffects、EnemyAttacks、Waves、Rewards、Tutorials和BossPhases的组内order从1连续且不重复。
 - Level → Wave → Spawn完整；时间非负；星级阈值严格递增。
 - Boss阶段覆盖1到0，阈值严格递减、前后相接且无重叠/空洞。
-- 敌人引用的策略ID、`EffectType`执行器和`TargetType`选择器由代码显式注册；工作簿Enums、JSON Schema和导出器注册集合必须精确一致；文案、音频、VFX和资源键存在。
+- 敌人引用的策略ID/特殊行为ID、`EnemyBehaviorType`、`EffectType`执行器和`TargetType`选择器由代码显式注册；工作簿Enums、JSON Schema和导出器注册集合必须精确一致；文案、音频、VFX和资源键存在。
 - 任意错误都阻止整份配置进入战斗；错误必须定位Sheet、Excel行、字段和稳定错误码。
 
 ## 10. Runtime约定
 
-- JSON根包含 `schemaVersion`、`contentVersion`、`contentHash` 和31个表数组。
+- JSON根包含 `schemaVersion`、`contentVersion`、`contentHash` 和32个表数组。
 - `GameplayConfigService` 启动时一次性反序列化、校验版本并构建只读索引。
 - 业务代码通过 `IConfigProvider.GetEnemy(id)` 等API访问，不直接遍历或修改原始DTO。
 - 启动日志打印配置来源、版本、hash、记录数和校验摘要。
@@ -415,3 +418,10 @@ T699F新增的`StrokeTrailStyles.chargeVfxAssetKey -> AssetManifest.assetKey`是
 - `PersistentFields`新增`tickDamage`、`tickIntervalSec`、`circleLineWidthRefPx`、`circleEdgeColorHex`、`circleFillColorHex`、`circlePulseColorHex`和`circlePulseSec`。Circle行要求伤害、间隔、线宽、脉冲时长为正且三种颜色符合`#RRGGBBAA`；Square行对应数值为0、颜色为空。当前`field_circle_damage`持续4秒，每0.5秒对Tick时仍位于手绘半径内的合法敌人造成10点伤害，线宽12参考像素，脉冲持续0.14秒；暂停不推进，单次大delta不得在剩余寿命之外补发Tick。
 - `stroke_triangle/stroke_square/stroke_circle`分别映射`skill_triangle_slow/skill_square_wall/skill_circle_field`，当前CD为8/10/7秒且能量消耗均为0。`Global.gesture_cd_reject_flash_sec=0.28`和`gesture_cd_ready_flash_sec=0.42`只控制只读CD卡短反馈时长；CD真相仍由`SkillService`按单调Gameplay时间分别维护，UI不得拥有或修改冷却。
 - 当前受管快照为31个数据表、772条记录、302条FieldDictionary说明、101个Enums值和30组371个稳定ID常量；32个Sheet中文用途说明、312个可见中文字段名和Schema镜像通过严格校验，公式错误为0。content hash为`e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e`。
+
+## 47. T699R敌人特殊行为、显隐与炸弹危险语义
+
+- T699R把schema升级为`12`、content升级为`0.12.0-sample`。新增`EnemyBehaviors`表和`Enemies.behaviorId`必填外键；当前行为类型为`None/StealthGhost/BombHazard`，普通敌人显式引用`behavior_none`，运行时不按enemyId或Prefab推断行为。
+- `behavior_stealth_ghost`以`visibleSec=2.8`、`warningSec=0.8`、`hiddenSec=2.2`循环推进；隐身体透明度为0.18并保留配置化青色位置提示，但直接笔迹目标查询必须排除。距离玩家280参考像素内、被圆阵作用或碰方墙会显形；碰墙同时按`revealStunSec=0.65`停顿。预警/隐藏透明度、提示半径、线宽、颜色和脉冲均来自本表，表现不拥有显隐真相。
+- `enemy_bomb_hazard`引用`behavior_bomb_hazard`，移动速度、接触伤害、攻击伤害和击杀分均为0。它不向玩家推进，7.5秒后以非击杀事实无害移除，不增加击杀、奖励或死亡反馈；笔迹、圆阵或玩家反弹投射物产生的任何玩家伤害先触发22点反噬再移除。直接笔迹触发炸弹后整笔停止普通伤害与形状效果，确保危险目标优先结算。
+- 当前受管快照为32个数据表、800条记录、319条FieldDictionary说明、104个Enums值和31组380个稳定ID常量；33个Sheet中文用途说明和Schema镜像通过严格校验，公式错误为0。content hash为`d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e`。

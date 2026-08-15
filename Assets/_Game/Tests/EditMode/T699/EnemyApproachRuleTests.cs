@@ -20,7 +20,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699
         }
 
         [Test]
-        public void EveryMvpEnemySpawnsOnRightAndMovesTowardPlayerSide()
+        public void EveryMvpEnemySpawnsOnRightAndOnlyBombHazardsRemainStationaryAndContactSafe()
         {
             double referenceWidth = config.GetGlobal(
                 ConfigIds.GlobalKeys.ReferenceWidth).IntValue.Value;
@@ -34,6 +34,16 @@ namespace OneStrokeDemon.Tests.EditMode.T699
                     movement.StartXReferencePixels,
                     Is.GreaterThanOrEqualTo(referenceWidth * 0.5d),
                     enemy.EnemyId);
+                EnemyBehaviorDefinition behavior = EnemyBehaviorDefinition.Create(
+                    config,
+                    enemy.BehaviorId);
+                if (behavior.Type == EnemyBehaviorType.BombHazard)
+                {
+                    Assert.That(enemy.MoveSpeedRefPxSec, Is.Zero, enemy.EnemyId);
+                    Assert.That(enemy.ContactDamage, Is.Zero, enemy.EnemyId);
+                    continue;
+                }
+
                 Assert.That(
                     movement.EndXReferencePixels,
                     Is.LessThan(movement.StartXReferencePixels),

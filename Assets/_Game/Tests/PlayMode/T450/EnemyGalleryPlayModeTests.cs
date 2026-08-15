@@ -39,7 +39,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T450
         }
 
         [UnityTest]
-        public IEnumerator SixConfiguredEnemiesSpawnMoveTelegraphAttackAndReturnToPools()
+        public IEnumerator SevenConfiguredEnemiesSpawnAndOnlySixCombatArchetypesAttackBeforePoolReturn()
         {
             yield return LoadRuntimeConfiguration();
             IConfigProvider config = GameplayConfigRuntime.Current;
@@ -51,9 +51,9 @@ namespace OneStrokeDemon.Tests.PlayMode.T450
                 assets,
                 galleryRoot.transform);
 
-            Assert.That(pool.Archetypes.Count, Is.EqualTo(6));
+            Assert.That(pool.Archetypes.Count, Is.EqualTo(7));
             Assert.That(pool.Snapshot.FamilyCount, Is.EqualTo(1));
-            Assert.That(pool.Snapshot.PoolCount, Is.EqualTo(6));
+            Assert.That(pool.Snapshot.PoolCount, Is.EqualTo(7));
             int expectedPrewarm = 0;
             for (int index = 0; index < pool.Archetypes.Count; index++)
             {
@@ -99,6 +99,16 @@ namespace OneStrokeDemon.Tests.PlayMode.T450
                         (float)advanced.YReferencePixels,
                         0f)));
 
+                EnemyBehaviorDefinition behavior = EnemyBehaviorDefinition.Create(
+                    config,
+                    archetype.Enemy.BehaviorId);
+                if (behavior.Type == EnemyBehaviorType.BombHazard)
+                {
+                    Assert.That(archetype.Enemy.MoveSpeedReferencePixelsPerSecond, Is.Zero);
+                    Assert.That(archetype.Enemy.ContactDamage, Is.Zero);
+                    continue;
+                }
+
                 var trigger = new EnemyAttackTriggerContext(
                     cooldownReady: true,
                     targetInDistance: true,
@@ -117,10 +127,20 @@ namespace OneStrokeDemon.Tests.PlayMode.T450
                         .Within(0.000001d));
             }
 
-            Assert.That(pool.DetectLeaks().Count, Is.EqualTo(6));
+            Assert.That(pool.DetectLeaks().Count, Is.EqualTo(7));
             for (int index = 0; index < spawned.Count; index++)
             {
                 EnemyArchetypeSpawnResult result = spawned[index];
+                EnemyBehaviorDefinition behavior = EnemyBehaviorDefinition.Create(
+                    config,
+                    result.Actor.Archetype.Enemy.BehaviorId);
+                if (behavior.Type == EnemyBehaviorType.BombHazard)
+                {
+                    Assert.That(result.Actor.Strategy.Telegraph.IsVisible, Is.False);
+                    Assert.That(result.Actor.Controller.State.State, Is.EqualTo(EnemyState.Move));
+                    continue;
+                }
+
                 double executeAt = result.Actor.Strategy.Telegraph.ExpectedExecuteAt;
                 result.Actor.Tick(executeAt);
                 Assert.That(result.Actor.Controller.State.State, Is.EqualTo(EnemyState.Attack));

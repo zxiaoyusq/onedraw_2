@@ -24,17 +24,17 @@ namespace OneStrokeDemon.Tests.PlayMode.T240
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*hash=e909d802.*tables=31.*records=772"));
+                new Regex("CONFIG_RUNTIME_READY.*hash=d6ec1741.*tables=32.*records=800"));
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("ASSET_REGISTRY_READY.*configHash=e909d802.*entries=75.*prefabs=43.*sprites=16.*audioClips=15.*scenes=1"));
+                new Regex("ASSET_REGISTRY_READY.*configHash=d6ec1741.*entries=76.*prefabs=43.*sprites=17.*audioClips=15.*scenes=1"));
 
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
 
             Assert.That(GameplayConfigRuntime.IsReady, Is.True);
             Assert.That(AssetRegistryRuntime.IsReady, Is.True);
-            Assert.That(AssetRegistryRuntime.Current.Count, Is.EqualTo(75));
+            Assert.That(AssetRegistryRuntime.Current.Count, Is.EqualTo(76));
             Assert.That(AssetRegistryRuntime.Current.GetPrefab("boss_tomb_armor_king"), Is.Not.Null);
             Assert.That(AssetRegistryRuntime.Current.GetPrefab("char_moyan_idle"), Is.Not.Null);
             Assert.That(AssetRegistryRuntime.Current.GetAudioClip("audio_sfx_slash"), Is.Not.Null);

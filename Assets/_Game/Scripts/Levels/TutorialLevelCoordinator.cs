@@ -126,6 +126,18 @@ namespace OneStrokeDemon.Levels
             return accepted;
         }
 
+        /// <summary>移除不计击杀实体后同步教程进度门，避免波次因炸弹自然消失而卡住。</summary>
+        public bool NotifyEnemyRemoved(long entityId)
+        {
+            bool accepted = battle.NotifyEnemyRemoved(entityId);
+            if (accepted)
+            {
+                TryConfirmCompletedTutorialGate();
+            }
+
+            return accepted;
+        }
+
         // 设置 SetPlayerPaused 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public bool SetPlayerPaused(bool paused)
         {

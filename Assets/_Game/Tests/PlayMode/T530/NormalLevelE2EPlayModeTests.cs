@@ -95,7 +95,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T530
                 Assert.That(world.ActiveCount, Is.EqualTo(CountOccurrences(wave)));
                 Assert.That(world.ActiveCount, Is.LessThanOrEqualTo(wave.MaxAlive));
                 Assert.That(world.AllActiveRequestsAreValidAndNormalized(), Is.True);
-                ExerciseFirstAttackForEachArchetype(world, attackedEnemyIds);
+                ExerciseFirstAttackForEachArchetype(config, world, attackedEnemyIds);
                 ExerciseConfiguredPlayerMechanics(wave.Order, config, player, coordinator);
                 DefeatAndReleaseAll(coordinator, world);
 
@@ -124,7 +124,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T530
 
             Assert.That(coordinator.Level.State, Is.EqualTo(LevelRunnerState.Completed));
             Assert.That(coordinator.Flow.State, Is.EqualTo(BattleFlowState.Victory));
-            Assert.That(world.TotalSpawned, Is.EqualTo(45));
+            Assert.That(world.TotalSpawned, Is.EqualTo(46));
             Assert.That(world.SpawnedEnemyIds,
                 Is.EquivalentTo(new[]
                 {
@@ -134,9 +134,18 @@ namespace OneStrokeDemon.Tests.PlayMode.T530
                     ConfigIds.Enemies.EnemyStoneTurtle,
                     ConfigIds.Enemies.EnemySkeletonGhost,
                     ConfigIds.Enemies.EnemySoulPuppet,
+                    ConfigIds.Enemies.EnemyBombHazard,
                 }));
             Assert.That(world.CountEliteRequests(), Is.EqualTo(3));
-            Assert.That(attackedEnemyIds, Is.EquivalentTo(world.SpawnedEnemyIds));
+            Assert.That(attackedEnemyIds, Is.EquivalentTo(new[]
+            {
+                ConfigIds.Enemies.EnemyFireFish,
+                ConfigIds.Enemies.EnemyWheelZombie,
+                ConfigIds.Enemies.EnemyTalismanBat,
+                ConfigIds.Enemies.EnemyStoneTurtle,
+                ConfigIds.Enemies.EnemySkeletonGhost,
+                ConfigIds.Enemies.EnemySoulPuppet,
+            }));
             Assert.That(world.Actions.Count, Is.EqualTo(6));
             Assert.That(world.CountActions(EnemyAttackActionKind.Projectile), Is.EqualTo(2));
             Assert.That(world.CountActions(EnemyAttackActionKind.Charge), Is.EqualTo(1));
@@ -156,6 +165,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T530
         }
 
         private static void ExerciseFirstAttackForEachArchetype(
+            IConfigProvider config,
             PooledNormalLevelWorld world,
             ISet<string> attackedEnemyIds)
         {
@@ -163,6 +173,15 @@ namespace OneStrokeDemon.Tests.PlayMode.T530
             for (int index = 0; index < ids.Length; index++)
             {
                 ActiveEnemy active = world.Get(ids[index]);
+                EnemyBehaviorDefinition behavior = EnemyBehaviorDefinition.Create(
+                    config,
+                    active.Spawned.Actor.Archetype.Enemy.BehaviorId);
+                if (behavior.Type == EnemyBehaviorType.BombHazard)
+                {
+                    Assert.That(active.Spawned.Actor.Strategy.Telegraph.IsVisible, Is.False);
+                    continue;
+                }
+
                 if (!attackedEnemyIds.Add(active.Request.EnemyId))
                 {
                     continue;

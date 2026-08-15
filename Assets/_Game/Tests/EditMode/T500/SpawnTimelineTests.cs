@@ -30,8 +30,8 @@ namespace OneStrokeDemon.Tests.EditMode.T500
                 ConfigIds.Levels.Lv002Cave);
             Assert.That(tutorial.Waves.Count, Is.EqualTo(6));
             Assert.That(cave.Waves.Count, Is.EqualTo(8));
-            Assert.That(CountSpawnRows(tutorial, cave), Is.EqualTo(29));
-            Assert.That(CountScheduledEnemies(tutorial, cave), Is.EqualTo(60));
+            Assert.That(CountSpawnRows(tutorial, cave), Is.EqualTo(30));
+            Assert.That(CountScheduledEnemies(tutorial, cave), Is.EqualTo(61));
 
             WaveDefinition eliteWave = cave.Waves[4];
             SpawnDefinition elite = FindSpawn(

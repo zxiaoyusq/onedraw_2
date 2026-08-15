@@ -23,7 +23,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T230
             "\"skillEffects\":[],\"levels\":[],\"waves\":[],\"spawnPoints\":[],\"enemyModifiers\":[]," +
             "\"spawns\":[],\"bossPhases\":[],\"rewards\":[],\"tutorials\":[],\"texts\":[]," +
             "\"audioCues\":[],\"vfxCues\":[],\"assetManifest\":[],\"enums\":[],\"fieldDictionary\":[]," +
-            "\"feedbackCues\":[],\"strokeTrailStyles\":[],\"persistentFields\":[]}";
+            "\"feedbackCues\":[],\"strokeTrailStyles\":[],\"persistentFields\":[],\"enemyBehaviors\":[]}";
 
         [SetUp]
         public void SetUp()
@@ -36,15 +36,15 @@ namespace OneStrokeDemon.Tests.PlayMode.T230
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*schema=11.*content=0\\.11\\.0-sample.*tables=31.*records=772"));
+                new Regex("CONFIG_RUNTIME_READY.*schema=12.*content=0\\.12\\.0-sample.*tables=32.*records=800"));
 
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
 
             Assert.That(GameplayConfigRuntime.IsReady, Is.True);
-            Assert.That(GameplayConfigRuntime.CurrentSummary.RecordCount, Is.EqualTo(772));
+            Assert.That(GameplayConfigRuntime.CurrentSummary.RecordCount, Is.EqualTo(800));
             Assert.That(GameplayConfigRuntime.Current.ContentHash, Is.EqualTo(
-                "e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e"));
+                "d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e"));
             Assert.That(GameplayConfigRuntime.Current.GetEnemy("boss_tomb_king").Tier, Is.EqualTo("Boss"));
         }
 

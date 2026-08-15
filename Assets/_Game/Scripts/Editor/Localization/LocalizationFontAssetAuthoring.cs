@@ -108,13 +108,6 @@ namespace OneStrokeDemon.Editor.Localization
             int atlasWidth,
             int atlasHeight)
         {
-            // 检查编辑器输入、资源状态或写入边界，避免生成不完整资产。
-            if (AssetDatabase.LoadMainAssetAtPath(assetPath) != null &&
-                !AssetDatabase.DeleteAsset(assetPath))
-            {
-                throw new InvalidOperationException($"Unable to replace TMP font asset: {assetPath}");
-            }
-
             TMP_FontAsset fontAsset = TMP_FontAsset.CreateFontAsset(
                 sourceFont,
                 samplingPointSize,
@@ -149,6 +142,16 @@ namespace OneStrokeDemon.Editor.Localization
 
             fontAsset.atlasPopulationMode = AtlasPopulationMode.Static;
             fontAsset.isMultiAtlasTexturesEnabled = false;
+            // 新图集完整生成后才替换旧资产，避免容量或字形错误破坏上一份可用字体。
+            if (AssetDatabase.LoadMainAssetAtPath(assetPath) != null &&
+                !AssetDatabase.DeleteAsset(assetPath))
+            {
+                UnityEngine.Object.DestroyImmediate(fontAsset.material);
+                UnityEngine.Object.DestroyImmediate(fontAsset.atlasTexture);
+                UnityEngine.Object.DestroyImmediate(fontAsset);
+                throw new InvalidOperationException($"Unable to replace TMP font asset: {assetPath}");
+            }
+
             AssetDatabase.CreateAsset(fontAsset, assetPath);
             AssetDatabase.AddObjectToAsset(fontAsset.atlasTexture, fontAsset);
             AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);

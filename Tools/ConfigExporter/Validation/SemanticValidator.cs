@@ -15,6 +15,7 @@ internal static partial class SemanticValidator
         ValidateStrokeChargeVfxAssets(context);
         ValidatePersistentFields(context);
         ValidateFieldActivationEffects(context);
+        ValidateEnemyBehaviors(context);
         ValidateGlobalTypedUnion(context);
         ValidateOrderedPairs(context);
         ValidateGroupOrders(context);
@@ -22,6 +23,164 @@ internal static partial class SemanticValidator
         ValidateRewardConditions(context);
         ValidateLevelWaveSpawnGraph(context);
         ValidateBossPhases(context);
+    }
+
+    // 特殊行为按类型消费互斥字段组，避免普通敌人意外继承危险数值或危险目标带入接触伤害、得分。
+    private static void ValidateEnemyBehaviors(ConfigValidationContext context)
+    {
+        var behaviors = context.Document.GetRequiredTable("EnemyBehaviors");
+        var behaviorRows = behaviors.Rows.ToDictionary(
+            row => ConfigValues.String(row, "behaviorId"),
+            StringComparer.Ordinal);
+        var referencedTypes = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in behaviors.Rows)
+        {
+            string type = ConfigValues.String(row, "behaviorType");
+            decimal visible = ConfigValues.Number(row, "visibleSec");
+            decimal warning = ConfigValues.Number(row, "warningSec");
+            decimal hidden = ConfigValues.Number(row, "hiddenSec");
+            decimal revealDistance = ConfigValues.Number(row, "revealDistanceRefPx");
+            decimal revealStun = ConfigValues.Number(row, "revealStunSec");
+            decimal lifetime = ConfigValues.Number(row, "lifetimeSec");
+            long backlashDamage = ConfigValues.Integer(row, "backlashDamage");
+            decimal visibleAlpha = ConfigValues.Number(row, "visibleAlpha");
+            decimal warningAlpha = ConfigValues.Number(row, "warningMinAlpha");
+            decimal hiddenAlpha = ConfigValues.Number(row, "hiddenAlpha");
+            decimal indicatorRadius = ConfigValues.Number(row, "indicatorRadiusRefPx");
+            decimal indicatorLineWidth = ConfigValues.Number(row, "indicatorLineWidthRefPx");
+            string indicatorColor = ConfigValues.String(row, "indicatorColorHex");
+            decimal indicatorPulse = ConfigValues.Number(row, "indicatorPulseSec");
+            if (visibleAlpha is < 0m or > 1m ||
+                warningAlpha is < 0m or > 1m ||
+                hiddenAlpha is < 0m or > 1m)
+            {
+                throw Failure(
+                    "CFG009",
+                    "Enemy behavior alpha values must remain inside [0,1].",
+                    behaviors,
+                    row,
+                    "visibleAlpha");
+            }
+
+            switch (type)
+            {
+                case "None":
+                    if (visible != 0m || warning != 0m || hidden != 0m || revealDistance != 0m ||
+                        revealStun != 0m || lifetime != 0m || backlashDamage != 0L ||
+                        visibleAlpha != 1m || warningAlpha != 1m || hiddenAlpha != 1m ||
+                        indicatorRadius != 0m || indicatorLineWidth != 0m ||
+                        !string.Equals(indicatorColor, "#00000000", StringComparison.OrdinalIgnoreCase) ||
+                        indicatorPulse != 0m)
+                    {
+                        throw Failure(
+                            "CFG009",
+                            "None enemy behavior must leave all cycle, hazard and indicator parameters disabled.",
+                            behaviors,
+                            row,
+                            "behaviorType");
+                    }
+                    break;
+                case "StealthGhost":
+                    if (visible <= 0m || warning <= 0m || hidden <= 0m ||
+                        revealDistance <= 0m || revealStun <= 0m ||
+                        lifetime != 0m || backlashDamage != 0L ||
+                        visibleAlpha <= 0m || warningAlpha <= 0m || hiddenAlpha <= 0m ||
+                        indicatorRadius <= 0m || indicatorLineWidth <= 0m || indicatorPulse <= 0m ||
+                        !ColorHexRegex().IsMatch(indicatorColor))
+                    {
+                        throw Failure(
+                            "CFG009",
+                            "StealthGhost requires positive visibility cycle, reveal, non-zero hint alpha and indicator values, with hazard values disabled.",
+                            behaviors,
+                            row,
+                            "behaviorType");
+                    }
+                    break;
+                case "BombHazard":
+                    if (visible != 0m || warning != 0m || hidden != 0m ||
+                        revealDistance != 0m || revealStun != 0m ||
+                        lifetime <= 0m || backlashDamage <= 0L ||
+                        visibleAlpha != 1m || warningAlpha != 1m || hiddenAlpha != 1m ||
+                        indicatorRadius <= 0m || indicatorLineWidth <= 0m || indicatorPulse <= 0m ||
+                        !ColorHexRegex().IsMatch(indicatorColor))
+                    {
+                        throw Failure(
+                            "CFG009",
+                            "BombHazard requires positive lifetime, backlash and indicator values, with stealth values disabled.",
+                            behaviors,
+                            row,
+                            "behaviorType");
+                    }
+                    break;
+                default:
+                    throw Failure(
+                        "CFG009",
+                        $"Unsupported enemy behavior type '{type}'.",
+                        behaviors,
+                        row,
+                        "behaviorType");
+            }
+        }
+
+        var enemies = context.Document.GetRequiredTable("Enemies");
+        var attacksBySet = context.Document.GetRequiredTable("EnemyAttacks").Rows
+            .GroupBy(row => ConfigValues.String(row, "attackSetId"), StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
+        foreach (var enemy in enemies.Rows)
+        {
+            string behaviorId = ConfigValues.String(enemy, "behaviorId");
+            if (!behaviorRows.TryGetValue(behaviorId, out ConfigRow? behavior))
+            {
+                continue;
+            }
+
+            string type = ConfigValues.String(behavior, "behaviorType");
+            referencedTypes.Add(type);
+            if (type == "BombHazard" &&
+                (ConfigValues.Integer(enemy, "contactDamage") != 0L ||
+                 ConfigValues.Integer(enemy, "scoreValue") != 0L ||
+                 ConfigValues.Integer(enemy, "moveSpeedRefPxSec") != 0L ||
+                 string.Equals(ConfigValues.String(enemy, "tier"), "Boss", StringComparison.Ordinal)))
+            {
+                throw Failure(
+                    "CFG009",
+                    "BombHazard enemies must be non-Boss, stationary, contact-safe and reward-free.",
+                    enemies,
+                    enemy,
+                    "behaviorId");
+            }
+
+            if (type == "BombHazard")
+            {
+                string attackSetId = ConfigValues.String(enemy, "attackSetId");
+                if (!attacksBySet.TryGetValue(attackSetId, out ConfigRow[]? attackRows) ||
+                    attackRows.Any(attack =>
+                        !string.Equals(
+                            ConfigValues.String(attack, "triggerType"),
+                            "Support",
+                            StringComparison.Ordinal) ||
+                        ConfigValues.Integer(attack, "damage") != 0L ||
+                        ConfigValues.String(attack, "projectileId").Length != 0))
+                {
+                    throw Failure(
+                        "CFG009",
+                        "BombHazard attack sets must remain harmless Support actions without damage or projectiles.",
+                        enemies,
+                        enemy,
+                        "attackSetId");
+                }
+            }
+        }
+
+        if (!referencedTypes.Contains("None") ||
+            !referencedTypes.Contains("StealthGhost") ||
+            !referencedTypes.Contains("BombHazard"))
+        {
+            throw new ConfigExportException(
+                "CFG009",
+                "Enemies must reference at least one None, StealthGhost and BombHazard behavior profile.",
+                "Enemies");
+        }
     }
 
     // 持续场域只允许方形和圆形；两类场域必须只携带各自会被运行时消费的参数。

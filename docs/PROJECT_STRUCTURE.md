@@ -56,10 +56,10 @@ Assets/_Game/
 │  ├─ Audio/                    # 音频资产；当前仍有受管静音占位
 │  ├─ Backgrounds/              # 普通关与 Boss 关背景
 │  ├─ Characters/Moyan/         # 玩家玄狸·墨砚视觉资产
-│  ├─ Enemies/                  # 六种非 Boss 敌人与 Boss 图片
+│  ├─ Enemies/                  # 普通、幽灵、炸弹危险目标与 Boss 图片
 │  ├─ Sprites/                  # 技能图标、投射物等通用 Sprite
 │  ├─ SpriteAtlases/            # Backgrounds/Characters/Enemies/UI/VFX 图集
-│  ├─ UI/                       # HUD、按钮、架势和终极图标、TMP 字体
+│  ├─ UI/                       # HUD、按钮、架势图标与 TMP 字体
 │  └─ VFX/                      # VFX Sprite 与可池化 VFX Prefab
 ├─ Config/
 │  ├─ Generated/                # gameplay_config.json 与 hash 旁车
@@ -121,10 +121,10 @@ OneStrokeDemon.Bootstrap ── 所有 Runtime 模块
 | `OneStrokeDemon.Input` | 输入统一、Safe Area 映射、采样、几何和识别 | Core |
 | `OneStrokeDemon.Fields` | Square/Circle持续场域定义、对象池租约、墙/圆阵纯规则与玩法时间生命周期 | Core、Config、Input |
 | `OneStrokeDemon.Combat` | 笔迹命中、伤害、评分、连斩和投射物 | Core、Config、Input |
-| `OneStrokeDemon.Actors` | 玩家和通用敌人运行时 | Core、Config、Combat |
+| `OneStrokeDemon.Actors` | 玩家、通用敌人与配置化特殊行为纯规则 | Core、Config、Combat |
 | `OneStrokeDemon.Skills` | 技能效果链和 Boss 阶段控制 | Core、Config、Combat、Actors |
 | `OneStrokeDemon.Levels` | 关卡、波次、流程、教程、结算和存档模型 | Core、Config、Actors、Skills |
-| `OneStrokeDemon.Presentation` | HUD、三形CD卡、场域视图、轨迹、教程和战斗反馈 | Core、Config、Input、Fields、Combat、Actors、Skills、Levels |
+| `OneStrokeDemon.Presentation` | HUD、三形CD卡、场域/敌人行为视图、轨迹、教程和战斗反馈 | Core、Config、Input、Fields、Combat、Actors、Skills、Levels |
 | `OneStrokeDemon.Platform` | 平台实现边界和平台探针 | Core |
 | `OneStrokeDemon.Bootstrap` | 唯一生产装配层，连接所有 Runtime 模块 | 所有 Runtime 模块 |
 
@@ -188,6 +188,8 @@ GameplayConfigRuntime / IConfigProvider
   ↓
 Combat、Actors、Skills、Levels、Presentation、Bootstrap
 ```
+
+`Enemies.behaviorId -> EnemyBehaviors`把敌人主数据与特殊行为组合起来。Actors中的`EnemyBehaviorRuntime`独占显隐、显形、停顿和非击杀移除状态；Presentation中的`EnemyBehaviorView`只投影身体透明度与配置化位置提示，Bootstrap负责把笔迹、方墙、圆阵和反弹投射物事实接到同一行为实例。
 
 维护规则：
 

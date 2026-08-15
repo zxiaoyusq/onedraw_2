@@ -104,6 +104,18 @@ namespace OneStrokeDemon.Levels
             return battle.NotifyEnemyDefeated(entityId);
         }
 
+        /// <summary>移除普通危险实体；Boss 本身不得通过非击败路径结束阶段。</summary>
+        public bool NotifyEnemyRemoved(long entityId)
+        {
+            ThrowIfDisposed();
+            if (entityId == bossEntityId)
+            {
+                return false;
+            }
+
+            return battle.NotifyEnemyRemoved(entityId);
+        }
+
         // 释放 Dispose 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public void Dispose()
         {

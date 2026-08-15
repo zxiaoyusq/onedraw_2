@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 11,
-  "contentVersion": "0.11.0-sample",
-  "contentHash": "e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e",
+  "schemaVersion": 12,
+  "contentVersion": "0.12.0-sample",
+  "contentHash": "d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -46,7 +46,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 11,
+      "intValue": 12,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.11.0-sample",
+      "stringValue": "0.12.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -682,7 +682,25 @@
       "contactDamage": 30,
       "scoreValue": 5000,
       "assetKey": "boss_tomb_armor_king",
-      "poolPrewarm": 1
+      "poolPrewarm": 1,
+      "behaviorId": "behavior_none"
+    },
+    {
+      "enemyId": "enemy_bomb_hazard",
+      "displayNameKey": "text_enemy_bomb_hazard",
+      "tier": "Normal",
+      "maxHp": 1,
+      "movePatternId": "move_hover",
+      "moveSpeedRefPxSec": 0,
+      "attackSetId": "attackset_bomb_hazard",
+      "defenseRuleId": "defense_none",
+      "weakpointRuleId": "weakpoint_none",
+      "stanceVulnerability": "Any",
+      "contactDamage": 0,
+      "scoreValue": 0,
+      "assetKey": "enemy_bomb_hazard",
+      "poolPrewarm": 4,
+      "behaviorId": "behavior_bomb_hazard"
     },
     {
       "enemyId": "enemy_fire_fish",
@@ -698,7 +716,8 @@
       "contactDamage": 8,
       "scoreValue": 120,
       "assetKey": "enemy_fire_fish",
-      "poolPrewarm": 6
+      "poolPrewarm": 6,
+      "behaviorId": "behavior_none"
     },
     {
       "enemyId": "enemy_skeleton_ghost",
@@ -714,7 +733,8 @@
       "contactDamage": 10,
       "scoreValue": 190,
       "assetKey": "enemy_skeleton_ghost",
-      "poolPrewarm": 5
+      "poolPrewarm": 5,
+      "behaviorId": "behavior_stealth_ghost"
     },
     {
       "enemyId": "enemy_soul_puppet",
@@ -730,7 +750,8 @@
       "contactDamage": 20,
       "scoreValue": 650,
       "assetKey": "enemy_soul_puppet",
-      "poolPrewarm": 2
+      "poolPrewarm": 2,
+      "behaviorId": "behavior_none"
     },
     {
       "enemyId": "enemy_stone_turtle",
@@ -746,7 +767,8 @@
       "contactDamage": 18,
       "scoreValue": 260,
       "assetKey": "enemy_stone_turtle",
-      "poolPrewarm": 4
+      "poolPrewarm": 4,
+      "behaviorId": "behavior_none"
     },
     {
       "enemyId": "enemy_talisman_bat",
@@ -762,7 +784,8 @@
       "contactDamage": 14,
       "scoreValue": 180,
       "assetKey": "enemy_talisman_bat",
-      "poolPrewarm": 6
+      "poolPrewarm": 6,
+      "behaviorId": "behavior_none"
     },
     {
       "enemyId": "enemy_wheel_zombie",
@@ -778,10 +801,27 @@
       "contactDamage": 12,
       "scoreValue": 150,
       "assetKey": "enemy_wheel_zombie",
-      "poolPrewarm": 6
+      "poolPrewarm": 6,
+      "behaviorId": "behavior_none"
     }
   ],
   "enemyAttacks": [
+    {
+      "attackId": "atk_bomb_idle",
+      "attackSetId": "attackset_bomb_hazard",
+      "order": 1,
+      "triggerType": "Support",
+      "cooldownSec": 999,
+      "windupSec": 1,
+      "activeSec": 0,
+      "damage": 0,
+      "projectileId": "",
+      "gestureInterruptType": "Any",
+      "interruptStartSec": 0,
+      "interruptEndSec": 1,
+      "effectGroupId": "fx_enemy_cast",
+      "weight": 1
+    },
     {
       "attackId": "atk_boss_rockfall",
       "attackSetId": "attackset_boss_phase1",
@@ -1603,7 +1643,7 @@
       "endCondition": "AllEnemiesDefeated",
       "endDelaySec": 0.8,
       "musicKey": "bgm_cave_02",
-      "maxAlive": 5
+      "maxAlive": 6
     },
     {
       "waveId": "wave_002_02",
@@ -1827,6 +1867,17 @@
       "intervalSec": 0.8,
       "spawnPointId": "spawn_ground_right",
       "spawnPattern": "Line",
+      "modifierId": "modifier_none"
+    },
+    {
+      "spawnId": "spawn_002_01_c",
+      "waveId": "wave_002_01",
+      "spawnTimeSec": 0.4,
+      "enemyId": "enemy_bomb_hazard",
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPointId": "spawn_air_mid",
+      "spawnPattern": "Single",
       "modifierId": "modifier_none"
     },
     {
@@ -2259,6 +2310,12 @@
       "zhCN": "破绽",
       "enUS": "Vulnerable",
       "context": "Buff"
+    },
+    {
+      "textKey": "text_enemy_bomb_hazard",
+      "zhCN": "爆裂鬼火",
+      "enUS": "Demon Bomb",
+      "context": "敌人名"
     },
     {
       "textKey": "text_enemy_fire_fish",
@@ -3187,6 +3244,13 @@
       "notes": "用户提供的九帧待机与十二帧攻击动画Prefab"
     },
     {
+      "assetKey": "enemy_bomb_hazard",
+      "assetType": "Sprite",
+      "addressOrPath": "Assets/_Game/Art/VFX/Sprites/vfx_ghost_flame.png",
+      "requiredInMvp": true,
+      "notes": "复用现有鬼火美术作为首版炸弹危险目标主体；外圈危险提示由运行时配置化绘制。"
+    },
+    {
       "assetKey": "enemy_fire_fish",
       "assetType": "Prefab",
       "addressOrPath": "Assets/_Game/Prefabs/Actors/EnemyFireFish.prefab",
@@ -3788,6 +3852,24 @@
       "value": "TimeScale",
       "displayName": "TimeScale",
       "description": "把战斗时间倍率设为value1并保持durationSec；value1范围为(0,1]。"
+    },
+    {
+      "enumType": "EnemyBehaviorType",
+      "value": "BombHazard",
+      "displayName": "炸弹危险目标",
+      "description": "保持原地、不造成接触伤害；无人攻击时到期无害消失，受到玩家伤害时立即反噬并回收。"
+    },
+    {
+      "enumType": "EnemyBehaviorType",
+      "value": "None",
+      "displayName": "常规",
+      "description": "不增加特殊生命周期；继续使用既有移动、攻击、接触和受击规则。"
+    },
+    {
+      "enumType": "EnemyBehaviorType",
+      "value": "StealthGhost",
+      "displayName": "隐身幽灵",
+      "description": "按显形、闪烁预警、隐身周期切换；隐身时普通轨迹不可选中，但保留位置提示，并可被接近、方墙或圆阵显形。"
     },
     {
       "enumType": "EnemyTier",
@@ -5320,6 +5402,18 @@
       "enumType": "",
       "foreignKey": "",
       "description": "池预热数量：进入会话时为该资源预先创建的对象数量，用于降低首次生成开销。 配置约束：不得留空；不得小于0。"
+    },
+    {
+      "sheet": "Enemies",
+      "field": "behaviorId",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "EnemyBehaviors.behaviorId",
+      "description": "特殊行为ID：决定敌人装配哪一种可复用行为生命周期；运行时只按该ID组合行为，不按enemyId写专属分支。配置约束：不得为空。"
     },
     {
       "sheet": "EnemyAttacks",
@@ -7804,6 +7898,198 @@
       "enumType": "",
       "foreignKey": "",
       "description": "圆阵脉冲时长(秒)：每次伤害Tick后保持脉冲颜色的玩法时间，暂停时不推进；Circle必须大于0，Square填0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "behaviorId",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "行为ID：供Enemies.behaviorId稳定引用的行为配置主键，发布后不得复用为其他语义。配置约束：不得为空且全表唯一。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "behaviorType",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "EnemyBehaviorType",
+      "foreignKey": "",
+      "description": "行为类型：None=沿用普通移动攻击；StealthGhost=周期显隐并接受接近、方墙和圆阵反制；BombHazard=静止、到期无害消失且受玩家伤害时反噬。配置约束：不得为空。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "visibleSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "显形秒数：隐身幽灵出生或被迫显形后保持可见、可被普通轨迹选中的玩法时间；仅StealthGhost必须大于0，其他类型填0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "warningSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "预警秒数：隐身幽灵从显形进入隐身前闪烁提示的玩法时间，期间仍可被普通轨迹命中；仅StealthGhost必须大于0，其他类型填0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "hiddenSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "隐身秒数：隐身幽灵关闭普通轨迹选中的持续时间；位置提示仍保留，结束后重新显形。仅StealthGhost必须大于0，其他类型填0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "revealDistanceRefPx",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "接近显形距离：隐身幽灵下一步位置进入玩家该参考像素距离时立即显形，避免完全隐身接触伤害；仅StealthGhost必须大于0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "revealStunSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "显形僵直秒数：隐身幽灵在隐身状态碰方墙后显形并停止推进的玩法时间；圆阵或接近显形不使用该僵直。仅StealthGhost必须大于0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "lifetimeSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "自然寿命秒数：炸弹危险目标从出生到无人攻击时无害回收的玩法时间；不会造成伤害、击杀、得分或奖励。仅BombHazard必须大于0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "backlashDamage",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "反噬伤害：炸弹收到普通笔迹、蓄力、形状轮廓、圆阵或玩家归属弹体伤害时立即施加给玩家的生命伤害。仅BombHazard必须大于0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "visibleAlpha",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "显形透明度：普通状态下敌人Sprite最终透明度倍率，范围0到1；当前None和BombHazard必须为1，StealthGhost应大于0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "warningMinAlpha",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "预警最低透明度：隐身幽灵预警闪烁时透明度脉冲下限，范围0到1且大于0；非隐身类型固定为1。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "hiddenAlpha",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "隐身提示透明度：隐身期间主体保留的位置提示透明度倍率，必须大于0以避免完全不可见；非隐身类型固定为1。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "indicatorRadiusRefPx",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "提示半径：围绕隐身位置或炸弹危险范围绘制圆环的参考像素半径；StealthGhost和BombHazard必须大于0，None填0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "indicatorLineWidthRefPx",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "提示线宽：隐身位置或炸弹危险圆环的参考像素线宽；StealthGhost和BombHazard必须大于0，None填0。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "indicatorColorHex",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "提示颜色：隐身位置波纹或炸弹危险圆环使用的#RRGGBBAA颜色；特殊行为必须填写可见颜色，None固定填写透明色#00000000。"
+    },
+    {
+      "sheet": "EnemyBehaviors",
+      "field": "indicatorPulseSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "提示脉冲秒数：位置或危险圆环完成一次明暗脉冲的玩法时间；特殊行为必须大于0，玩法暂停时相位不推进，None填0。"
     }
   ],
   "feedbackCues": [
@@ -7974,6 +8260,62 @@
       "circleFillColorHex": "",
       "circlePulseColorHex": "",
       "circlePulseSec": 0
+    }
+  ],
+  "enemyBehaviors": [
+    {
+      "behaviorId": "behavior_bomb_hazard",
+      "behaviorType": "BombHazard",
+      "visibleSec": 0,
+      "warningSec": 0,
+      "hiddenSec": 0,
+      "revealDistanceRefPx": 0,
+      "revealStunSec": 0,
+      "lifetimeSec": 7.5,
+      "backlashDamage": 22,
+      "visibleAlpha": 1,
+      "warningMinAlpha": 1,
+      "hiddenAlpha": 1,
+      "indicatorRadiusRefPx": 72,
+      "indicatorLineWidthRefPx": 7,
+      "indicatorColorHex": "#FF5D3DFF",
+      "indicatorPulseSec": 0.55
+    },
+    {
+      "behaviorId": "behavior_none",
+      "behaviorType": "None",
+      "visibleSec": 0,
+      "warningSec": 0,
+      "hiddenSec": 0,
+      "revealDistanceRefPx": 0,
+      "revealStunSec": 0,
+      "lifetimeSec": 0,
+      "backlashDamage": 0,
+      "visibleAlpha": 1,
+      "warningMinAlpha": 1,
+      "hiddenAlpha": 1,
+      "indicatorRadiusRefPx": 0,
+      "indicatorLineWidthRefPx": 0,
+      "indicatorColorHex": "#00000000",
+      "indicatorPulseSec": 0
+    },
+    {
+      "behaviorId": "behavior_stealth_ghost",
+      "behaviorType": "StealthGhost",
+      "visibleSec": 2.8,
+      "warningSec": 0.8,
+      "hiddenSec": 2.2,
+      "revealDistanceRefPx": 280,
+      "revealStunSec": 0.65,
+      "lifetimeSec": 0,
+      "backlashDamage": 0,
+      "visibleAlpha": 1,
+      "warningMinAlpha": 0.35,
+      "hiddenAlpha": 0.18,
+      "indicatorRadiusRefPx": 62,
+      "indicatorLineWidthRefPx": 5,
+      "indicatorColorHex": "#75E9FFFF",
+      "indicatorPulseSec": 0.38
     }
   ]
 }

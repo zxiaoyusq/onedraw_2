@@ -73,6 +73,8 @@ T699O专项必须覆盖：矩形和倾斜四边形识别为Square，圆、三角
 
 T699Q专项必须覆盖：圆形目标查询包含身体半径边界，Tick在进入后生效、离开后停止、暂停不推进、替换后重置节拍且大delta不越过剩余寿命；Triangle/Square/Circle的8/10/7秒CD互不影响，场域效果失败不写入新CD，冷却中重画不重置截止时间。HUD EditMode必须断言三张卡按配置映射技能、显示就绪/剩余时间/拒绝/完成、没有Button且全部Graphic关闭射线。PlayMode必须从Bootstrap→MainMenu→Battle使用InputSystem真实圆形笔迹，验证圆阵可见、配置Tick扣血、离开/暂停语义、冷却拒绝不替换旧场域且普通笔迹完成计数继续增长，Restart后全部卡恢复就绪。T699Q完成门为ConfigExporter 64/64、专项EditMode 3/3、专项PlayMode 1/1、T699O/T699P兼容回归12/12、全量EditMode 237/237和PlayMode 64/64，并保留真实Battle截图。
 
+T699R专项必须覆盖：幽灵显形/预警/隐身周期边界、隐藏直接笔迹不可选中、接近/方墙/圆阵显形和方墙停顿；炸弹静止、无接触/攻击伤害、自然到期非击杀移除、笔迹/圆阵/反弹弹体反噬，以及直接笔迹危险优先消费。PlayMode必须从Bootstrap生产Battle验证隐藏提示可见而身体不可直接命中、法阵与墙能反制幽灵、炸弹自然消失不奖励且任一玩家伤害触发配置反噬；Restart/回池后不得残留透明度、时钟、指示环或危险标记。T699R完成门为ConfigExporter 64/64、专项EditMode 4/4、专项PlayMode 3/3、全量EditMode 241/241和PlayMode 67/67；截图必须同时能辨认隐身位置提示与炸弹危险提示，且提示LineRenderer参考像素宽度需经世界空间换算验证。
+
 ## 证据模板
 
 每个任务写`artifacts/evals/TASK-ID/verification.md`。模板真相源为`templates/verification.md`和`templates/change-whitelist.md`，可用下列命令初始化且不会覆盖已有证据：

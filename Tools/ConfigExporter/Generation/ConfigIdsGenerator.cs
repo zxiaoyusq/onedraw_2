@@ -50,6 +50,7 @@ internal sealed class ConfigIdsGenerator
         Set("FeedbackCues", "FeedbackCues", "feedbackId"),
         Set("StrokeTrailStyles", "StrokeTrailStyles", "styleId"),
         Set("PersistentFields", "PersistentFields", "fieldId"),
+        Set("EnemyBehaviors", "EnemyBehaviors", "behaviorId"),
     };
 
     // 读取全部受管ID分组，按稳定顺序输出带中文说明的C#源码。

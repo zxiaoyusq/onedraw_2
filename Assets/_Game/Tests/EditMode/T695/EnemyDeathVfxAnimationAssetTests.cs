@@ -112,7 +112,7 @@ namespace OneStrokeDemon.Tests.EditMode.T695
             Assert.That(entry.Asset, Is.SameAs(prefab));
             Assert.That(
                 AssetRegistryEditorValidator.ValidateCanonical().EntryCount,
-                Is.EqualTo(75));
+                Is.EqualTo(76));
 
             SpriteAtlas atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(
                 T630ArtAssetPaths.VfxAtlas);

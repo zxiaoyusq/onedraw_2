@@ -40,9 +40,9 @@ namespace OneStrokeDemon.Tests.EditMode.T250
             Assert.That(ConfigIds.SchemaVersion, Is.EqualTo(service.SchemaVersion));
             Assert.That(ConfigIds.ContentVersion, Is.EqualTo(service.ContentVersion));
             Assert.That(ConfigIds.ContentHash, Is.EqualTo(service.ContentHash));
-            Assert.That(summary.RecordCount, Is.EqualTo(772));
-            Assert.That(ConfigIds.IdSetCount, Is.EqualTo(30));
-            Assert.That(ConfigIds.IdConstantCount, Is.EqualTo(371));
+            Assert.That(summary.RecordCount, Is.EqualTo(800));
+            Assert.That(ConfigIds.IdSetCount, Is.EqualTo(31));
+            Assert.That(ConfigIds.IdConstantCount, Is.EqualTo(380));
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace OneStrokeDemon.Tests.EditMode.T250
             Assert.That(
                 config.GetPersistentField(ConfigIds.PersistentFields.FieldCircleDamage).GestureType,
                 Is.EqualTo("Circle"));
-            Assert.That(AssetRegistryEditorValidator.ValidateCanonical().EntryCount, Is.EqualTo(75));
+            Assert.That(AssetRegistryEditorValidator.ValidateCanonical().EntryCount, Is.EqualTo(76));
         }
     }
 }

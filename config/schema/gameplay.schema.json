@@ -38,12 +38,13 @@
     "fieldDictionary",
     "feedbackCues",
     "strokeTrailStyles",
-    "persistentFields"
+    "persistentFields",
+    "enemyBehaviors"
   ],
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 11
+      "const": 12
     },
     "contentVersion": {
       "type": "string",
@@ -237,6 +238,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/PersistentFieldsRow"
+      }
+    },
+    "enemyBehaviors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EnemyBehaviorsRow"
       }
     }
   },
@@ -709,7 +716,8 @@
         "contactDamage",
         "scoreValue",
         "assetKey",
-        "poolPrewarm"
+        "poolPrewarm",
+        "behaviorId"
       ],
       "properties": {
         "enemyId": {
@@ -768,6 +776,9 @@
         "poolPrewarm": {
           "type": "integer",
           "minimum": 0
+        },
+        "behaviorId": {
+          "type": "string"
         }
       }
     },
@@ -1955,6 +1966,100 @@
           "type": "number",
           "minimum": 0,
           "maximum": 2
+        }
+      }
+    },
+    "EnemyBehaviorsRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "behaviorId",
+        "behaviorType",
+        "visibleSec",
+        "warningSec",
+        "hiddenSec",
+        "revealDistanceRefPx",
+        "revealStunSec",
+        "lifetimeSec",
+        "backlashDamage",
+        "visibleAlpha",
+        "warningMinAlpha",
+        "hiddenAlpha",
+        "indicatorRadiusRefPx",
+        "indicatorLineWidthRefPx",
+        "indicatorColorHex",
+        "indicatorPulseSec"
+      ],
+      "properties": {
+        "behaviorId": {
+          "type": "string"
+        },
+        "behaviorType": {
+          "type": "string",
+          "enum": [
+            "None",
+            "StealthGhost",
+            "BombHazard"
+          ]
+        },
+        "visibleSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "warningSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hiddenSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "revealDistanceRefPx": {
+          "type": "number",
+          "minimum": 0
+        },
+        "revealStunSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lifetimeSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "backlashDamage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visibleAlpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "warningMinAlpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hiddenAlpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "indicatorRadiusRefPx": {
+          "type": "number",
+          "minimum": 0
+        },
+        "indicatorLineWidthRefPx": {
+          "type": "number",
+          "minimum": 0
+        },
+        "indicatorColorHex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{8}$"
+        },
+        "indicatorPulseSec": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },

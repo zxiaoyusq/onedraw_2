@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 11;
+        public const int SchemaVersion = 12;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.11.0-sample";
+        public const string ContentVersion = "0.12.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e";
+        public const string ContentHash = "d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e";
         // 本文件包含的稳定ID分组数量。
-        public const int IdSetCount = 30;
+        public const int IdSetCount = 31;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 371;
+        public const int IdConstantCount = 380;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -171,6 +171,8 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：boss_tomb_king。
             public const string BossTombKing = "boss_tomb_king";
+            // 配置ID：enemy_bomb_hazard。
+            public const string EnemyBombHazard = "enemy_bomb_hazard";
             // 配置ID：enemy_fire_fish。
             public const string EnemyFireFish = "enemy_fire_fish";
             // 配置ID：enemy_skeleton_ghost。
@@ -190,6 +192,8 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：atk_bat_dive。
             public const string AtkBatDive = "atk_bat_dive";
+            // 配置ID：atk_bomb_idle。
+            public const string AtkBombIdle = "atk_bomb_idle";
             // 配置ID：atk_boss_charge。
             public const string AtkBossCharge = "atk_boss_charge";
             // 配置ID：atk_boss_rockfall。
@@ -213,6 +217,8 @@ namespace OneStrokeDemon.Config
         // 汇总来自EnemyAttacks.attackSetId的稳定配置ID。
         public static class EnemyAttackSets
         {
+            // 配置ID：attackset_bomb_hazard。
+            public const string AttacksetBombHazard = "attackset_bomb_hazard";
             // 配置ID：attackset_boss_phase1。
             public const string AttacksetBossPhase1 = "attackset_boss_phase1";
             // 配置ID：attackset_boss_phase2。
@@ -412,6 +418,8 @@ namespace OneStrokeDemon.Config
             public const string Spawn00201A = "spawn_002_01_a";
             // 配置ID：spawn_002_01_b。
             public const string Spawn00201B = "spawn_002_01_b";
+            // 配置ID：spawn_002_01_c。
+            public const string Spawn00201C = "spawn_002_01_c";
             // 配置ID：spawn_002_02_a。
             public const string Spawn00202A = "spawn_002_02_a";
             // 配置ID：spawn_002_02_b。
@@ -508,6 +516,8 @@ namespace OneStrokeDemon.Config
             public const string TextBuffStun = "text_buff_stun";
             // 配置ID：text_buff_vulnerable。
             public const string TextBuffVulnerable = "text_buff_vulnerable";
+            // 配置ID：text_enemy_bomb_hazard。
+            public const string TextEnemyBombHazard = "text_enemy_bomb_hazard";
             // 配置ID：text_enemy_fire_fish。
             public const string TextEnemyFireFish = "text_enemy_fire_fish";
             // 配置ID：text_enemy_skeleton_ghost。
@@ -765,6 +775,8 @@ namespace OneStrokeDemon.Config
             public const string BossTombArmorKing = "boss_tomb_armor_king";
             // 配置ID：char_moyan_idle。
             public const string CharMoyanIdle = "char_moyan_idle";
+            // 配置ID：enemy_bomb_hazard。
+            public const string EnemyBombHazard = "enemy_bomb_hazard";
             // 配置ID：enemy_fire_fish。
             public const string EnemyFireFish = "enemy_fire_fish";
             // 配置ID：enemy_skeleton_ghost。
@@ -908,6 +920,17 @@ namespace OneStrokeDemon.Config
             public const string FieldCircleDamage = "field_circle_damage";
             // 配置ID：field_square_wall。
             public const string FieldSquareWall = "field_square_wall";
+        }
+
+        // 汇总来自EnemyBehaviors.behaviorId的稳定配置ID。
+        public static class EnemyBehaviors
+        {
+            // 配置ID：behavior_bomb_hazard。
+            public const string BehaviorBombHazard = "behavior_bomb_hazard";
+            // 配置ID：behavior_none。
+            public const string BehaviorNone = "behavior_none";
+            // 配置ID：behavior_stealth_ghost。
+            public const string BehaviorStealthGhost = "behavior_stealth_ghost";
         }
     }
 }

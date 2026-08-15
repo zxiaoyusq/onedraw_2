@@ -1,0 +1,509 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using NUnit.Framework;
+using OneStrokeDemon.Actors;
+using OneStrokeDemon.Bootstrap;
+using OneStrokeDemon.Config;
+using OneStrokeDemon.Core;
+using OneStrokeDemon.Fields;
+using OneStrokeDemon.Input;
+using OneStrokeDemon.Levels;
+using OneStrokeDemon.Presentation;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace OneStrokeDemon.Tests.PlayMode.T699R
+{
+    /// <summary>从生产入口验证幽灵反制、炸弹危险优先级、非击杀回收和池化视觉复位。</summary>
+    [Category("T699R")]
+    public sealed class ProductionEnemyBehaviorPlayModeTests : InputTestFixture
+    {
+        [SetUp]
+        public override void Setup()
+        {
+            GameplayConfigRuntime.ResetForTests();
+            AssetRegistryRuntime.ResetForTests();
+            PointerInputRuntime.ResetForTests();
+            BattleLaunchContext.Clear();
+            PlayerPrefs.DeleteKey(PlayerPrefsProgressSaveStore.StorageKey);
+            base.Setup();
+        }
+
+        [TearDown]
+        public override void TearDown()
+        {
+            BattleLaunchContext.Clear();
+            PlayerPrefs.DeleteKey(PlayerPrefsProgressSaveStore.StorageKey);
+            PointerInputRuntime.ResetForTests();
+            AssetRegistryRuntime.ResetForTests();
+            GameplayConfigRuntime.ResetForTests();
+            base.TearDown();
+        }
+
+        [UnityTest]
+        public IEnumerator RealSquareTouchingBombCancelsDamageAndShapeThenNaturalExpiryIsHarmless()
+        {
+            BattleCompositionRoot root = null;
+            yield return LoadLevel(found => root = found);
+            ProductionBattleSession session = root.CurrentSession;
+            EnemyController bomb = null;
+            EnemyController normal = null;
+            yield return WaitForEnemy(
+                enemy => enemy.Definition.EnemyId == ConfigIds.Enemies.EnemyBombHazard,
+                found => bomb = found);
+            yield return WaitForEnemy(
+                enemy => enemy.Definition.EnemyId != ConfigIds.Enemies.EnemyBombHazard,
+                found => normal = found);
+            GetPrivateField<MonoBehaviour>(session, "driver").enabled = false;
+            ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            Assert.That(
+                world.TryGetByHitTarget(bomb.Damage.HitTargetId, out long bombEntityId, out _),
+                Is.True);
+            Assert.That(session.TryGetEnemyBehavior(bombEntityId, out EnemyBehaviorSnapshot bombState), Is.True);
+            Assert.That(bombState.IsBombHazard, Is.True);
+            EnemyBehaviorView bombView = bomb.GetComponent<EnemyBehaviorView>();
+            Assert.That(bombView, Is.Not.Null);
+            Assert.That(bombView.IsIndicatorVisible, Is.True);
+
+            Vector3 stationaryPosition = bomb.transform.position;
+            session.Advance(0.5f);
+            Assert.That(bomb.transform.position, Is.EqualTo(stationaryPosition));
+            long playerHpBefore = session.Player.Current.CurrentHp;
+            long normalHpBefore = normal.Damage.CurrentHp;
+            Color[] pooledColors = ReadColors(bomb);
+            MoveToScreen(bomb.transform, new Vector2(Screen.width * 0.62f, Screen.height * 0.36f));
+            MoveToScreen(normal.transform, new Vector2(Screen.width * 0.62f, Screen.height * 0.66f));
+            Physics2D.SyncTransforms();
+
+            yield return DrawPolygon(
+                session,
+                new[]
+                {
+                    new Vector2(Screen.width * 0.52f, Screen.height * 0.36f),
+                    new Vector2(Screen.width * 0.72f, Screen.height * 0.36f),
+                    new Vector2(Screen.width * 0.72f, Screen.height * 0.66f),
+                    new Vector2(Screen.width * 0.52f, Screen.height * 0.66f),
+                });
+
+            Assert.That(session.Player.Current.CurrentHp, Is.EqualTo(playerHpBefore - 22L));
+            Assert.That(normal.Damage.CurrentHp, Is.EqualTo(normalHpBefore));
+            Assert.That(bomb.IsSpawned, Is.False);
+            Assert.That(bomb.gameObject.activeSelf, Is.False);
+            Assert.That(bombView.IsIndicatorVisible, Is.False);
+            Assert.That(ReadColors(bomb), Is.EqualTo(pooledColors));
+            Assert.That(session.ActivePersistentFieldCount, Is.Zero);
+            Assert.That(session.GetSkillCooldown(ConfigIds.Skills.SkillSquareWall).IsReady, Is.True);
+
+            uint generation = root.SessionGeneration;
+            session.Restart();
+            yield return null;
+            Assert.That(root.SessionGeneration, Is.Not.EqualTo(generation));
+            session = root.CurrentSession;
+            yield return WaitForPlaying(session);
+            bomb = null;
+            yield return WaitForEnemy(
+                enemy => enemy.Definition.EnemyId == ConfigIds.Enemies.EnemyBombHazard,
+                found => bomb = found);
+            GetPrivateField<MonoBehaviour>(session, "driver").enabled = false;
+            long hpBeforeExpiry = session.Player.Current.CurrentHp;
+            session.Advance(7.6f);
+            Assert.That(bomb.IsSpawned, Is.False);
+            Assert.That(session.Player.Current.CurrentHp, Is.EqualTo(hpBeforeExpiry));
+            Assert.That(bomb.GetComponent<EnemyBehaviorView>().IsIndicatorVisible, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator HiddenGhostIgnoresDirectStrokeTriangleSlowsAndCircleRevealsWithDamage()
+        {
+            ProductionBattleSession session = null;
+            yield return LoadLevel(root => session = root.CurrentSession);
+            MonoBehaviour driver = GetPrivateField<MonoBehaviour>(session, "driver");
+            driver.enabled = false;
+            long ghostEntityId = SpawnConfiguredEnemy(session, ConfigIds.Enemies.EnemySkeletonGhost);
+            ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            Assert.That(world.TryGetEnemyController(ghostEntityId, out EnemyController ghost), Is.True);
+
+            session.Advance(3.7f);
+            Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot hidden), Is.True);
+            Assert.That(hidden.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
+            Assert.That(hidden.DirectStrokeTargetable, Is.False);
+            MoveToScreen(
+                ghost.transform,
+                new Vector2(Screen.width * 0.64f, Screen.height * 0.56f));
+            EnemyController bomb = FindActiveEnemy(ConfigIds.Enemies.EnemyBombHazard);
+            Assert.That(bomb, Is.Not.Null);
+            MoveToScreen(
+                bomb.transform,
+                new Vector2(Screen.width * 0.80f, Screen.height * 0.56f));
+            MoveOtherEnemiesOffscreen(ghost, bomb);
+            session.Advance(0f);
+            EnemyBehaviorView view = ghost.GetComponent<EnemyBehaviorView>();
+            Assert.That(view.IsIndicatorVisible, Is.True);
+            Assert.That(view.IndicatorRenderer.positionCount, Is.EqualTo(64));
+            EnemyBehaviorDefinition ghostBehavior = EnemyBehaviorDefinition.Create(
+                GameplayConfigRuntime.Current,
+                ghost.Definition.BehaviorId);
+            float expectedWorldLineWidth = view.IndicatorRenderer.transform.parent
+                .TransformVector(Vector3.right * ghostBehavior.IndicatorLineWidthReferencePixels)
+                .magnitude;
+            Assert.That(
+                view.IndicatorRenderer.startWidth,
+                Is.EqualTo(expectedWorldLineWidth).Within(0.0001f));
+
+            string screenshot = Path.GetFullPath(Path.Combine(
+                Application.dataPath,
+                "../artifacts/evals/T699R/stealth-bomb-visibility.png"));
+            Directory.CreateDirectory(Path.GetDirectoryName(screenshot));
+            ScreenCapture.CaptureScreenshot(screenshot);
+            yield return new WaitForEndOfFrame();
+            yield return null;
+            Assert.That(File.Exists(screenshot), Is.True);
+
+            MoveOtherEnemiesOffscreen(ghost);
+            session.Advance(0f);
+            Vector2 ghostScreen = Camera.main.WorldToScreenPoint(ghost.transform.position);
+            long hpBeforeDirect = ghost.Damage.CurrentHp;
+            yield return DrawOpenLine(
+                session,
+                ghostScreen + Vector2.left * 160f,
+                ghostScreen + Vector2.right * 160f);
+            Assert.That(ghost.Damage.CurrentHp, Is.EqualTo(hpBeforeDirect));
+
+            yield return DrawPolygon(
+                session,
+                new[]
+                {
+                    new Vector2(Screen.width * 0.34f, Screen.height * 0.35f),
+                    new Vector2(Screen.width * 0.50f, Screen.height * 0.35f),
+                    new Vector2(Screen.width * 0.42f, Screen.height * 0.62f),
+                });
+            Assert.That(ghost.Buffs.HasType("Slow"), Is.True);
+            Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot afterTriangle), Is.True);
+            Assert.That(afterTriangle.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
+
+            driver.enabled = true;
+            yield return DrawCircle(
+                new Vector2(Screen.width * 0.68f, Screen.height * 0.56f),
+                Mathf.Min(Screen.width, Screen.height) * 0.13f);
+            driver.enabled = false;
+            Assert.That(session.TryGetPersistentField(GestureType.Circle, out PersistentFieldSnapshot field), Is.True);
+            ghost.transform.localPosition = field.SpatialResult.CenterReferencePixels;
+            Physics2D.SyncTransforms();
+            long hpBeforeCircle = ghost.Damage.CurrentHp;
+            session.Advance(field.CircleDamage.TickIntervalSeconds + 0.01f);
+            Assert.That(ghost.Damage.CurrentHp, Is.EqualTo(hpBeforeCircle - field.CircleDamage.TickDamage));
+            Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot revealed), Is.True);
+            Assert.That(revealed.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Visible));
+            Assert.That(revealed.LastRevealReason, Is.EqualTo(EnemyRevealReason.CircleField));
+            Assert.That(view.IsIndicatorVisible, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator HiddenGhostCrossingRealSquareWallRevealsAndStuns()
+        {
+            ProductionBattleSession session = null;
+            yield return LoadLevel(root => session = root.CurrentSession);
+            GetPrivateField<MonoBehaviour>(session, "driver").enabled = false;
+            long ghostEntityId = SpawnConfiguredEnemy(session, ConfigIds.Enemies.EnemySkeletonGhost);
+            ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            Assert.That(world.TryGetEnemyController(ghostEntityId, out EnemyController ghost), Is.True);
+            session.Advance(3.7f);
+            Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot hidden), Is.True);
+            Assert.That(hidden.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
+
+            Vector2 ghostScreen = Camera.main.WorldToScreenPoint(ghost.transform.position);
+            float right = ghostScreen.x - 15f;
+            yield return DrawPolygon(
+                session,
+                new[]
+                {
+                    new Vector2(right - 230f, ghostScreen.y - 150f),
+                    new Vector2(right, ghostScreen.y - 150f),
+                    new Vector2(right, ghostScreen.y + 150f),
+                    new Vector2(right - 230f, ghostScreen.y + 150f),
+                });
+            Assert.That(session.TryGetPersistentField(GestureType.Square, out _), Is.True);
+
+            for (int step = 0; step < 30; step++)
+            {
+                session.Advance(0.05f);
+                session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot snapshot);
+                if (snapshot.LastRevealReason == EnemyRevealReason.SquareWall)
+                {
+                    break;
+                }
+            }
+
+            Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot revealed), Is.True);
+            Assert.That(revealed.LastRevealReason, Is.EqualTo(EnemyRevealReason.SquareWall));
+            Assert.That(revealed.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Visible));
+            Assert.That(revealed.CanMove, Is.False);
+            Assert.That(ghost.Buffs.HasType("Stun"), Is.True);
+        }
+
+        private IEnumerator DrawOpenLine(
+            ProductionBattleSession session,
+            Vector2 start,
+            Vector2 end)
+        {
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            Set(mouse.position, start, queueEventOnly: true);
+            Press(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            AdvanceInput(session);
+            for (int index = 1; index <= 8; index++)
+            {
+                Set(mouse.position, Vector2.Lerp(start, end, index / 8f), queueEventOnly: true);
+                yield return null;
+                AdvanceInput(session);
+            }
+
+            Release(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            AdvanceInput(session);
+            InputSystem.RemoveDevice(mouse);
+        }
+
+        private IEnumerator DrawCircle(Vector2 center, float radius)
+        {
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            const int segments = 36;
+            Vector2 first = center + Vector2.right * radius;
+            Assert.That(
+                new EventSystemPointerUiBlocker().IsBlocked(
+                    first,
+                    InputSystemPointerAdapter.MousePointerId),
+                Is.False);
+            Set(mouse.position, first, queueEventOnly: true);
+            Press(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            for (int index = 1; index <= segments; index++)
+            {
+                float angle = index * Mathf.PI * 2f / segments;
+                Set(
+                    mouse.position,
+                    center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius,
+                    queueEventOnly: true);
+                yield return null;
+            }
+
+            Release(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            InputSystem.RemoveDevice(mouse);
+        }
+
+        private IEnumerator DrawPolygon(ProductionBattleSession session, Vector2[] vertices)
+        {
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            Set(mouse.position, vertices[0], queueEventOnly: true);
+            Press(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            AdvanceInput(session);
+            const int samplesPerEdge = 6;
+            for (int edge = 0; edge < vertices.Length; edge++)
+            {
+                Vector2 next = vertices[(edge + 1) % vertices.Length];
+                for (int sample = 1; sample <= samplesPerEdge; sample++)
+                {
+                    Set(
+                        mouse.position,
+                        Vector2.Lerp(vertices[edge], next, sample / (float)samplesPerEdge),
+                        queueEventOnly: true);
+                    yield return null;
+                    AdvanceInput(session);
+                }
+            }
+
+            Release(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            AdvanceInput(session);
+            InputSystem.RemoveDevice(mouse);
+        }
+
+        private static void AdvanceInput(ProductionBattleSession session)
+        {
+            GetPrivateField<StrokeInputCollector>(session, "strokeCollector")
+                .Advance(Time.unscaledTimeAsDouble);
+        }
+
+        private static long SpawnConfiguredEnemy(ProductionBattleSession session, string enemyId)
+        {
+            LevelDefinition level = LevelCatalog.Create(
+                GameplayConfigRuntime.Current,
+                ConfigIds.Levels.Lv002Cave);
+            LevelSpawnRequest request = default;
+            bool found = false;
+            for (int waveIndex = 0; waveIndex < level.Waves.Count && !found; waveIndex++)
+            {
+                var scheduler = new SpawnScheduler(level.Waves[waveIndex]);
+                while (scheduler.TryGetNextDue(1000d, out LevelSpawnRequest candidate))
+                {
+                    scheduler.Commit(candidate);
+                    if (candidate.EnemyId == enemyId)
+                    {
+                        request = candidate;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+
+            Assert.That(found, Is.True, enemyId);
+            ProductionBattleWorld world = GetPrivateField<ProductionBattleWorld>(session, "world");
+            Assert.That(world.TrySpawn(request, out long entityId), Is.True);
+            return entityId;
+        }
+
+        private static void MoveOtherEnemiesOffscreen(params EnemyController[] exceptions)
+        {
+            EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+            for (int index = 0; index < enemies.Length; index++)
+            {
+                bool isException = false;
+                for (int exceptionIndex = 0; exceptionIndex < exceptions.Length; exceptionIndex++)
+                {
+                    if (enemies[index] == exceptions[exceptionIndex])
+                    {
+                        isException = true;
+                        break;
+                    }
+                }
+
+                if (!isException && enemies[index].IsAlive)
+                {
+                    enemies[index].transform.localPosition = new Vector3(3000f, -1000f - (index * 200f), 0f);
+                }
+            }
+
+            Physics2D.SyncTransforms();
+        }
+
+        private static EnemyController FindActiveEnemy(string enemyId)
+        {
+            EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+            for (int index = 0; index < enemies.Length; index++)
+            {
+                if (enemies[index].IsAlive && enemies[index].Definition.EnemyId == enemyId)
+                {
+                    return enemies[index];
+                }
+            }
+
+            return null;
+        }
+
+        private static void MoveToScreen(Transform target, Vector2 screenPosition)
+        {
+            float depth = -Camera.main.transform.position.z;
+            target.position = Camera.main.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, depth));
+        }
+
+        private static Color[] ReadColors(EnemyController enemy)
+        {
+            SpriteRenderer[] renderers = enemy.GetComponentsInChildren<SpriteRenderer>(true);
+            var colors = new Color[renderers.Length];
+            for (int index = 0; index < renderers.Length; index++)
+            {
+                colors[index] = renderers[index].color;
+            }
+
+            return colors;
+        }
+
+        private static IEnumerator LoadLevel(Action<BattleCompositionRoot> assign)
+        {
+            yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
+            yield return WaitForScene(SceneNames.MainMenu);
+            IConfigProvider config = GameplayConfigRuntime.Current;
+            var results = new ResultService(config, new PlayerPrefsProgressSaveStore());
+            results.MarkTutorialCompleted(ConfigIds.Tutorials.TutorialLevel001);
+            results.Settle(new ResultRequest(
+                $"T699R_unlock_{Guid.NewGuid():N}",
+                ConfigIds.Levels.Lv001Tutorial,
+                BattleSettlement.Victory,
+                new BattleResultMetrics(100000L, 0, 0L, 0d)));
+            yield return SceneManager.LoadSceneAsync(SceneNames.MainMenu, LoadSceneMode.Single);
+            yield return WaitForScene(SceneNames.MainMenu);
+            MainMenuCompositionRoot menu = Object.FindAnyObjectByType<MainMenuCompositionRoot>();
+            menu.View.StartButton.onClick.Invoke();
+            FindChoice(menu.View, ConfigIds.Levels.Lv002Cave).Button.onClick.Invoke();
+            yield return WaitForScene(SceneNames.Battle);
+            BattleCompositionRoot root = Object.FindAnyObjectByType<BattleCompositionRoot>();
+            assign(root);
+            yield return WaitForPlaying(root.CurrentSession);
+        }
+
+        private static IEnumerator WaitForEnemy(
+            Func<EnemyController, bool> predicate,
+            Action<EnemyController> assign)
+        {
+            float deadline = Time.realtimeSinceStartup + 8f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+                for (int index = 0; index < enemies.Length; index++)
+                {
+                    if (enemies[index].IsAlive && predicate(enemies[index]))
+                    {
+                        assign(enemies[index]);
+                        yield break;
+                    }
+                }
+
+                yield return null;
+            }
+
+            Assert.Fail("Timed out waiting for configured enemy.");
+        }
+
+        private static MainMenuLevelChoice FindChoice(MainMenuView view, string levelId)
+        {
+            for (int index = 0; index < view.LevelChoices.Count; index++)
+            {
+                if (view.LevelChoices[index].LevelId == levelId)
+                {
+                    return view.LevelChoices[index];
+                }
+            }
+
+            Assert.Fail($"Missing configured level choice '{levelId}'.");
+            return null;
+        }
+
+        private static IEnumerator WaitForPlaying(ProductionBattleSession session)
+        {
+            float deadline = Time.realtimeSinceStartup + 8f;
+            while (session.FlowState != BattleFlowState.Playing && Time.realtimeSinceStartup < deadline)
+            {
+                session.SetApplicationPaused(false);
+                session.SetApplicationFocus(true);
+                yield return null;
+            }
+
+            Assert.That(session.FlowState, Is.EqualTo(BattleFlowState.Playing));
+        }
+
+        private static IEnumerator WaitForScene(string sceneName)
+        {
+            float deadline = Time.realtimeSinceStartup + 8f;
+            while (SceneManager.GetActiveScene().name != sceneName && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(sceneName));
+        }
+
+        private static T GetPrivateField<T>(object owner, string fieldName)
+        {
+            FieldInfo field = owner.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, fieldName);
+            return (T)field.GetValue(owner);
+        }
+    }
+}

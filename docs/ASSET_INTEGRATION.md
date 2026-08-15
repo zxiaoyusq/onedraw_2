@@ -7,7 +7,7 @@
 - 当前红色幽冥洞穴背景，以及隐藏高精度红洞穴和幽暗森林备选。
 - 黄衣灵猫主角，另有隐藏服装版本和动作草图。
 - 符火鱼妖、轮车僵妖、石甲龟妖、骷髅幽魂、飞行符蝠；鱼妖有受击拆分状态。
-- 生命条、终极、切换、设置按钮；斩击轨迹、烟尘和伤害数字。
+- 生命条、切换、设置按钮；斩击轨迹、烟尘和伤害数字。
 
 ## 重要限制
 
@@ -29,13 +29,13 @@
 ## T240 Registry基线
 
 - Canonical资源：`Assets/_Game/Config/Registry/AssetRegistry.asset`。
-- 当前覆盖：75个AssetManifest键，其中Prefab 43、Sprite 16、AudioClip 15、Scene 1；Editor菜单和构建前门会拒绝空、重复、缺失、额外、错型或非持久化引用。
+- 当前覆盖：76个AssetManifest键，其中Prefab 43、Sprite 17、AudioClip 15、Scene 1；Editor菜单和构建前门会拒绝空、重复、缺失、额外、错型或非持久化引用。
 - Registry条目只序列化`assetKey`和Unity对象；Scene使用`AssetSceneReference`保存明确场景引用。HP、CD、伤害、冷却、关卡和文案等仍只来自配置表。
 - Runtime和Editor绑定不消费AssetManifest的`addressOrPath`，Prefab/Sprite/Audio不通过路径或GUID查找。资源文件移动或替换不要求修改配置ID。
 
 ## 占位与替换流程
 
-T630把当时18个Sprite键和40个Prefab键改绑为实际原型资产；T694随后把主角键从单帧Sprite升级为动画Prefab，T695再新增池化怪物死亡动画Prefab。T698保持`vfx_slash`稳定键，将其升级为外层/主体/核心加12条预建分支的`LineRenderer`拓扑；T699F新增`vfx_stroke_charge`，由4条环线、8条径向电弧、3组ParticleSystem、默认禁用兼容Sprite和`VfxPoolItem`组成。T699I继续使用既有`vfx_slow`稳定键，将通用单图Prefab升级为三角水墨描边、底部寒雾、3组角点灵焰、符纸粒子和`SlowStatusVfxView + VfxPoolItem`拓扑，素材位于`Assets/_Game/Art/VFX/Sprites/Slow/`。T699J新增`vfx_triangle_slow_field`，以外/内三角、中心四线冰墨印、三处顶点环与四组ParticleSystem投影到玩家本次识别出的三角区域。T699K新增`bg_twilight_forest_scroll`不透明Sprite，来源是主视觉02 PSD的独立“场景”图层；它进入Background Atlas并由当前两关资源键引用，固定/滚动模式与速度仍只读Global配置。T699N再通过Unity作者工具移除`audio_sfx_ultimate_hit/start`、`icon_skill_ultimate`、`vfx_ultimate_prepare/slash`五个已退出AssetManifest的无消费者条目；其余既有资源引用保持不变。画笔轨迹、蓄力、逐敌人减速和区域封阵Prefab各自池化，T630通用作者工具明确保护`vfx_stroke_charge`、`vfx_slow`与`vfx_triangle_slow_field`，不会批量覆盖专用拓扑。当前15个AudioClip键继续复用T240静音占位，`scene_battle`继续引用Build Settings中的Battle场景。当前视觉资产只代表原型品质，生成角色与PSD原画的细节密度仍有差异，也不包含正式骨骼动画或逐对象身体碰撞制作。
+T630把当时18个Sprite键和40个Prefab键改绑为实际原型资产；T694随后把主角键从单帧Sprite升级为动画Prefab，T695再新增池化怪物死亡动画Prefab。T698保持`vfx_slash`稳定键，将其升级为外层/主体/核心加12条预建分支的`LineRenderer`拓扑；T699F新增`vfx_stroke_charge`，由4条环线、8条径向电弧、3组ParticleSystem、默认禁用兼容Sprite和`VfxPoolItem`组成。T699I继续使用既有`vfx_slow`稳定键，将通用单图Prefab升级为三角水墨描边、底部寒雾、3组角点灵焰、符纸粒子和`SlowStatusVfxView + VfxPoolItem`拓扑，素材位于`Assets/_Game/Art/VFX/Sprites/Slow/`。T699J新增`vfx_triangle_slow_field`，以外/内三角、中心四线冰墨印、三处顶点环与四组ParticleSystem投影到玩家本次识别出的三角区域。T699K新增`bg_twilight_forest_scroll`不透明Sprite，来源是主视觉02 PSD的独立“场景”图层；它进入Background Atlas并由当前两关资源键引用，固定/滚动模式与速度仍只读Global配置。T699N再通过Unity作者工具移除`audio_sfx_ultimate_hit/start`、`icon_skill_ultimate`、`vfx_ultimate_prepare/slash`五个已退出AssetManifest的无消费者条目。T699R新增`enemy_bomb_hazard`稳定Sprite键，并通过Unity序列化作者流程绑定既有真实鬼火图而非占位；行为透明度和位置提示由运行时视图生成，不在Registry保存玩法数值。画笔轨迹、蓄力、逐敌人减速和区域封阵Prefab各自池化，T630通用作者工具明确保护`vfx_stroke_charge`、`vfx_slow`与`vfx_triangle_slow_field`，不会批量覆盖专用拓扑。当前15个AudioClip键继续复用T240静音占位，`scene_battle`继续引用Build Settings中的Battle场景。当前视觉资产只代表原型品质，生成角色与PSD原画的细节密度仍有差异，也不包含正式骨骼动画或逐对象身体碰撞制作。
 
 替换单项资源时：
 

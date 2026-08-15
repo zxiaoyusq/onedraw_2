@@ -172,6 +172,7 @@ namespace OneStrokeDemon.Actors
         private bool hasPoolParent;
         private bool stateEventsAttached;
         private bool isSpawned;
+        private bool directStrokeTargetable = true;
 
         public event Action<EnemyCombatEvent> CombatEventPublished;
 
@@ -271,6 +272,7 @@ namespace OneStrokeDemon.Actors
             configProvider = configuredProvider;
             definition = configuredDefinition;
             weakpoint = resolvedWeakpoint;
+            directStrokeTargetable = true;
             counters.Clear();
             damageable.Spawn(definition, hitTargetId);
             buffContainer.Spawn(timestamp);
@@ -296,6 +298,13 @@ namespace OneStrokeDemon.Actors
             bool completed = stateMachine.CompleteSpawn(timestamp);
             UpdateWeakpoint(timestamp);
             return completed;
+        }
+
+        /// <summary>仅切换普通笔迹直击资格；场域、Buff和玩家归属投射物仍走各自明确入口。</summary>
+        public void SetDirectStrokeTargetable(bool targetable)
+        {
+            directStrokeTargetable = targetable;
+            RefreshStrokeHitEligibility();
         }
 
         // 应用 ApplyBossPhaseProfile 对应的角色逻辑，并返回或发布一致的状态结果。
@@ -722,6 +731,7 @@ namespace OneStrokeDemon.Actors
             definition = default;
             weakpoint = null;
             isSpawned = false;
+            directStrokeTargetable = true;
 
             var snapshot = new EnemyReleaseSnapshot(
                 reason,
@@ -774,6 +784,7 @@ namespace OneStrokeDemon.Actors
             poolParent = transform.parent;
             hasPoolParent = true;
             poolLease = lease;
+            directStrokeTargetable = true;
             CombatEventPublished = null;
             nextEventSequence = 1UL;
             ResetPoolTransform();
@@ -820,6 +831,7 @@ namespace OneStrokeDemon.Actors
             definition = default;
             weakpoint = null;
             isSpawned = false;
+            directStrokeTargetable = true;
             CombatEventPublished = null;
             nextEventSequence = 1UL;
             poolLease = default;
@@ -871,12 +883,7 @@ namespace OneStrokeDemon.Actors
         // 响应 OnStateTransitioned 对应的角色逻辑，并返回或发布一致的状态结果。
         private void OnStateTransitioned(EnemyStateTransition transition)
         {
-            bool acceptsHits = transition.CurrentState == EnemyState.Move ||
-                               transition.CurrentState == EnemyState.Windup ||
-                               transition.CurrentState == EnemyState.Attack ||
-                               transition.CurrentState == EnemyState.Recovery ||
-                               transition.CurrentState == EnemyState.Stun;
-            damageable?.SetStrokeHitEnabled(acceptsHits);
+            RefreshStrokeHitEligibility();
 
             // 检查当前条件并处理对应边界，避免角色状态沿错误路径继续推进。
             if (weakpoint != null)
@@ -937,6 +944,18 @@ namespace OneStrokeDemon.Actors
                     string.Empty,
                     transition.Timestamp);
             }
+        }
+
+        // 角色状态与特殊行为必须同时允许，才能让 Physics2D 笔迹查询选中该敌人。
+        private void RefreshStrokeHitEligibility()
+        {
+            EnemyState current = stateMachine.Current.State;
+            bool acceptsHits = current == EnemyState.Move ||
+                               current == EnemyState.Windup ||
+                               current == EnemyState.Attack ||
+                               current == EnemyState.Recovery ||
+                               current == EnemyState.Stun;
+            damageable?.SetStrokeHitEnabled(directStrokeTargetable && acceptsHits);
         }
 
         // 处理 PublishDamage 对应的角色逻辑，并返回或发布一致的状态结果。

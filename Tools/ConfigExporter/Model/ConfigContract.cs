@@ -51,6 +51,7 @@ internal static class ConfigContract
         Sheet("FeedbackCues", "feedbackCues", "feedbackId"),
         Sheet("StrokeTrailStyles", "strokeTrailStyles", "styleId"),
         Sheet("PersistentFields", "persistentFields", "fieldId"),
+        Sheet("EnemyBehaviors", "enemyBehaviors", "behaviorId"),
     };
 
     public static readonly IReadOnlyList<string> WorkbookSheetOrder = new[] { ReadmeSheetName }
@@ -120,6 +121,9 @@ internal static class ConfigContract
                 StringComparer.Ordinal),
             ["FieldReplacementPolicy"] = new HashSet<string>(
                 new[] { "ReplaceSameType" },
+                StringComparer.Ordinal),
+            ["EnemyBehaviorType"] = new HashSet<string>(
+                new[] { "BombHazard", "None", "StealthGhost" },
                 StringComparer.Ordinal),
         };
 

@@ -23,11 +23,11 @@ namespace OneStrokeDemon.Tests.EditMode.T530
         }
 
         [Test]
-        public void CaveUsesEightWavesAllSixArchetypesAndThreeEliteSupportEncounters()
+        public void CaveUsesEightWavesAllSevenArchetypesAndThreeEliteSupportEncounters()
         {
             Assert.That(cave.Waves.Count, Is.EqualTo(8));
-            Assert.That(CountSpawnRows(cave), Is.EqualTo(23));
-            Assert.That(CountOccurrences(cave), Is.EqualTo(45));
+            Assert.That(CountSpawnRows(cave), Is.EqualTo(24));
+            Assert.That(CountOccurrences(cave), Is.EqualTo(46));
             Assert.That(cave.DurationLimitSeconds, Is.EqualTo(210d));
 
             var enemyIds = new HashSet<string>(StringComparer.Ordinal);
@@ -65,6 +65,7 @@ namespace OneStrokeDemon.Tests.EditMode.T530
                     ConfigIds.Enemies.EnemySkeletonGhost,
                     ConfigIds.Enemies.EnemyTalismanBat,
                     ConfigIds.Enemies.EnemySoulPuppet,
+                    ConfigIds.Enemies.EnemyBombHazard,
                 }));
             Assert.That(eliteOrders, Is.EqualTo(new[] { 5, 7, 8 }));
         }

@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699R
+current_task: T699S
 current_task_status: READY
 unity:
   project_root: .
@@ -43,10 +43,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 11
-  content_version: 0.11.0-sample
-  content_hash: e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e
-  workbook_sha256: bb9f02b71085d8dcfa33f44da674e422c24c196857ceb752ab9d2e32fb9e65de
+  schema_version: 12
+  content_version: 0.12.0-sample
+  content_hash: d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e
+  workbook_sha256: 1754123501b7f6048e35f8a8d597ab62b9afda22cd71321b0edb59d70c67605d
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -55,10 +55,10 @@ config:
     xlsx_library: DocumentFormat.OpenXml@3.5.1
     status: pass
     test_count: 8
-    exported_tables: 31
-    exported_records: 772
-    output_bytes: 270355
-    output_sha256: 329acf4021e100d041a6187a8d6f9f1eea97fc9dc4a70b251d8fdfe6718527e2
+    exported_tables: 32
+    exported_records: 800
+    output_bytes: 281652
+    output_sha256: a0ad1fd9bbf051b61e7c0bfaddcf33a5d0ae9d799546e5c5ed20af60b74ec98a
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -72,21 +72,21 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_11_content_0_11_x
-    dto_tables: 31
-    dto_fields: 302
-    loaded_records: 772
-    readonly_primary_indexes: 335
-    readonly_group_indexes: 53
-    full_editmode_tests: 237
-    full_playmode_tests: 64
+    compatibility: schema_12_content_0_12_x
+    dto_tables: 32
+    dto_fields: 319
+    loaded_records: 800
+    readonly_primary_indexes: 343
+    readonly_group_indexes: 54
+    full_editmode_tests: 241
+    full_playmode_tests: 67
     bootstrap_smoke: pass
   asset_registry:
     status: pass
     path: Assets/_Game/Config/Registry/AssetRegistry.asset
-    manifest_entries: 75
+    manifest_entries: 76
     prefabs: 43
-    sprites: 16
+    sprites: 17
     audio_clips: 15
     scenes: 1
     scene_reference: Assets/_Game/Scenes/Battle.unity
@@ -100,24 +100,24 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 270355
-    generated_json_sha256: 329acf4021e100d041a6187a8d6f9f1eea97fc9dc4a70b251d8fdfe6718527e2
+    generated_json_bytes: 281652
+    generated_json_sha256: a0ad1fd9bbf051b61e7c0bfaddcf33a5d0ae9d799546e5c5ed20af60b74ec98a
     generated_hash_bytes: 65
-    generated_hash_sha256: 9754e27eeeb885e4ceab1a1c0d47d7314e168df853e4f6016153741a9e64872e
-    generated_ids_bytes: 47616
-    generated_ids_sha256: 9061acce65033fde1fd35fb9f5defcb564ceac64c5189cb393ef70709df8d0c2
-    id_sets: 30
-    id_constants: 371
+    generated_hash_sha256: 9469cee13d4da40520d0a5aa72f99ab2b53299500910ac7b566aa7238aeee3b5
+    generated_ids_bytes: 48828
+    generated_ids_sha256: 3d62434780afcde854549e56d7301b4e0f2a2abf831e1224ed7e2d037357c100
+    id_sets: 31
+    id_constants: 380
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699Q
-    sheet_count: 32
-    sheet_purpose_chinese_count: 32
-    visible_chinese_field_labels: 312
-    documented_business_fields: 302
-    documented_enum_values: 101
-    enum_reference_fields: 27
+    task: T699R
+    sheet_count: 33
+    sheet_purpose_chinese_count: 33
+    visible_chinese_field_labels: 329
+    documented_business_fields: 319
+    documented_enum_values: 104
+    enum_reference_fields: 28
     placeholder_descriptions: 0
     minimum_description_length: none
     label_row: 3
@@ -125,8 +125,8 @@ config:
     data_start_row: 5
     field_dictionary_self_recursive: false
     formula_errors: 0
-    rendered_sheets_before: 32
-    rendered_sheets_after: 32
+    rendered_sheets_before: 33
+    rendered_sheets_after: 33
     focused_dotnet_tests: 0
     full_dotnet_tests: 64
     config_editmode_tests: 19
@@ -198,12 +198,12 @@ localization_fonts:
   upstream_commit: 2894aab31764f10f29c421bdfd2340d3b382d384
   license: SIL_OFL_1_1
   upstream_source_committed: false
-  delivered_subset_bytes: 126168
-  delivered_subset_sha256: 9de334f2650055fa13b55c14200a55b5d87486c7f4e0ba5a3d1a23efeff8c0e4
-  character_inventory: 299
+  delivered_subset_bytes: 125424
+  delivered_subset_sha256: 31474c152ac9141d1f966f4c8a7443fcab2d37fd2ab16a0a6a1bca5529a692eb
+  character_inventory: 294
   character_sources: [all_Texts_zhCN, printable_ASCII, NBSP, common_zhCN_UI_punctuation]
   primary: {characters: 96, atlas: 512x512, population: Static, multi_atlas: false}
-  fallback: {characters: 203, atlas: 1024x1024, population: Static, multi_atlas: false}
+  fallback: {characters: 198, atlas: 1024x1024, population: Static, multi_atlas: false}
   tmp_essential_retained_bytes: 20172
   hud_font_resource: "Fonts/OneStrokeDemon UI Latin SDF"
   screenshot: artifacts/evals/T610/chinese-hud-1920x1080.png
@@ -887,7 +887,7 @@ production_playable_entry:
   production_paths: [tutorial, normal, defeat, restart, main_menu]
   level_choices: 2
   ultimate_entry_or_state: absent
-  ordinary_gesture_rules: [Any, Charged, Triangle]
+  ordinary_gesture_rules: [Square, Triangle, Circle, Charged, Any]
   triangle_slow_path: StrokeRules_onMatchSkillId_to_AllEnemies_configured_buff
   editmode_focused: 2
   playmode_focused: 6
@@ -1095,10 +1095,33 @@ t699q_circle_and_cooldown:
   t699o_t699p_compatibility_tests: 12_of_12
   full_editmode_tests: 237_of_237
   full_playmode_tests: 64_of_64
+t699r_enemy_behaviors:
+  status: complete
+  schema_version: 12
+  content_version: 0.12.0-sample
+  behavior_table: EnemyBehaviors
+  behavior_types: [None, StealthGhost, BombHazard]
+  binding: Enemies.behaviorId_to_EnemyBehaviors.behaviorId
+  stealth_cycle_sec: {visible: 2.8, warning: 0.8, hidden: 2.2}
+  stealth_direct_stroke_targetable_when_hidden: false
+  stealth_reveal: {player_distance_ref_px: 280, square_wall_stun_sec: 0.65, circle_field: true}
+  bomb: {stationary: true, lifetime_sec: 7.5, backlash_damage: 22, contact_damage: 0, natural_expiry_reward: false}
+  bomb_damage_sources: [direct_stroke, circle_field, reflected_projectile]
+  direct_stroke_priority: consume_before_ordinary_damage_and_shape_effect
+  nonkill_removal: explicit_level_coordinator_path
+  registry: {entries: 76, prefabs: 43, sprites: 17, audio_clips: 15, scenes: 1}
+  font_subset: {characters: 294, bytes: 125424, sha256: 31474c152ac9141d1f966f4c8a7443fcab2d37fd2ab16a0a6a1bca5529a692eb}
+  screenshot: artifacts/evals/T699R/stealth-bomb-visibility.png
+  screenshot_sha256: 22cffece538fae6e37a40e0b63a456c3502bd784880b0db247c62183ada39fa8
+  config_exporter_tests: 64_of_64
+  focused_editmode_tests: 4_of_4
+  focused_playmode_tests: 3_of_3
+  full_editmode_tests: 241_of_241
+  full_playmode_tests: 67_of_67
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T699R
+  next_content_task: T699S
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

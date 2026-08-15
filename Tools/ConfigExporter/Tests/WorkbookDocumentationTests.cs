@@ -33,7 +33,7 @@ public sealed class WorkbookDocumentationTests
         Sheet[] sheets = workbook.Sheets?.Elements<Sheet>().ToArray()
             ?? Array.Empty<Sheet>();
 
-        Assert.Equal(32, sheets.Length);
+        Assert.Equal(33, sheets.Length);
         int documentedHeaderCount = 0;
         foreach (Sheet sheet in sheets)
         {
@@ -70,11 +70,11 @@ public sealed class WorkbookDocumentationTests
             }
         }
 
-        Assert.Equal(312, documentedHeaderCount);
+        Assert.Equal(329, documentedHeaderCount);
     }
 
     /// <summary>
-    /// 验证302个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
+    /// 验证319个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
     /// </summary>
     [Fact]
     public void FieldDictionaryDescriptionsAreSpecificAndMatchVisibleLabels()
@@ -126,7 +126,7 @@ public sealed class WorkbookDocumentationTests
             documentedFieldCount++;
         }
 
-        Assert.Equal(302, documentedFieldCount);
+        Assert.Equal(319, documentedFieldCount);
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class WorkbookDocumentationTests
             documentedEnumCount++;
         }
 
-        Assert.Equal(101, documentedEnumCount);
+        Assert.Equal(104, documentedEnumCount);
 
         WorksheetPart dictionaryPart = GetWorksheetPart(workbookPart, sheets["FieldDictionary"]);
         SheetData dictionaryData = dictionaryPart.Worksheet?.GetFirstChild<SheetData>()
@@ -210,13 +210,15 @@ public sealed class WorkbookDocumentationTests
             enumFieldCount++;
         }
 
-        Assert.Equal(27, enumFieldCount);
+        Assert.Equal(28, enumFieldCount);
         Assert.Contains("以哪个业务事件作为startDelaySec的计时基准", descriptions["Waves.startTrigger"]);
         Assert.Contains("不是本波总生成数", descriptions["Waves.maxAlive"]);
         Assert.Contains("单独修改不会自动改变飞行、碰撞层或移动", descriptions["SpawnPoints.lane"]);
         Assert.Contains("DamageOverTime尚无周期扣血执行器", descriptions["Buffs.type"]);
         Assert.Contains("单独修改不会改变伤害", descriptions["Enemies.stanceVulnerability"]);
         Assert.Contains("尚未按该模式采样曲线路径", descriptions["Projectiles.movePatternId"]);
+        Assert.Contains("不按enemyId写专属分支", descriptions["Enemies.behaviorId"]);
+        Assert.Contains("受玩家伤害时反噬", descriptions["EnemyBehaviors.behaviorType"]);
     }
 
     // 读取共享字符串表，兼容artifact-tool导出的标准OpenXML字符串单元格。

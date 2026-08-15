@@ -91,6 +91,17 @@ namespace OneStrokeDemon.Levels
         // 处理 NotifyEnemyDefeated 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public bool NotifyEnemyDefeated(long entityId)
         {
+            return RemoveActiveEnemy(entityId, canDefeatBoss: true);
+        }
+
+        /// <summary>从活动集合移除自然消失或危险反噬实体，但绝不把该事件记为 Boss 击败。</summary>
+        public bool NotifyEnemyRemoved(long entityId)
+        {
+            return RemoveActiveEnemy(entityId, canDefeatBoss: false);
+        }
+
+        private bool RemoveActiveEnemy(long entityId, bool canDefeatBoss)
+        {
             // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
             if (!activeSpawns.TryGetValue(entityId, out LevelSpawnRequest request))
             {
@@ -99,7 +110,7 @@ namespace OneStrokeDemon.Levels
 
             activeSpawns.Remove(entityId);
             // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (request.IsBoss &&
+            if (canDefeatBoss && request.IsBoss &&
                 string.Equals(request.EnemyId, bossEnemyId, StringComparison.Ordinal))
             {
                 bossDefeated = true;

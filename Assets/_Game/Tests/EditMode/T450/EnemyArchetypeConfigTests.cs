@@ -22,11 +22,11 @@ namespace OneStrokeDemon.Tests.EditMode.T450
         }
 
         [Test]
-        public void RosterComesFromConfigAsFiveNormalEnemiesAndOneElite()
+        public void RosterComesFromConfigAsSixNormalEnemiesAndOneElite()
         {
-            Assert.That(config.GetEnemies().Count, Is.EqualTo(7));
-            Assert.That(roster.Count, Is.EqualTo(6));
-            Assert.That(CountTier(EnemyTier.Normal), Is.EqualTo(5));
+            Assert.That(config.GetEnemies().Count, Is.EqualTo(8));
+            Assert.That(roster.Count, Is.EqualTo(7));
+            Assert.That(CountTier(EnemyTier.Normal), Is.EqualTo(6));
             Assert.That(CountTier(EnemyTier.Elite), Is.EqualTo(1));
             Assert.That(CountTier(EnemyTier.Boss), Is.Zero);
 
@@ -38,6 +38,7 @@ namespace OneStrokeDemon.Tests.EditMode.T450
                 [ConfigIds.Enemies.EnemySkeletonGhost] = "骷髅幽魂",
                 [ConfigIds.Enemies.EnemyTalismanBat] = "飞行符蝠",
                 [ConfigIds.Enemies.EnemySoulPuppet] = "摄魂道傀",
+                [ConfigIds.Enemies.EnemyBombHazard] = "爆裂鬼火",
             };
             foreach (EnemyArchetypeDefinition archetype in roster)
             {
@@ -61,6 +62,14 @@ namespace OneStrokeDemon.Tests.EditMode.T450
             {
                 Assert.That(teachingSignatures.Add(archetype.TeachingSignature), Is.True);
                 Assert.That(archetype.Attacks, Is.Not.Empty);
+                if (string.Equals(
+                        archetype.Enemy.EnemyId,
+                        ConfigIds.Enemies.EnemyBombHazard,
+                        StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
                 foreach (EnemyAttackDefinition attack in archetype.Attacks)
                 {
                     Assert.That(attack.Timeline.WindupSeconds, Is.GreaterThan(0d));

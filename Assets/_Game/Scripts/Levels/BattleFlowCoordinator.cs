@@ -104,6 +104,13 @@ namespace OneStrokeDemon.Levels
                    level.NotifyEnemyDefeated(entityId);
         }
 
+        /// <summary>转发自然消失/危险反噬回收，不写入击杀或 Boss 击败事实。</summary>
+        public bool NotifyEnemyRemoved(long entityId)
+        {
+            return IsGameplayActive(flow.State) &&
+                   level.NotifyEnemyRemoved(entityId);
+        }
+
         // 设置 SetPlayerPaused 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public bool SetPlayerPaused(bool paused)
         {

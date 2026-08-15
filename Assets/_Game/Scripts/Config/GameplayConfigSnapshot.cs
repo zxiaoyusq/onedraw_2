@@ -61,6 +61,14 @@ namespace OneStrokeDemon.Config
                 source);
             PersistentFieldEntries = new ReadOnlyCollection<PersistentFieldConfig>(
                 (PersistentFieldConfig[])document.PersistentFieldRows.Clone());
+            EnemyBehaviors = BuildIndex(
+                document.EnemyBehaviorRows,
+                row => row.BehaviorId,
+                "EnemyBehaviors",
+                "behaviorId",
+                source);
+            EnemyBehaviorEntries = new ReadOnlyCollection<EnemyBehaviorConfig>(
+                (EnemyBehaviorConfig[])document.EnemyBehaviorRows.Clone());
             AssetManifestEntries = new ReadOnlyCollection<AssetManifestConfig>(
                 (AssetManifestConfig[])document.AssetManifestRows.Clone());
 
@@ -111,7 +119,7 @@ namespace OneStrokeDemon.Config
                 Enemies.Count + EnemyAttacks.Count + Projectiles.Count + Buffs.Count + Skills.Count + Levels.Count +
                 Waves.Count + SpawnPoints.Count + EnemyModifiers.Count + Spawns.Count + BossPhases.Count + Texts.Count +
                 AudioCues.Count + VfxCues.Count + Assets.Count + FeedbackCues.Count + StrokeTrailStyles.Count +
-                PersistentFields.Count;
+                PersistentFields.Count + EnemyBehaviors.Count;
             GroupIndexCount = AttacksBySet.Count + EffectsByGroup.Count + WavesByLevel.Count + SpawnsByWave.Count +
                 PhasesByEnemy.Count + RewardsByTable.Count + TutorialsById.Count;
         }
@@ -149,6 +157,8 @@ namespace OneStrokeDemon.Config
         public IReadOnlyList<StrokeTrailStyleConfig> StrokeTrailStyleEntries { get; }
         public IReadOnlyDictionary<string, PersistentFieldConfig> PersistentFields { get; }
         public IReadOnlyList<PersistentFieldConfig> PersistentFieldEntries { get; }
+        public IReadOnlyDictionary<string, EnemyBehaviorConfig> EnemyBehaviors { get; }
+        public IReadOnlyList<EnemyBehaviorConfig> EnemyBehaviorEntries { get; }
         public IReadOnlyList<AssetManifestConfig> AssetManifestEntries { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<EnemyAttackConfig>> AttacksBySet { get; }
         public IReadOnlyDictionary<string, IReadOnlyList<SkillEffectConfig>> EffectsByGroup { get; }

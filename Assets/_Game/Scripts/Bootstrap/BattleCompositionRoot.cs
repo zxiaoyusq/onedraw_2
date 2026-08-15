@@ -306,6 +306,8 @@ namespace OneStrokeDemon.Bootstrap
             world.EnemyReleased += OnEnemyReleased;
             world.EnemyDefeatedByProjectile += OnEnemyDefeatedByProjectile;
             world.EnemyDefeatedByField += OnEnemyDefeatedByField;
+            world.EnemyExpiredNaturally += OnEnemyExpiredNaturally;
+            world.BombTriggered += OnBombTriggered;
             world.AttackExecuted += OnAttackExecuted;
 
             StrokeRuleConfig sampling = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeAny);
@@ -470,6 +472,10 @@ namespace OneStrokeDemon.Bootstrap
             out PersistentFieldSnapshot snapshot) =>
             persistentFields.TryGetActive(gestureType, out snapshot);
 
+        /// <summary>读取活动敌人的特殊行为状态，供 HUD、调试与生产验收复用运行时真相。</summary>
+        public bool TryGetEnemyBehavior(long entityId, out EnemyBehaviorSnapshot snapshot) =>
+            world.TryGetEnemyBehavior(entityId, out snapshot);
+
         // 处理 Advance 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public void Advance(float unscaledDeltaSeconds)
         {
@@ -623,6 +629,8 @@ namespace OneStrokeDemon.Bootstrap
             world.EnemyReleased -= OnEnemyReleased;
             world.EnemyDefeatedByProjectile -= OnEnemyDefeatedByProjectile;
             world.EnemyDefeatedByField -= OnEnemyDefeatedByField;
+            world.EnemyExpiredNaturally -= OnEnemyExpiredNaturally;
+            world.BombTriggered -= OnBombTriggered;
             world.AttackExecuted -= OnAttackExecuted;
             strokeCollector.StrokeStarted -= OnStrokeStarted;
             strokeCollector.StrokePointAdded -= OnStrokePointAdded;
@@ -708,6 +716,17 @@ namespace OneStrokeDemon.Bootstrap
 
             world.ClearStrokeSelection();
             double gameplayTimestamp = battle.Flow.Time.Current.GameplayElapsedSeconds;
+            // 炸弹优先于普通伤害和形状技能结算；一笔只要碰到炸弹就立即反噬并终止整笔。
+            for (int index = 0; index < count; index++)
+            {
+                HitRecord hit = hits[index];
+                if (!(hit.Target is ProjectileHitTarget) &&
+                    world.TryTriggerBombByStroke(hit.TargetId, gameplayTimestamp))
+                {
+                    return;
+                }
+            }
+
             float extraMultiplier = world.ConsumeNextStrokeDamageMultiplier();
             // 逐项装配或释放会话资源，保持创建与回收顺序一致。
             for (int index = 0; index < count; index++)
@@ -916,6 +935,20 @@ namespace OneStrokeDemon.Bootstrap
             }
         }
 
+        /// <summary>回收自然消失或反噬炸弹，不发布死亡反馈、得分、能量或 Boss 击败。</summary>
+        private void NotifyEnemyRemoved(long entityId)
+        {
+            bool accepted = boss != null
+                ? boss.NotifyEnemyRemoved(entityId)
+                : tutorial != null
+                    ? tutorial.NotifyEnemyRemoved(entityId)
+                    : battle.NotifyEnemyRemoved(entityId);
+            if (accepted)
+            {
+                world.Release(entityId);
+            }
+        }
+
         // 响应 OnEnemySpawned 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         private void OnEnemySpawned(
             long entityId,
@@ -939,10 +972,8 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (string.Equals(
-                    controller.Definition.EnemyId,
-                    ConfigIds.Enemies.EnemySkeletonGhost,
-                    StringComparison.Ordinal))
+            if (world.TryGetEnemyBehavior(entityId, out EnemyBehaviorSnapshot behavior) &&
+                behavior.Type == EnemyBehaviorType.StealthGhost)
             {
                 NotifyTutorial(TutorialEventType.GhostSpawned);
             }
@@ -970,6 +1001,16 @@ namespace OneStrokeDemon.Bootstrap
         private void OnEnemyDefeatedByField(long entityId)
         {
             NotifyEnemyDefeated(entityId);
+        }
+
+        private void OnEnemyExpiredNaturally(long entityId)
+        {
+            NotifyEnemyRemoved(entityId);
+        }
+
+        private void OnBombTriggered(long entityId)
+        {
+            NotifyEnemyRemoved(entityId);
         }
 
         // 响应 OnAttackExecuted 对应的入口装配逻辑，并维护会话所有权和跨场景边界。

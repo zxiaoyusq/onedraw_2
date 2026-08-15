@@ -46,6 +46,7 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 ["FeedbackCuesRow"] = typeof(FeedbackCueConfig),
                 ["StrokeTrailStylesRow"] = typeof(StrokeTrailStyleConfig),
                 ["PersistentFieldsRow"] = typeof(PersistentFieldConfig),
+                ["EnemyBehaviorsRow"] = typeof(EnemyBehaviorConfig),
             };
 
         [Test]
@@ -58,19 +59,21 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(11));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.11.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("e909d802b98f0b2dcfe12b98ae4f88f70f366509ab293d0d8ceccdc5673cd64e"));
-            Assert.That(summary.TableCount, Is.EqualTo(31));
-            Assert.That(summary.RecordCount, Is.EqualTo(772));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(12));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.12.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("d6ec1741b2743a429acd38c3b5711e82e58b608c4f034ac2d8cafab563ba546e"));
+            Assert.That(summary.TableCount, Is.EqualTo(32));
+            Assert.That(summary.RecordCount, Is.EqualTo(800));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=772"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=800"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
             Assert.That(service.GetEnemy("boss_tomb_king").Tier, Is.EqualTo("Boss"));
+            Assert.That(service.GetEnemy("enemy_bomb_hazard").BehaviorId, Is.EqualTo("behavior_bomb_hazard"));
+            Assert.That(service.GetEnemyBehavior("behavior_stealth_ghost").BehaviorType, Is.EqualTo("StealthGhost"));
             IReadOnlyList<LevelConfig> levels = service.GetLevels();
             Assert.That(levels.Count, Is.EqualTo(2));
             Assert.That(service.GetLevel("lv_002_cave").NextLevelId, Is.Empty);

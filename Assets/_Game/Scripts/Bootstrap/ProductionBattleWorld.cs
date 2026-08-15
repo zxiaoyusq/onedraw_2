@@ -32,6 +32,7 @@ namespace OneStrokeDemon.Bootstrap
             new Dictionary<long, ActiveEnemy>();
         private readonly List<long> projectileDefeatedIds = new List<long>();
         private readonly List<long> fieldDefeatedIds = new List<long>();
+        private readonly List<long> naturallyExpiredIds = new List<long>();
         private readonly float referenceWidth;
         private readonly float referenceHeight;
         private readonly AudioSource audioSource;
@@ -89,6 +90,12 @@ namespace OneStrokeDemon.Bootstrap
         public event Action<long> EnemyDefeatedByProjectile;
 
         public event Action<long> EnemyDefeatedByField;
+
+        /// <summary>炸弹无人处理到期时请求会话按非击杀路径回收。</summary>
+        public event Action<long> EnemyExpiredNaturally;
+
+        /// <summary>炸弹受到玩家伤害时已经向玩家反噬，并请求会话按非击杀路径回收。</summary>
+        public event Action<long> BombTriggered;
 
         public event Action<EnemyAttackAction> AttackExecuted;
 
@@ -229,6 +236,21 @@ namespace OneStrokeDemon.Bootstrap
                 (float)(request.Position.X * referenceWidth),
                 (float)(request.Position.Y * referenceHeight),
                 0f);
+            SpriteRenderer[] renderers = gameObject.GetComponentsInChildren<SpriteRenderer>(true);
+            EnemyBehaviorDefinition behaviorDefinition = EnemyBehaviorDefinition.Create(
+                config,
+                controller.Definition.BehaviorId);
+            var behaviorRuntime = new EnemyBehaviorRuntime(
+                behaviorDefinition,
+                flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d);
+            EnemyBehaviorView behaviorView = null;
+            if (behaviorDefinition.Type != EnemyBehaviorType.None)
+            {
+                behaviorView = gameObject.GetComponent<EnemyBehaviorView>() ??
+                    gameObject.AddComponent<EnemyBehaviorView>();
+                behaviorView.Configure(behaviorDefinition, renderers, root);
+            }
+
             var item = new ActiveEnemy(
                 request,
                 controller,
@@ -236,10 +258,13 @@ namespace OneStrokeDemon.Bootstrap
                 isPooled,
                 pooled,
                 gameObject,
-                body);
+                body,
+                behaviorRuntime,
+                behaviorView);
             entityId = candidate;
             active.Add(candidate, item);
-            SpriteRenderer[] renderers = item.GameObject.GetComponentsInChildren<SpriteRenderer>(true);
+            ApplyBehaviorSnapshot(item, behaviorRuntime.Advance(
+                flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d));
             EnemySpawned?.Invoke(candidate, item.Controller, renderers);
             return true;
         }
@@ -278,6 +303,35 @@ namespace OneStrokeDemon.Bootstrap
             return false;
         }
 
+        /// <summary>读取活动实体的特殊行为快照，供会话和生产测试按稳定实体 ID 查询。</summary>
+        public bool TryGetEnemyBehavior(long entityId, out EnemyBehaviorSnapshot snapshot)
+        {
+            if (active.TryGetValue(entityId, out ActiveEnemy item))
+            {
+                snapshot = item.BehaviorSnapshot;
+                return true;
+            }
+
+            snapshot = default;
+            return false;
+        }
+
+        /// <summary>普通笔迹命中炸弹时先结算反噬；返回 true 表示整笔应停止普通伤害与形状效果。</summary>
+        public bool TryTriggerBombByStroke(int hitTargetId, double gameplayTimestamp)
+        {
+            foreach (KeyValuePair<long, ActiveEnemy> pair in active)
+            {
+                ActiveEnemy item = pair.Value;
+                if (item.Controller.Damage.HitTargetId == hitTargetId &&
+                    item.BehaviorSnapshot.IsBombHazard)
+                {
+                    return TriggerBomb(pair.Key, item, "stroke", gameplayTimestamp);
+                }
+            }
+
+            return false;
+        }
+
         // 处理 Advance 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public void Advance(double movementElapsedSeconds, double gameplayTimestamp)
         {
@@ -295,11 +349,25 @@ namespace OneStrokeDemon.Bootstrap
             long[] ids = GetActiveIds();
             string supportTargetId = FindSupportTargetId(ids);
             double actorTimestamp = ActorTimestamp();
+            naturallyExpiredIds.Clear();
+            for (int index = 0; index < ids.Length; index++)
+            {
+                ActiveEnemy item = active[ids[index]];
+                EnemyBehaviorSnapshot behavior = item.Behavior.Advance(gameplayTimestamp);
+                ApplyBehaviorSnapshot(item, behavior);
+                if (behavior.RemovalReason == EnemyBehaviorRemovalReason.NaturalExpiry)
+                {
+                    naturallyExpiredIds.Add(ids[index]);
+                }
+            }
+
+            Vector2 playerReferencePosition = root.InverseTransformPoint(player.transform.position);
             // 先统一移动再同步Transform，使本帧接触判定使用最新位置。
             for (int index = 0; index < ids.Length; index++)
             {
                 ActiveEnemy item = active[ids[index]];
-                if (!item.Controller.IsAlive || !item.IsPooled)
+                if (!item.Controller.IsAlive || !item.IsPooled ||
+                    !item.BehaviorSnapshot.CanMove)
                 {
                     continue;
                 }
@@ -311,6 +379,17 @@ namespace OneStrokeDemon.Bootstrap
                 Vector2 previousPosition = item.GameObject.transform.localPosition;
                 item.Pooled.Actor.AdvanceMovement(movementAge);
                 Vector2 desiredPosition = item.GameObject.transform.localPosition;
+                if (item.Behavior.TryRevealByProximity(
+                        desiredPosition.x,
+                        desiredPosition.y,
+                        playerReferencePosition.x,
+                        playerReferencePosition.y,
+                        gameplayTimestamp))
+                {
+                    ApplyBehaviorSnapshot(item, item.Behavior.Advance(gameplayTimestamp));
+                }
+
+                bool wasHidden = item.BehaviorSnapshot.VisibilityPhase == EnemyVisibilityPhase.Hidden;
                 if (squareWall.TryConstrainMovement(
                         previousPosition,
                         desiredPosition,
@@ -321,6 +400,17 @@ namespace OneStrokeDemon.Bootstrap
                         resolvedPosition.x,
                         resolvedPosition.y,
                         0f);
+                    if (wasHidden && item.Behavior.TryReveal(
+                            EnemyRevealReason.SquareWall,
+                            gameplayTimestamp))
+                    {
+                        ApplyBehaviorSnapshot(item, item.Behavior.Advance(gameplayTimestamp));
+                        item.Controller.ApplyBuff(
+                            config.GetBuff(ConfigIds.Buffs.BuffStun),
+                            item.Behavior.Definition.RevealStunSeconds,
+                            "behavior:square_wall_reveal",
+                            Math.Max(actorTimestamp, item.Controller.State.LastTimestamp));
+                    }
                 }
             }
 
@@ -338,6 +428,11 @@ namespace OneStrokeDemon.Bootstrap
                 // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
                 if (item.IsPooled)
                 {
+                    if (!item.BehaviorSnapshot.CanAttack)
+                    {
+                        continue;
+                    }
+
                     bool touchingPlayer = IsTouchingPlayer(item);
                     ApplyContactDamage(item, touchingPlayer, gameplayTimestamp);
                     item.Pooled.Actor.TryBeginAttack(
@@ -349,6 +444,12 @@ namespace OneStrokeDemon.Bootstrap
                         UnitSelection(ids[index]),
                         actorTimestamp);
                 }
+            }
+
+            // 在所有稳定 ID 循环结束后发布移除请求，避免事件订阅方回收实体时修改当前字典迭代。
+            for (int index = 0; index < naturallyExpiredIds.Count; index++)
+            {
+                EnemyExpiredNaturally?.Invoke(naturallyExpiredIds[index]);
             }
         }
 
@@ -543,6 +644,7 @@ namespace OneStrokeDemon.Bootstrap
 
             int targetId = item.Controller.Damage.HitTargetId;
             slowVfx.ReleaseTarget(item.GameObject.transform);
+            item.BehaviorView?.ResetForPool();
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (item.IsPooled)
             {
@@ -701,6 +803,8 @@ namespace OneStrokeDemon.Bootstrap
             EnemyReleased = null;
             EnemyDefeatedByProjectile = null;
             EnemyDefeatedByField = null;
+            EnemyExpiredNaturally = null;
+            BombTriggered = null;
             AttackExecuted = null;
             disposed = true;
         }
@@ -868,6 +972,17 @@ namespace OneStrokeDemon.Bootstrap
                     continue;
                 }
 
+                if (item.BehaviorSnapshot.IsBombHazard)
+                {
+                    TriggerBomb(ids[index], item, "circle_field", gameplayTimestamp);
+                    continue;
+                }
+
+                if (item.Behavior.TryReveal(EnemyRevealReason.CircleField, gameplayTimestamp))
+                {
+                    ApplyBehaviorSnapshot(item, item.Behavior.Advance(gameplayTimestamp));
+                }
+
                 EnemyDamageResult damage = item.Controller.ApplyDamage(
                     snapshot.CircleDamage.TickDamage,
                     $"field:{snapshot.FieldId}",
@@ -908,6 +1023,12 @@ namespace OneStrokeDemon.Bootstrap
                     continue;
                 }
 
+                if (item.BehaviorSnapshot.IsBombHazard)
+                {
+                    TriggerBomb(ids[index], item, "reflected_projectile", gameplayTimestamp);
+                    return true;
+                }
+
                 double actorTimestamp = Math.Max(
                     ActorTimestamp(),
                     item.Controller.State.LastTimestamp);
@@ -923,6 +1044,37 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             return false;
+        }
+
+        // 特殊行为快照是命中资格、移动攻击门和表现的唯一同步点。
+        private static void ApplyBehaviorSnapshot(
+            ActiveEnemy item,
+            in EnemyBehaviorSnapshot snapshot)
+        {
+            item.BehaviorSnapshot = snapshot;
+            item.Controller.SetDirectStrokeTargetable(snapshot.DirectStrokeTargetable);
+            item.BehaviorView?.Show(snapshot);
+        }
+
+        // 玩家伤害只让炸弹反噬一次；实际实体回收交给会话更新关卡活动集合后完成。
+        private bool TriggerBomb(
+            long entityId,
+            ActiveEnemy item,
+            string source,
+            double gameplayTimestamp)
+        {
+            if (!item.Behavior.TryTriggerBomb(gameplayTimestamp))
+            {
+                return false;
+            }
+
+            ApplyBehaviorSnapshot(item, item.Behavior.Advance(gameplayTimestamp));
+            player.ApplyDamage(
+                item.Behavior.Definition.BacklashDamage,
+                gameplayTimestamp,
+                $"bomb:{source}:{item.Controller.Definition.EnemyId}");
+            BombTriggered?.Invoke(entityId);
+            return true;
         }
 
         // Boss关卡任一时刻只允许一个活动Boss；这里按稳定实体顺序解析它。
@@ -1063,7 +1215,9 @@ namespace OneStrokeDemon.Bootstrap
                 bool isPooled,
                 in EnemyArchetypeSpawnResult pooled,
                 GameObject gameObject,
-                Collider2D bodyCollider)
+                Collider2D bodyCollider,
+                EnemyBehaviorRuntime behavior,
+                EnemyBehaviorView behaviorView)
             {
                 Request = request;
                 Controller = controller;
@@ -1073,6 +1227,8 @@ namespace OneStrokeDemon.Bootstrap
                 GameObject = gameObject;
                 BodyCollider = bodyCollider ??
                     throw new ArgumentNullException(nameof(bodyCollider));
+                Behavior = behavior ?? throw new ArgumentNullException(nameof(behavior));
+                BehaviorView = behaviorView;
                 MovementClock = new EnemyMovementAgeClock();
             }
 
@@ -1083,6 +1239,9 @@ namespace OneStrokeDemon.Bootstrap
             public EnemyArchetypeSpawnResult Pooled { get; }
             public GameObject GameObject { get; }
             public Collider2D BodyCollider { get; }
+            public EnemyBehaviorRuntime Behavior { get; }
+            public EnemyBehaviorView BehaviorView { get; }
+            public EnemyBehaviorSnapshot BehaviorSnapshot { get; set; }
             public EnemyMovementAgeClock MovementClock { get; }
         }
     }

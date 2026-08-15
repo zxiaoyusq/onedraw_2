@@ -233,6 +233,13 @@ namespace OneStrokeDemon.Levels
                    currentWave.NotifyEnemyDefeated(entityId);
         }
 
+        /// <summary>移除不计击杀的活动实体，并让 AllEnemiesDefeated 波次正确继续推进。</summary>
+        public bool NotifyEnemyRemoved(long entityId)
+        {
+            return State != LevelRunnerState.Completed &&
+                   currentWave.NotifyEnemyRemoved(entityId);
+        }
+
         // 推进 Advance 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public LevelAdvanceReport Advance(double deltaSeconds)
         {

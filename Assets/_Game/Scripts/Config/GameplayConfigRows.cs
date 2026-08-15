@@ -159,6 +159,30 @@ namespace OneStrokeDemon.Config
         [JsonProperty("scoreValue", Required = JsonRequired.Always)] public long ScoreValue { get; private set; }
         [JsonProperty("assetKey", Required = JsonRequired.Always)] public string AssetKey { get; private set; } = string.Empty;
         [JsonProperty("poolPrewarm", Required = JsonRequired.Always)] public long PoolPrewarm { get; private set; }
+        [JsonProperty("behaviorId", Required = JsonRequired.Always)] public string BehaviorId { get; private set; } = string.Empty;
+    }
+
+    /// <summary>描述敌人的可组合特殊行为、显隐节拍、危险生命周期与对应表现参数。</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class EnemyBehaviorConfig
+    {
+        // 不同类型只消费自己的字段组合；未使用字段必须按配置语义门保持禁用值。
+        [JsonProperty("behaviorId", Required = JsonRequired.Always)] public string BehaviorId { get; private set; } = string.Empty;
+        [JsonProperty("behaviorType", Required = JsonRequired.Always)] public string BehaviorType { get; private set; } = string.Empty;
+        [JsonProperty("visibleSec", Required = JsonRequired.Always)] public float VisibleSec { get; private set; }
+        [JsonProperty("warningSec", Required = JsonRequired.Always)] public float WarningSec { get; private set; }
+        [JsonProperty("hiddenSec", Required = JsonRequired.Always)] public float HiddenSec { get; private set; }
+        [JsonProperty("revealDistanceRefPx", Required = JsonRequired.Always)] public float RevealDistanceRefPx { get; private set; }
+        [JsonProperty("revealStunSec", Required = JsonRequired.Always)] public float RevealStunSec { get; private set; }
+        [JsonProperty("lifetimeSec", Required = JsonRequired.Always)] public float LifetimeSec { get; private set; }
+        [JsonProperty("backlashDamage", Required = JsonRequired.Always)] public long BacklashDamage { get; private set; }
+        [JsonProperty("visibleAlpha", Required = JsonRequired.Always)] public float VisibleAlpha { get; private set; }
+        [JsonProperty("warningMinAlpha", Required = JsonRequired.Always)] public float WarningMinAlpha { get; private set; }
+        [JsonProperty("hiddenAlpha", Required = JsonRequired.Always)] public float HiddenAlpha { get; private set; }
+        [JsonProperty("indicatorRadiusRefPx", Required = JsonRequired.Always)] public float IndicatorRadiusRefPx { get; private set; }
+        [JsonProperty("indicatorLineWidthRefPx", Required = JsonRequired.Always)] public float IndicatorLineWidthRefPx { get; private set; }
+        [JsonProperty("indicatorColorHex", Required = JsonRequired.Always)] public string IndicatorColorHex { get; private set; } = string.Empty;
+        [JsonProperty("indicatorPulseSec", Required = JsonRequired.Always)] public float IndicatorPulseSec { get; private set; }
     }
 
     /// <summary>描述攻击集合中的一项攻击时序、伤害、中断窗口和权重。</summary>
