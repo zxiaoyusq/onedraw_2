@@ -1,8 +1,8 @@
 # PROGRESS
 
-- 日期：2026-08-10
+- 日期：2026-08-16
 - 当前成熟度：P7质量与发布准备
-- 当前任务：T700
+- 当前任务：T699N
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
@@ -11,10 +11,11 @@
 
 ## 进行中
 
-- T700：补齐纯规则EditMode回归矩阵。
+- 无。下一原子任务T699N处于`READY`，本次未提前实现。
 
 ## 已完成
 
+- T699M：用户确认把目标玩法重构为固定教学关加无尽生存关，取消大招、终极按钮、终极蓄能、`UltimateDrawing`和独立第三关入口；普通战斗目标笔势为Triangle/Square/Circle/Charged/Any，三种特殊形状各有独立CD和不可点击状态卡。方墙按手绘范围阻挡敌人及敌方投射物、允许玩家反弹弹体穿过；圆形生成持续伤害法阵；幽灵周期隐身，炸弹不推进玩家且无人攻击时自然消失。无尽关采用配置化难度阶段、威胁预算、固定种子导演和无连接线遭遇模板，死亡后结算最佳纪录。因既有T699I–T699L已用于特效、背景与识别修复，本轮任务重排为T699M–T699T，旧T700转为依赖T699T的BACKLOG，T699N成为唯一READY。当前配置/代码/资源未改，schema 7/content `0.7.3-sample`及既有测试证据保持；本任务只更新权威玩法、范围、技术、决策、任务图与索引。
 - T699L：`TriangleGestureMatcher`现在只在交点沿路径距首尾均不超过配置`closeDistanceRefPx=55`时裁掉越界短尾，再复用原面积、角度和最大边缘偏差判定；开放路径没有因放宽闭合距离而被误收。`stroke_triangle.shapeFitToleranceRefPx`由28调整为40，覆盖轻微弯曲手绘边；圆、方形、开放三边和远端自交反例保持失败。配置升级为content `0.7.3-sample`，同时保留此前用户设置的背景速度56参考像素/秒，并规范化两份工作簿与生成物：30表778条、hash `acd3934e...f36f`、29组390个ID常量，三份工作簿126,660字节且SHA-256均为`87244746...c997`，JSON 266,053字节。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699L 3/3、GestureClassifier 21/21、全量EditMode 232/232通过；PlayMode完整运行60/63，三项旧版本日志快照更新后定向3/3通过，T699H生产路径修正后隔离1/1通过。Unity Test Framework两次初始化空引用已清理孤儿任务，测试修改的Editor设置和旧截图均恢复基线。
 - T699K：导入用户`一笔镇妖 主视觉 02.psd`独立“场景”图层导出的4318×1992不透明背景，沿`Levels.backgroundAssetKey -> AssetManifest -> AssetRegistry`绑定`bg_twilight_forest_scroll`。`Global.battle_background_scroll_enabled`在原固定XY拉伸单图和三块等比高度、相邻镜像的横向循环之间切换，`battle_background_scroll_speed_ref_px_per_sec=24`提供Gameplay时间速度；当前三关均开启新背景滚动，暂停时不推进，运行时不逐帧创建对象。配置升级为content `0.7.2-sample`，30表778条、hash `091db653...3f1f`、29组390个ID常量；双工作簿126,681字节且SHA-256均为`c7b25353...a60b`，JSON 266,053字节，Registry为80键/45 Prefab/17 Sprite/17 AudioClip/1 Scene。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699K EditMode 3/3、生产PlayMode 1/1、最终全量EditMode 229/229和PlayMode 63/63通过。真实1920×1080 Metal前后帧确认人物不动时背景向左移动并展示右侧新区域，无黑边或露底；未修改Scene、Packages、ProjectSettings、微信SDK及任何战斗数值。
 - T699J：用户选定的C方案“冰墨封阵”已作为独立区域特效接入。`fx_triangle_slow`新增第二步`PlayVfx(Battle)`，沿`vfx_triangle_slow_field -> AssetManifest -> AssetRegistry`绑定0.8秒、预热1个、不跟随目标的池化Prefab；原`ApplyBuff(AllEnemies)`、`buff_slow_30`的30%/2秒和逐敌人`vfx_slow`保持不变。`TriangleGestureMatcher`把分类使用的同一组三个顶点作为不可变结果交给生产表现层，Prefab以外/内三角、中心冰墨印、三处顶点墨印和4组粒子投影到玩家本次笔迹；LineRenderer参考像素宽度运行时换算为世界单位，回归断言限制外线为3–12px。配置升级为content `0.7.1-sample`，30表775条、hash `ee362cd...394b`、29组387个ID常量；双工作簿126,370字节且SHA-256均为`a3b5f813...14e8`，JSON 265,119字节，Registry为79键/45 Prefab/16 Sprite/17 AudioClip/1 Scene。31个Sheet渲染目检与公式扫描0错误，ConfigExporter 64/64、T699J EditMode 3/3、生产PlayMode 1/1、最终全量EditMode 226/226通过；完整PlayMode 61/62，唯一T699旧接触位移用例在全量顺序下首帧未移动、隔离复跑1/1通过，已登记BUG-0011留给T700。真实1920×1080 Metal截图确认双层三角、中心封印和顶点冰印与输入三点对齐，池在0.8秒后归零；测试临时Editor设置已用Unity API恢复。
@@ -265,9 +266,9 @@
 6. 长Web构建后Unity MCP实例桥接未自动恢复，见BUG-0003；Unity batch测试与Web运行未受影响。
 7. PSD主角和怪物大多为单张Sprite；T610两个静态TMP资产约2.78MB，实际Web压缩包、运行内存和真机触摸延迟仍需T730及平台门验证。
 8. T630已替换18个Sprite和40个Prefab视觉占位，但17个AudioClip仍使用T240静音占位；目前只有火鱼与主角具备正式动画，生产玩家/敌人身体碰撞由运行时按主Sprite边界装配，尚未逐对象进行美术轮廓调校；ImageGen补图与PSD原画的细节密度存在差异，全部美术仅获原型授权，不能外推为发布品质。
-9. 三个MVP关卡已接入生产主菜单和Battle组合根，用户已确认Unity Editor入口、Mac触控板笔迹与修复后视觉。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据不能外推为平台持久化、多设备布局或真机体验。
+9. 当前生产运行时仍是三关与终极流程，而T699M目标合同已切换为教学加无尽两关；T699N–T699T完成前不能把文档目标误报为已实现产品。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据也不能外推为平台持久化、多设备布局或真机体验。
 10. Windows在`core.autocrlf=true`时把索引中的LF Shell脚本检出为CRLF，而`.gitattributes`未固定`*.sh`，导致`verify-config.sh`和`run-unity-tests.sh`在Bash解析阶段失败（BUG-0009）；修复前Windows内容作者应使用Unity随附.NET 8及Test Runner/MCP，不能把脚本解析错误误判为配置或产品失败。
 11. T699敌人接触PlayMode用例在完整顺序中偶发首帧位移等于起点，隔离复跑通过（BUG-0011）；T700需连同BUG-0010建立稳定复现并消除测试顺序/首帧依赖。
 ## 下一步
 
-执行T700：补齐纯规则EditMode回归矩阵。该任务属于P7，需在下一原子任务中独立实施与提交。
+执行T699N：移除大招、终极流程和旧第三关生产入口。只在该原子任务内更新配置、运行时、HUD/教程/菜单及对应测试，不提前实现方形、场域或无尽导演。

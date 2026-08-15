@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T700
+current_task: T699N
 current_task_status: READY
 unity:
   project_root: .
@@ -17,6 +17,27 @@ unity:
   active_scene: Assets/_Game/Scenes/Bootstrap.unity
   orientation: landscape
   reference_resolution: 1920x1080
+gameplay_rework:
+  contract_task: T699M
+  contract_status: complete
+  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T]
+  target_levels: [lv_001_tutorial, lv_002_endless]
+  target_modes: [Timeline, Endless]
+  ultimate: removed_by_T699N
+  ordinary_gesture_priority: [Square, Triangle, Circle, Charged, Any]
+  special_gestures:
+    Triangle: configured_global_slow_with_independent_cooldown
+    Square: drawn_region_wall_blocks_enemies_and_hostile_projectiles
+    Circle: drawn_region_persistent_damage_field
+  cooldown_ui: three_readonly_non_raycast_cards
+  wall_projectile_policy:
+    hostile: block_release_and_damage_wall
+    reflected_player_owned: pass_through
+  stealth_ghost: warning_hidden_reveal_with_wall_and_circle_counters
+  bomb_hazard: stationary_auto_expire_and_backlash_only_when_damaged
+  endless_randomness: injected_seeded_encounter_template_director
+  connected_enemy_lines: disabled
+  quality_task_after_rework: T700
 config:
   source: Design/Config/GameConfig.xlsx
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
@@ -1020,7 +1041,7 @@ wechat_conversion:
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T700
+  next_content_task: T699N
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

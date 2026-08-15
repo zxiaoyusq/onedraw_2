@@ -82,6 +82,7 @@ Tests.EditMode / Tests.PlayMode
 - `StrokeSampler`：采样、长度裁剪、点数上限。
 - `StrokeGeometry`：RDP、重采样、长度、面积、闭合、曲率。
 - `GestureClassifier`：配置驱动笔势匹配。
+- `GestureSpatialResult`：以同一处理点集保存形状中心、边界、半径或顶点，供场域定位，不拥有效果语义。
 - `StrokeHitResolver`：分段NonAlloc命中、排序、同笔去重。
 - `StrokeTrailView`：纯表现，不决定结果。
 
@@ -93,6 +94,7 @@ Tests.EditMode / Tests.PlayMode
 - 生产敌人按各自首次推进时刻建立独立移动年龄，不能把关卡累计时间直接当作新出生敌人的路径时间；出生点、朝向、路径、速度与精英速度倍率均来自配置。
 - 玩家与敌人的身体`Collider2D`只用于接触判定；未相交时攻击演出不得直接扣玩家HP，相交后按`Enemies.contactDamage`结算并复用玩家受击无敌帧。投射物生成/可切事件与身体接触伤害保持分离。
 - `SkillService`：Skill → EffectGroup → 有序Effect执行器。
+- `GestureFieldRuntime`：池化管理最多一堵方墙和一个圆形法阵，使用Gameplay时钟推进持续时间、耐久和Tick。
 - `ObjectPoolService`：敌人、投射物、VFX和数字复用并完整重置。
 - `CombatFeedbackService`：消费只读战斗结果，按`FeedbackCues`发布停顿、闪白、震屏、池化VFX/数字、预载音频与可关闭震动命令；不修改伤害真相。
 
@@ -100,8 +102,8 @@ Tests.EditMode / Tests.PlayMode
 
 - 游戏：Boot → MainMenu → Loading → Battle → Result。
 - `MainMenuCompositionRoot`与`BattleCompositionRoot`是生产场景的唯一装配所有者；二者必须位于Unity Editor保存的独立单位变换根，运行时UI/参考像素世界作为其子对象随场景确定释放，不能挂在带展示缩放的灰盒对象下。
-- 主菜单从配置Levels和进度快照生成关卡按钮，只把已解锁且经配置目录验证的levelId写入`BattleLaunchContext`；Battle按该选择组合既有Player/Enemy/Wave/Input/HUD/Tutorial或Boss/Feedback/Result/Navigation，不在组合根重写任何子系统规则。
-- 战斗：Countdown → Playing ↔ Paused → UltimateDrawing → Playing → Victory/Defeat。
+- 主菜单只从配置Levels和进度快照生成教学/无尽入口，只把已解锁且经配置目录验证的levelId写入`BattleLaunchContext`；Battle按`Levels.mode`选择固定教学时间轴或无尽导演，不在组合根重写任何子系统规则。
+- 战斗：`Countdown → Playing ↔ Paused → Victory/Defeat`。目标合同不再包含`UltimateDrawing`；T699N负责迁移现有运行时和配置。
 - 必须由玩家完成的门使用事件，不允许超时自动确认。
 - `TutorialSequence`只根据配置的玩法事件推进；`TutorialDirector`只消费其运行时事件并投影遮罩、高亮、手势示意和配置文案，不反向伪造步骤完成。
 - 显式跳过会发布`TutorialSkipped`/`TutorialCompleted`，但不发布虚假`StepCompleted`、不清除战斗实体；最终`PlayerConfirmed`门仍需当前波已全部出生且活跃敌人为0。
@@ -114,11 +116,20 @@ Tests.EditMode / Tests.PlayMode
 - `IPointerInput`统一Mouse与Touch的Began/Moved/Ended/Canceled事件；MVP只锁定第一个活动物理指针，其他指针在其结束或取消前不会接管。Safe Area外起笔无效，合法笔迹移出Safe Area后夹紧到参考边界以保留终止事件。
 - uGUI命中只在起笔时阻断：UI上起笔不会形成笔迹，合法起笔后的移动不因跨过UI而截断。失焦、应用暂停、禁用、系统取消或活动设备断开必须产生至多一次带原因的Canceled事件。
 - 采样先按最小距离过滤，再按最大长度裁剪，最后RDP与最大点数重采样。
-- `GestureClassifier`输出类型、置信度、长度、速度、角度、曲率和闭合比。
+- `GestureClassifier`输出类型、置信度、长度、速度、角度、曲率、闭合比和只读空间结果；生产普通战斗装配`Square/Triangle/Circle/Charged/Any`。
 - 命中用每段胶囊NonAlloc查询或等价低分配实现；不为轨迹生成大量Collider。
 - 命中记录包含 `strokeId`、目标、弱点标记、路径参数、笔势和时间。
 - 同一笔默认同目标只命中一次；重复命中必须由技能配置明确允许。
 - 视觉和碰撞使用同一简化点集合。
+- 直接命中按危险优先级结算：炸弹反噬先于普通伤害和形状技能；笔迹被炸弹消费后不得继续触发方墙或法阵。
+
+### 持续场域与投射物
+
+- 方墙和圆形法阵只消费`GestureSpatialResult`与配置定义；识别器不引用场域、Buff或敌人。
+- 同类型场域最多一个，新实例精确释放旧租约后替换；暂停、结算、重开和场景释放均走同一所有权边界。
+- 方墙的四条边界在Reference Pixel World中保持与玩家所画四边形一致。敌人跨越边界时由单一世界端口阻挡或攻击墙，不能依赖逐敌人专属MonoBehaviour。
+- 敌方当前归属投射物跨越墙边界后回池并按配置伤害消耗墙耐久；已反弹玩家归属投射物穿过。墙不把投射物命中玩家、画笔切断和反弹三条既有真相链合并。
+- 圆形法阵以固定容量缓冲查询当前区域目标并按Gameplay Tick结算；新进入者开始受伤，离开者停止，热路径不创建临时集合。
 
 ## 7. 敌人与技能的数据驱动边界
 
@@ -127,6 +138,17 @@ Tests.EditMode / Tests.PlayMode
 - Skill只描述触发、目标、CD、能量、EffectGroup。
 - Effect执行器使用显式注册表，不使用运行时反射。
 - Boss阶段由条件、阈值、策略、倍率和进入技能组成，百分比不硬编码。
+- 三角、方形、圆形CD继续由`SkillService`单调玩法时钟维护；Presenter只读取不可变冷却快照，三张状态卡不接受点击或拦截指针。
+- 隐身是配置驱动的显形/预警/隐藏/显形纯状态规则；直接轨迹可选中性与场域显形事实必须分离。
+- 炸弹是有配置生命周期的危险目标：不向玩家推进、自然到期不结算奖励，收到玩家伤害才发布反噬和回收事实。
+
+## 7.1 无尽导演的数据驱动边界
+
+- 教学关继续复用T500固定Wave/Spawn时间轴；无尽关使用独立`EndlessDirector`，二者通过`Levels.mode`选择，不在同一调度器中堆条件分支。
+- `EndlessDirector`是无MonoBehaviour依赖的纯规则，只消费配置、Gameplay时间、当前活动摘要和注入式`IRandomSource`，输出明确的遭遇提交请求。
+- 难度阶段、威胁预算、最大活动数、模板权重/冷却、敌人槽位、位置偏移、倍率和休整全部来自配置；Runtime只保存当前预算、阶段、随机状态和模板冷却。
+- 随机选择先过滤活动上限、危险重复、反应时间、炸弹重叠及活动法阵占位，再加权抽取；同配置、种子和外部事实必须生成相同序列。
+- 第一版模板只有普通空间阵型，不包含连接线、连接组、按顺序命中或连线奖励。
 
 ## 8. 性能内部目标
 
