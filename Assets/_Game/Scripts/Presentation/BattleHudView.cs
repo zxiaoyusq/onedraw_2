@@ -102,6 +102,9 @@ namespace OneStrokeDemon.Presentation
             ui.NextLevelButtonText.text = model.NextLevelText;
             ui.NextLevelButton.gameObject.SetActive(model.NextLevelVisible);
             ui.NextLevelButton.interactable = model.NextLevelVisible;
+            // 无尽结算没有“下一关”，此时将唯一的重开按钮保持居中。
+            RectTransform restartRect = (RectTransform)ui.RestartButton.transform;
+            restartRect.anchoredPosition = new Vector2(model.NextLevelVisible ? -200f : 0f, 48f);
             ui.MainMenuButtonText.text = model.MainMenuText;
             ui.MainMenuButton.gameObject.SetActive(model.MainMenuVisible);
             ui.MainMenuButton.interactable = model.MainMenuVisible;

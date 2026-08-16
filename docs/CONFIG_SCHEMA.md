@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 13`、`contentVersion = 0.13.0-sample`。
+- 当前冻结版本：`schemaVersion = 13`、`contentVersion = 0.14.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -89,7 +89,7 @@
 - 稳定ID/Key必须匹配 `^[a-z][a-z0-9_]*$`，区分大小写，发布后不可复用为其他语义。
 - 枚举值不是ID；枚举值使用 `Enums` 中声明的大小写，禁止自动改写大小写或接受未知值。
 - 不同命名空间互相独立。`enemyId`、`displayNameKey`和 `assetKey` 不要求同名；修正玩法ID不得顺带改文案键或资源键。
-- 当前生产关卡目录只有`lv_001_tutorial`与`lv_002_cave`；后者已经是`mode=Endless`的无尽关，稳定ID将在T699T随存档与菜单迁移为`lv_002_endless`。`lv_003_boss`不再是关卡入口，但Boss敌人ID `boss_tomb_king`及其攻击/阶段内容保留为当前禁用、可选开启的无尽压力模板。
+- 当前生产关卡目录只有`lv_001_tutorial`与`lv_002_endless`；后者是`mode=Endless`的无尽关。旧`lv_002_cave`仅由v4存档迁移识别，不再属于配置ID目录。`lv_003_boss`不再是关卡入口，但Boss敌人ID `boss_tomb_king`及其攻击/阶段内容保留为当前禁用、可选开启的无尽压力模板。
 - `text_level_001`、`reward_level_001`、`tutorial_level_001`和 `boss_tomb_armor_king`（资源键）属于各自独立命名空间，不因上述玩法ID修正而改名。
 - `*` 不是普通ID，只允许作为 `SpawnPoints.levelId`，表示所有关卡可使用该出生点；其他Sheet/字段出现 `*` 必须失败。
 
@@ -253,11 +253,11 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 
 ## 22. T520事件驱动教学步骤与关卡门控语义
 
-- `lv_001_tutorial`固定从`Levels.tutorialId -> Tutorials`取得教学组，从`Texts`取得提示文案；T699N移除终极步骤后，当前内容为5个连续步骤、6波、6条出生行、15个敌人和180秒配置上限。波次、敌人、提示、最短展示、触发事件、完成事件、手势及是否阻塞均不得复制到Inspector或产品C#。
+- `lv_001_tutorial`固定从`Levels.tutorialId -> Tutorials`取得教学组，从`Texts`取得提示文案；当前内容为7个连续步骤、7波、10条出生行、15个敌人和180秒配置上限。波次、敌人、提示、最短展示、触发事件、完成事件、手势及是否阻塞均不得复制到Inspector或产品C#。
 - `triggerEvent`与`completeEvent`使用显式协议注册表；当前支持战斗就绪、弱点出现、多目标波、投射物、重甲和幽魂等触发，以及有效笔迹、弱点命中、命中数阈值、切弹、破甲和架势切换等完成事件。阈值语法只允许`event>=positiveInteger`，当前`StrokeHitCount>=3`在值2时拒绝、值3时成立；未知事件、未知手势或非法阈值在创建运行时定义时失败。
 - 每一步先处于`WaitingForTrigger`，只接受当前配置触发；触发后进入`Active`并开始累计未暂停的玩法展示时间。只有当前配置完成事件和手势匹配才锁存完成事实；若玩家动作早于`minDisplaySec`，事实保持锁存并在达到边界时完成，不要求玩家重复。单独推进任意长时间、错误事件或未来步骤事件都不能完成当前步骤。
 - `blockProgress=true`只在步骤已经触发且仍为Active时阻止当前波次结算，不冻结关卡时钟、出生、敌人或战斗输入；步骤完成并等待下个触发时立即解除。这样教学提示可以观察真实玩法事件，又不会让计时器或清空敌人跨过尚未完成的动作。暂停时T510提供的玩法未缩放delta为0，教学展示时间也不推进；慢动作只缩放战斗世界，不延长配置的真实展示下限。
-- 最后一波使用`PlayerConfirmed`结束条件；当前五步教学在配置要求的架势切换完成后结束，协调器才向T500当前门发送一次确认。教学事件不能伪造动作成功。T520的原型遮罩已由T650正式遮罩、手势示意和跳过/回看接替；T699T将重编当前教学内容以覆盖三种特殊笔势、幽灵和炸弹。
+- 最后一波使用`PlayerConfirmed`结束条件；当前七步教学依次要求普通笔迹、蓄力笔迹、三角技能、方墙阻挡、圆形技能、炸弹自然消失和同笔命中至少3个目标，协调器只在配置要求的真实事件发生后向T500当前门发送一次确认。教学事件不能伪造动作成功。T650遮罩、手势示意和跳过/回看继续只投影当前配置步骤。
 
 ## 23. T530混合怪物普通关编排语义
 
@@ -278,7 +278,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 
 - T550不改变JSON字段形状、FieldDictionary或schema，只把content升级为`0.5.5-sample`。最终评分增加三个Global整数：`result_score_per_reflect=150`、`result_score_no_damage_bonus=1000`、`result_score_per_remaining_second=20`；均须为非负整数。最终分数以T360战斗分为基底，仅Victory叠加成功弹反、未受伤和`floor(max(0, durationLimitSec-gameplayElapsedSec))`个剩余整秒奖励；Defeat保留战斗分展示但星级固定0且不发胜利奖励。
 - 星级继续只读取当前`Levels.starScore1/2/3`。奖励只沿`Levels.rewardTableId -> Rewards`按order求值：`Clear`在Victory满足，`ScoreAtLeast`比较最终分数，`StarAtLeast`比较最终星级；`UnlockLevel`目标必须存在于Levels，`UnlockFeature`写入功能解锁，`ScoreToken`累加最小非付费积分。奖励、阈值、数量、后继关和功能ID不得复制到Inspector或产品C#。
-- 初始可玩关由完整`Levels.nextLevelId`有向图中未被任何后继引用的根自动得到，不在代码列关卡ID。存档为版本化JSON v2，保存revision、非付费积分、逐关最佳分/星/通关次数、已解锁关卡/功能、已应用结算ID及已完成教程ID；所有集合按Ordinal排序后编码。畸形结构、重复/空ID、非法范围或配置目录不存在的关卡/教程ID整包回退初始进度；未来版本和缺失迁移链标为不兼容。迁移只能经`IProgressSaveMigration`逐版本显式注册，v1→v2由内建迁移补空`completedTutorialIds`；完整迁移且配置目录兼容后立即以当前v2确定性格式写回。
+- 初始可玩关由完整`Levels.nextLevelId`有向图中未被任何后继引用的根自动得到，不在代码列关卡ID。当前存档为版本化JSON v4，保存revision、非付费积分、逐关最佳分/星/通关次数、已解锁关卡/功能、已应用结算ID、已完成教程ID，以及无尽最佳存活毫秒、分数和阶段；所有集合按Ordinal排序后编码。畸形结构、重复/空ID、非法范围或配置目录不存在的关卡/教程ID整包回退初始进度；未来版本和缺失迁移链标为不兼容。迁移只能经`IProgressSaveMigration`逐版本显式注册；完整迁移且配置目录兼容后立即以当前v4确定性格式写回。
 - 每次结算必须携带非空稳定settlementId。首次写入先构造完整候选快照并完成JSON编码/存储，写成功后才发布；相同ID重复回调不再次写盘、加分币、解锁或增加通关次数。`IProgressSaveStore`是唯一存储端口，T550不直接使用PlayerPrefs或微信SDK；具体Editor/Web/WeChat适配仍归T130。
 - Restart必须释放当前战斗会话后以相同配置levelId创建全新会话；NextLevel只接受当前关Victory、配置后继非空且结算奖励后的进度已解锁该后继。旧会话的对象池租约、GameObject和事件所有权不得进入新会话。T550只交付规则和生命周期入口，不制作T600结算HUD、云存档、付费货币或平台同步。
 
@@ -291,7 +291,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 
 ## 27. T610配置文案字符覆盖与字体资产语义
 
-- T610不改变工作簿、JSON字段、FieldDictionary、schema、content版本或hash。字体字符清单以受管JSON全部`texts[].zhCN`为内容输入，并与可打印ASCII、NBSP和固定中文UI标点求唯一并集；T660新增入口文案后当前结果为299个码点。该清单是构建派生物，不是第二套文案源。
+- T610不改变工作簿、JSON字段、FieldDictionary、schema、content版本或hash。字体字符清单以受管JSON全部`texts[].zhCN`为内容输入，并与可打印ASCII、NBSP和固定中文UI标点求唯一并集；T699T最终配置对应340个码点。该清单是构建派生物，不是第二套文案源。
 - 任一配置中文文案新增码点后，字符清单、OFL重命名子集、TMP静态资产与覆盖测试必须同步重建；运行时不得下载字体、解析xlsx、动态扩Atlas或用Inspector维护额外常用字列表。
 - HUD的数值格式仍由T600 Presenter生成，但数字、负号、加号、斜杠、冒号、空格及动态`暴击`示例必须被同一主字体/fallback链覆盖。配置内容、运行时格式字符和字体资产之间的漂移由EditMode/PlayMode共同拒绝。
 
@@ -306,7 +306,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 
 - T650不改变JSON字段形状、FieldDictionary或schema，content升级为`0.6.2-sample`。`Texts`新增`text_ui_tutorial_skip`/`text_ui_tutorial_review`两条中英文按钮文案；步骤提示、高亮目标和手势类型继续只读既有`Tutorials -> Texts`。该任务新增中文均已在当时T610字符清单内，因此T650本身未重建字体二进制或TMP资产。
 - `TutorialDirector`消费T520的`StepStarted/StepCompleted/TutorialSkipped/TutorialCompleted`运行时事件，把配置提示、高亮目标和手势投影到遮罩。回看只重现最近步骤，不改变`TutorialSequence`状态或重发玩法事件。
-- 显式跳过直接把教程序列置为Completed并发布跳过/完成事实，不伪造任何`StepCompleted`。跳过不删除敌人、不跳过出生时间线；只有最终波已全部出生且活跃敌人为0时才能消费`PlayerConfirmed`门。首次完成或跳过通过`ITutorialCompletionProgress`写入存档v2，后续重开可自动跳过教程展示，但仍须正常完成战斗。
+- 显式跳过直接把教程序列置为Completed并发布跳过/完成事实，不伪造任何`StepCompleted`。跳过不删除敌人、不跳过出生时间线；只有最终波已全部出生且活跃敌人为0时才能消费`PlayerConfirmed`门。首次完成或跳过通过`ITutorialCompletionProgress`写入当前v4存档，后续重开可自动跳过教程展示，但仍须正常完成战斗。
 
 ## 30. T660生产入口、关卡选择与Battle组合语义
 
@@ -401,8 +401,8 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 ## 43. T699N终极与第三关退出及存档迁移语义
 
 - T699N把schema升级为`8`、content升级为`0.8.0-sample`。`Players.ultimateSkillId`属性及`SkillTriggerType.Ultimate`枚举成员从工作簿、FieldDictionary、Schema、DTO和生成物同时删除；所有终极技能、效果、教程、音频、VFX、图标和文案引用随权威源退出，不允许用保留空字段或Runtime兼容分支继续暴露旧入口。
-- `Levels`当前只包含`lv_001_tutorial`和`lv_002_cave`，旧`lv_003_boss`的Level/Wave/Spawn/奖励/教学/文案及专用出生点退出。Boss敌人、攻击集和`BossPhases`属于可复用内容，保留给T699S的可选无尽压力模板，但不构成第三关或可选菜单入口。
-- `ProgressSave`当前版本为v3。内建v2→v3迁移从当前配置图注入根关卡、合法解锁关卡和教程集合，不在产品代码复制ID；它保留根关卡成绩、当前两关解锁、幂等结算ID、积分与仍存在的教程标记。旧第二关成绩被清除，避免把有限关成绩伪装成未来无尽纪录，第三关和旧功能解锁被删除。迁移后仍须按当前配置目录校验并确定性写回。
+- `Levels`当前只包含`lv_001_tutorial`和`lv_002_endless`，旧`lv_002_cave`、`lv_003_boss`不再是配置关卡ID；第三关的Level/Wave/Spawn/奖励/教学/文案及专用出生点已退出。Boss敌人、攻击集和`BossPhases`属于可复用内容，保留给当前禁用的可选无尽压力模板，但不构成第三关或菜单入口。
+- `ProgressSave`当前版本为v4。历史v2→v3迁移从配置图注入根关卡、清除退出内容；新增v3→v4迁移只把已解锁的`lv_002_cave`映射到`lv_002_endless`，不搬运旧有限关成绩，并初始化空的无尽最佳存活毫秒、分数和阶段。迁移后仍须按当前配置目录校验并确定性写回。
 - 受管快照为30个数据表、741条记录、283条FieldDictionary说明、98个Enums值和29组362个稳定ID常量。AssetManifest与Canonical Registry均为75键：Prefab 43、Sprite 16、AudioClip 15、Scene 1。
 
 ## 44. T699O方形/圆形空间结果与持续场域配置语义
@@ -441,3 +441,10 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - 当前启用基础队列、斜向、双路、V形、重甲带队、幽灵混入、炸弹休整、精英支援与纯休整模板；Boss压力模板保留但`enabled=false`。导演按阶段允许标签、活动上限、预算、模板冷却、危险连续、反应窗口、炸弹重叠与活动Circle占位过滤，再按配置权重使用`Levels.directorSeed`确定性抽取。模板是整组空间编排，禁止逐只完全随机，也不包含连接线、连接组、顺序命中或连线奖励。
 - `Global.player_anchor_x_normalized/player_anchor_y_normalized`定义公平校验使用的玩家参考锚点。槽位位置来自`SpawnPoints`并叠加归一化偏移；导演在提交前用参考分辨率、身体半径和当前世界事实判定安全。运行时只保存Gameplay时间、随机状态、模板冷却和上次危险模板，不在Scene、Inspector或C#复制阶段/模板数值。
 - 当前受管快照为36个数据表、876条记录、363条FieldDictionary说明、117个Enums值和34组373个稳定ID常量；37个Sheet中文用途说明、373个可见中文字段名、32个枚举引用字段和Schema镜像通过严格校验，公式错误为0。content hash为`635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd`。
+
+## 49. T699T最终两关、七步教学与无尽纪录约束
+
+- T699T不改变schema结构，content升级为`0.14.0-sample`。第二关稳定ID正式改为`lv_002_endless`；所有配置外键、生成常量、菜单选择与运行时索引只接受新ID，旧`lv_002_cave`只保留在v3→v4存档迁移逻辑中。
+- 教学关固定为7波、10条出生记录、15个敌人实例。`TutorialSteps`按真实玩法事实依次使用`ValidStroke/Any`、`ValidStroke/Charged`、`SkillActivated/Triangle`、`SquareWallBlocked/Square`、`SkillActivated/Circle`、`BombExpired/Any`和`StrokeHitCount/Any`且阈值为3；步骤推进不能由计时器、错误手势或测试专用状态替代。
+- 无尽死亡结算与菜单文案全部来自`Texts`；`Levels`不新增纪录字段。最佳存活时间、最佳分数和最高阶段属于v4进度快照，结算仅在无尽关玩家死亡时对三项分别取最大值；有限关旧成绩不得迁移成无尽纪录。
+- 当前受管快照为36个数据表、891条记录、363条FieldDictionary说明、117个Enums值和34组386个稳定ID常量；37个Sheet中文用途说明与Schema镜像通过严格校验，公式错误为0。content hash为`d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756`。

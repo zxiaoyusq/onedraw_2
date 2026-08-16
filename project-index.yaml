@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699T
+current_task: T700
 current_task_status: READY
 unity:
   project_root: .
@@ -36,7 +36,7 @@ gameplay_rework:
   stealth_ghost: warning_hidden_reveal_with_wall_and_circle_counters
   bomb_hazard: stationary_auto_expire_and_backlash_only_when_damaged
   endless_randomness: implemented_seeded_encounter_template_director
-  current_level_ids: [lv_001_tutorial, lv_002_cave]
+  current_level_ids: [lv_001_tutorial, lv_002_endless]
   connected_enemy_lines: disabled
   quality_task_after_rework: T700
 config:
@@ -45,9 +45,9 @@ config:
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
   schema_version: 13
-  content_version: 0.13.0-sample
-  content_hash: 635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd
-  workbook_sha256: 8d60f98c6f88a4f3a91da8eeb13da32471047633bd7c42ae14183db149c314eb
+  content_version: 0.14.0-sample
+  content_hash: d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756
+  workbook_sha256: 03800d7c498961592b2eaa71c5ab4ef54e94b3eab80ece0f0c63b87505f45038
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -57,9 +57,9 @@ config:
     status: pass
     test_count: 8
     exported_tables: 36
-    exported_records: 876
-    output_bytes: 306108
-    output_sha256: 0a005062ba008b7aa1c9997d0daafaa30f73f4b40dc034de1f1ecf78c713446f
+    exported_records: 891
+    output_bytes: 309623
+    output_sha256: a88c0f03d13dcb0c0bb82cc1052b60f3fd73876a5f93b906e7ed3bc0fd95b3a9
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -73,14 +73,14 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_13_content_0_13_x
+    compatibility: schema_13_content_0_14_x
     dto_tables: 36
     dto_fields: 363
-    loaded_records: 876
-    readonly_primary_indexes: 327
+    loaded_records: 891
+    readonly_primary_indexes: 341
     readonly_group_indexes: 65
-    full_editmode_tests: 243
-    full_playmode_tests: 67
+    full_editmode_tests: 247
+    full_playmode_tests: 68
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -101,18 +101,18 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 306108
-    generated_json_sha256: 0a005062ba008b7aa1c9997d0daafaa30f73f4b40dc034de1f1ecf78c713446f
+    generated_json_bytes: 309623
+    generated_json_sha256: a88c0f03d13dcb0c0bb82cc1052b60f3fd73876a5f93b906e7ed3bc0fd95b3a9
     generated_hash_bytes: 65
-    generated_hash_sha256: adb748549177958d7751026e8b011edbad2b353d0e1b74cad003f0f021a5db51
-    generated_ids_bytes: 48557
-    generated_ids_sha256: 5f5454fa854e53d412ba9c9a7890f68cf0fa2f0c18f19bfd59aabaefbff7661b
+    generated_hash_sha256: 84ee7c1412f172bd15ca624fcf25d422d9b50fa3122ea40906c765f0daf1f03f
+    generated_ids_bytes: 50141
+    generated_ids_sha256: 70ed756913a8c977db0c0a480da884c0e862608c8c3a57bd96640f512071c24b
     id_sets: 34
-    id_constants: 373
+    id_constants: 386
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699S
+    task: T699T
     sheet_count: 37
     sheet_purpose_chinese_count: 37
     visible_chinese_field_labels: 373
@@ -1112,13 +1112,13 @@ t699r_enemy_behaviors:
   nonkill_removal: explicit_level_coordinator_path
   registry: {entries: 76, prefabs: 43, sprites: 17, audio_clips: 15, scenes: 1}
   font_subset: {characters: 294, bytes: 125424, sha256: 31474c152ac9141d1f966f4c8a7443fcab2d37fd2ab16a0a6a1bca5529a692eb}
-  screenshot: artifacts/evals/T699R/stealth-bomb-visibility.png
-  screenshot_sha256: 22cffece538fae6e37a40e0b63a456c3502bd784880b0db247c62183ada39fa8
+  screenshot: artifacts/evals/T699T/production-flow.png
+  screenshot_sha256: d408d141fc9e6f7f026314b16aa810cde1fb1f414f02e677cbbafb78fb4f668b
   config_exporter_tests: 64_of_64
-  focused_editmode_tests: 4_of_4
-  focused_playmode_tests: 3_of_3
-  full_editmode_tests: 241_of_241
-  full_playmode_tests: 67_of_67
+  focused_editmode_tests: covered_by_full_247_of_247
+  focused_playmode_tests: 1_of_1_graphics_e2e
+  full_editmode_tests: 247_of_247
+  full_playmode_tests: 68_of_68
 t699s_endless_director:
   status: complete
   schema_version: 13
@@ -1143,10 +1143,32 @@ t699s_endless_director:
   focused_editmode_tests: 3_of_3
   full_editmode_tests: 243_of_243
   full_playmode_tests: 67_of_67
+t699t_production_flow:
+  status: complete
+  schema_version: 13
+  content_version: 0.14.0-sample
+  production_levels: [lv_001_tutorial, lv_002_endless]
+  tutorial: {steps: 7, waves: 7, spawn_rows: 10, enemy_instances: 15}
+  tutorial_sequence: [ordinary_stroke, charged_stroke, triangle_skill, square_wall_block, circle_skill, bomb_natural_expiry, three_target_stroke]
+  save_version: 4
+  migration: lv_002_cave_unlock_to_lv_002_endless_without_finite_score_record
+  endless_record_metrics: [best_survival_milliseconds, best_score, highest_stage]
+  record_update_policy: independent_maxima_on_endless_player_death_only
+  result_navigation: [restart, main_menu]
+  next_level_button: absent_for_endless
+  font_subset: {characters: 340, bytes: 137576, sha256: 898b7165bceea311131326ccdac8dfea8873c5e2b458b7aaf08cfedcb143d22c}
+  config_exporter_tests: 64_of_64
+  full_editmode_tests: 247_of_247
+  full_playmode_tests: 68_of_68
+  graphics_e2e: 1_of_1
+  gesture_screenshot: artifacts/evals/T699T/production-flow-gesture.png
+  gesture_screenshot_sha256: f4cbe0c7d83b5f720beee6e63288d22f5a50f1a01de6b6cbedc671892268c398
+  result_screenshot: artifacts/evals/T699T/production-flow.png
+  result_screenshot_sha256: d408d141fc9e6f7f026314b16aa810cde1fb1f414f02e677cbbafb78fb4f668b
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T699T
+  next_content_task: T700
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

@@ -150,7 +150,7 @@ namespace OneStrokeDemon.Tests.EditMode.T450
                 config.GetSkill(ConfigIds.Skills.SkillTriangleSlow).GestureType,
                 Is.EqualTo("Triangle"));
             Assert.That(
-                config.GetTutorialSteps(ConfigIds.Tutorials.TutorialLevel002)[0].GestureType,
+                config.GetTutorialSteps(ConfigIds.Tutorials.TutorialLevel001)[1].GestureType,
                 Is.EqualTo("Charged"));
             Assert.That(
                 config.GetWeakpointRule(ConfigIds.WeakpointRules.WeakpointForeheadTalisman)

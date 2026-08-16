@@ -30,12 +30,12 @@ namespace OneStrokeDemon.Tests.EditMode.T660
         [Test]
         public void LaunchContextAcceptsOnlyConfiguredTrimmedLevelIds()
         {
-            BattleLaunchContext.Select(config, ConfigIds.Levels.Lv002Cave);
+            BattleLaunchContext.Select(config, ConfigIds.Levels.Lv002Endless);
 
             Assert.That(BattleLaunchContext.HasSelection, Is.True);
             Assert.That(
                 BattleLaunchContext.SelectedLevelId,
-                Is.EqualTo(ConfigIds.Levels.Lv002Cave));
+                Is.EqualTo(ConfigIds.Levels.Lv002Endless));
             Assert.That(
                 () => BattleLaunchContext.Select(config, " missing "),
                 Throws.ArgumentException);

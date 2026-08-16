@@ -222,6 +222,7 @@
         { "operation": "remove", "sheet": "Spawns", "match": { "waveId": "wave_001_04" } },
         { "operation": "remove", "sheet": "Spawns", "match": { "waveId": "wave_001_05" } },
         { "operation": "remove", "sheet": "Spawns", "match": { "waveId": "wave_001_06" } },
+        { "operation": "remove", "sheet": "Spawns", "match": { "waveId": "wave_001_07" } },
         { "operation": "remove", "sheet": "Waves", "match": { "levelId": "lv_001_tutorial" } }
       ]
     },
@@ -231,7 +232,7 @@
       "expectedSheet": "Spawns",
       "expectedField": "spawnPointId",
       "mutations": [
-        { "operation": "set", "sheet": "SpawnPoints", "match": { "spawnPointId": "spawn_air_high" }, "values": { "levelId": "lv_002_cave" } }
+        { "operation": "set", "sheet": "SpawnPoints", "match": { "spawnPointId": "spawn_air_high" }, "values": { "levelId": "lv_002_endless" } }
       ]
     },
     {

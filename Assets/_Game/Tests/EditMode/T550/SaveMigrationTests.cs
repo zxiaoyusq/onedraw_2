@@ -27,7 +27,7 @@ namespace OneStrokeDemon.Tests.EditMode.T550
             Assert.That(service.Current.Revision, Is.Zero);
             Assert.That(service.Current.UnlockedLevelIds,
                 Is.EqualTo(new[] { ConfigIds.Levels.Lv001Tutorial }));
-            Assert.That(service.Current.IsLevelUnlocked(ConfigIds.Levels.Lv002Cave), Is.False);
+            Assert.That(service.Current.IsLevelUnlocked(ConfigIds.Levels.Lv002Endless), Is.False);
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace OneStrokeDemon.Tests.EditMode.T550
             Assert.That(second.LoadResult.Status, Is.EqualTo(ProgressLoadStatus.Loaded));
             Assert.That(second.Current.Revision, Is.EqualTo(1L));
             Assert.That(second.Current.ScoreTokens, Is.EqualTo(100L));
-            Assert.That(second.Current.IsLevelUnlocked(ConfigIds.Levels.Lv002Cave), Is.True);
+            Assert.That(second.Current.IsLevelUnlocked(ConfigIds.Levels.Lv002Endless), Is.True);
             Assert.That(second.Current.HasAppliedSettlement("settlement-roundtrip"), Is.True);
             Assert.That(encodedAgain, Is.EqualTo(firstPayload));
             Assert.That(store.WriteCount, Is.EqualTo(1));
@@ -98,7 +98,7 @@ namespace OneStrokeDemon.Tests.EditMode.T550
             Assert.That(service.Current.ScoreTokens, Is.EqualTo(7L));
             Assert.That(service.Current.IsLevelUnlocked(ConfigIds.Levels.Lv001Tutorial), Is.True);
             Assert.That(store.WriteCount, Is.EqualTo(1));
-            Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(3));
+            Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(4));
             Assert.That(service.Current.CompletedTutorialIds, Is.Empty);
         }
 
@@ -127,15 +127,15 @@ namespace OneStrokeDemon.Tests.EditMode.T550
             Assert.That(service.Current.ScoreTokens, Is.EqualTo(321L));
             Assert.That(service.Current.Levels, Has.Count.EqualTo(1));
             Assert.That(service.Current.Levels[0].LevelId, Is.EqualTo(ConfigIds.Levels.Lv001Tutorial));
-            Assert.That(service.Current.TryGetLevel(ConfigIds.Levels.Lv002Cave, out _), Is.False,
+            Assert.That(service.Current.TryGetLevel(ConfigIds.Levels.Lv002Endless, out _), Is.False,
                 "旧第二关成绩不能被当成无尽模式纪录。");
             Assert.That(service.Current.UnlockedLevelIds,
-                Is.EqualTo(new[] { ConfigIds.Levels.Lv001Tutorial, ConfigIds.Levels.Lv002Cave }));
+                Is.EqualTo(new[] { ConfigIds.Levels.Lv001Tutorial, ConfigIds.Levels.Lv002Endless }));
             Assert.That(service.Current.UnlockedFeatureIds, Is.Empty);
             Assert.That(service.Current.CompletedTutorialIds,
                 Is.EqualTo(new[] { ConfigIds.Tutorials.TutorialLevel001 }));
             Assert.That(service.Current.HasAppliedSettlement("legacy_settlement"), Is.True);
-            Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(3));
+            Assert.That(JObject.Parse(store.Payload).Value<int>("version"), Is.EqualTo(4));
         }
 
         [Test]

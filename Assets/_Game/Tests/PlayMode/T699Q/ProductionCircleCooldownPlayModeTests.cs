@@ -50,7 +50,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
         {
             BattleCompositionRoot root = null;
             ProductionBattleSession session = null;
-            yield return LoadLevel(ConfigIds.Levels.Lv002Cave, found =>
+            yield return LoadLevel(ConfigIds.Levels.Lv002Endless, found =>
             {
                 root = found;
                 session = found.CurrentSession;

@@ -242,8 +242,11 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
             Vector3 right = camera.ViewportToWorldPoint(new Vector3(1f, 0.5f, distance));
             float worldUnitsPerPixel = Vector3.Distance(left, right) / Screen.width;
             float screenWidth = renderer.startWidth / worldUnitsPerPixel;
+            long referenceWidth = GameplayConfigRuntime.Current
+                .GetGlobal(ConfigIds.GlobalKeys.ReferenceWidth).IntValue.Value;
+            float referencePixelWidth = screenWidth * referenceWidth / Screen.width;
             Assert.That(
-                screenWidth,
+                referencePixelWidth,
                 Is.InRange(3f, 12f),
                 "Triangle field outer stroke must remain a thin 3-12px ink line.");
         }

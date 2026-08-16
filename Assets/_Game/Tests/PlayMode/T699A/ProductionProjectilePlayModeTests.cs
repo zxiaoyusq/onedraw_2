@@ -48,7 +48,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
         {
             ProductionBattleSession session = null;
             yield return LoadLevel(
-                ConfigIds.Levels.Lv002Cave,
+                ConfigIds.Levels.Lv002Endless,
                 found => session = found);
             ProjectileController projectile = null;
             yield return WaitForProjectile(
@@ -117,7 +117,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
         {
             ProductionBattleSession session = null;
             yield return LoadLevel(
-                ConfigIds.Levels.Lv002Cave,
+                ConfigIds.Levels.Lv002Endless,
                 found => session = found);
             yield return WaitForEnemyAndSpawnProjectile(
                 session,

@@ -69,7 +69,7 @@ namespace OneStrokeDemon.Tests.EditMode.T600
                 {
                     new BattleHudRewardState(
                         RewardGrantType.UnlockLevel,
-                        ConfigIds.Levels.Lv002Cave,
+                        ConfigIds.Levels.Lv002Endless,
                         1L),
                     new BattleHudRewardState(
                         RewardGrantType.ScoreToken,

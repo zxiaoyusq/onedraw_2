@@ -7,12 +7,12 @@
 - Upstream SHA-256: `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`
 - Upstream size: 17,772,300 bytes (downloaded only as a local build input; not committed)
 - License: SIL Open Font License 1.1; see `OFL.txt`
-- Delivered subset SHA-256: `5241ce1228adc8f6f1694777f098a6d71b96622fa6c20961883dd496f306bca7`
-- Delivered subset size: 125,816 bytes
+- Delivered subset SHA-256: `898b7165bceea311131326ccdac8dfea8873c5e2b458b7aaf08cfedcb143d22c`
+- Delivered subset size: 137,576 bytes
 
 The delivered font is a modified subset. It is instantiated at weight 500,
 renamed to `One Stroke Demon UI` so it does not use the upstream reserved font
-name, and reduced to the 296 Unicode code points in
+name, and reduced to the 340 Unicode code points in
 `OneStrokeDemonUI.charset.txt`. That character list is the union of printable
 ASCII, non-breaking space, common Simplified Chinese UI punctuation, and every
 `texts[].zhCN` value in the generated gameplay configuration.

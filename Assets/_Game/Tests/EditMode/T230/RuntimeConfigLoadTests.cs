@@ -64,14 +64,14 @@ namespace OneStrokeDemon.Tests.EditMode.T230
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
             Assert.That(summary.SchemaVersion, Is.EqualTo(13));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.13.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd"));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.14.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756"));
             Assert.That(summary.TableCount, Is.EqualTo(36));
-            Assert.That(summary.RecordCount, Is.EqualTo(876));
+            Assert.That(summary.RecordCount, Is.EqualTo(891));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=876"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=891"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
@@ -80,7 +80,7 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.That(service.GetEnemyBehavior("behavior_stealth_ghost").BehaviorType, Is.EqualTo("StealthGhost"));
             IReadOnlyList<LevelConfig> levels = service.GetLevels();
             Assert.That(levels.Count, Is.EqualTo(2));
-            Assert.That(service.GetLevel("lv_002_cave").NextLevelId, Is.Empty);
+            Assert.That(service.GetLevel("lv_002_endless").NextLevelId, Is.Empty);
             var mutableLevels = levels as IList<LevelConfig>;
             Assert.That(mutableLevels, Is.Not.Null);
             Assert.That(mutableLevels.IsReadOnly, Is.True);
@@ -94,11 +94,11 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.That(
                 service.GetSkillEffects(ConfigIds.EffectGroups.FxCircleField)[0].FieldId,
                 Is.EqualTo(ConfigIds.PersistentFields.FieldCircleDamage));
-            Assert.That(service.GetWaves("lv_001_tutorial").Count, Is.EqualTo(6));
-            Assert.That(service.GetWaves("lv_002_cave"), Is.Empty);
-            Assert.That(service.GetEndlessStages("lv_002_cave").Count, Is.EqualTo(4));
+            Assert.That(service.GetWaves("lv_001_tutorial").Count, Is.EqualTo(7));
+            Assert.That(service.GetWaves("lv_002_endless"), Is.Empty);
+            Assert.That(service.GetEndlessStages("lv_002_endless").Count, Is.EqualTo(4));
             Assert.That(service.GetEnemyPool("pool_fodder").Count, Is.EqualTo(3));
-            Assert.That(service.GetEncounterTemplates("lv_002_cave").Count, Is.EqualTo(10));
+            Assert.That(service.GetEncounterTemplates("lv_002_endless").Count, Is.EqualTo(10));
             Assert.That(service.GetEncounterSlots("enc_v_formation").Count, Is.EqualTo(5));
             Assert.That(service.GetBossPhases("boss_tomb_king").Count, Is.EqualTo(3));
             Assert.That(service.GetRewards("reward_level_001"), Is.Not.Empty);

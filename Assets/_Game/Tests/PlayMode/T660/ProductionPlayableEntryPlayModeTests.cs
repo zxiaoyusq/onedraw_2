@@ -342,12 +342,12 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
             Assert.That(menu.View.LevelChoices, Has.Count.EqualTo(2));
             MainMenuLevelChoice normal = FindChoice(
                 menu.View,
-                ConfigIds.Levels.Lv002Cave);
+                ConfigIds.Levels.Lv002Endless);
             Assert.That(normal.Button.interactable, Is.True);
             normal.Button.onClick.Invoke();
             yield return WaitForScene(SceneNames.Battle);
             ProductionBattleSession normalSession = FindBattle().CurrentSession;
-            Assert.That(normalSession.LevelId, Is.EqualTo(ConfigIds.Levels.Lv002Cave));
+            Assert.That(normalSession.LevelId, Is.EqualTo(ConfigIds.Levels.Lv002Endless));
             Assert.That(normalSession.IsBossSession, Is.False);
             yield return WaitForPlaying(normalSession);
             yield return WaitForEnemy(normalSession);

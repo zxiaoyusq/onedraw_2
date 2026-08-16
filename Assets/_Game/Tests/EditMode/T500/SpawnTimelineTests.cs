@@ -20,16 +20,16 @@ namespace OneStrokeDemon.Tests.EditMode.T500
         }
 
         [Test]
-        public void CatalogMapsTheSixConfiguredTutorialWaves()
+        public void CatalogMapsTheSevenConfiguredTutorialWaves()
         {
             LevelDefinition tutorial = LevelCatalog.Create(
                 config,
                 ConfigIds.Levels.Lv001Tutorial);
-            Assert.That(tutorial.Waves.Count, Is.EqualTo(6));
-            Assert.That(CountSpawnRows(tutorial), Is.EqualTo(6));
+            Assert.That(tutorial.Waves.Count, Is.EqualTo(7));
+            Assert.That(CountSpawnRows(tutorial), Is.EqualTo(10));
             Assert.That(CountScheduledEnemies(tutorial), Is.EqualTo(15));
-            Assert.That(config.GetLevel(ConfigIds.Levels.Lv002Cave).Mode, Is.EqualTo("Endless"));
-            Assert.That(config.GetWaves(ConfigIds.Levels.Lv002Cave), Is.Empty);
+            Assert.That(config.GetLevel(ConfigIds.Levels.Lv002Endless).Mode, Is.EqualTo("Endless"));
+            Assert.That(config.GetWaves(ConfigIds.Levels.Lv002Endless), Is.Empty);
         }
 
         [Test]
@@ -51,10 +51,10 @@ namespace OneStrokeDemon.Tests.EditMode.T500
             Assert.That(uncommitted.ScheduleSequence, Is.EqualTo(first.ScheduleSequence));
             scheduler.Commit(first);
 
-            Assert.That(scheduler.TryGetNextDue(0.849d, out _), Is.False);
-            Assert.That(scheduler.TryGetNextDue(0.85d, out LevelSpawnRequest second), Is.True);
-            Assert.That(second.SpawnId, Is.EqualTo(ConfigIds.Spawns.Spawn00104A));
-            Assert.That(second.OccurrenceIndex, Is.EqualTo(1));
+            Assert.That(scheduler.TryGetNextDue(0.399d, out _), Is.False);
+            Assert.That(scheduler.TryGetNextDue(0.4d, out LevelSpawnRequest second), Is.True);
+            Assert.That(second.SpawnId, Is.EqualTo(ConfigIds.Spawns.Spawn00104B));
+            Assert.That(second.OccurrenceIndex, Is.Zero);
             scheduler.Commit(second);
             Assert.That(scheduler.IsComplete, Is.True);
         }
@@ -101,7 +101,6 @@ namespace OneStrokeDemon.Tests.EditMode.T500
                 Is.EquivalentTo(new[]
                 {
                     SpawnPattern.Line,
-                    SpawnPattern.Scatter,
                     SpawnPattern.Single,
                 }));
         }
@@ -135,6 +134,12 @@ namespace OneStrokeDemon.Tests.EditMode.T500
                     (JArray)root["waves"],
                     "waveId",
                     ConfigIds.Waves.Wave00101)["maxAlive"] = 1;
+                JObject spawn = FindRow(
+                    (JArray)root["spawns"],
+                    "spawnId",
+                    ConfigIds.Spawns.Spawn00101A);
+                spawn["count"] = 2;
+                spawn["intervalSec"] = 0.2d;
             });
             var world = new RecordingWorld();
             var runner = new LevelRunner(
@@ -244,7 +249,7 @@ namespace OneStrokeDemon.Tests.EditMode.T500
                     (JArray)root["spawnPoints"],
                     "spawnPointId",
                     ConfigIds.SpawnPoints.SpawnAirMid)["levelId"] =
-                    ConfigIds.Levels.Lv002Cave;
+                    ConfigIds.Levels.Lv002Endless;
             });
             string numericEnumJson = RuntimeConfigTestFixture.MutateAndRehash(root =>
             {

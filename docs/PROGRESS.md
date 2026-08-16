@@ -2,19 +2,20 @@
 
 - 日期：2026-08-16
 - 当前成熟度：P7质量与发布准备
-- 当前任务：T699T
+- 当前任务：T700
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 13 / content 0.13.0-sample / hash `635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd`
+- 配置版本：schema 13 / content 0.14.0-sample / hash `d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756`
 
 ## 进行中
 
-- 无。下一原子任务T699T处于`READY`，本次未提前实现。
+- 无。下一原子任务T700处于`READY`，本次未提前实现。
 
 ## 已完成
 
+- T699T：最终生产目录收敛为`lv_001_tutorial/lv_002_endless`，菜单只有教学与无尽两关；教学由配置重编为7步/7波/15怪，依次验证普通、蓄力、三角减速、方墙挡幽灵/投射物、圆形法阵、炸弹自然消失和同笔三目标。无尽关只在玩家死亡时结算，HUD显示当前阶段，结算与菜单显示最佳存活时间/分数/阶段且无“下一关”；v4存档只迁移旧`lv_002_cave`解锁，不把旧有限成绩伪造成无尽纪录，并对三项最佳值独立取最大值。配置升级为schema 13/content `0.14.0-sample`，36表891条、FieldDictionary 363条、Enums 117条、34组386个ID常量，hash `d0873c2e...4756`；三份工作簿154,630字节且SHA-256均为`03800d7c...5038`，37个Sheet结构/关键Sheet渲染目检和公式扫描0错误。新增结算与纪录文案后按固定上游重建340字字符子集和静态TMP图集，TTF SHA-256为`898b7165...22c`。ConfigExporter 64/64、最终全量EditMode 247/247、PlayMode 68/68及图形生产E2E 1/1通过；Bootstrap完整路径走通教学解锁、真实方形手绘、无尽死亡结算、连续重开3次和菜单纪录回显，两张1920×1080截图已目检。
 - T699S：`Levels.mode`把教学时间轴与无尽导演显式分流；原第二关暂保留稳定ID `lv_002_cave`，已改为无时限`Endless`且不再拥有Wave/Spawn。新增`EndlessStages`、`EnemyPools`、`EncounterTemplates`与`EncounterSlots`四表，配置4个时间阶段、10个启用模板和1个禁用Boss压力模板；基础队列、斜向、双路、V形、重甲带队、幽灵、炸弹、精英与休整均由模板和槽位描述，不含连接线。纯C# `EndlessDirector`使用局部固定种子随机源，根据活动事实过滤活动上限、模板冷却、危险连续、反应时间、炸弹重叠和活动圆阵占位，再按权重提交整组遭遇；生产`BattleFlowCoordinator`按模式装配并让无尽关只在玩家死亡时结算。10分钟模拟进入第四阶段且持续出怪，最大活动18、最大炸弹1，四类公平违规均为0；生产入口验证暂停冻结导演、Restart换代并且不自动Victory。配置升级为schema 13/content `0.13.0-sample`，36表876条、FieldDictionary 363条、Enums 117条、34组373个ID常量，hash `635231d8...61dd`；三份工作簿153,867字节且SHA-256均为`8d60f98c...14eb`，37个Sheet结构/关键Sheet渲染目检和公式扫描0错误。关卡名新增“无”“尽”后按固定上游重建296字字符子集与静态TMP图集。ConfigExporter 64/64、T699S EditMode 3/3、最终全量EditMode 243/243和PlayMode 67/67通过，最终刷新编译与Console Error/Warning为0。
 - T699R：新增`EnemyBehaviors`配置表与`Enemies.behaviorId`组合关系，纯C# `EnemyBehaviorRuntime`按Gameplay时间驱动普通、隐身幽灵和炸弹危险目标，生产世界不再按enemyId推断特殊行为。鬼火幽灵按2.8秒显形、0.8秒预警、2.2秒隐身循环；隐身时保留青色位置环但不可被直接笔迹选中，靠近玩家280参考像素或受到圆阵作用会显形，碰方墙显形并停顿0.65秒。爆裂鬼火不移动、不接触伤害、不攻击，7.5秒后无害移除且不计击杀/奖励；笔迹、圆阵或玩家反弹投射物造成的任何玩家伤害会优先触发22点反噬并移除，直接笔迹触发后消费整笔，阻止普通伤害与形状效果。关卡协调器新增明确非击杀移除事实，回池会清除行为时钟、透明度、指示环和危险标记。配置升级为schema 12/content `0.12.0-sample`，32表800条、FieldDictionary 319条、Enums 104条、31组380个ID常量，hash `d6ec1741...546e`；三份工作簿136,927字节且SHA-256均为`17541235...05d`，33个Sheet渲染目检与公式扫描0错误。新增“爆裂”字符后重新生成固定来源字体子集与静态TMP图集；ConfigExporter 64/64、T699R EditMode 4/4、PlayMode 3/3、最终全量EditMode 241/241和PlayMode 67/67通过，Registry为76键/43 Prefab/17 Sprite/15 AudioClip/1 Scene。真实Battle截图显示隐身位置提示与炸弹危险提示，SHA-256为`22cffece...9fa8`；最终Bootstrap场景与Console Error/Warning 0已复核。
 - T699Q：Circle笔势现在沿`StrokeRules -> Skills -> SkillEffects.ActivateField -> PersistentFields`激活4秒圆形法阵，按0.5秒Gameplay时间Tick对当时位于手绘半径内的合法敌人造成10点直接伤害；进入后从下一全局Tick受伤、离开立即停止，暂停不累计，大时间步只消费剩余寿命。圆阵使用64段复用边线与填充网格，线宽12参考像素、颜色和0.14秒Tick脉冲全部来自配置，不依赖Collider。Triangle/Square/Circle分别拥有8/10/7秒独立CD，只有效果真正落地才写入冷却；冷却中重画仍完成普通轨迹与命中流水线，但不会替换场域或重置CD。底部三张只读形状卡从`SkillService`不可变快照显示就绪、剩余时间、拒绝和完成反馈，全部Graphic关闭射线且不存在Button。配置升级为schema 11/content `0.11.0-sample`，31表772条、FieldDictionary 302条、Enums 101条、30组371个ID常量，hash `e909d802...cd64e`；三份工作簿131,618字节且SHA-256均为`bb9f02b7...65de`，32个Sheet渲染目检和公式扫描0错误。ConfigExporter 64/64、T699Q EditMode 3/3、生产PlayMode 1/1、T699O/T699P兼容回归12/12、最终全量EditMode 237/237和PlayMode 64/64通过。真实Battle截图显示圆阵覆盖敌群及三张非阻塞CD卡，SHA-256为`9bd10b19...fb7`；首次PlayMode域重载孤儿作业在0项执行前清理，不计入产品结论。
@@ -272,9 +273,9 @@
 6. 长Web构建后Unity MCP实例桥接未自动恢复，见BUG-0003；Unity batch测试与Web运行未受影响。
 7. PSD主角和怪物大多为单张Sprite；T610两个静态TMP资产约2.78MB，实际Web压缩包、运行内存和真机触摸延迟仍需T730及平台门验证。
 8. T630已替换18个Sprite和40个Prefab视觉占位，但17个AudioClip仍使用T240静音占位；目前只有火鱼与主角具备正式动画，生产玩家/敌人身体碰撞由运行时按主Sprite边界装配，尚未逐对象进行美术轮廓调校；ImageGen补图与PSD原画的细节密度存在差异，全部美术仅获原型授权，不能外推为发布品质。
-9. 当前生产运行时已移除终极与第三关入口，并已具备Square/Circle空间识别、方墙阻挡、圆形持续伤害、Triangle/Square/Circle独立CD与状态卡、隐身幽灵/自动消失炸弹危险目标，以及确定性无尽导演；但第二关仍暂用稳定ID`lv_002_cave`，教学尚未覆盖三形、幽灵与炸弹，无尽死亡结算、最佳纪录和最终玩家路径仍待T699T。T699T完成前不能把目标完整无尽体验误报为已交付。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据也不能外推为平台持久化、多设备布局或真机体验。
+9. 当前生产运行时已完成教学加无尽两关、三形状技能与CD、方墙阻挡敌人/敌方投射物、圆形持续伤害、隐身幽灵、自动消失炸弹、确定性无尽导演、死亡结算和本地最佳纪录闭环。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据不能外推为平台持久化、多设备布局或真机体验。
 10. Windows在`core.autocrlf=true`时把索引中的LF Shell脚本检出为CRLF，而`.gitattributes`未固定`*.sh`，导致`verify-config.sh`和`run-unity-tests.sh`在Bash解析阶段失败（BUG-0009）；修复前Windows内容作者应使用Unity随附.NET 8及Test Runner/MCP，不能把脚本解析错误误判为配置或产品失败。
 11. T699敌人接触PlayMode用例在完整顺序中偶发首帧位移等于起点，隔离复跑通过（BUG-0011）；T700需连同BUG-0010建立稳定复现并消除测试顺序/首帧依赖。
 ## 下一步
 
-执行T699T：把第二关稳定ID迁移为`lv_002_endless`，重做目标教学与两关菜单，接入无尽死亡结算、最佳时间/分数/阶段存档和完整Bootstrap玩家路径；不提前进入T700质量扩展或平台任务。
+执行T700：按最终新玩法补齐纯规则EditMode回归矩阵，重点消除BUG-0010/0011测试顺序与首帧依赖；不提前进入T710集成扩展或平台任务。

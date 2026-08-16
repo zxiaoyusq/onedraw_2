@@ -71,7 +71,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T550
             yield return null;
 
             Assert.That(navigation.Current.LevelId,
-                Is.EqualTo(ConfigIds.Levels.Lv002Cave));
+                Is.EqualTo(ConfigIds.Levels.Lv002Endless));
             Assert.That(navigation.Generation, Is.EqualTo(5U));
             Assert.That(factory.ActiveSessionCount, Is.EqualTo(1));
 

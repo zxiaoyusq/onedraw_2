@@ -73,6 +73,7 @@ namespace OneStrokeDemon.Levels
         internal EndlessDirectorSnapshot(
             double elapsedSeconds,
             string stageId,
+            int stageOrder,
             string lastTemplateId,
             int encounterCount,
             int activeTrackedCount,
@@ -81,6 +82,7 @@ namespace OneStrokeDemon.Levels
         {
             ElapsedSeconds = elapsedSeconds;
             StageId = stageId;
+            StageOrder = stageOrder;
             LastTemplateId = lastTemplateId;
             EncounterCount = encounterCount;
             ActiveTrackedCount = activeTrackedCount;
@@ -90,6 +92,7 @@ namespace OneStrokeDemon.Levels
 
         public double ElapsedSeconds { get; }
         public string StageId { get; }
+        public int StageOrder { get; }
         public string LastTemplateId { get; }
         public int EncounterCount { get; }
         public int ActiveTrackedCount { get; }
@@ -148,6 +151,7 @@ namespace OneStrokeDemon.Levels
                 return new EndlessDirectorSnapshot(
                     ElapsedSeconds,
                     stage.StageId,
+                    stage.Order,
                     lastTemplateId,
                     encounterCount,
                     activeRoles.Count,

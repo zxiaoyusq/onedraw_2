@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `13` / content `0.13.0-sample` / content hash `635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd`。
-- 权威工作簿、模板镜像与交付副本均为153,867字节、SHA-256 `8d60f98c6f88a4f3a91da8eeb13da32471047633bd7c42ae14183db149c314eb`，字节完全一致。
-- 受管JSON为306,108字节、文件SHA-256 `0a005062ba008b7aa1c9997d0daafaa30f73f4b40dc034de1f1ecf78c713446f`，包含36个数据表、876条记录；`ConfigIds.g.cs`为34组373个常量。
-- T699S新增`Levels.mode/directorSeed`、`EndlessStages`、`EnemyPools`、`EncounterTemplates`和`EncounterSlots`，把原第二关切换成无Wave的确定性无尽模式；FieldDictionary为363条、Enums为117条，Registry仍为76键。37个Sheet结构与关键Sheet渲染目检、公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 243项、PlayMode 67项通过。
+- schema `13` / content `0.14.0-sample` / content hash `d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756`。
+- 权威工作簿、模板镜像与交付副本均为154,630字节、SHA-256 `03800d7c498961592b2eaa71c5ab4ef54e94b3eab80ece0f0c63b87505f45038`，字节完全一致。
+- 受管JSON为309,623字节、文件SHA-256 `a88c0f03d13dcb0c0bb82cc1052b60f3fd73876a5f93b906e7ed3bc0fd95b3a9`，包含36个数据表、891条记录；`ConfigIds.g.cs`为34组386个常量。
+- T699T把最终生产目录固定为`lv_001_tutorial/lv_002_endless`，将教学重编为7步/7波/15怪，并补入无尽结算与纪录文案；FieldDictionary为363条、Enums为117条，Registry仍为76键。37个Sheet结构与关键Sheet渲染目检、公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 247项、PlayMode 68项通过。
 
 ## 已实现命令
 

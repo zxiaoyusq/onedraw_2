@@ -161,7 +161,7 @@ Battle.unity
      ├─ 创建 ProductionBattleSession
      ├─ 组合玩家、敌人、波次、输入、技能和流程
      ├─ 组合 HUD、教程、反馈、结算与进度
-     └─ 支持 Restart、NextLevel、ReturnToMainMenu
+     └─ 支持 Restart、条件化 NextLevel、ReturnToMainMenu
 ```
 
 关键生命周期规则：
@@ -171,6 +171,7 @@ Battle.unity
 - `MainMenuCompositionRoot` 和 `BattleCompositionRoot` 是生产场景的唯一装配所有者，业务规则不应复制到场景或 Inspector。
 - `BattleLaunchContext` 只传递经过配置目录验证的 `levelId`，不保存关卡数值。
 - 战斗重开必须释放旧 `ProductionBattleSession` 后创建新会话；返回菜单时清除关卡选择。
+- 最终生产目录只有 `lv_001_tutorial` 与 `lv_002_endless`；无尽结算不暴露 NextLevel，菜单与结算从同一v4进度快照显示最佳存活时间、分数和阶段。
 - 当前最小进度保存由 `PlayerPrefsProgressSaveStore` 提供；替换成平台存储时仍应通过进度存储接口，不让 Levels 直接依赖微信 SDK。
 
 ## 6. 配置数据链路

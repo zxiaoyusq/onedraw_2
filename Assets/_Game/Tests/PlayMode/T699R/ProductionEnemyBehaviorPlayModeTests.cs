@@ -153,10 +153,12 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
                 Application.dataPath,
                 "../artifacts/evals/T699R/stealth-bomb-visibility.png"));
             Directory.CreateDirectory(Path.GetDirectoryName(screenshot));
-            ScreenCapture.CaptureScreenshot(screenshot);
-            yield return new WaitForEndOfFrame();
-            yield return null;
-            Assert.That(File.Exists(screenshot), Is.True);
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                ScreenCapture.CaptureScreenshot(screenshot);
+                yield return null;
+                Assert.That(File.Exists(screenshot), Is.True);
+            }
 
             MoveOtherEnemiesOffscreen(ghost);
             session.Advance(0f);
@@ -188,8 +190,17 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             Assert.That(session.TryGetPersistentField(GestureType.Circle, out PersistentFieldSnapshot field), Is.True);
             ghost.transform.localPosition = field.SpatialResult.CenterReferencePixels;
             Physics2D.SyncTransforms();
+            Assert.That(session.FlowState, Is.EqualTo(BattleFlowState.Playing));
+            Assert.That(field.RemainingSeconds, Is.GreaterThan(field.CircleDamage.TickIntervalSeconds));
+            Assert.That(CircleFieldGeometry.ContainsTarget(
+                field.SpatialResult,
+                ghost.transform.localPosition,
+                0f), Is.True);
             long hpBeforeCircle = ghost.Damage.CurrentHp;
-            session.Advance(field.CircleDamage.TickIntervalSeconds + 0.01f);
+            for (int step = 0; step < 4 && ghost.Damage.CurrentHp == hpBeforeCircle; step++)
+            {
+                session.Advance(field.CircleDamage.TickIntervalSeconds * 0.5f + 0.01f);
+            }
             Assert.That(ghost.Damage.CurrentHp, Is.EqualTo(hpBeforeCircle - field.CircleDamage.TickDamage));
             Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot revealed), Is.True);
             Assert.That(revealed.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Visible));
@@ -209,19 +220,25 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             session.Advance(3.7f);
             Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot hidden), Is.True);
             Assert.That(hidden.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
+            MoveOtherEnemiesOffscreen(ghost);
 
-            Vector2 ghostScreen = Camera.main.WorldToScreenPoint(ghost.transform.position);
-            float right = ghostScreen.x - 15f;
             yield return DrawPolygon(
                 session,
                 new[]
                 {
-                    new Vector2(right - 230f, ghostScreen.y - 150f),
-                    new Vector2(right, ghostScreen.y - 150f),
-                    new Vector2(right, ghostScreen.y + 150f),
-                    new Vector2(right - 230f, ghostScreen.y + 150f),
+                    new Vector2(Screen.width * 0.54f, Screen.height * 0.29f),
+                    new Vector2(Screen.width * 0.68f, Screen.height * 0.29f),
+                    new Vector2(Screen.width * 0.68f, Screen.height * 0.71f),
+                    new Vector2(Screen.width * 0.54f, Screen.height * 0.71f),
                 });
-            Assert.That(session.TryGetPersistentField(GestureType.Square, out _), Is.True);
+            Assert.That(session.TryGetPersistentField(
+                GestureType.Square,
+                out PersistentFieldSnapshot wall), Is.True);
+            ghost.transform.localPosition = new Vector3(
+                wall.SpatialResult.MaximumReferencePixels.x + 30f,
+                wall.SpatialResult.CenterReferencePixels.y,
+                0f);
+            Physics2D.SyncTransforms();
 
             for (int step = 0; step < 30; step++)
             {
@@ -471,7 +488,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             yield return WaitForScene(SceneNames.MainMenu);
             MainMenuCompositionRoot menu = Object.FindAnyObjectByType<MainMenuCompositionRoot>();
             menu.View.StartButton.onClick.Invoke();
-            FindChoice(menu.View, ConfigIds.Levels.Lv002Cave).Button.onClick.Invoke();
+            FindChoice(menu.View, ConfigIds.Levels.Lv002Endless).Button.onClick.Invoke();
             yield return WaitForScene(SceneNames.Battle);
             BattleCompositionRoot root = Object.FindAnyObjectByType<BattleCompositionRoot>();
             assign(root);

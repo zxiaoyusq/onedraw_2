@@ -27,9 +27,9 @@ namespace OneStrokeDemon.Tests.EditMode.T699N
                 Is.EqualTo(new[]
                 {
                     ConfigIds.Levels.Lv001Tutorial,
-                    ConfigIds.Levels.Lv002Cave,
+                    ConfigIds.Levels.Lv002Endless,
                 }));
-            Assert.That(config.GetLevel(ConfigIds.Levels.Lv002Cave).NextLevelId, Is.Empty);
+            Assert.That(config.GetLevel(ConfigIds.Levels.Lv002Endless).NextLevelId, Is.Empty);
             Assert.Throws<GameplayConfigException>(() => config.GetSkill("skill_ultimate_seal"));
             Assert.Throws<GameplayConfigException>(() => config.GetAsset("icon_skill_ultimate"));
 
@@ -45,7 +45,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699N
             AssertNoUltimateMembers(typeof(BattleHudView));
             AssertNoUltimateMembers(typeof(IBattleHudView));
             AssertNoUltimateMembers(typeof(IBattleHudCommandSink));
-            Assert.That(ProgressSaveCodec.CurrentVersion, Is.EqualTo(3));
+            Assert.That(ProgressSaveCodec.CurrentVersion, Is.EqualTo(4));
         }
 
         private static void AssertNoUltimateMembers(Type type)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 13,
-  "contentVersion": "0.13.0-sample",
-  "contentHash": "635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd",
+  "contentVersion": "0.14.0-sample",
+  "contentHash": "d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.13.0-sample",
+      "stringValue": "0.14.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -1566,7 +1566,7 @@
       "sceneKey": "scene_battle",
       "backgroundAssetKey": "bg_twilight_forest_scroll",
       "durationLimitSec": 180,
-      "nextLevelId": "lv_002_cave",
+      "nextLevelId": "lv_002_endless",
       "rewardTableId": "reward_level_001",
       "starScore1": 2500,
       "starScore2": 4200,
@@ -1575,7 +1575,7 @@
       "bossEnemyId": ""
     },
     {
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "mode": "Endless",
       "directorSeed": 69913,
       "displayNameKey": "text_level_002",
@@ -1601,7 +1601,7 @@
       "endCondition": "AllEnemiesDefeated",
       "endDelaySec": 0.5,
       "musicKey": "bgm_cave_01",
-      "maxAlive": 2
+      "maxAlive": 1
     },
     {
       "waveId": "wave_001_02",
@@ -1651,6 +1651,17 @@
       "waveId": "wave_001_06",
       "levelId": "lv_001_tutorial",
       "order": 6,
+      "startTrigger": "PreviousWaveEnd",
+      "startDelaySec": 0.5,
+      "endCondition": "AllEnemiesDefeated",
+      "endDelaySec": 0.5,
+      "musicKey": "bgm_cave_01",
+      "maxAlive": 1
+    },
+    {
+      "waveId": "wave_001_07",
+      "levelId": "lv_001_tutorial",
+      "order": 7,
       "startTrigger": "PreviousWaveEnd",
       "startDelaySec": 0.5,
       "endCondition": "PlayerConfirmed",
@@ -1722,20 +1733,20 @@
       "waveId": "wave_001_01",
       "spawnTimeSec": 0.2,
       "enemyId": "enemy_fire_fish",
-      "count": 2,
-      "intervalSec": 0.7,
+      "count": 1,
+      "intervalSec": 0,
       "spawnPointId": "spawn_air_mid",
-      "spawnPattern": "Line",
+      "spawnPattern": "Single",
       "modifierId": "modifier_none"
     },
     {
       "spawnId": "spawn_001_02_a",
       "waveId": "wave_001_02",
       "spawnTimeSec": 0.2,
-      "enemyId": "enemy_talisman_bat",
+      "enemyId": "enemy_stone_turtle",
       "count": 1,
       "intervalSec": 0,
-      "spawnPointId": "spawn_air_high",
+      "spawnPointId": "spawn_ground_right",
       "spawnPattern": "Single",
       "modifierId": "modifier_none"
     },
@@ -1745,7 +1756,7 @@
       "spawnTimeSec": 0.2,
       "enemyId": "enemy_wheel_zombie",
       "count": 3,
-      "intervalSec": 0,
+      "intervalSec": 0.55,
       "spawnPointId": "spawn_ground_right",
       "spawnPattern": "Line",
       "modifierId": "modifier_none"
@@ -1754,33 +1765,77 @@
       "spawnId": "spawn_001_04_a",
       "waveId": "wave_001_04",
       "spawnTimeSec": 0.2,
-      "enemyId": "enemy_fire_fish",
-      "count": 2,
-      "intervalSec": 0.65,
+      "enemyId": "enemy_skeleton_ghost",
+      "count": 1,
+      "intervalSec": 0,
       "spawnPointId": "spawn_air_mid",
-      "spawnPattern": "Line",
+      "spawnPattern": "Single",
+      "modifierId": "modifier_none"
+    },
+    {
+      "spawnId": "spawn_001_04_b",
+      "waveId": "wave_001_04",
+      "spawnTimeSec": 0.4,
+      "enemyId": "enemy_fire_fish",
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPointId": "spawn_air_high",
+      "spawnPattern": "Single",
       "modifierId": "modifier_none"
     },
     {
       "spawnId": "spawn_001_05_a",
       "waveId": "wave_001_05",
       "spawnTimeSec": 0.2,
-      "enemyId": "enemy_skeleton_ghost",
+      "enemyId": "enemy_fire_fish",
       "count": 3,
-      "intervalSec": 0.7,
+      "intervalSec": 0.65,
       "spawnPointId": "spawn_air_mid",
-      "spawnPattern": "Scatter",
+      "spawnPattern": "Line",
       "modifierId": "modifier_none"
     },
     {
       "spawnId": "spawn_001_06_a",
       "waveId": "wave_001_06",
-      "spawnTimeSec": 0,
-      "enemyId": "enemy_fire_fish",
-      "count": 4,
+      "spawnTimeSec": 0.2,
+      "enemyId": "enemy_bomb_hazard",
+      "count": 1,
       "intervalSec": 0,
       "spawnPointId": "spawn_air_mid",
+      "spawnPattern": "Single",
+      "modifierId": "modifier_none"
+    },
+    {
+      "spawnId": "spawn_001_07_a",
+      "waveId": "wave_001_07",
+      "spawnTimeSec": 0,
+      "enemyId": "enemy_wheel_zombie",
+      "count": 2,
+      "intervalSec": 0.5,
+      "spawnPointId": "spawn_ground_right",
       "spawnPattern": "Line",
+      "modifierId": "modifier_none"
+    },
+    {
+      "spawnId": "spawn_001_07_b",
+      "waveId": "wave_001_07",
+      "spawnTimeSec": 0.25,
+      "enemyId": "enemy_fire_fish",
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPointId": "spawn_air_high",
+      "spawnPattern": "Single",
+      "modifierId": "modifier_none"
+    },
+    {
+      "spawnId": "spawn_001_07_c",
+      "waveId": "wave_001_07",
+      "spawnTimeSec": 0.5,
+      "enemyId": "enemy_skeleton_ghost",
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPointId": "spawn_air_mid",
+      "spawnPattern": "Single",
       "modifierId": "modifier_none"
     }
   ],
@@ -1832,7 +1887,7 @@
       "conditionType": "Clear",
       "conditionValue": "1",
       "rewardType": "UnlockLevel",
-      "rewardId": "lv_002_cave",
+      "rewardId": "lv_002_endless",
       "amount": 1
     },
     {
@@ -1869,13 +1924,13 @@
     {
       "tutorialId": "tutorial_level_001",
       "order": 2,
-      "triggerEvent": "EnemyWeakpointShown",
+      "triggerEvent": "ArmoredEnemySpawned",
       "blockProgress": true,
       "minDisplaySec": 0.5,
-      "completeEvent": "WeakpointHit",
-      "textKey": "text_tutorial_weakpoint",
-      "highlightTarget": "Weakpoint",
-      "gestureType": "Any"
+      "completeEvent": "ValidStroke",
+      "textKey": "text_tutorial_charge",
+      "highlightTarget": "Enemy",
+      "gestureType": "Charged"
     },
     {
       "tutorialId": "tutorial_level_001",
@@ -1883,43 +1938,54 @@
       "triggerEvent": "WaveMultiTarget",
       "blockProgress": true,
       "minDisplaySec": 0.5,
-      "completeEvent": "StrokeHitCount>=3",
-      "textKey": "text_tutorial_combo",
+      "completeEvent": "SkillActivated",
+      "textKey": "text_tutorial_triangle",
+      "highlightTarget": "GestureCooldowns",
+      "gestureType": "Triangle"
+    },
+    {
+      "tutorialId": "tutorial_level_001",
+      "order": 4,
+      "triggerEvent": "GhostSpawned",
+      "blockProgress": true,
+      "minDisplaySec": 0.5,
+      "completeEvent": "SquareWallBlocked",
+      "textKey": "text_tutorial_square",
+      "highlightTarget": "BattleArea",
+      "gestureType": "Square"
+    },
+    {
+      "tutorialId": "tutorial_level_001",
+      "order": 5,
+      "triggerEvent": "WaveMultiTarget",
+      "blockProgress": true,
+      "minDisplaySec": 0.5,
+      "completeEvent": "SkillActivated",
+      "textKey": "text_tutorial_circle",
+      "highlightTarget": "BattleArea",
+      "gestureType": "Circle"
+    },
+    {
+      "tutorialId": "tutorial_level_001",
+      "order": 6,
+      "triggerEvent": "BombSpawned",
+      "blockProgress": true,
+      "minDisplaySec": 0.5,
+      "completeEvent": "BombExpired",
+      "textKey": "text_tutorial_bomb",
       "highlightTarget": "BattleArea",
       "gestureType": "Any"
     },
     {
       "tutorialId": "tutorial_level_001",
-      "order": 4,
-      "triggerEvent": "ProjectileSpawned",
-      "blockProgress": true,
-      "minDisplaySec": 0.4,
-      "completeEvent": "ProjectileCut",
-      "textKey": "text_tutorial_cut",
-      "highlightTarget": "Projectile",
-      "gestureType": "Any"
-    },
-    {
-      "tutorialId": "tutorial_level_001",
-      "order": 5,
-      "triggerEvent": "GhostSpawned",
+      "order": 7,
+      "triggerEvent": "WaveMultiTarget",
       "blockProgress": true,
       "minDisplaySec": 0.5,
-      "completeEvent": "StanceChanged",
-      "textKey": "text_tutorial_stance",
-      "highlightTarget": "SwitchButton",
+      "completeEvent": "StrokeHitCount>=3",
+      "textKey": "text_tutorial_combo",
+      "highlightTarget": "BattleArea",
       "gestureType": "Any"
-    },
-    {
-      "tutorialId": "tutorial_level_002",
-      "order": 1,
-      "triggerEvent": "ArmoredEnemySpawned",
-      "blockProgress": true,
-      "minDisplaySec": 0.5,
-      "completeEvent": "ArmorBroken",
-      "textKey": "text_tutorial_charge",
-      "highlightTarget": "Enemy",
-      "gestureType": "Charged"
     }
   ],
   "texts": [
@@ -2098,9 +2164,21 @@
       "context": "架势名"
     },
     {
+      "textKey": "text_tutorial_bomb",
+      "zhCN": "炸弹不可斩击，避开它并等待自行消失",
+      "enUS": "Do not slash bombs; avoid them until they vanish",
+      "context": "教程"
+    },
+    {
       "textKey": "text_tutorial_charge",
       "zhCN": "按住片刻再划动，破开重甲",
       "enUS": "Hold briefly, then swipe to break armor",
+      "context": "教程"
+    },
+    {
+      "textKey": "text_tutorial_circle",
+      "zhCN": "画出圆形生成持续伤害法阵",
+      "enUS": "Draw a circle to create a damage field",
       "context": "教程"
     },
     {
@@ -2116,6 +2194,12 @@
       "context": "教程"
     },
     {
+      "textKey": "text_tutorial_square",
+      "zhCN": "画出方形立起结界墙，阻挡妖怪和投射物",
+      "enUS": "Draw a square wall to block monsters and projectiles",
+      "context": "教程"
+    },
+    {
       "textKey": "text_tutorial_stance",
       "zhCN": "切换镇魂笔，对幽魂更有效",
       "enUS": "Switch stance for ghosts",
@@ -2128,10 +2212,22 @@
       "context": "教程"
     },
     {
+      "textKey": "text_tutorial_triangle",
+      "zhCN": "画出三角形，使全场妖怪短暂减速",
+      "enUS": "Draw a triangle to slow all monsters",
+      "context": "教程"
+    },
+    {
       "textKey": "text_tutorial_weakpoint",
       "zhCN": "斩中发光弱点可打断并暴击",
       "enUS": "Hit the glowing weakpoint to interrupt",
       "context": "教程"
+    },
+    {
+      "textKey": "text_ui_best_record",
+      "zhCN": "最佳纪录",
+      "enUS": "Best Record",
+      "context": "无尽结算字段"
     },
     {
       "textKey": "text_ui_combo",
@@ -2152,6 +2248,18 @@
       "context": "失败结算标题"
     },
     {
+      "textKey": "text_ui_endless_record_format",
+      "zhCN": "最佳 {0} 秒 · {1} 分 · 第 {2} 阶",
+      "enUS": "Best {0}s · {1} pts · Stage {2}",
+      "context": "无尽纪录格式；0秒、1分、2阶段"
+    },
+    {
+      "textKey": "text_ui_endless_result",
+      "zhCN": "本局结束",
+      "enUS": "Run Over",
+      "context": "无尽结算标题"
+    },
+    {
       "textKey": "text_ui_energy",
       "zhCN": "能量",
       "enUS": "Energy",
@@ -2168,6 +2276,12 @@
       "zhCN": "返回主菜单",
       "enUS": "Main Menu",
       "context": "返回主菜单按钮"
+    },
+    {
+      "textKey": "text_ui_new_record",
+      "zhCN": "新纪录",
+      "enUS": "New Record",
+      "context": "无尽结算提示"
     },
     {
       "textKey": "text_ui_next_level",
@@ -2258,6 +2372,12 @@
       "zhCN": "开始游戏",
       "enUS": "Start Game",
       "context": "主菜单开始按钮"
+    },
+    {
+      "textKey": "text_ui_survival_time",
+      "zhCN": "生存时间",
+      "enUS": "Survival Time",
+      "context": "无尽结算字段"
     },
     {
       "textKey": "text_ui_tutorial_review",
@@ -8599,7 +8719,7 @@
   "endlessStages": [
     {
       "stageId": "endless_stage_01",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "order": 1,
       "startSec": 0,
       "threatBudget": 5,
@@ -8616,7 +8736,7 @@
     },
     {
       "stageId": "endless_stage_02",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "order": 2,
       "startSec": 90,
       "threatBudget": 8,
@@ -8633,7 +8753,7 @@
     },
     {
       "stageId": "endless_stage_03",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "order": 3,
       "startSec": 210,
       "threatBudget": 11,
@@ -8650,7 +8770,7 @@
     },
     {
       "stageId": "endless_stage_04",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "order": 4,
       "startSec": 420,
       "threatBudget": 14,
@@ -8797,7 +8917,7 @@
   "encounterTemplates": [
     {
       "templateId": "enc_armored_lead",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 2,
       "weight": 5,
       "cooldownSec": 12,
@@ -8809,7 +8929,7 @@
     },
     {
       "templateId": "enc_basic_line",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 1,
       "weight": 10,
       "cooldownSec": 4,
@@ -8821,7 +8941,7 @@
     },
     {
       "templateId": "enc_bomb_break",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 2,
       "weight": 4,
       "cooldownSec": 16,
@@ -8833,7 +8953,7 @@
     },
     {
       "templateId": "enc_boss_pressure",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 4,
       "weight": 1,
       "cooldownSec": 120,
@@ -8845,7 +8965,7 @@
     },
     {
       "templateId": "enc_diagonal",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 1,
       "weight": 8,
       "cooldownSec": 6,
@@ -8857,7 +8977,7 @@
     },
     {
       "templateId": "enc_dual_lane",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 1,
       "weight": 8,
       "cooldownSec": 6,
@@ -8869,7 +8989,7 @@
     },
     {
       "templateId": "enc_elite_support",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 3,
       "weight": 3,
       "cooldownSec": 20,
@@ -8881,7 +9001,7 @@
     },
     {
       "templateId": "enc_ghost_mix",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 2,
       "weight": 4,
       "cooldownSec": 14,
@@ -8893,7 +9013,7 @@
     },
     {
       "templateId": "enc_rest",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 1,
       "weight": 2,
       "cooldownSec": 0,
@@ -8905,7 +9025,7 @@
     },
     {
       "templateId": "enc_v_formation",
-      "levelId": "lv_002_cave",
+      "levelId": "lv_002_endless",
       "minStageOrder": 2,
       "weight": 7,
       "cooldownSec": 8,

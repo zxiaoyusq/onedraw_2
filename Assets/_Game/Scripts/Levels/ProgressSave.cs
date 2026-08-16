@@ -51,12 +51,16 @@ namespace OneStrokeDemon.Levels
             string levelId,
             long bestScore,
             int bestStars,
-            long clearCount)
+            long clearCount,
+            long bestSurvivalMilliseconds = 0L,
+            int highestStageOrder = 0)
         {
             LevelId = levelId;
             BestScore = bestScore;
             BestStars = bestStars;
             ClearCount = clearCount;
+            BestSurvivalMilliseconds = bestSurvivalMilliseconds;
+            HighestStageOrder = highestStageOrder;
         }
 
         public string LevelId { get; }
@@ -66,6 +70,12 @@ namespace OneStrokeDemon.Levels
         public int BestStars { get; }
 
         public long ClearCount { get; }
+
+        /// <summary>无尽关历史最长生存时间；使用整数毫秒避免浮点存档漂移。</summary>
+        public long BestSurvivalMilliseconds { get; }
+
+        /// <summary>无尽关历史到达的最高难度阶段序号。</summary>
+        public int HighestStageOrder { get; }
     }
 
     // 定义 ProgressSnapshot 的关卡领域契约，用于描述时间线、流程或持久化边界。
@@ -186,8 +196,10 @@ namespace OneStrokeDemon.Levels
         internal ProgressSnapshot Apply(
             string settlementId,
             string levelId,
+            LevelMode levelMode,
             BattleSettlement settlement,
             in ResultScoreBreakdown score,
+            in BattleResultMetrics metrics,
             IReadOnlyList<RewardGrant> grants)
         {
             var nextLevels = new Dictionary<string, LevelProgress>(levelsById, StringComparer.Ordinal);
@@ -200,7 +212,7 @@ namespace OneStrokeDemon.Levels
             long nextScoreTokens = ScoreTokens;
 
             // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
-            if (settlement == BattleSettlement.Victory)
+            if (levelMode == LevelMode.Timeline && settlement == BattleSettlement.Victory)
             {
                 nextLevels.TryGetValue(levelId, out LevelProgress existing);
                 long clearCount;
@@ -213,7 +225,9 @@ namespace OneStrokeDemon.Levels
                     levelId,
                     Math.Max(existing.BestScore, score.FinalScore),
                     Math.Max(existing.BestStars, score.Stars),
-                    clearCount);
+                    clearCount,
+                    existing.BestSurvivalMilliseconds,
+                    existing.HighestStageOrder);
 
                 // 按确定顺序处理时间线或配置集合，保证关卡结果可复现。
                 for (int index = 0; index < grants.Count; index += 1)
@@ -239,6 +253,19 @@ namespace OneStrokeDemon.Levels
                             throw new ArgumentOutOfRangeException(nameof(grants));
                     }
                 }
+            }
+            else if (levelMode == LevelMode.Endless && settlement == BattleSettlement.Defeat)
+            {
+                nextLevels.TryGetValue(levelId, out LevelProgress existing);
+                nextLevels[levelId] = new LevelProgress(
+                    levelId,
+                    Math.Max(existing.BestScore, score.FinalScore),
+                    0,
+                    0L,
+                    Math.Max(
+                        existing.BestSurvivalMilliseconds,
+                        ToMilliseconds(metrics.GameplayElapsedSeconds)),
+                    Math.Max(existing.HighestStageOrder, metrics.EndlessStageOrder));
             }
 
             long nextRevision;
@@ -314,13 +341,21 @@ namespace OneStrokeDemon.Levels
                 // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
                 if (row.BestScore < 0L ||
                     row.BestStars < 0 || row.BestStars > 3 ||
-                    row.ClearCount < 0L)
+                    row.ClearCount < 0L ||
+                    row.BestSurvivalMilliseconds < 0L ||
+                    row.HighestStageOrder < 0)
                 {
                     throw new ArgumentException($"Invalid progress for level '{row.LevelId}'.", nameof(levels));
                 }
             }
 
             return result;
+        }
+
+        /// <summary>把有限非负玩法秒数稳定转换为可比较、可序列化的整数毫秒。</summary>
+        internal static long ToMilliseconds(double seconds)
+        {
+            return checked((long)Math.Round(seconds * 1000d, MidpointRounding.AwayFromZero));
         }
 
         // 处理 NormalizeIds 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
@@ -382,7 +417,8 @@ namespace OneStrokeDemon.Levels
     // 定义 ProgressSaveCodec 的关卡领域契约，用于描述时间线、流程或持久化边界。
     public sealed class ProgressSaveCodec
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
+        internal const string LegacySecondLevelId = "lv_002_cave";
 
         private readonly Dictionary<int, IProgressSaveMigration> migrations;
 
@@ -414,6 +450,14 @@ namespace OneStrokeDemon.Levels
                 preservedLevelProgressIds,
                 allowedUnlockedLevelIds,
                 allowedTutorialIds);
+        }
+
+        /// <summary>创建v3到v4迁移，把历史第二关解锁迁到最终无尽ID并初始化纪录字段。</summary>
+        internal static IProgressSaveMigration CreateVersionThreeEndlessRecordMigration(
+            string endlessLevelId,
+            IEnumerable<string> allowedLevelIds)
+        {
+            return new VersionThreeEndlessRecordMigration(endlessLevelId, allowedLevelIds);
         }
 
         // 处理 Decode 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
@@ -555,7 +599,13 @@ namespace OneStrokeDemon.Levels
                 dto.ScoreTokens,
                 dto.Levels.Select(row => row == null
                     ? throw new JsonSerializationException("Progress level row must not be null.")
-                    : new LevelProgress(row.LevelId, row.BestScore, row.BestStars, row.ClearCount)),
+                    : new LevelProgress(
+                        row.LevelId,
+                        row.BestScore,
+                        row.BestStars,
+                        row.ClearCount,
+                        row.BestSurvivalMilliseconds,
+                        row.HighestStageOrder)),
                 dto.UnlockedLevelIds,
                 dto.UnlockedFeatureIds,
                 dto.AppliedSettlementIds,
@@ -576,6 +626,8 @@ namespace OneStrokeDemon.Levels
                     BestScore = row.BestScore,
                     BestStars = row.BestStars,
                     ClearCount = row.ClearCount,
+                    BestSurvivalMilliseconds = row.BestSurvivalMilliseconds,
+                    HighestStageOrder = row.HighestStageOrder,
                 }).ToArray(),
                 UnlockedLevelIds = progress.UnlockedLevelIds.ToArray(),
                 UnlockedFeatureIds = progress.UnlockedFeatureIds.ToArray(),
@@ -789,6 +841,144 @@ namespace OneStrokeDemon.Levels
             }
         }
 
+        /// <summary>
+        /// 历史v3仍使用lv_002_cave。其有限关成绩与最终无尽纪录语义不同，
+        /// 因此只迁移解锁状态，丢弃旧成绩并为当前目录记录补齐零值纪录字段。
+        /// </summary>
+        private sealed class VersionThreeEndlessRecordMigration : IProgressSaveMigration
+        {
+            private readonly string endlessLevelId;
+            private readonly HashSet<string> allowedLevelIds;
+
+            public VersionThreeEndlessRecordMigration(
+                string configuredEndlessLevelId,
+                IEnumerable<string> configuredAllowedLevelIds)
+            {
+                if (string.IsNullOrWhiteSpace(configuredEndlessLevelId) ||
+                    !string.Equals(
+                        configuredEndlessLevelId,
+                        configuredEndlessLevelId.Trim(),
+                        StringComparison.Ordinal))
+                {
+                    throw new ArgumentException(
+                        "Endless migration target must be non-empty and trimmed.",
+                        nameof(configuredEndlessLevelId));
+                }
+
+                endlessLevelId = configuredEndlessLevelId;
+                allowedLevelIds = CreateIdSet(
+                    configuredAllowedLevelIds,
+                    nameof(configuredAllowedLevelIds));
+                if (!allowedLevelIds.Contains(endlessLevelId))
+                {
+                    throw new ArgumentException(
+                        "Endless migration target must belong to the current level catalog.",
+                        nameof(configuredEndlessLevelId));
+                }
+            }
+
+            public int SourceVersion => 3;
+
+            public int TargetVersion => 4;
+
+            public JObject Migrate(JObject source)
+            {
+                if (source == null)
+                {
+                    throw new ArgumentNullException(nameof(source));
+                }
+
+                source["version"] = TargetVersion;
+                source["levels"] = MigrateLevelRows(source["levels"]);
+                source["unlockedLevelIds"] = MigrateUnlockedLevels(
+                    source["unlockedLevelIds"]);
+                return source;
+            }
+
+            private JArray MigrateLevelRows(JToken token)
+            {
+                if (!(token is JArray rows))
+                {
+                    throw new JsonSerializationException(
+                        "Version 3 progress levels must be an array.");
+                }
+
+                var result = new JArray();
+                foreach (JToken row in rows)
+                {
+                    if (!(row is JObject level))
+                    {
+                        throw new JsonSerializationException(
+                            "Version 3 progress level rows must be objects.");
+                    }
+
+                    string levelId = level.Value<string>("levelId");
+                    if (string.Equals(levelId, LegacySecondLevelId, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    var migrated = (JObject)level.DeepClone();
+                    migrated["bestSurvivalMilliseconds"] = 0L;
+                    migrated["highestStageOrder"] = 0;
+                    result.Add(migrated);
+                }
+
+                return result;
+            }
+
+            private JArray MigrateUnlockedLevels(JToken token)
+            {
+                if (!(token is JArray ids))
+                {
+                    throw new JsonSerializationException(
+                        "Version 3 unlocked levels must be an array.");
+                }
+
+                var unique = new HashSet<string>(StringComparer.Ordinal);
+                foreach (JToken idToken in ids)
+                {
+                    string id = idToken.Type == JTokenType.String
+                        ? idToken.Value<string>()
+                        : throw new JsonSerializationException(
+                            "Version 3 unlocked level IDs must be strings.");
+                    if (string.Equals(id, LegacySecondLevelId, StringComparison.Ordinal))
+                    {
+                        id = endlessLevelId;
+                    }
+
+                    unique.Add(id);
+                }
+
+                return new JArray(unique.OrderBy(id => id, StringComparer.Ordinal));
+            }
+
+            private static HashSet<string> CreateIdSet(
+                IEnumerable<string> ids,
+                string argumentName)
+            {
+                if (ids == null)
+                {
+                    throw new ArgumentNullException(argumentName);
+                }
+
+                var result = new HashSet<string>(StringComparer.Ordinal);
+                foreach (string id in ids)
+                {
+                    if (string.IsNullOrWhiteSpace(id) ||
+                        !string.Equals(id, id.Trim(), StringComparison.Ordinal) ||
+                        !result.Add(id))
+                    {
+                        throw new ArgumentException(
+                            "Migration catalog IDs must be unique, non-empty and trimmed.",
+                            argumentName);
+                    }
+                }
+
+                return result;
+            }
+        }
+
         [JsonObject(MemberSerialization.OptIn)]
         // 定义 LevelProgressDto 的关卡领域契约，用于描述时间线、流程或持久化边界。
         private sealed class LevelProgressDto
@@ -804,6 +994,12 @@ namespace OneStrokeDemon.Levels
 
             [JsonProperty("clearCount", Order = 4, Required = Required.Always)]
             public long ClearCount { get; set; }
+
+            [JsonProperty("bestSurvivalMilliseconds", Order = 5, Required = Required.Always)]
+            public long BestSurvivalMilliseconds { get; set; }
+
+            [JsonProperty("highestStageOrder", Order = 6, Required = Required.Always)]
+            public int HighestStageOrder { get; set; }
         }
     }
 }

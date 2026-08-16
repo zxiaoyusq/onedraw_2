@@ -148,7 +148,8 @@ namespace OneStrokeDemon.Presentation
                 receipt.Score.FinalScore,
                 receipt.Score.Stars,
                 rewards,
-                receipt.CanGoNext);
+                receipt.CanGoNext,
+                receipt.EndlessRun);
             Publish();
         }
 

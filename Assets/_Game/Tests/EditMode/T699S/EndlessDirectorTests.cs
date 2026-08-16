@@ -18,7 +18,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699S
         {
             config = new GameplayConfigService();
             config.Load(RuntimeConfigTestFixture.LoadJson(), "test:T699S");
-            definition = EndlessCatalog.Create(config, ConfigIds.Levels.Lv002Cave);
+            definition = EndlessCatalog.Create(config, ConfigIds.Levels.Lv002Endless);
         }
 
         [Test]

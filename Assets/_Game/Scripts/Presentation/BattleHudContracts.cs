@@ -55,6 +55,18 @@ namespace OneStrokeDemon.Presentation
             int stars,
             BattleHudRewardState[] rewards,
             bool canGoNext)
+            : this(settlement, finalScore, stars, rewards, canGoNext, default)
+        {
+        }
+
+        /// <summary>创建带无尽纪录投影的结算状态。</summary>
+        public BattleHudResultState(
+            Levels.BattleSettlement settlement,
+            long finalScore,
+            int stars,
+            BattleHudRewardState[] rewards,
+            bool canGoNext,
+            in Levels.EndlessRunResult endlessRun)
         {
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
             if (settlement != Levels.BattleSettlement.Victory &&
@@ -83,6 +95,7 @@ namespace OneStrokeDemon.Presentation
                 : new ReadOnlyCollection<BattleHudRewardState>(
                     (BattleHudRewardState[])rewards.Clone());
             CanGoNext = canGoNext;
+            EndlessRun = endlessRun;
         }
 
         public Levels.BattleSettlement Settlement { get; }
@@ -94,6 +107,9 @@ namespace OneStrokeDemon.Presentation
         public IReadOnlyList<BattleHudRewardState> Rewards { get; }
 
         public bool CanGoNext { get; }
+
+        /// <summary>无尽死亡结算时有效，供同一结果面板切换为纪录语义。</summary>
+        public Levels.EndlessRunResult EndlessRun { get; }
     }
 
     // 定义 BattleHudState 的表现层契约，隔离战斗状态与具体Unity视图实现。

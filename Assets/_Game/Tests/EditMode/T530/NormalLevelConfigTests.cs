@@ -17,13 +17,13 @@ namespace OneStrokeDemon.Tests.EditMode.T530
         {
             config = new GameplayConfigService();
             config.Load(RuntimeConfigTestFixture.LoadJson(), "test:T530-endless-migration");
-            endless = EndlessCatalog.Create(config, ConfigIds.Levels.Lv002Cave);
+            endless = EndlessCatalog.Create(config, ConfigIds.Levels.Lv002Endless);
         }
 
         [Test]
         public void FormerFiniteSecondLevelNowUsesConfiguredEndlessContent()
         {
-            LevelConfig row = config.GetLevel(ConfigIds.Levels.Lv002Cave);
+            LevelConfig row = config.GetLevel(ConfigIds.Levels.Lv002Endless);
             Assert.That(row.Mode, Is.EqualTo("Endless"));
             Assert.That(row.DurationLimitSec, Is.Zero);
             Assert.That(row.DirectorSeed, Is.EqualTo(69913));

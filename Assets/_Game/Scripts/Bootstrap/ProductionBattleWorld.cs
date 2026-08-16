@@ -97,6 +97,9 @@ namespace OneStrokeDemon.Bootstrap
         /// <summary>炸弹受到玩家伤害时已经向玩家反噬，并请求会话按非击杀路径回收。</summary>
         public event Action<long> BombTriggered;
 
+        /// <summary>方墙成功阻挡敌人、近战/冲锋或敌方投射物时发布一次玩法事实。</summary>
+        public event Action SquareWallBlocked;
+
         public event Action<EnemyAttackAction> AttackExecuted;
 
         public int ActiveCount => active.Count;
@@ -112,6 +115,8 @@ namespace OneStrokeDemon.Bootstrap
         public CircleDamageFieldView CircleDamageFieldView => circleDamageField.View;
 
         public PoolServiceSnapshot ProjectilePoolSnapshot => projectiles.GetPoolSnapshot();
+
+        public PoolServiceSnapshot EnemyPoolSnapshot => pool.Snapshot;
 
         /// <summary>仅在导演准备下一遭遇时抓取活动摘要，避免逐帧分配占位集合。</summary>
         public EndlessDirectorFacts CaptureEndlessFacts()
@@ -436,6 +441,7 @@ namespace OneStrokeDemon.Bootstrap
                         GetReferenceRadius(item.BodyCollider),
                         out Vector2 resolvedPosition))
                 {
+                    SquareWallBlocked?.Invoke();
                     item.GameObject.transform.localPosition = new Vector3(
                         resolvedPosition.x,
                         resolvedPosition.y,
@@ -526,6 +532,7 @@ namespace OneStrokeDemon.Bootstrap
                         GetReferenceRadius(boss.BodyCollider),
                         out Vector2 resolvedPosition))
                 {
+                    SquareWallBlocked?.Invoke();
                     boss.GameObject.transform.localPosition = new Vector3(
                         resolvedPosition.x,
                         resolvedPosition.y,
@@ -566,6 +573,7 @@ namespace OneStrokeDemon.Bootstrap
             Vector2 playerReferencePosition = root.InverseTransformPoint(player.transform.position);
             if (squareWall.TryAbsorbEnemyAttack(source, action, playerReferencePosition))
             {
+                SquareWallBlocked?.Invoke();
                 AttackExecuted?.Invoke(action);
                 return;
             }
@@ -845,6 +853,7 @@ namespace OneStrokeDemon.Bootstrap
             EnemyDefeatedByField = null;
             EnemyExpiredNaturally = null;
             BombTriggered = null;
+            SquareWallBlocked = null;
             AttackExecuted = null;
             disposed = true;
         }
@@ -986,11 +995,28 @@ namespace OneStrokeDemon.Bootstrap
             projectiles.Advance(
                 gameplayTimestamp,
                 TryResolveReflectedProjectileImpact,
-                squareWall.TryAbsorbHostileProjectile);
+                TryAbsorbHostileProjectile);
             for (int index = 0; index < projectileDefeatedIds.Count; index++)
             {
                 EnemyDefeatedByProjectile?.Invoke(projectileDefeatedIds[index]);
             }
+        }
+
+        private bool TryAbsorbHostileProjectile(
+            ProjectileController projectile,
+            Vector2 previousReferencePosition,
+            Vector2 desiredReferencePosition)
+        {
+            bool absorbed = squareWall.TryAbsorbHostileProjectile(
+                projectile,
+                previousReferencePosition,
+                desiredReferencePosition);
+            if (absorbed)
+            {
+                SquareWallBlocked?.Invoke();
+            }
+
+            return absorbed;
         }
 
         // 每个圆阵节拍重新查询活动敌人，因此后来进入者会受伤，离开者会立即停止。

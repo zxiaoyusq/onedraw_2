@@ -149,7 +149,7 @@ namespace OneStrokeDemon.Tests.EditMode.T650
             var migrated = new ResultService(config, store);
 
             Assert.That(migrated.LoadResult.Status, Is.EqualTo(ProgressLoadStatus.Migrated));
-            Assert.That(store.Payload, Does.Contain("\"version\":3"));
+            Assert.That(store.Payload, Does.Contain("\"version\":4"));
             Assert.That(store.Payload, Does.Contain("\"completedTutorialIds\":[]"));
             Assert.That(migrated.MarkTutorialCompleted("tutorial_level_001"), Is.True);
             Assert.That(migrated.MarkTutorialCompleted("tutorial_level_001"), Is.False);

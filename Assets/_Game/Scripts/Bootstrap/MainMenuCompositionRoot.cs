@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using OneStrokeDemon.Config;
 using OneStrokeDemon.Levels;
 using OneStrokeDemon.Presentation;
@@ -242,6 +243,7 @@ namespace OneStrokeDemon.Bootstrap
             {
                 LevelConfig level = levels[index];
                 bool unlocked = progress.IsLevelUnlocked(level.LevelId);
+                string label = BuildLevelLabel(config, progress, level);
                 Button button = CreateButton(
                     $"Level {level.LevelId}",
                     selection,
@@ -249,7 +251,7 @@ namespace OneStrokeDemon.Bootstrap
                     new Vector2(0f, -92f - (index * (buttonHeight + spacing))),
                     new Vector2(620f, buttonHeight),
                     unlocked ? UnlockedColor : LockedColor,
-                    Localize(config.GetText(level.DisplayNameKey)));
+                    label);
                 button.interactable = unlocked;
                 choices.Add(new MainMenuLevelChoice(level.LevelId, button, unlocked));
             }
@@ -258,6 +260,32 @@ namespace OneStrokeDemon.Bootstrap
             MainMenuView view = root.GetComponent<MainMenuView>();
             view.Initialize(start, selection.gameObject, choices);
             return view;
+        }
+
+        /// <summary>无尽关在关卡选择按钮上同时展示已持久化的三项最佳纪录。</summary>
+        private static string BuildLevelLabel(
+            IConfigProvider config,
+            ProgressSnapshot progress,
+            LevelConfig level)
+        {
+            string levelName = Localize(config.GetText(level.DisplayNameKey));
+            if (EndlessCatalog.ParseLevelMode(level.Mode) != LevelMode.Endless)
+            {
+                return levelName;
+            }
+
+            progress.TryGetLevel(level.LevelId, out LevelProgress record);
+            string format = Localize(
+                config.GetText(ConfigIds.Texts.TextUiEndlessRecordFormat));
+            string summary = string.Format(
+                CultureInfo.InvariantCulture,
+                format,
+                (record.BestSurvivalMilliseconds / 1000d).ToString(
+                    "0.0",
+                    CultureInfo.InvariantCulture),
+                record.BestScore.ToString(CultureInfo.InvariantCulture),
+                record.HighestStageOrder.ToString(CultureInfo.InvariantCulture));
+            return $"{levelName}\n{summary}";
         }
 
         // 处理 ReadReferenceResolution 对应的入口装配逻辑，并维护会话所有权和跨场景边界。

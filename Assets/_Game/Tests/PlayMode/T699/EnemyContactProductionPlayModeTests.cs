@@ -67,7 +67,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699
             MainMenuCompositionRoot menu = Object.FindAnyObjectByType<MainMenuCompositionRoot>();
             Assert.That(menu, Is.Not.Null);
             menu.View.StartButton.onClick.Invoke();
-            FindChoice(menu.View, ConfigIds.Levels.Lv002Cave).Button.onClick.Invoke();
+            FindChoice(menu.View, ConfigIds.Levels.Lv002Endless).Button.onClick.Invoke();
 
             yield return WaitForScene(SceneNames.Battle);
             BattleCompositionRoot battleRoot = Object.FindAnyObjectByType<BattleCompositionRoot>();

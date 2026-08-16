@@ -77,13 +77,13 @@ namespace OneStrokeDemon.Tests.EditMode.T550
             Assert.That(result.Score.Stars, Is.EqualTo(2));
             Assert.That(result.AppliedRewards.Count, Is.EqualTo(2));
             Assert.That(result.AppliedRewards[0].Type, Is.EqualTo(RewardGrantType.UnlockLevel));
-            Assert.That(result.AppliedRewards[0].RewardId, Is.EqualTo(ConfigIds.Levels.Lv002Cave));
+            Assert.That(result.AppliedRewards[0].RewardId, Is.EqualTo(ConfigIds.Levels.Lv002Endless));
             Assert.That(result.AppliedRewards[1].Type, Is.EqualTo(RewardGrantType.ScoreToken));
             Assert.That(result.AppliedRewards[1].Amount, Is.EqualTo(100L));
             Assert.That(result.Progress.ScoreTokens, Is.EqualTo(100L));
-            Assert.That(result.Progress.IsLevelUnlocked(ConfigIds.Levels.Lv002Cave), Is.True);
+            Assert.That(result.Progress.IsLevelUnlocked(ConfigIds.Levels.Lv002Endless), Is.True);
             Assert.That(result.CanGoNext, Is.True);
-            Assert.That(result.NextLevelId, Is.EqualTo(ConfigIds.Levels.Lv002Cave));
+            Assert.That(result.NextLevelId, Is.EqualTo(ConfigIds.Levels.Lv002Endless));
             Assert.That(result.Progress.TryGetLevel(ConfigIds.Levels.Lv001Tutorial, out LevelProgress level), Is.True);
             Assert.That(level.BestScore, Is.EqualTo(4480L));
             Assert.That(level.BestStars, Is.EqualTo(2));

@@ -106,7 +106,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699R
         {
             var world = new RecordingWorld();
             var director = new EndlessDirector(
-                EndlessCatalog.Create(config, ConfigIds.Levels.Lv002Cave),
+                EndlessCatalog.Create(config, ConfigIds.Levels.Lv002Endless),
                 world);
             long bombEntity = 0L;
             for (int step = 0; step < 2400 && bombEntity == 0L; step++)

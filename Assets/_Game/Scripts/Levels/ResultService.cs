@@ -47,6 +47,46 @@ namespace OneStrokeDemon.Levels
         Duplicate = 1,
     }
 
+    /// <summary>描述一次无尽死亡结算及更新后的历史最佳纪录。</summary>
+    public readonly struct EndlessRunResult
+    {
+        internal EndlessRunResult(
+            long runSurvivalMilliseconds,
+            long runScore,
+            int runStageOrder,
+            long bestSurvivalMilliseconds,
+            long bestScore,
+            int highestStageOrder,
+            bool isNewBestSurvival,
+            bool isNewBestScore,
+            bool isNewHighestStage)
+        {
+            RunSurvivalMilliseconds = runSurvivalMilliseconds;
+            RunScore = runScore;
+            RunStageOrder = runStageOrder;
+            BestSurvivalMilliseconds = bestSurvivalMilliseconds;
+            BestScore = bestScore;
+            HighestStageOrder = highestStageOrder;
+            IsNewBestSurvival = isNewBestSurvival;
+            IsNewBestScore = isNewBestScore;
+            IsNewHighestStage = isNewHighestStage;
+            IsValid = true;
+        }
+
+        public long RunSurvivalMilliseconds { get; }
+        public long RunScore { get; }
+        public int RunStageOrder { get; }
+        public long BestSurvivalMilliseconds { get; }
+        public long BestScore { get; }
+        public int HighestStageOrder { get; }
+        public bool IsNewBestSurvival { get; }
+        public bool IsNewBestScore { get; }
+        public bool IsNewHighestStage { get; }
+        public bool IsValid { get; }
+        public bool HasNewRecord =>
+            IsNewBestSurvival || IsNewBestScore || IsNewHighestStage;
+    }
+
     // 定义 ResultRequest 的关卡领域契约，用于描述时间线、流程或持久化边界。
     public readonly struct ResultRequest
     {
@@ -110,6 +150,7 @@ namespace OneStrokeDemon.Levels
             IReadOnlyList<RewardGrant> appliedRewards,
             string nextLevelId,
             bool canGoNext,
+            in EndlessRunResult endlessRun,
             ProgressSnapshot progress)
         {
             Status = status;
@@ -120,6 +161,7 @@ namespace OneStrokeDemon.Levels
             AppliedRewards = appliedRewards;
             NextLevelId = nextLevelId;
             CanGoNext = canGoNext;
+            EndlessRun = endlessRun;
             Progress = progress;
         }
 
@@ -138,6 +180,9 @@ namespace OneStrokeDemon.Levels
         public string NextLevelId { get; }
 
         public bool CanGoNext { get; }
+
+        /// <summary>无尽关结算时有效；时间线关卡为默认值。</summary>
+        public EndlessRunResult EndlessRun { get; }
 
         public ProgressSnapshot Progress { get; }
     }
@@ -176,12 +221,16 @@ namespace OneStrokeDemon.Levels
             rootLevelIds = FindRootLevelIds(levels.Values);
             configuredFeatureIds = BuildConfiguredFeatureIds(configProvider, levels.Values);
             configuredTutorialIds = BuildConfiguredTutorialIds(levels.Values);
+            string endlessLevelId = FindHistoricalEndlessMigrationTarget(levels.Values);
             var effectiveMigrations = new List<IProgressSaveMigration>
             {
                 ProgressSaveCodec.CreateVersionTwoLevelCatalogMigration(
                     rootLevelIds,
-                    levels.Keys,
+                    levels.Keys.Concat(new[] { ProgressSaveCodec.LegacySecondLevelId }),
                     configuredTutorialIds),
+                ProgressSaveCodec.CreateVersionThreeEndlessRecordMigration(
+                    endlessLevelId,
+                    levels.Keys),
             };
             if (migrations != null)
             {
@@ -257,6 +306,15 @@ namespace OneStrokeDemon.Levels
                     $"Level '{request.LevelId}' is not unlocked.");
             }
 
+            LevelMode levelMode = EndlessCatalog.ParseLevelMode(level.Mode);
+            if (levelMode == LevelMode.Endless &&
+                (request.Settlement != BattleSettlement.Defeat ||
+                 request.Metrics.EndlessStageOrder <= 0))
+            {
+                throw new InvalidOperationException(
+                    "Endless levels settle only on defeat and require a positive stage order.");
+            }
+
             ResultScoreBreakdown score = ResultScoring.Calculate(
                 scoreSettings,
                 level,
@@ -271,6 +329,7 @@ namespace OneStrokeDemon.Levels
                     level,
                     score,
                     Array.Empty<RewardGrant>(),
+                    Current,
                     Current);
                 ReceiptPublished?.Invoke(duplicate);
                 return duplicate;
@@ -279,11 +338,14 @@ namespace OneStrokeDemon.Levels
             IReadOnlyList<RewardGrant> grants = request.Settlement == BattleSettlement.Victory
                 ? EvaluateRewards(level, score)
                 : Array.Empty<RewardGrant>();
-            ProgressSnapshot next = Current.Apply(
+            ProgressSnapshot previous = Current;
+            ProgressSnapshot next = previous.Apply(
                 request.SettlementId,
                 request.LevelId,
+                levelMode,
                 request.Settlement,
                 score,
+                request.Metrics,
                 grants);
             string payload = codec.Encode(next);
             store.Write(payload);
@@ -294,7 +356,8 @@ namespace OneStrokeDemon.Levels
                 level,
                 score,
                 grants,
-                next);
+                next,
+                previous);
             ReceiptPublished?.Invoke(receipt);
             return receipt;
         }
@@ -306,13 +369,18 @@ namespace OneStrokeDemon.Levels
             LevelConfig level,
             in ResultScoreBreakdown score,
             IReadOnlyList<RewardGrant> grants,
-            ProgressSnapshot progress)
+            ProgressSnapshot progress,
+            ProgressSnapshot previous)
         {
             string nextLevelId = level.NextLevelId ?? string.Empty;
             bool canGoNext =
                 request.Settlement == BattleSettlement.Victory &&
                 nextLevelId.Length > 0 &&
                 progress.IsLevelUnlocked(nextLevelId);
+            LevelMode levelMode = EndlessCatalog.ParseLevelMode(level.Mode);
+            EndlessRunResult endlessRun = levelMode == LevelMode.Endless
+                ? CreateEndlessRunResult(status, request, score, progress, previous)
+                : default;
             return new ResultReceipt(
                 status,
                 request.SettlementId,
@@ -322,7 +390,32 @@ namespace OneStrokeDemon.Levels
                 grants,
                 nextLevelId,
                 canGoNext,
+                endlessRun,
                 progress);
+        }
+
+        private EndlessRunResult CreateEndlessRunResult(
+            SettlementApplyStatus status,
+            in ResultRequest request,
+            in ResultScoreBreakdown score,
+            ProgressSnapshot progress,
+            ProgressSnapshot previous)
+        {
+            progress.TryGetLevel(request.LevelId, out LevelProgress best);
+            previous.TryGetLevel(request.LevelId, out LevelProgress previousBest);
+            long runMilliseconds = ProgressSnapshot.ToMilliseconds(
+                request.Metrics.GameplayElapsedSeconds);
+            bool applied = status == SettlementApplyStatus.Applied;
+            return new EndlessRunResult(
+                runMilliseconds,
+                score.FinalScore,
+                request.Metrics.EndlessStageOrder,
+                best.BestSurvivalMilliseconds,
+                best.BestScore,
+                best.HighestStageOrder,
+                applied && runMilliseconds > previousBest.BestSurvivalMilliseconds,
+                applied && score.FinalScore > previousBest.BestScore,
+                applied && request.Metrics.EndlessStageOrder > previousBest.HighestStageOrder);
         }
 
         // 评估 EvaluateRewards 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
@@ -523,6 +616,25 @@ namespace OneStrokeDemon.Levels
             }
 
             return roots;
+        }
+
+        /// <summary>从当前配置目录确定历史第二关应迁往的唯一无尽关，避免复制最终ID。</summary>
+        private static string FindHistoricalEndlessMigrationTarget(
+            IEnumerable<LevelConfig> configuredLevels)
+        {
+            string[] endlessIds = configuredLevels
+                .Where(level =>
+                    EndlessCatalog.ParseLevelMode(level.Mode) == LevelMode.Endless)
+                .Select(level => level.LevelId)
+                .OrderBy(levelId => levelId, StringComparer.Ordinal)
+                .ToArray();
+            if (endlessIds.Length != 1)
+            {
+                throw new ArgumentException(
+                    "The current two-level catalog must contain exactly one Endless level.");
+            }
+
+            return endlessIds[0];
         }
 
         // 构建 BuildConfiguredFeatureIds 对应的关卡逻辑，并保持时间线、进度与结算状态一致。

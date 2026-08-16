@@ -50,7 +50,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
         {
             BattleCompositionRoot root = null;
             ProductionBattleSession session = null;
-            yield return LoadLevel(ConfigIds.Levels.Lv002Cave, foundRoot =>
+            yield return LoadLevel(ConfigIds.Levels.Lv002Endless, foundRoot =>
             {
                 root = foundRoot;
                 session = foundRoot.CurrentSession;
@@ -149,7 +149,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
         {
             ProductionBattleSession session = null;
             yield return LoadLevel(
-                ConfigIds.Levels.Lv002Cave,
+                ConfigIds.Levels.Lv002Endless,
                 root => session = root.CurrentSession);
             EnemyController source = null;
             yield return WaitForEnemy(ConfigIds.Enemies.EnemyFireFish, found => source = found);

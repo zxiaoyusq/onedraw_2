@@ -85,8 +85,11 @@ namespace OneStrokeDemon.Presentation
             bool paused = state.FlowState == BattleFlowState.Paused;
             BattleHudResultState result = state.Result;
             bool resultVisible = result != null;
+            bool endlessResult = resultVisible && result.EndlessRun.IsValid;
             string rewardsBody = resultVisible
-                ? BuildRewardBody(result)
+                ? (endlessResult
+                    ? BuildEndlessRecordBody(result.EndlessRun)
+                    : BuildRewardBody(result))
                 : string.Empty;
 
             current = new BattleHudViewModel(
@@ -109,23 +112,42 @@ namespace OneStrokeDemon.Presentation
                 paused && !resultVisible,
                 resultVisible,
                 resultVisible
-                    ? (result.Settlement == BattleSettlement.Victory
+                    ? (endlessResult
+                        ? text.EndlessResult
+                        : result.Settlement == BattleSettlement.Victory
                         ? text.Victory
                         : text.Defeat)
                     : string.Empty,
                 text.Score,
                 resultVisible ? Integer(result.FinalScore) : string.Empty,
-                text.Stars,
-                resultVisible ? $"{result.Stars.ToString(CultureInfo.InvariantCulture)} / 3" : string.Empty,
-                text.Rewards,
+                endlessResult ? text.SurvivalTime : text.Stars,
+                endlessResult
+                    ? FormatSeconds(result.EndlessRun.RunSurvivalMilliseconds)
+                    : resultVisible
+                        ? $"{result.Stars.ToString(CultureInfo.InvariantCulture)} / 3"
+                        : string.Empty,
+                endlessResult ? text.BestRecord : text.Rewards,
                 rewardsBody,
-                resultVisible && result.Rewards.Count > 0,
+                resultVisible && (endlessResult || result.Rewards.Count > 0),
                 text.Restart,
                 text.NextLevel,
                 resultVisible && result.CanGoNext,
                 text.MainMenu,
                 paused || resultVisible);
             view.Render(current);
+        }
+
+        private string BuildEndlessRecordBody(in EndlessRunResult result)
+        {
+            string summary = string.Format(
+                CultureInfo.InvariantCulture,
+                text.EndlessRecordFormat,
+                FormatSeconds(result.BestSurvivalMilliseconds),
+                Integer(result.BestScore),
+                Integer(result.HighestStageOrder));
+            return result.HasNewRecord
+                ? $"{summary}\n{text.NewRecord}"
+                : summary;
         }
 
         // 响应 OnStanceSwitchRequested 对应的表现逻辑，使视图与只读战斗状态保持同步。
@@ -251,6 +273,11 @@ namespace OneStrokeDemon.Presentation
         {
             return value.ToString(CultureInfo.InvariantCulture);
         }
+
+        private static string FormatSeconds(long milliseconds)
+        {
+            return (milliseconds / 1000d).ToString("0.0", CultureInfo.InvariantCulture);
+        }
     }
 
     // 定义 BattleHudTextCatalog 的表现层契约，隔离战斗状态与具体Unity视图实现。
@@ -279,8 +306,13 @@ namespace OneStrokeDemon.Presentation
             Paused = Get(ConfigIds.Texts.TextUiPaused);
             Victory = Get(ConfigIds.Texts.TextUiVictory);
             Defeat = Get(ConfigIds.Texts.TextUiDefeat);
+            EndlessResult = Get(ConfigIds.Texts.TextUiEndlessResult);
             Stars = Get(ConfigIds.Texts.TextUiStars);
             Rewards = Get(ConfigIds.Texts.TextUiRewards);
+            SurvivalTime = Get(ConfigIds.Texts.TextUiSurvivalTime);
+            BestRecord = Get(ConfigIds.Texts.TextUiBestRecord);
+            EndlessRecordFormat = Get(ConfigIds.Texts.TextUiEndlessRecordFormat);
+            NewRecord = Get(ConfigIds.Texts.TextUiNewRecord);
             RewardLevel = Get(ConfigIds.Texts.TextUiRewardLevel);
             RewardFeature = Get(ConfigIds.Texts.TextUiRewardFeature);
             RewardScoreToken = Get(ConfigIds.Texts.TextUiRewardScoreToken);
@@ -301,8 +333,13 @@ namespace OneStrokeDemon.Presentation
         public string Paused { get; }
         public string Victory { get; }
         public string Defeat { get; }
+        public string EndlessResult { get; }
         public string Stars { get; }
         public string Rewards { get; }
+        public string SurvivalTime { get; }
+        public string BestRecord { get; }
+        public string EndlessRecordFormat { get; }
+        public string NewRecord { get; }
         public string RewardLevel { get; }
         public string RewardFeature { get; }
         public string RewardScoreToken { get; }

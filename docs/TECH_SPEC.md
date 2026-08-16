@@ -105,11 +105,12 @@ Tests.EditMode / Tests.PlayMode
 - 游戏：Boot → MainMenu → Loading → Battle → Result。
 - `MainMenuCompositionRoot`与`BattleCompositionRoot`是生产场景的唯一装配所有者；二者必须位于Unity Editor保存的独立单位变换根，运行时UI/参考像素世界作为其子对象随场景确定释放，不能挂在带展示缩放的灰盒对象下。
 - 主菜单只从配置Levels和进度快照生成教学/无尽入口，只把已解锁且经配置目录验证的levelId写入`BattleLaunchContext`；Battle按`Levels.mode`选择固定教学时间轴或无尽导演，不在组合根重写任何子系统规则。
-- 战斗：`Countdown → Playing ↔ Paused → Victory/Defeat`。目标合同不再包含`UltimateDrawing`；T699N负责迁移现有运行时和配置。
+- 战斗：`Countdown → Playing ↔ Paused → Victory/Defeat`。当前合同不包含`UltimateDrawing`或终极入口。
 - 必须由玩家完成的门使用事件，不允许超时自动确认。
 - `TutorialSequence`只根据配置的玩法事件推进；`TutorialDirector`只消费其运行时事件并投影遮罩、高亮、手势示意和配置文案，不反向伪造步骤完成。
 - 显式跳过会发布`TutorialSkipped`/`TutorialCompleted`，但不发布虚假`StepCompleted`、不清除战斗实体；最终`PlayerConfirmed`门仍需当前波已全部出生且活跃敌人为0。
-- 教程一次性完成标记写入版本化进度JSON v2的`completedTutorialIds`；v1存档经内建显式v1→v2迁移后以当前格式回写。
+- 教程一次性完成标记写入版本化进度JSON v4的`completedTutorialIds`；迁移链逐版本执行并以当前格式回写。v3→v4只迁移旧第二关解锁，不把旧有限关成绩写入无尽纪录。
+- 无尽关只在玩家死亡时进入Defeat；结算对最佳存活毫秒、分数和阶段分别取最大值。无尽结算只提供Restart和MainMenu，菜单从同一进度快照回显纪录。
 
 ## 6. 手势实现细节
 

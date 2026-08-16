@@ -21,38 +21,42 @@ namespace OneStrokeDemon.Tests.EditMode.T520
         }
 
         [Test]
-        public void TutorialLevelUsesFiveConfiguredEventDrivenStepsAndSixWaves()
+        public void TutorialLevelUsesSevenConfiguredEventDrivenStepsAndSevenWaves()
         {
             TutorialDefinition definition = TutorialDefinitionFactory.Create(
                 config,
                 ConfigIds.Levels.Lv001Tutorial);
 
             Assert.That(definition.TutorialId, Is.EqualTo("tutorial_level_001"));
-            Assert.That(definition.Steps, Has.Count.EqualTo(5));
+            Assert.That(definition.Steps, Has.Count.EqualTo(7));
             Assert.That(config.GetLevel(definition.LevelId).DurationLimitSec, Is.EqualTo(180f));
-            Assert.That(config.GetWaves(definition.LevelId), Has.Count.EqualTo(6));
+            Assert.That(config.GetWaves(definition.LevelId), Has.Count.EqualTo(7));
 
             Assert.That(
                 EventTypes(definition, trigger: true),
                 Is.EqualTo(new[]
                 {
                     TutorialEventType.BattleReady,
-                    TutorialEventType.EnemyWeakpointShown,
+                    TutorialEventType.ArmoredEnemySpawned,
                     TutorialEventType.WaveMultiTarget,
-                    TutorialEventType.ProjectileSpawned,
                     TutorialEventType.GhostSpawned,
+                    TutorialEventType.WaveMultiTarget,
+                    TutorialEventType.BombSpawned,
+                    TutorialEventType.WaveMultiTarget,
                 }));
             Assert.That(
                 EventTypes(definition, trigger: false),
                 Is.EqualTo(new[]
                 {
                     TutorialEventType.ValidStroke,
-                    TutorialEventType.WeakpointHit,
+                    TutorialEventType.ValidStroke,
+                    TutorialEventType.SkillActivated,
+                    TutorialEventType.SquareWallBlocked,
+                    TutorialEventType.SkillActivated,
+                    TutorialEventType.BombExpired,
                     TutorialEventType.StrokeHitCount,
-                    TutorialEventType.ProjectileCut,
-                    TutorialEventType.StanceChanged,
                 }));
-            Assert.That(definition.Steps[2].Completion.MinimumValue, Is.EqualTo(3));
+            Assert.That(definition.Steps[6].Completion.MinimumValue, Is.EqualTo(3));
             Assert.That(
                 definition.Steps,
                 Has.All.Matches<TutorialStepDefinition>(step =>
@@ -116,18 +120,38 @@ namespace OneStrokeDemon.Tests.EditMode.T520
             Assert.That(sequence.IsProgressBlocked, Is.False);
 
             Assert.That(
-                sequence.Notify(new TutorialGameplayEvent(TutorialEventType.WeakpointHit)).Changed,
+                sequence.Notify(new TutorialGameplayEvent(TutorialEventType.SkillActivated)).Changed,
                 Is.False);
             Assert.That(
                 sequence.Notify(new TutorialGameplayEvent(
-                    TutorialEventType.EnemyWeakpointShown)).StepStarted,
+                    TutorialEventType.ArmoredEnemySpawned)).StepStarted,
                 Is.True);
             sequence.Advance(0.5d);
             Assert.That(
                 sequence.Notify(new TutorialGameplayEvent(
-                    TutorialEventType.WeakpointHit)).StepCompleted,
+                    TutorialEventType.ValidStroke,
+                    gestureType: TutorialGestureType.Charged)).StepCompleted,
                 Is.True);
 
+            sequence.Notify(new TutorialGameplayEvent(TutorialEventType.WaveMultiTarget));
+            sequence.Advance(0.5d);
+            Assert.That(sequence.Notify(new TutorialGameplayEvent(
+                TutorialEventType.SkillActivated,
+                gestureType: TutorialGestureType.Triangle)).StepCompleted, Is.True);
+            sequence.Notify(new TutorialGameplayEvent(TutorialEventType.GhostSpawned));
+            sequence.Advance(0.5d);
+            Assert.That(sequence.Notify(new TutorialGameplayEvent(
+                TutorialEventType.SquareWallBlocked,
+                gestureType: TutorialGestureType.Square)).StepCompleted, Is.True);
+            sequence.Notify(new TutorialGameplayEvent(TutorialEventType.WaveMultiTarget));
+            sequence.Advance(0.5d);
+            Assert.That(sequence.Notify(new TutorialGameplayEvent(
+                TutorialEventType.SkillActivated,
+                gestureType: TutorialGestureType.Circle)).StepCompleted, Is.True);
+            sequence.Notify(new TutorialGameplayEvent(TutorialEventType.BombSpawned));
+            sequence.Advance(0.5d);
+            Assert.That(sequence.Notify(new TutorialGameplayEvent(
+                TutorialEventType.BombExpired)).StepCompleted, Is.True);
             sequence.Notify(new TutorialGameplayEvent(TutorialEventType.WaveMultiTarget));
             sequence.Advance(0.5d);
             Assert.That(
@@ -155,7 +179,7 @@ namespace OneStrokeDemon.Tests.EditMode.T520
             Assert.That(coordinator.Tutorial.State, Is.EqualTo(TutorialSequenceState.Active));
             Assert.That(coordinator.Battle.Level.IsProgressBlocked, Is.True);
             coordinator.Advance(0.9d);
-            Assert.That(world.ActiveEntityIds, Has.Length.EqualTo(2));
+            Assert.That(world.ActiveEntityIds, Has.Length.EqualTo(1));
             DefeatAll(coordinator, world);
 
             coordinator.Advance(20d);
@@ -181,7 +205,7 @@ namespace OneStrokeDemon.Tests.EditMode.T520
                 Is.False);
             Assert.That(
                 coordinator.NotifyGameplayEvent(new TutorialGameplayEvent(
-                    TutorialEventType.EnemyWeakpointShown)).StepStarted,
+                    TutorialEventType.ArmoredEnemySpawned)).StepStarted,
                 Is.True);
             Assert.That(coordinator.Battle.Level.IsProgressBlocked, Is.True);
         }

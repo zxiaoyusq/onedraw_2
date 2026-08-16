@@ -193,8 +193,9 @@ namespace OneStrokeDemon.Presentation
                 new Vector2(20f, -220f), new Vector2(-72f, 58f), new Vector2(1f, 1f));
 
             RectTransform rewards = CreateRect("Rewards", card);
-            SetAnchored(rewards, new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(72f, 188f), new Vector2(-144f, -300f), new Vector2(0.5f, 0.5f));
+            // 结算纪录使用固定的卡片内区域，避免拉伸锚点与偏移叠加后越过标题。
+            SetAnchored(rewards, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -40f), new Vector2(776f, 220f), new Vector2(0.5f, 0.5f));
             ui.RewardsRoot = rewards.gameObject;
             ui.RewardsLabel = CreateText("RewardsLabel", rewards, 24f, TextAlignmentOptions.TopLeft);
             SetAnchored(ui.RewardsLabel.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f),

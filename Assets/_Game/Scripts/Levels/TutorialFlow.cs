@@ -21,6 +21,10 @@ namespace OneStrokeDemon.Levels
         ProjectileCut = 10,
         ArmorBroken = 11,
         StanceChanged = 12,
+        SkillActivated = 13,
+        SquareWallBlocked = 14,
+        BombSpawned = 15,
+        BombExpired = 16,
     }
 
     // 定义 TutorialGestureType 的关卡领域契约，用于描述时间线、流程或持久化边界。
@@ -34,6 +38,8 @@ namespace OneStrokeDemon.Levels
         Arc = 5,
         Circle = 6,
         Charged = 7,
+        Triangle = 8,
+        Square = 9,
     }
 
     // 定义 TutorialSequenceState 的关卡领域契约，用于描述时间线、流程或持久化边界。
@@ -820,6 +826,10 @@ namespace OneStrokeDemon.Levels
                 case "ProjectileCut": return TutorialEventType.ProjectileCut;
                 case "ArmorBroken": return TutorialEventType.ArmorBroken;
                 case "StanceChanged": return TutorialEventType.StanceChanged;
+                case "SkillActivated": return TutorialEventType.SkillActivated;
+                case "SquareWallBlocked": return TutorialEventType.SquareWallBlocked;
+                case "BombSpawned": return TutorialEventType.BombSpawned;
+                case "BombExpired": return TutorialEventType.BombExpired;
                 default:
                     throw new ArgumentException(
                         $"Tutorial '{tutorialId}' step {order} {field} " +
@@ -844,6 +854,8 @@ namespace OneStrokeDemon.Levels
                 case "Arc": return TutorialGestureType.Arc;
                 case "Circle": return TutorialGestureType.Circle;
                 case "Charged": return TutorialGestureType.Charged;
+                case "Triangle": return TutorialGestureType.Triangle;
+                case "Square": return TutorialGestureType.Square;
                 default:
                     throw new ArgumentException(
                         $"Tutorial '{tutorialId}' step {order} gestureType " +

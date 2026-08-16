@@ -308,6 +308,7 @@ namespace OneStrokeDemon.Bootstrap
             world.EnemyDefeatedByField += OnEnemyDefeatedByField;
             world.EnemyExpiredNaturally += OnEnemyExpiredNaturally;
             world.BombTriggered += OnBombTriggered;
+            world.SquareWallBlocked += OnSquareWallBlocked;
             world.AttackExecuted += OnAttackExecuted;
 
             StrokeRuleConfig sampling = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeAny);
@@ -423,6 +424,9 @@ namespace OneStrokeDemon.Bootstrap
 
         public ResultReceipt Receipt => receipt;
 
+        /// <summary>指示该会话是否已释放全部订阅、视图和对象池所有权。</summary>
+        public bool IsDisposed => disposed;
+
         public int ActiveEnemyCount => world.ActiveCount;
 
         public int ActiveProjectileCount => world.PendingProjectileCount;
@@ -472,6 +476,9 @@ namespace OneStrokeDemon.Bootstrap
 
         /// <summary>读取生产投射物池计数，验证墙拦截和重开没有遗留活动租约。</summary>
         public PoolServiceSnapshot ProjectilePoolSnapshot => world.ProjectilePoolSnapshot;
+
+        /// <summary>读取生产敌人池计数，验证会话重开前后没有跨世代活动租约。</summary>
+        public PoolServiceSnapshot EnemyPoolSnapshot => world.EnemyPoolSnapshot;
 
         /// <summary>读取生产战斗中指定笔势类型的持续场域快照。</summary>
         public bool TryGetPersistentField(
@@ -536,6 +543,8 @@ namespace OneStrokeDemon.Bootstrap
             {
                 persistentFields.Restart();
                 world.SynchronizePersistentFields(gameplayTimestamp);
+                // 结算层接管交互后隐藏三形CD卡，避免遮挡底部的返回菜单按钮。
+                gestureCooldownHud.Root.gameObject.SetActive(false);
                 Settle(report.State);
             }
         }
@@ -638,6 +647,7 @@ namespace OneStrokeDemon.Bootstrap
             world.EnemyDefeatedByField -= OnEnemyDefeatedByField;
             world.EnemyExpiredNaturally -= OnEnemyExpiredNaturally;
             world.BombTriggered -= OnBombTriggered;
+            world.SquareWallBlocked -= OnSquareWallBlocked;
             world.AttackExecuted -= OnAttackExecuted;
             strokeCollector.StrokeStarted -= OnStrokeStarted;
             strokeCollector.StrokePointAdded -= OnStrokePointAdded;
@@ -859,6 +869,13 @@ namespace OneStrokeDemon.Bootstrap
                         gameplayTimestamp),
                     new SkillEffectContext(world, gameplayTimestamp));
                 gestureCooldownHud.NotifyActivation(activation, gameplayTimestamp);
+                if (activation.Succeeded)
+                {
+                    NotifyTutorial(
+                        TutorialEventType.SkillActivated,
+                        1L,
+                        ToTutorialGesture(gesture.GestureType));
+                }
             }
             finally
             {
@@ -985,6 +1002,11 @@ namespace OneStrokeDemon.Bootstrap
                 NotifyTutorial(TutorialEventType.GhostSpawned);
             }
 
+            if (behavior.IsBombHazard)
+            {
+                NotifyTutorial(TutorialEventType.BombSpawned);
+            }
+
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (world.ActiveCount >= 3)
             {
@@ -1012,12 +1034,21 @@ namespace OneStrokeDemon.Bootstrap
 
         private void OnEnemyExpiredNaturally(long entityId)
         {
+            NotifyTutorial(TutorialEventType.BombExpired);
             NotifyEnemyRemoved(entityId);
         }
 
         private void OnBombTriggered(long entityId)
         {
             NotifyEnemyRemoved(entityId);
+        }
+
+        private void OnSquareWallBlocked()
+        {
+            NotifyTutorial(
+                TutorialEventType.SquareWallBlocked,
+                1L,
+                TutorialGestureType.Square);
         }
 
         // 响应 OnAttackExecuted 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -1084,7 +1115,10 @@ namespace OneStrokeDemon.Bootstrap
                     score.Current.TotalScore,
                     reflectedProjectileCount,
                     playerDamageTaken,
-                    battle.Flow.Time.Current.GameplayElapsedSeconds)));
+                    battle.Flow.Time.Current.GameplayElapsedSeconds,
+                    battle.Mode == LevelMode.Endless
+                        ? battle.Endless.Snapshot.StageOrder
+                        : 0)));
         }
 
         // 创建 CreateBackground 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -1228,6 +1262,8 @@ namespace OneStrokeDemon.Bootstrap
                 GestureType.Arc => TutorialGestureType.Arc,
                 GestureType.Circle => TutorialGestureType.Circle,
                 GestureType.Charged => TutorialGestureType.Charged,
+                GestureType.Triangle => TutorialGestureType.Triangle,
+                GestureType.Square => TutorialGestureType.Square,
                 _ => TutorialGestureType.Any,
             };
         }

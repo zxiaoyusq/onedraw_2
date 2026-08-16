@@ -11,7 +11,8 @@ namespace OneStrokeDemon.Levels
             long combatScore,
             int reflectedProjectileCount,
             long playerDamageTaken,
-            double gameplayElapsedSeconds)
+            double gameplayElapsedSeconds,
+            int endlessStageOrder = 0)
         {
             // 检查关卡条件或生命周期边界，避免流程进入不一致状态。
             if (combatScore < 0L)
@@ -39,10 +40,16 @@ namespace OneStrokeDemon.Levels
                 throw new ArgumentOutOfRangeException(nameof(gameplayElapsedSeconds));
             }
 
+            if (endlessStageOrder < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(endlessStageOrder));
+            }
+
             CombatScore = combatScore;
             ReflectedProjectileCount = reflectedProjectileCount;
             PlayerDamageTaken = playerDamageTaken;
             GameplayElapsedSeconds = gameplayElapsedSeconds;
+            EndlessStageOrder = endlessStageOrder;
         }
 
         public long CombatScore { get; }
@@ -52,6 +59,9 @@ namespace OneStrokeDemon.Levels
         public long PlayerDamageTaken { get; }
 
         public double GameplayElapsedSeconds { get; }
+
+        /// <summary>无尽模式死亡时所处的配置阶段序号；时间线关卡保持0。</summary>
+        public int EndlessStageOrder { get; }
     }
 
     // 定义 ResultScoreSettings 的关卡领域契约，用于描述时间线、流程或持久化边界。

@@ -40,7 +40,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T520
         }
 
         [UnityTest]
-        public IEnumerator FiveConfiguredActionsDriveTutorialToVictoryWithoutTimerShortcuts()
+        public IEnumerator SevenConfiguredActionsDriveTutorialToVictoryWithoutTimerShortcuts()
         {
             yield return LoadRuntimeConfiguration();
             root = new GameObject("T520 Tutorial Runtime");
@@ -60,41 +60,61 @@ namespace OneStrokeDemon.Tests.PlayMode.T520
             CompleteAction(coordinator, TutorialEventType.ValidStroke);
             EnterNextWave(coordinator, 2);
 
-            StartStep(coordinator, TutorialEventType.EnemyWeakpointShown, 2);
+            StartStep(coordinator, TutorialEventType.ArmoredEnemySpawned, 2);
             DefeatAll(coordinator, world);
             coordinator.Advance(0.5d);
-            CompleteAction(coordinator, TutorialEventType.WeakpointHit);
+            CompleteAction(
+                coordinator,
+                TutorialEventType.ValidStroke,
+                TutorialGestureType.Charged);
             EnterNextWave(coordinator, 3);
 
             StartStep(coordinator, TutorialEventType.WaveMultiTarget, 3);
+            coordinator.Advance(1.2d);
+            DefeatAll(coordinator, world);
+            CompleteAction(
+                coordinator,
+                TutorialEventType.SkillActivated,
+                TutorialGestureType.Triangle);
+            EnterNextWave(coordinator, 4);
+
+            StartStep(coordinator, TutorialEventType.GhostSpawned, 4);
+            coordinator.Advance(coordinator.Tutorial.CurrentStep.MinimumDisplaySeconds);
+            DefeatAll(coordinator, world);
+            CompleteAction(
+                coordinator,
+                TutorialEventType.SquareWallBlocked,
+                TutorialGestureType.Square);
+            EnterNextWave(coordinator, 5);
+
+            StartStep(coordinator, TutorialEventType.WaveMultiTarget, 5);
+            coordinator.Advance(1.4d);
+            DefeatAll(coordinator, world);
+            CompleteAction(
+                coordinator,
+                TutorialEventType.SkillActivated,
+                TutorialGestureType.Circle);
+            EnterNextWave(coordinator, 6);
+
+            StartStep(coordinator, TutorialEventType.BombSpawned, 6);
+            coordinator.Advance(0.5d);
+            RemoveAll(coordinator, world);
+            CompleteAction(coordinator, TutorialEventType.BombExpired);
+            EnterNextWave(coordinator, 7);
+
+            StartStep(coordinator, TutorialEventType.WaveMultiTarget, 7);
             coordinator.Advance(0.5d);
             DefeatAll(coordinator, world);
             Assert.That(coordinator.NotifyGameplayEvent(new TutorialGameplayEvent(
                 TutorialEventType.StrokeHitCount,
                 value: 3L)).StepCompleted, Is.True);
-            EnterNextWave(coordinator, 4);
-            coordinator.Advance(0.65d);
-
-            StartStep(coordinator, TutorialEventType.ProjectileSpawned, 4);
-            DefeatAll(coordinator, world);
-            coordinator.Advance(coordinator.Tutorial.CurrentStep.MinimumDisplaySeconds);
-            CompleteAction(coordinator, TutorialEventType.ProjectileCut);
-            EnterNextWave(coordinator, 5);
-            coordinator.Advance(1.4d);
-
-            StartStep(coordinator, TutorialEventType.GhostSpawned, 5);
-            coordinator.Advance(0.5d);
-            DefeatAll(coordinator, world);
-            CompleteAction(coordinator, TutorialEventType.StanceChanged);
             Assert.That(coordinator.Tutorial.State, Is.EqualTo(TutorialSequenceState.Completed));
-            EnterNextWave(coordinator, 6, expectTutorialCompleted: true);
-            DefeatAll(coordinator, world);
 
             BattleFlowAdvanceReport settled = coordinator.Advance(0.2d);
             Assert.That(settled.State, Is.EqualTo(BattleFlowState.Victory));
             Assert.That(world.TotalSpawned, Is.EqualTo(15));
-            Assert.That(Count(tutorialEvents, TutorialRuntimeEventType.StepStarted), Is.EqualTo(5));
-            Assert.That(Count(tutorialEvents, TutorialRuntimeEventType.StepCompleted), Is.EqualTo(5));
+            Assert.That(Count(tutorialEvents, TutorialRuntimeEventType.StepStarted), Is.EqualTo(7));
+            Assert.That(Count(tutorialEvents, TutorialRuntimeEventType.StepCompleted), Is.EqualTo(7));
             Assert.That(Count(tutorialEvents, TutorialRuntimeEventType.TutorialCompleted), Is.EqualTo(1));
             yield return null;
         }
@@ -111,10 +131,13 @@ namespace OneStrokeDemon.Tests.PlayMode.T520
 
         private static void CompleteAction(
             TutorialLevelCoordinator coordinator,
-            TutorialEventType eventType)
+            TutorialEventType eventType,
+            TutorialGestureType gestureType = TutorialGestureType.Any)
         {
             Assert.That(coordinator.NotifyGameplayEvent(
-                new TutorialGameplayEvent(eventType)).StepCompleted, Is.True);
+                new TutorialGameplayEvent(
+                    eventType,
+                    gestureType: gestureType)).StepCompleted, Is.True);
         }
 
         private static void EnterNextWave(
@@ -141,6 +164,18 @@ namespace OneStrokeDemon.Tests.PlayMode.T520
             for (int index = 0; index < ids.Length; index++)
             {
                 Assert.That(coordinator.NotifyEnemyDefeated(ids[index]), Is.True);
+                world.Release(ids[index]);
+            }
+        }
+
+        private static void RemoveAll(
+            TutorialLevelCoordinator coordinator,
+            GameObjectSpawnWorld world)
+        {
+            long[] ids = world.ActiveEntityIds;
+            for (int index = 0; index < ids.Length; index++)
+            {
+                Assert.That(coordinator.NotifyEnemyRemoved(ids[index]), Is.True);
                 world.Release(ids[index]);
             }
         }

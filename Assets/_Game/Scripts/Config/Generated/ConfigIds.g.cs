@@ -10,13 +10,13 @@ namespace OneStrokeDemon.Config
         // 当前配置契约的schema版本。
         public const int SchemaVersion = 13;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.13.0-sample";
+        public const string ContentVersion = "0.14.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "635231d8d8bb189b50945d818603a719d7d6aa8e14b0368c1894fb2fa17361dd";
+        public const string ContentHash = "d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 34;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 373;
+        public const int IdConstantCount = 386;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -346,8 +346,8 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：lv_001_tutorial。
             public const string Lv001Tutorial = "lv_001_tutorial";
-            // 配置ID：lv_002_cave。
-            public const string Lv002Cave = "lv_002_cave";
+            // 配置ID：lv_002_endless。
+            public const string Lv002Endless = "lv_002_endless";
         }
 
         // 汇总来自Waves.waveId的稳定配置ID。
@@ -365,6 +365,8 @@ namespace OneStrokeDemon.Config
             public const string Wave00105 = "wave_001_05";
             // 配置ID：wave_001_06。
             public const string Wave00106 = "wave_001_06";
+            // 配置ID：wave_001_07。
+            public const string Wave00107 = "wave_001_07";
         }
 
         // 汇总来自SpawnPoints.spawnPointId的稳定配置ID。
@@ -398,10 +400,18 @@ namespace OneStrokeDemon.Config
             public const string Spawn00103A = "spawn_001_03_a";
             // 配置ID：spawn_001_04_a。
             public const string Spawn00104A = "spawn_001_04_a";
+            // 配置ID：spawn_001_04_b。
+            public const string Spawn00104B = "spawn_001_04_b";
             // 配置ID：spawn_001_05_a。
             public const string Spawn00105A = "spawn_001_05_a";
             // 配置ID：spawn_001_06_a。
             public const string Spawn00106A = "spawn_001_06_a";
+            // 配置ID：spawn_001_07_a。
+            public const string Spawn00107A = "spawn_001_07_a";
+            // 配置ID：spawn_001_07_b。
+            public const string Spawn00107B = "spawn_001_07_b";
+            // 配置ID：spawn_001_07_c。
+            public const string Spawn00107C = "spawn_001_07_c";
         }
 
         // 汇总来自BossPhases.bossPhaseId的稳定配置ID。
@@ -429,8 +439,6 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：tutorial_level_001。
             public const string TutorialLevel001 = "tutorial_level_001";
-            // 配置ID：tutorial_level_002。
-            public const string TutorialLevel002 = "tutorial_level_002";
         }
 
         // 汇总来自Texts.textKey的稳定配置ID。
@@ -494,30 +502,46 @@ namespace OneStrokeDemon.Config
             public const string TextStanceBlade = "text_stance_blade";
             // 配置ID：text_stance_talisman。
             public const string TextStanceTalisman = "text_stance_talisman";
+            // 配置ID：text_tutorial_bomb。
+            public const string TextTutorialBomb = "text_tutorial_bomb";
             // 配置ID：text_tutorial_charge。
             public const string TextTutorialCharge = "text_tutorial_charge";
+            // 配置ID：text_tutorial_circle。
+            public const string TextTutorialCircle = "text_tutorial_circle";
             // 配置ID：text_tutorial_combo。
             public const string TextTutorialCombo = "text_tutorial_combo";
             // 配置ID：text_tutorial_cut。
             public const string TextTutorialCut = "text_tutorial_cut";
+            // 配置ID：text_tutorial_square。
+            public const string TextTutorialSquare = "text_tutorial_square";
             // 配置ID：text_tutorial_stance。
             public const string TextTutorialStance = "text_tutorial_stance";
             // 配置ID：text_tutorial_swipe。
             public const string TextTutorialSwipe = "text_tutorial_swipe";
+            // 配置ID：text_tutorial_triangle。
+            public const string TextTutorialTriangle = "text_tutorial_triangle";
             // 配置ID：text_tutorial_weakpoint。
             public const string TextTutorialWeakpoint = "text_tutorial_weakpoint";
+            // 配置ID：text_ui_best_record。
+            public const string TextUiBestRecord = "text_ui_best_record";
             // 配置ID：text_ui_combo。
             public const string TextUiCombo = "text_ui_combo";
             // 配置ID：text_ui_cooldown。
             public const string TextUiCooldown = "text_ui_cooldown";
             // 配置ID：text_ui_defeat。
             public const string TextUiDefeat = "text_ui_defeat";
+            // 配置ID：text_ui_endless_record_format。
+            public const string TextUiEndlessRecordFormat = "text_ui_endless_record_format";
+            // 配置ID：text_ui_endless_result。
+            public const string TextUiEndlessResult = "text_ui_endless_result";
             // 配置ID：text_ui_energy。
             public const string TextUiEnergy = "text_ui_energy";
             // 配置ID：text_ui_hp。
             public const string TextUiHp = "text_ui_hp";
             // 配置ID：text_ui_main_menu。
             public const string TextUiMainMenu = "text_ui_main_menu";
+            // 配置ID：text_ui_new_record。
+            public const string TextUiNewRecord = "text_ui_new_record";
             // 配置ID：text_ui_next_level。
             public const string TextUiNextLevel = "text_ui_next_level";
             // 配置ID：text_ui_pause。
@@ -548,6 +572,8 @@ namespace OneStrokeDemon.Config
             public const string TextUiStars = "text_ui_stars";
             // 配置ID：text_ui_start_game。
             public const string TextUiStartGame = "text_ui_start_game";
+            // 配置ID：text_ui_survival_time。
+            public const string TextUiSurvivalTime = "text_ui_survival_time";
             // 配置ID：text_ui_tutorial_review。
             public const string TextUiTutorialReview = "text_ui_tutorial_review";
             // 配置ID：text_ui_tutorial_skip。
