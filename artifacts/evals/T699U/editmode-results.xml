@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.0445764">
+  <test-suite type="TestSuite" id="1000" name="onedraw_2" fullname="onedraw_2" runstate="Runnable" testcasecount="251" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.044576" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1316" name="OneStrokeDemon.Tests.EditMode.dll" fullname="/private/tmp/onedraw-t699u-unity/Library/ScriptAssemblies/OneStrokeDemon.Tests.EditMode.dll" runstate="Runnable" testcasecount="251" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.038691" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="43965" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1317" name="OneStrokeDemon" fullname="OneStrokeDemon" runstate="Runnable" testcasecount="251" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.035791" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1318" name="Tests" fullname="OneStrokeDemon.Tests" runstate="Runnable" testcasecount="251" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.033142" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1319" name="EditMode" fullname="OneStrokeDemon.Tests.EditMode" runstate="Runnable" testcasecount="251" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.030765" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1320" name="T699U" fullname="OneStrokeDemon.Tests.EditMode.T699U" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.027917" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1026" name="TutorialShapeGuideTests" fullname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests" classname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.027559" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699U" />
+                </properties>
+                <test-case id="1031" name="HiddenGuideProducesNoGeometry" fullname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests.HiddenGuideProducesNoGeometry" methodname="HiddenGuideProducesNoGeometry" classname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests" runstate="Runnable" seed="1188015481" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.016378" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1030" name="SpecialShapeGuideUsesDedicatedClosedPath" fullname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests.SpecialShapeGuideUsesDedicatedClosedPath" classname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.005707" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1027" name="SpecialShapeGuideUsesDedicatedClosedPath(Triangle,20)" fullname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests.SpecialShapeGuideUsesDedicatedClosedPath(Triangle,20)" methodname="SpecialShapeGuideUsesDedicatedClosedPath" classname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests" runstate="Runnable" seed="2112439899" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.003415" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1028" name="SpecialShapeGuideUsesDedicatedClosedPath(Square,24)" fullname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests.SpecialShapeGuideUsesDedicatedClosedPath(Square,24)" methodname="SpecialShapeGuideUsesDedicatedClosedPath" classname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests" runstate="Runnable" seed="792222391" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.000161" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1029" name="SpecialShapeGuideUsesDedicatedClosedPath(Circle,104)" fullname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests.SpecialShapeGuideUsesDedicatedClosedPath(Circle,104)" methodname="SpecialShapeGuideUsesDedicatedClosedPath" classname="OneStrokeDemon.Tests.EditMode.T699U.TutorialShapeGuideTests" runstate="Runnable" seed="1151607200" result="Passed" start-time="2026-08-16 04:31:44Z" end-time="2026-08-16 04:31:44Z" duration="0.000185" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/cqmizhangxiaoyu2/Library/Application Support/DefaultCompany/onedraw_2/TestResults.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

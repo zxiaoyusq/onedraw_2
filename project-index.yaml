@@ -20,7 +20,7 @@ unity:
 gameplay_rework:
   contract_task: T699M
   contract_status: complete
-  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T]
+  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U]
   target_levels: [lv_001_tutorial, lv_002_endless]
   target_modes: [Timeline, Endless]
   ultimate: removed_by_T699N
@@ -36,6 +36,7 @@ gameplay_rework:
   stealth_ghost: warning_hidden_reveal_with_wall_and_circle_counters
   bomb_hazard: stationary_auto_expire_and_backlash_only_when_damaged
   endless_randomness: implemented_seeded_encounter_template_director
+  tutorial_shape_guides: triangle_square_circle_closed_paths_with_direction_arrow
   current_level_ids: [lv_001_tutorial, lv_002_endless]
   connected_enemy_lines: disabled
   quality_task_after_rework: T700
@@ -79,8 +80,8 @@ config:
     loaded_records: 891
     readonly_primary_indexes: 341
     readonly_group_indexes: 65
-    full_editmode_tests: 247
-    full_playmode_tests: 68
+    full_editmode_tests: 251
+    full_playmode_tests: 69
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -1165,6 +1166,26 @@ t699t_production_flow:
   gesture_screenshot_sha256: f4cbe0c7d83b5f720beee6e63288d22f5a50f1a01de6b6cbedc671892268c398
   result_screenshot: artifacts/evals/T699T/production-flow.png
   result_screenshot_sha256: d408d141fc9e6f7f026314b16aa810cde1fb1f414f02e677cbbafb78fb4f668b
+t699u_tutorial_shape_guides:
+  status: complete
+  source: Tutorials_gestureType_to_TutorialGestureGraphic
+  guide_paths: {Triangle: 3_closed_edges, Square: 4_closed_edges, Circle: 24_closed_segments}
+  direction_arrow: true
+  maximum_reference_scale: 320
+  clear_policy: step_complete_skip_hide_restart_and_dispose_via_None
+  config_changed: false
+  config_exporter_tests: 64_of_64
+  focused_editmode_tests: 4_of_4
+  focused_playmode_tests: 1_of_1
+  graphics_playmode_tests: 1_of_1
+  full_editmode_tests: 251_of_251
+  full_playmode_tests: 69_of_69
+  triangle_screenshot: artifacts/evals/T699U/tutorial-triangle.png
+  triangle_screenshot_sha256: a0f3b95455e4e46112ff6fbc21e89820e0ba84456149fb9d016d531fe57557ab
+  square_screenshot: artifacts/evals/T699U/tutorial-square.png
+  square_screenshot_sha256: 54d02d9c067c04b8b6861ac70a6336e6fbd73d5fb76aee743dd59769f0b32449
+  circle_screenshot: artifacts/evals/T699U/tutorial-circle.png
+  circle_screenshot_sha256: cb18740ac4f331ea5b02037b187936a68aa4acd7ff49ac338d8234eb6ea83fa0
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work

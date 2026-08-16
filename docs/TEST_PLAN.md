@@ -79,6 +79,8 @@ T699R专项必须覆盖：幽灵显形/预警/隐身周期边界、隐藏直接�
 
 T699S专项必须覆盖：同一配置、种子和逐帧外部事实得到完全相同的模板/出生序列；10分钟模拟跨越全部四个难度阶段并持续推进，活动数不超过阶段上限、同时炸弹不超过1，炸弹重叠、活动圆阵占位、最短反应距离与危险模板连续违规均为0；活动上限或Circle覆盖所有候选时只延后不绕过公平门、也不死锁。配置语义门必须拒绝模式与Wave并存、阶段不连续、预算不可达、空启用模板、非法槽位/池引用及不安全炸弹组合。生产PlayMode必须从Bootstrap实际选择第二关，断言Endless模式提交敌人、暂停冻结、清场/时长不胜利并可Restart换代。T699S完成门为ConfigExporter 64/64、专项EditMode 3/3、全量EditMode 243/243、PlayMode 67/67和Console Error/Warning为0。
 
+T699U专项必须覆盖：Triangle、Square和Circle教程示意分别生成独立闭合三边、四边和圆形网格，不能回退为Any/Horizontal横线；Bootstrap生产教程进入第3/4/5步时必须显示配置手势对应的青白描线和方向箭头，步骤完成后Overlay隐藏、`GestureType=None`且不残留网格。图形设备路径分别保存三张1920×1080截图并目检形状可辨识、尺寸不覆盖顶部HUD或底部提示卡。完成门为ConfigExporter 64/64、专项EditMode 4/4、专项PlayMode 1/1、图形路径1/1、全量EditMode 251/251和PlayMode 69/69。
+
 ## 证据模板
 
 每个任务写`artifacts/evals/TASK-ID/verification.md`。模板真相源为`templates/verification.md`和`templates/change-whitelist.md`，可用下列命令初始化且不会覆盖已有证据：

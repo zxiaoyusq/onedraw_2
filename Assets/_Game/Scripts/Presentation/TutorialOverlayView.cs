@@ -276,7 +276,10 @@ namespace OneStrokeDemon.Presentation
             }
 
             Rect rect = rectTransform.rect;
-            float scale = Mathf.Min(rect.width, rect.height) * 0.42f;
+            // BattleArea高亮通常覆盖整个安全区；限制示意尺寸，避免闭合形状压住HUD和提示卡。
+            float scale = Mathf.Min(
+                Mathf.Min(rect.width, rect.height) * 0.42f,
+                320f);
             float thickness = Mathf.Clamp(scale * 0.09f, 6f, 18f);
             List<Vector2> points = CreatePoints(gestureType, scale);
             // 逐项更新视图或池对象，保持显示顺序和回收行为一致。
@@ -343,6 +346,21 @@ namespace OneStrokeDemon.Presentation
                         float angle = Mathf.Lerp(90f, 450f, index / 24f) * Mathf.Deg2Rad;
                         points.Add(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * scale);
                     }
+                    break;
+                case TutorialGestureType.Triangle:
+                    // 闭合回到起点，让玩家同时看清三条边和最后一笔的绘制方向。
+                    points.Add(new Vector2(-0.78f, -0.58f) * scale);
+                    points.Add(new Vector2(0f, 0.84f) * scale);
+                    points.Add(new Vector2(0.78f, -0.58f) * scale);
+                    points.Add(new Vector2(-0.78f, -0.58f) * scale);
+                    break;
+                case TutorialGestureType.Square:
+                    // 使用直立四边形作为清晰示范；识别规则仍允许玩家画矩形或倾斜四边形。
+                    points.Add(new Vector2(-0.72f, -0.72f) * scale);
+                    points.Add(new Vector2(-0.72f, 0.72f) * scale);
+                    points.Add(new Vector2(0.72f, 0.72f) * scale);
+                    points.Add(new Vector2(0.72f, -0.72f) * scale);
+                    points.Add(new Vector2(-0.72f, -0.72f) * scale);
                     break;
                 case TutorialGestureType.Any:
                 case TutorialGestureType.Horizontal:
