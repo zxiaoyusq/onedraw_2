@@ -76,6 +76,29 @@ namespace OneStrokeDemon.Editor.Art
                 summary.ToLogMessage());
         }
 
+        /// <summary>修复全部运行时SpriteAtlas的色彩空间，避免Linear项目把sRGB美术当作线性数据而洗白。</summary>
+        [MenuItem("One Stroke Demon/Art/Repair Sprite Atlas Color Space")]
+        public static void RepairSpriteAtlasColorSpace()
+        {
+            foreach (string atlasPath in T630ArtAssetPaths.Atlases)
+            {
+                var importer = AssetImporter.GetAtPath(atlasPath) as SpriteAtlasImporter;
+                if (importer == null)
+                {
+                    throw new InvalidOperationException(
+                        $"SpriteAtlasImporter is missing for '{atlasPath}'.");
+                }
+
+                SpriteAtlasTextureSettings settings = importer.textureSettings;
+                settings.sRGB = true;
+                importer.textureSettings = settings;
+                importer.SaveAndReimport();
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"SPRITE_ATLAS_COLOR_SPACE_PASS atlases={T630ArtAssetPaths.Atlases.Length}");
+        }
+
         // 处理 RequireGeneratedActorSources 对应的编辑器流程，并保持资源写入与校验结果可追踪。
         private static void RequireGeneratedActorSources()
         {
@@ -286,6 +309,7 @@ namespace OneStrokeDemon.Editor.Art
                 filterMode = FilterMode.Bilinear,
                 generateMipMaps = false,
                 readable = false,
+                sRGB = true,
             };
             importer.SetPlatformSettings(new TextureImporterPlatformSettings
             {

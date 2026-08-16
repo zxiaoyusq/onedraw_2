@@ -470,6 +470,7 @@ namespace OneStrokeDemon.Editor.Art
                 filterMode = FilterMode.Bilinear,
                 generateMipMaps = false,
                 readable = false,
+                sRGB = true,
             };
             importer.SetPlatformSettings(new TextureImporterPlatformSettings
             {

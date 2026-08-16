@@ -126,6 +126,8 @@ namespace OneStrokeDemon.Tests.EditMode.T630
                 var importer = AssetImporter.GetAtPath(path) as SpriteAtlasImporter;
                 Assert.That(importer, Is.Not.Null, path);
                 Assert.That(importer.includeInBuild, Is.True, path);
+                Assert.That(importer.textureSettings.sRGB, Is.True,
+                    $"{path} must preserve authored sRGB colors in the Linear project.");
                 SpriteAtlasPackingSettings packing = importer.packingSettings;
                 Assert.That(packing.enableRotation, Is.False, path);
                 Assert.That(packing.enableTightPacking, Is.True, path);

@@ -1054,13 +1054,26 @@
 - **证据：** `artifacts/evals/T699U/`
 - **提交：** `T699U: show shape guides during tutorial`
 
+### T699V · 修复Linear项目中SpriteAtlas错误关闭sRGB造成的全局画面洗灰。
+
+- **状态：** `DONE`
+- **依赖：** T630, T699U
+- **估算：** 0.25 人日
+- **产出：** 五类SpriteAtlas统一sRGB作者设置；现有图集定向修复入口；图集色彩空间回归断言。
+- **明确不做：** 不修改源PNG、材质、Global Light、后处理、玩法配置、工作簿、Scene、Prefab或Registry；不提前实施T700。
+- **验收：** Backgrounds、Characters、Enemies、UI、VFX五个图集均以sRGB采样；任何通用或专用作者工具重建图集后仍保持sRGB；Linear项目不再对源美术中间调执行额外提亮并降低饱和度。
+- **验证：** T630 AssetImport EditMode；全量EditMode/PlayMode；真实Game View颜色对照。
+- **验证结果：** 五个SpriteAtlas `.meta`均由`sRGB: 0`修复为`sRGB: 1`，通用T630及T690/T694/T695/T699K专用作者工具均显式写入`sRGB = true`；新增定向修复菜单并由Unity Editor重新导入全部五个图集。T630专项EditMode 5/5、全量EditMode 251/251、PlayMode 69/69通过。修复前战斗截图平均饱和度16.7%，修复后Game View非遮罩背景区域31.7%，已接近源PNG的32.8%；未修改配置与运行时玩法。
+- **证据：** `artifacts/evals/T699V/`
+- **提交：** `T699V: restore sprite atlas sRGB colors`
+
 
 ## P7 质量发布
 
 ### T700 · 补齐纯规则EditMode回归矩阵。
 
 - **状态：** `READY`
-- **依赖：** T699U
+- **依赖：** T699V
 - **估算：** 2.0 人日
 - **产出：** 新手势/场域/伤害/配置/技能/状态机/危险怪/无尽导演测试。
 - **明确不做：** 纯算法不使用场景测试。

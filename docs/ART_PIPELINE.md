@@ -40,7 +40,7 @@
 
 ## 4. Atlas与Prefab
 
-- 角色、敌人、UI、背景、VFX分别进入独立SpriteAtlas；禁用旋转，Padding至少4像素，Atlas不得包含字体Atlas或跨类别重复Sprite。
+- 角色、敌人、UI、背景、VFX分别进入独立SpriteAtlas；五个Atlas必须启用sRGB，避免Linear项目把源美术当作线性数据重复提亮；禁用旋转，Padding至少4像素，Atlas不得包含字体Atlas或跨类别重复Sprite。
 - Actor Prefab只保存Sprite、渲染层级、必要的视觉子节点与按透明轮廓审核的Collider结构，不保存HP、速度、伤害、CD或其他表内数值。
 - 单帧原型动作只允许由运行时状态驱动位移、缩放、翻转和T620闪白；不创建空动画状态机冒充正式动画。
 - VFX Prefab必须含可渲染组件，能被T440/T620池完整恢复颜色、缩放、Sorting Layer和Transform。
@@ -51,6 +51,6 @@
 1. 来源记录全部达到本任务所需的`APPROVED_PROTOTYPE`，输入/输出文件hash可追溯；`APPROVED_RELEASE`仍是发布候选的独立门。
 2. Runtime `Assets/`中不存在PSD/PSB；所有目标PNG可解码，角色/UI/VFX含透明像素，背景尺寸和横屏构图有效。
 3. Importer、Pivot、PPU、压缩、Max Size、Sorting Layer与本合同一致。
-4. 五个Atlas覆盖全部接入Sprite且无跨Atlas重复；Registry不再把目标位图/VFX/角色Prefab指向T240共享占位。
+4. 五个Atlas均启用sRGB、覆盖全部接入Sprite且无跨Atlas重复；Registry不再把目标位图/VFX/角色Prefab指向T240共享占位。
 5. 主角、六怪、Boss、两张背景、UI图标、投射物和T620反馈VFX在确定性1920×1080资产画廊中可辨识，无裁切、洋红占位或错误层级；Editor离屏GPU捕获若出现纹理/颜色异常必须标为无效，不得替代可复核的最终RGBA画廊。
 6. `AssetImportValidationTests`、Registry门、T450/T600/T620受影响路径和全量EditMode/PlayMode通过；标准Web、微信转换、DevTools与真机因当前用户要求绕过平台门明确记为NOT RUN，不能写PASS。
