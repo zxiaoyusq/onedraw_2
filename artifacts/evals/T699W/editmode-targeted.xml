@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.0371313">
+  <test-suite type="TestSuite" id="1382" name="onedraw_2" fullname="onedraw_2" runstate="Runnable" testcasecount="257" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.037131" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1323" name="OneStrokeDemon.Tests.EditMode.dll" fullname="/Users/cqmizhangxiaoyu2/dev/u3d/onedraw_2/Library/ScriptAssemblies/OneStrokeDemon.Tests.EditMode.dll" runstate="Runnable" testcasecount="257" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.031995" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="36198" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1324" name="OneStrokeDemon" fullname="OneStrokeDemon" runstate="Runnable" testcasecount="257" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.030879" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1325" name="Tests" fullname="OneStrokeDemon.Tests" runstate="Runnable" testcasecount="257" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.030658" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1326" name="EditMode" fullname="OneStrokeDemon.Tests.EditMode" runstate="Runnable" testcasecount="257" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.030382" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1327" name="T699W" fullname="OneStrokeDemon.Tests.EditMode.T699W" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.030110" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1026" name="MultiTouchGestureInputTests" fullname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests" classname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.029274" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="MultiTouchGesture" />
+                </properties>
+                <test-case id="1031" name="CanceledFingerRejectsWholeGroupAndDoesNotLeaveCollectorTracking" fullname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests.CanceledFingerRejectsWholeGroupAndDoesNotLeaveCollectorTracking" methodname="CanceledFingerRejectsWholeGroupAndDoesNotLeaveCollectorTracking" classname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests" runstate="Runnable" seed="1040225854" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.007666" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1028" name="ExactFingerCountPreventsThreeFingerSwipeFromFallingBackToTwoFingerDefense" fullname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests.ExactFingerCountPreventsThreeFingerSwipeFromFallingBackToTwoFingerDefense" methodname="ExactFingerCountPreventsThreeFingerSwipeFromFallingBackToTwoFingerDefense" classname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests" runstate="Runnable" seed="1619531895" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.004496" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1027" name="RecognizerMatchesTheThreeConfiguredFingerAndDirectionSignatures" fullname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests.RecognizerMatchesTheThreeConfiguredFingerAndDirectionSignatures" methodname="RecognizerMatchesTheThreeConfiguredFingerAndDirectionSignatures" classname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests" runstate="Runnable" seed="1602027215" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.005759" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1029" name="RecognizerRejectsTimingDirectionDistanceDriftSpacingAndCrossingViolations" fullname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests.RecognizerRejectsTimingDirectionDistanceDriftSpacingAndCrossingViolations" methodname="RecognizerRejectsTimingDirectionDistanceDriftSpacingAndCrossingViolations" classname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests" runstate="Runnable" seed="1151192075" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.000353" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1030" name="SecondFingerCancelsSingleStrokeAndGroupProducesOnlyMultiTouchResult" fullname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests.SecondFingerCancelsSingleStrokeAndGroupProducesOnlyMultiTouchResult" methodname="SecondFingerCancelsSingleStrokeAndGroupProducesOnlyMultiTouchResult" classname="OneStrokeDemon.Tests.EditMode.T699W.MultiTouchGestureInputTests" runstate="Runnable" seed="1532243550" result="Passed" start-time="2026-08-17 14:08:29Z" end-time="2026-08-17 14:08:29Z" duration="0.003069" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/cqmizhangxiaoyu2/Library/Application Support/DefaultCompany/onedraw_2/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

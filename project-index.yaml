@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T700
+current_task: T699X
 current_task_status: READY
 unity:
   project_root: .
@@ -20,7 +20,7 @@ unity:
 gameplay_rework:
   contract_task: T699M
   contract_status: complete
-  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U]
+  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U, T699W, T699X, T699Y]
   target_levels: [lv_001_tutorial, lv_002_endless]
   target_modes: [Timeline, Endless]
   ultimate: removed_by_T699N
@@ -40,6 +40,14 @@ gameplay_rework:
   current_level_ids: [lv_001_tutorial, lv_002_endless]
   connected_enemy_lines: disabled
   quality_task_after_rework: T700
+multi_touch_rework:
+  target_gestures: {two_finger_down: defense_wall, three_finger_down: global_slow, two_finger_up: persistent_damage}
+  input_foundation: {task: T699W, status: complete}
+  production_config_and_effects: {task: T699X, status: ready}
+  cooldown_hud_and_tutorial: {task: T699Y, status: backlog}
+  current_production_effect_path: legacy_shape_gestures_until_T699X
+  exact_finger_count: true
+  invalid_group_fallback_to_ordinary_damage: false
 config:
   source: Design/Config/GameConfig.xlsx
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
@@ -377,12 +385,17 @@ input:
   active_outside_motion: clamped_to_reference_bounds
   ui_policy: block_only_on_begin_via_ugui_raycast
   supported_sources: [Mouse, Touch]
-  max_active_pointers: 1
+  max_active_pointers: all_current_touchscreen_contacts_or_one_mouse
+  mouse_touch_mixing: rejected
   cancellation: [focus_lost, application_paused, adapter_disabled, device_disconnected, system_canceled]
+  multi_touch_group_collector: MultiTouchGestureCollector
+  multi_touch_recognizer: MultiTouchGestureRecognizer
+  multi_touch_matching: [exact_finger_count, direction, join_window, release_skew, minimum_travel, horizontal_drift, direction_tolerance, adjacent_spacing, no_crossing]
+  ordinary_stroke_arbitration: cancel_once_on_second_touch_and_suppress_until_group_end
   screen_dpi_dependency: false
-  pointer_editmode_tests: 5
+  pointer_editmode_tests: 6
   pointer_playmode_tests: 7
-  full_editmode_tests: 162
+  full_editmode_tests: 257
   full_playmode_tests: 41
   bootstrap_smoke: pass
 stroke_sampling:
@@ -1186,10 +1199,25 @@ t699u_tutorial_shape_guides:
   square_screenshot_sha256: 54d02d9c067c04b8b6861ac70a6336e6fbd73d5fb76aee743dd59769f0b32449
   circle_screenshot: artifacts/evals/T699U/tutorial-circle.png
   circle_screenshot_sha256: cb18740ac4f331ea5b02037b187936a68aa4acd7ff49ac338d8234eb6ea83fa0
+t699w_multi_touch_input_foundation:
+  status: complete
+  concurrent_touch_events: true
+  mouse_max_active: 1
+  mouse_touch_mixing: rejected
+  recognizer: pure_csharp_injected_rules
+  supported_directions: [Up, Down]
+  exact_finger_count: true
+  ordinary_stroke_arbitration: cancel_once_and_suppress_whole_touch_group
+  config_changed: false
+  production_effect_connected: false
+  focused_editmode_tests: 5_of_5
+  full_editmode_tests: 257_of_257
+  focused_results: artifacts/evals/T699W/editmode-targeted.xml
+  full_results: artifacts/evals/T699W/editmode-full.xml
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work
-  next_content_task: T700
+  next_content_task: T699X
   paused_content_task: null
   reprioritization_reason: user_requested_full_chinese_comments_completed
   resume_platform_before: [T640, T750]

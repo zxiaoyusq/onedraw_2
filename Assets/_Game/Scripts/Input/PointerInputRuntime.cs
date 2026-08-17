@@ -16,13 +16,13 @@ namespace OneStrokeDemon.Input
         /// <summary>获取运行时使用的参考分辨率。</summary>
         public Vector2 ReferenceResolution { get; }
 
-        /// <summary>生成包含来源、模式、Safe Area 和单指针策略的就绪日志。</summary>
+        /// <summary>生成包含来源、模式、Safe Area 和多触点策略的就绪日志。</summary>
         public string ToLogMessage()
         {
             return string.Format(
                 CultureInfo.InvariantCulture,
                 "POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference={0:0.###}x{1:0.###} " +
-                "safeArea=dynamic uiBeginBlock=true maxActivePointers=1",
+                "safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1",
                 ReferenceResolution.x,
                 ReferenceResolution.y);
         }

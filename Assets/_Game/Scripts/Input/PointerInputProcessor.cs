@@ -1,19 +1,16 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OneStrokeDemon.Input
 {
-    /// <summary>维护单活动指针所有权，并执行 Safe Area 转换与 UI 起笔门。</summary>
+    /// <summary>维护同源活动指针集合，并执行 Safe Area 转换与 UI 起笔门。</summary>
     internal sealed class PointerInputProcessor
     {
         private readonly ReferencePixelConverter converter;
         private readonly ISafeAreaProvider safeAreaProvider;
         private readonly IPointerUiBlocker uiBlocker;
-        private bool isActive;
-        private int activePointerId;
-        private PointerSource activeSource;
-        private Vector2 lastScreenPosition;
-        private Vector2 lastReferencePosition;
+        private readonly List<ActivePointer> activePointers = new List<ActivePointer>(4);
 
         /// <summary>创建使用指定坐标转换、Safe Area 与 UI 阻挡服务的处理器。</summary>
         public PointerInputProcessor(
@@ -30,15 +27,18 @@ namespace OneStrokeDemon.Input
         public event Action<PointerInputEvent> PointerChanged;
 
         /// <summary>获取当前是否存在活动指针。</summary>
-        public bool IsPointerActive => isActive;
+        public bool IsPointerActive => activePointers.Count > 0;
+
+        /// <summary>获取当前活动指针数量。</summary>
+        public int ActivePointerCount => activePointers.Count;
 
         /// <summary>获取活动指针 ID。</summary>
-        public int? ActivePointerId => isActive ? activePointerId : null;
+        public int? ActivePointerId => activePointers.Count > 0 ? activePointers[0].PointerId : null;
 
         /// <summary>获取活动输入来源。</summary>
-        public PointerSource? ActiveSource => isActive ? activeSource : null;
+        public PointerSource? ActiveSource => activePointers.Count > 0 ? activePointers[0].Source : null;
 
-        /// <summary>尝试取得指针所有权；Safe Area 外、UI 上或已有活动指针时拒绝。</summary>
+        /// <summary>尝试取得指针所有权；允许多Touch，但拒绝重复ID、Mouse多开和Mouse/Touch混用。</summary>
         public bool TryBegin(
             int pointerId,
             PointerSource source,
@@ -46,7 +46,8 @@ namespace OneStrokeDemon.Input
             double timestamp)
         {
             // UI 只在起笔时检查；合法起笔后的移动可跨过 UI 而保持连续。
-            if (isActive ||
+            if (FindPointerIndex(pointerId, source) >= 0 ||
+                !CanJoinSource(source) ||
                 !converter.TryScreenToReference(
                     screenPosition,
                     safeAreaProvider.SafeArea,
@@ -56,12 +57,9 @@ namespace OneStrokeDemon.Input
                 return false;
             }
 
-            isActive = true;
-            activePointerId = pointerId;
-            activeSource = source;
-            lastScreenPosition = screenPosition;
-            lastReferencePosition = referencePosition;
-            Publish(PointerPhase.Began, timestamp, PointerCancelReason.None);
+            var pointer = new ActivePointer(pointerId, source, screenPosition, referencePosition);
+            activePointers.Add(pointer);
+            PointerChanged?.Invoke(CreateEvent(pointer, PointerPhase.Began, timestamp, PointerCancelReason.None));
             return true;
         }
 
@@ -72,7 +70,8 @@ namespace OneStrokeDemon.Input
             Vector2 screenPosition,
             double timestamp)
         {
-            if (!Matches(pointerId, source) || screenPosition == lastScreenPosition ||
+            int index = FindPointerIndex(pointerId, source);
+            if (index < 0 || screenPosition == activePointers[index].LastScreenPosition ||
                 !converter.TryScreenToReferenceClamped(
                     screenPosition,
                     safeAreaProvider.SafeArea,
@@ -81,9 +80,10 @@ namespace OneStrokeDemon.Input
                 return false;
             }
 
-            lastScreenPosition = screenPosition;
-            lastReferencePosition = referencePosition;
-            Publish(PointerPhase.Moved, timestamp, PointerCancelReason.None);
+            ActivePointer pointer = activePointers[index];
+            pointer.LastScreenPosition = screenPosition;
+            pointer.LastReferencePosition = referencePosition;
+            PointerChanged?.Invoke(CreateEvent(pointer, PointerPhase.Moved, timestamp, PointerCancelReason.None));
             return true;
         }
 
@@ -94,31 +94,58 @@ namespace OneStrokeDemon.Input
             Vector2 screenPosition,
             double timestamp)
         {
-            if (!Matches(pointerId, source))
+            int index = FindPointerIndex(pointerId, source);
+            if (index < 0)
             {
                 return false;
             }
 
+            ActivePointer pointer = activePointers[index];
             if (converter.TryScreenToReferenceClamped(
                 screenPosition,
                 safeAreaProvider.SafeArea,
                 out Vector2 referencePosition))
             {
-                lastScreenPosition = screenPosition;
-                lastReferencePosition = referencePosition;
+                pointer.LastScreenPosition = screenPosition;
+                pointer.LastReferencePosition = referencePosition;
             }
 
-            // 先复制终止事件再清状态，确保事件保留原指针 ID、来源与末坐标。
+            // 先复制终止事件再移除状态，确保事件保留原指针 ID、来源与末坐标。
             PointerInputEvent pointerEvent = CreateEvent(
+                pointer,
                 PointerPhase.Ended,
                 timestamp,
                 PointerCancelReason.None);
-            ClearActive();
+            activePointers.RemoveAt(index);
             PointerChanged?.Invoke(pointerEvent);
             return true;
         }
 
-        /// <summary>以明确原因取消活动指针；没有活动指针时不重复发布。</summary>
+        /// <summary>以明确原因取消指定活动指针；没有匹配指针时不发布。</summary>
+        public bool TryCancel(
+            int pointerId,
+            PointerSource source,
+            PointerCancelReason reason,
+            double timestamp)
+        {
+            if (reason == PointerCancelReason.None)
+            {
+                throw new ArgumentException("A cancellation event requires a non-None reason.", nameof(reason));
+            }
+
+            int index = FindPointerIndex(pointerId, source);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            ActivePointer pointer = activePointers[index];
+            activePointers.RemoveAt(index);
+            PointerChanged?.Invoke(CreateEvent(pointer, PointerPhase.Canceled, timestamp, reason));
+            return true;
+        }
+
+        /// <summary>以明确原因取消全部活动指针；没有活动指针时不重复发布。</summary>
         public bool Cancel(PointerCancelReason reason, double timestamp)
         {
             if (reason == PointerCancelReason.None)
@@ -126,54 +153,97 @@ namespace OneStrokeDemon.Input
                 throw new ArgumentException("A cancellation event requires a non-None reason.", nameof(reason));
             }
 
-            if (!isActive)
+            if (activePointers.Count == 0)
             {
                 return false;
             }
 
-            PointerInputEvent pointerEvent = CreateEvent(PointerPhase.Canceled, timestamp, reason);
-            ClearActive();
-            PointerChanged?.Invoke(pointerEvent);
+            var canceledEvents = new PointerInputEvent[activePointers.Count];
+            for (int index = 0; index < activePointers.Count; index += 1)
+            {
+                canceledEvents[index] = CreateEvent(
+                    activePointers[index],
+                    PointerPhase.Canceled,
+                    timestamp,
+                    reason);
+            }
+
+            activePointers.Clear();
+            for (int index = 0; index < canceledEvents.Length; index += 1)
+            {
+                PointerChanged?.Invoke(canceledEvents[index]);
+            }
+
             return true;
         }
 
-        /// <summary>判断事件是否来自当前锁定的同一物理指针。</summary>
-        private bool Matches(int pointerId, PointerSource source)
+        /// <summary>判断指定来源是否可加入当前活动组。</summary>
+        private bool CanJoinSource(PointerSource source)
         {
-            return isActive && activePointerId == pointerId && activeSource == source;
+            if (activePointers.Count == 0)
+            {
+                return true;
+            }
+
+            if (activePointers[0].Source != source)
+            {
+                return false;
+            }
+
+            return source == PointerSource.Touch;
         }
 
-        /// <summary>使用当前所有权和末坐标发布非终止事件。</summary>
-        private void Publish(
-            PointerPhase phase,
-            double timestamp,
-            PointerCancelReason cancelReason)
+        /// <summary>按ID和来源查找活动指针，避免不同设备ID碰撞。</summary>
+        private int FindPointerIndex(int pointerId, PointerSource source)
         {
-            PointerChanged?.Invoke(CreateEvent(phase, timestamp, cancelReason));
+            for (int index = 0; index < activePointers.Count; index += 1)
+            {
+                ActivePointer pointer = activePointers[index];
+                if (pointer.PointerId == pointerId && pointer.Source == source)
+                {
+                    return index;
+                }
+            }
+
+            return -1;
         }
 
-        /// <summary>根据当前活动状态创建不可变统一指针事件。</summary>
+        /// <summary>根据指定活动指针创建不可变统一事件。</summary>
         private PointerInputEvent CreateEvent(
+            ActivePointer pointer,
             PointerPhase phase,
             double timestamp,
             PointerCancelReason cancelReason)
         {
             return new PointerInputEvent(
-                activePointerId,
-                activeSource,
+                pointer.PointerId,
+                pointer.Source,
                 phase,
-                lastScreenPosition,
-                lastReferencePosition,
+                pointer.LastScreenPosition,
+                pointer.LastReferencePosition,
                 timestamp,
                 cancelReason);
         }
 
-        /// <summary>清除活动所有权；末坐标保留但在下一次起笔时会完整覆盖。</summary>
-        private void ClearActive()
+        /// <summary>保存一个物理触点自己的末坐标，不与其他触点共享可变状态。</summary>
+        private sealed class ActivePointer
         {
-            isActive = false;
-            activePointerId = default;
-            activeSource = default;
+            public ActivePointer(
+                int pointerId,
+                PointerSource source,
+                Vector2 lastScreenPosition,
+                Vector2 lastReferencePosition)
+            {
+                PointerId = pointerId;
+                Source = source;
+                LastScreenPosition = lastScreenPosition;
+                LastReferencePosition = lastReferencePosition;
+            }
+
+            public int PointerId { get; }
+            public PointerSource Source { get; }
+            public Vector2 LastScreenPosition { get; set; }
+            public Vector2 LastReferencePosition { get; set; }
         }
     }
 }

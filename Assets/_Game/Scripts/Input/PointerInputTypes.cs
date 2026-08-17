@@ -28,7 +28,8 @@ namespace OneStrokeDemon.Input
         AdapterDisabled,
         DeviceDisconnected,
         SystemCanceled,
-        RuntimeReset
+        RuntimeReset,
+        MultiTouchGesture
     }
 
     /// <summary>同时携带屏幕坐标和参考像素坐标的不可变统一指针事件。</summary>
@@ -78,22 +79,22 @@ namespace OneStrokeDemon.Input
         public bool IsTerminal => Phase == PointerPhase.Ended || Phase == PointerPhase.Canceled;
     }
 
-    /// <summary>统一鼠标与触摸的单活动指针输入端口。</summary>
+    /// <summary>统一鼠标与触摸的指针输入端口；触屏可以同时发布多个合法触点。</summary>
     public interface IPointerInput
     {
         /// <summary>指针状态发生变化时发布统一事件。</summary>
         event Action<PointerInputEvent> PointerChanged;
 
-        /// <summary>获取当前是否存在活动指针。</summary>
+        /// <summary>获取当前是否存在至少一个活动指针。</summary>
         bool IsPointerActive { get; }
 
-        /// <summary>获取活动指针 ID；没有活动指针时为空。</summary>
+        /// <summary>获取最早开始且尚未结束的指针 ID；没有活动指针时为空。</summary>
         int? ActivePointerId { get; }
 
-        /// <summary>获取活动输入来源；没有活动指针时为空。</summary>
+        /// <summary>获取当前活动输入来源；Mouse 与 Touch 不会在同一组内混用。</summary>
         PointerSource? ActiveSource { get; }
 
-        /// <summary>以指定原因取消当前活动指针。</summary>
+        /// <summary>以指定原因取消全部当前活动指针。</summary>
         void Cancel(PointerCancelReason reason);
     }
 

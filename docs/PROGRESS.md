@@ -1,8 +1,8 @@
 # PROGRESS
 
-- 日期：2026-08-16
+- 日期：2026-08-17
 - 当前成熟度：P7质量与发布准备
-- 当前任务：T700
+- 当前任务：T699X
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
@@ -11,10 +11,11 @@
 
 ## 进行中
 
-- 无。下一原子任务T700处于`READY`，本次未提前实现。
+- 无。下一原子任务T699X处于`READY`，将负责权威配置和生产技能/场域接线；本次未提前实现。
 
 ## 已完成
 
+- T699W：`PointerInputProcessor`和`InputSystemPointerAdapter`现按pointerId并行发布全部合法Touch，同时继续限制Mouse最多一个并拒绝Mouse/Touch混合；失焦、暂停、禁用、设备断开和系统取消可终止全部活动触点。新增无MonoBehaviour依赖的`MultiTouchGestureCollector/Recognizer`，通过构造注入规则严格校验手指数、方向、加入/释放时序、最小位移、横向漂移、角度、相邻指距和交叉，三指组不会降级为两指。`StrokeInputCollector`在第二指加入时只取消一次普通笔迹，并抑制整组直到全部结束。当前Unity Editor专项EditMode 5/5、全量EditMode 257/257通过；工作簿、生成配置、技能、场域、HUD、教程、Scene、Prefab和Registry未修改，生产效果接线明确留给T699X。
 - T699V：定位整体画面洗灰并非Global Light、后处理、Sprite Tint或PNG透明度，而是Linear色彩空间项目中的五个SpriteAtlas都被作者工具写成`sRGB=false`；源背景平均RGB `98/95/136`错误提亮为截图约`167/166/194`，与额外一次Linear→sRGB转换结果`167/164/193`一致。通用T630以及T690/T694/T695/T699K专用图集作者路径现均显式写入`sRGB=true`，并提供只修复现有五图集的菜单；Unity Editor已将Backgrounds、Characters、Enemies、UI、VFX全部重导为`sRGB: 1`，T630测试补上图集色彩空间断言。T630专项EditMode 5/5、最终全量EditMode 251/251与PlayMode 69/69通过；修复后Game View非遮罩背景区域平均饱和度31.7%，接近源PNG 32.8%，修复前证据仅16.7%。工作簿、配置生成物、玩法、Scene、Prefab和Registry均未修改。
 - T699U：修复教程示意图未实现Triangle/Square分支、两者错误回退成横线的问题；`TutorialGestureGraphic`现在按既有`Tutorials.gestureType`分别绘制闭合三边、四边和25段圆形路径，三种形状均保留末端方向箭头。示意尺寸在1920×1080参考空间中限制为最大320缩放单位，不压住顶部HUD和底部提示卡；步骤完成、跳过或隐藏时沿既有`None`状态清空网格。未修改工作簿、生成配置、识别阈值、技能、CD、关卡、Scene、Prefab或Registry。配置漂移门与ConfigExporter 64/64、专项EditMode 4/4、生产PlayMode 1/1、图形生产路径1/1、最终全量EditMode 251/251和PlayMode 69/69通过；三张1920×1080生产截图已目检。
 - T699T：最终生产目录收敛为`lv_001_tutorial/lv_002_endless`，菜单只有教学与无尽两关；教学由配置重编为7步/7波/15怪，依次验证普通、蓄力、三角减速、方墙挡幽灵/投射物、圆形法阵、炸弹自然消失和同笔三目标。无尽关只在玩家死亡时结算，HUD显示当前阶段，结算与菜单显示最佳存活时间/分数/阶段且无“下一关”；v4存档只迁移旧`lv_002_cave`解锁，不把旧有限成绩伪造成无尽纪录，并对三项最佳值独立取最大值。配置升级为schema 13/content `0.14.0-sample`，36表891条、FieldDictionary 363条、Enums 117条、34组386个ID常量，hash `d0873c2e...4756`；三份工作簿154,630字节且SHA-256均为`03800d7c...5038`，37个Sheet结构/关键Sheet渲染目检和公式扫描0错误。新增结算与纪录文案后按固定上游重建340字字符子集和静态TMP图集，TTF SHA-256为`898b7165...22c`。ConfigExporter 64/64、最终全量EditMode 247/247、PlayMode 68/68及图形生产E2E 1/1通过；Bootstrap完整路径走通教学解锁、真实方形手绘、无尽死亡结算、连续重开3次和菜单纪录回显，两张1920×1080截图已目检。

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem.Controls;
 
 namespace OneStrokeDemon.Input
 {
-    /// <summary>轮询 Unity Input System 的鼠标与主触摸，并转发为单活动指针事件。</summary>
+    /// <summary>轮询 Unity Input System 的全部触点或鼠标，并转发为统一指针事件。</summary>
     [DefaultExecutionOrder(-1000)]
     [DisallowMultipleComponent]
     public sealed class InputSystemPointerAdapter : MonoBehaviour, IPointerInput
@@ -14,21 +14,24 @@ namespace OneStrokeDemon.Input
         public const int MousePointerId = -1;
 
         private PointerInputProcessor processor;
-        private InputDevice activeDevice;
-        private TouchControl activeTouch;
+        private Touchscreen activeTouchscreen;
+        private Mouse activeMouse;
         private bool subscribedToDeviceChanges;
 
         /// <summary>统一指针状态变化事件。</summary>
         public event Action<PointerInputEvent> PointerChanged;
 
-        /// <summary>获取处理器当前是否锁定活动指针。</summary>
+        /// <summary>获取处理器当前是否持有至少一个活动指针。</summary>
         public bool IsPointerActive => processor != null && processor.IsPointerActive;
 
-        /// <summary>获取活动物理指针 ID。</summary>
+        /// <summary>获取最早开始且尚未结束的活动物理指针 ID。</summary>
         public int? ActivePointerId => processor?.ActivePointerId;
 
-        /// <summary>获取活动输入来源。</summary>
+        /// <summary>获取当前活动输入来源。</summary>
         public PointerSource? ActiveSource => processor?.ActiveSource;
+
+        /// <summary>获取当前活动物理指针数量。</summary>
+        public int ActivePointerCount => processor?.ActivePointerCount ?? 0;
 
         /// <summary>获取初始化时绑定的参考分辨率。</summary>
         public Vector2 ReferenceResolution => processor == null
@@ -54,14 +57,16 @@ namespace OneStrokeDemon.Input
             SubscribeToDeviceChanges();
         }
 
-        /// <summary>以未缩放时间取消活动指针，并清除物理设备所有权。</summary>
+        /// <summary>以未缩放时间取消全部活动指针，并清除物理设备所有权。</summary>
         public void Cancel(PointerCancelReason reason)
         {
-            if (processor != null && processor.Cancel(reason, Time.unscaledTimeAsDouble))
+            if (processor != null)
             {
-                activeDevice = null;
-                activeTouch = null;
+                processor.Cancel(reason, Time.unscaledTimeAsDouble);
             }
+
+            activeTouchscreen = null;
+            activeMouse = null;
         }
 
         /// <summary>组件启用时恢复设备变化订阅。</summary>
@@ -89,7 +94,7 @@ namespace OneStrokeDemon.Input
             PointerInputRuntime.Release(this);
         }
 
-        /// <summary>应用失焦时取消活动指针，避免返回后续接旧笔迹。</summary>
+        /// <summary>应用失焦时取消全部活动指针，避免返回后续接旧手势。</summary>
         private void OnApplicationFocus(bool hasFocus)
         {
             if (!hasFocus)
@@ -98,7 +103,7 @@ namespace OneStrokeDemon.Input
             }
         }
 
-        /// <summary>应用暂停时取消活动指针。</summary>
+        /// <summary>应用暂停时取消全部活动指针。</summary>
         private void OnApplicationPause(bool paused)
         {
             if (paused)
@@ -107,7 +112,7 @@ namespace OneStrokeDemon.Input
             }
         }
 
-        /// <summary>每帧优先检测新触摸；存在活动指针时只更新其原始来源。</summary>
+        /// <summary>每帧更新全部触点；活动Touch组存在时不混入鼠标。</summary>
         private void Update()
         {
             if (processor == null)
@@ -115,164 +120,137 @@ namespace OneStrokeDemon.Input
                 return;
             }
 
-            // MVP 同时只允许一个活动指针，空闲时触摸优先于鼠标。
-            if (!processor.IsPointerActive)
+            bool handledTouch = UpdateTouches();
+            if (!handledTouch && processor.ActiveSource != PointerSource.Touch)
             {
-                if (!TryBeginTouch())
-                {
-                    TryBeginMouse();
-                }
-
-                return;
-            }
-
-            switch (processor.ActiveSource)
-            {
-                case PointerSource.Touch:
-                    UpdateActiveTouch();
-                    break;
-                case PointerSource.Mouse:
-                    UpdateActiveMouse();
-                    break;
+                UpdateMouse();
             }
         }
 
-        /// <summary>尝试从当前触摸屏主触点开始一笔。</summary>
-        private bool TryBeginTouch()
+        /// <summary>轮询触屏全部槽位，并按各自touchId维护独立生命周期。</summary>
+        private bool UpdateTouches()
         {
             Touchscreen touchscreen = Touchscreen.current;
             if (touchscreen == null)
             {
+                if (processor.ActiveSource == PointerSource.Touch)
+                {
+                    Cancel(PointerCancelReason.DeviceDisconnected);
+                    return true;
+                }
+
                 return false;
             }
 
-            TouchControl touch = touchscreen.primaryTouch;
-            if (touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Began)
-            {
-                return false;
-            }
-
-            bool began = processor.TryBegin(
-                touch.touchId.ReadValue(),
-                PointerSource.Touch,
-                touch.position.ReadValue(),
-                Time.unscaledTimeAsDouble);
-            if (began)
-            {
-                // 记录实际触点而非持续读取 primaryTouch，防止多指切换所有权。
-                activeDevice = touchscreen;
-                activeTouch = FindTouch(touchscreen, touch.touchId.ReadValue());
-            }
-
-            return began;
-        }
-
-        /// <summary>尝试从当前鼠标左键开始一笔。</summary>
-        private bool TryBeginMouse()
-        {
-            Mouse mouse = Mouse.current;
-            if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
-            {
-                return false;
-            }
-
-            bool began = processor.TryBegin(
-                MousePointerId,
-                PointerSource.Mouse,
-                mouse.position.ReadValue(),
-                Time.unscaledTimeAsDouble);
-            if (began)
-            {
-                activeDevice = mouse;
-                activeTouch = null;
-            }
-
-            return began;
-        }
-
-        /// <summary>更新锁定触点的移动、结束或系统取消状态。</summary>
-        private void UpdateActiveTouch()
-        {
-            var touchscreen = activeDevice as Touchscreen;
-            if (touchscreen == null || !touchscreen.added)
-            {
-                Cancel(PointerCancelReason.DeviceDisconnected);
-                return;
-            }
-
-            TouchControl touch = activeTouch;
-            if (touch == null)
-            {
-                Cancel(PointerCancelReason.SystemCanceled);
-                return;
-            }
-
-            int pointerId = processor.ActivePointerId.GetValueOrDefault();
-            Vector2 position = touch.position.ReadValue();
-            UnityEngine.InputSystem.TouchPhase phase = touch.phase.ReadValue();
-            if (phase == UnityEngine.InputSystem.TouchPhase.Ended)
-            {
-                processor.TryEnd(pointerId, PointerSource.Touch, position, Time.unscaledTimeAsDouble);
-                activeDevice = null;
-                activeTouch = null;
-            }
-            else if (phase == UnityEngine.InputSystem.TouchPhase.Canceled)
-            {
-                Cancel(PointerCancelReason.SystemCanceled);
-            }
-            else if (touch.press.isPressed)
-            {
-                processor.TryMove(pointerId, PointerSource.Touch, position, Time.unscaledTimeAsDouble);
-            }
-        }
-
-        /// <summary>更新锁定鼠标的移动或结束状态。</summary>
-        private void UpdateActiveMouse()
-        {
-            var mouse = activeDevice as Mouse;
-            if (mouse == null || !mouse.added)
-            {
-                Cancel(PointerCancelReason.DeviceDisconnected);
-                return;
-            }
-
-            Vector2 position = mouse.position.ReadValue();
-            if (mouse.leftButton.wasReleasedThisFrame)
-            {
-                processor.TryEnd(MousePointerId, PointerSource.Mouse, position, Time.unscaledTimeAsDouble);
-                activeDevice = null;
-            }
-            else if (mouse.leftButton.isPressed)
-            {
-                processor.TryMove(MousePointerId, PointerSource.Mouse, position, Time.unscaledTimeAsDouble);
-            }
-        }
-
-        /// <summary>活动设备被移除或断开时取消当前指针。</summary>
-        private void OnDeviceChange(InputDevice device, InputDeviceChange change)
-        {
-            if (!ReferenceEquals(device, activeDevice) ||
-                (change != InputDeviceChange.Removed && change != InputDeviceChange.Disconnected))
-            {
-                return;
-            }
-
-            Cancel(PointerCancelReason.DeviceDisconnected);
-        }
-
-        /// <summary>按 touchId 在触摸屏所有触点中找到稳定的触点控制对象。</summary>
-        private static TouchControl FindTouch(Touchscreen touchscreen, int pointerId)
-        {
-            for (int index = 0; index < touchscreen.touches.Count; index++)
+            bool handled = processor.ActiveSource == PointerSource.Touch;
+            double timestamp = Time.unscaledTimeAsDouble;
+            for (int index = 0; index < touchscreen.touches.Count; index += 1)
             {
                 TouchControl touch = touchscreen.touches[index];
-                if (touch.touchId.ReadValue() == pointerId)
+                UnityEngine.InputSystem.TouchPhase phase = touch.phase.ReadValue();
+                int pointerId = touch.touchId.ReadValue();
+                Vector2 position = touch.position.ReadValue();
+                switch (phase)
                 {
-                    return touch;
+                    case UnityEngine.InputSystem.TouchPhase.Began:
+                        if (processor.TryBegin(pointerId, PointerSource.Touch, position, timestamp))
+                        {
+                            activeTouchscreen = touchscreen;
+                            handled = true;
+                        }
+                        break;
+                    case UnityEngine.InputSystem.TouchPhase.Moved:
+                    case UnityEngine.InputSystem.TouchPhase.Stationary:
+                        if (touch.press.isPressed &&
+                            processor.TryMove(pointerId, PointerSource.Touch, position, timestamp))
+                        {
+                            handled = true;
+                        }
+                        break;
+                    case UnityEngine.InputSystem.TouchPhase.Ended:
+                        if (processor.TryEnd(pointerId, PointerSource.Touch, position, timestamp))
+                        {
+                            handled = true;
+                        }
+                        break;
+                    case UnityEngine.InputSystem.TouchPhase.Canceled:
+                        if (processor.TryCancel(
+                                pointerId,
+                                PointerSource.Touch,
+                                PointerCancelReason.SystemCanceled,
+                                timestamp))
+                        {
+                            handled = true;
+                        }
+                        break;
                 }
             }
 
-            return null;
+            if (processor.ActiveSource != PointerSource.Touch)
+            {
+                activeTouchscreen = null;
+            }
+
+            return handled;
+        }
+
+        /// <summary>在没有Touch组时维护唯一鼠标左键生命周期。</summary>
+        private void UpdateMouse()
+        {
+            Mouse mouse = Mouse.current;
+            if (processor.ActiveSource == PointerSource.Mouse)
+            {
+                if (mouse == null || !mouse.added)
+                {
+                    Cancel(PointerCancelReason.DeviceDisconnected);
+                    return;
+                }
+
+                Vector2 position = mouse.position.ReadValue();
+                if (mouse.leftButton.wasReleasedThisFrame)
+                {
+                    processor.TryEnd(
+                        MousePointerId,
+                        PointerSource.Mouse,
+                        position,
+                        Time.unscaledTimeAsDouble);
+                    activeMouse = null;
+                }
+                else if (mouse.leftButton.isPressed)
+                {
+                    processor.TryMove(
+                        MousePointerId,
+                        PointerSource.Mouse,
+                        position,
+                        Time.unscaledTimeAsDouble);
+                }
+
+                return;
+            }
+
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame &&
+                processor.TryBegin(
+                    MousePointerId,
+                    PointerSource.Mouse,
+                    mouse.position.ReadValue(),
+                    Time.unscaledTimeAsDouble))
+            {
+                activeMouse = mouse;
+            }
+        }
+
+        /// <summary>活动设备被移除或断开时取消当前同源指针组。</summary>
+        private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (change != InputDeviceChange.Removed && change != InputDeviceChange.Disconnected)
+            {
+                return;
+            }
+
+            if (ReferenceEquals(device, activeTouchscreen) || ReferenceEquals(device, activeMouse))
+            {
+                Cancel(PointerCancelReason.DeviceDisconnected);
+            }
         }
 
         /// <summary>在组件可用且尚未订阅时监听 Input System 设备变化。</summary>

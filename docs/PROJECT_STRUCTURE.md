@@ -76,7 +76,7 @@ Assets/_Game/
 ├─ Scripts/
 │  ├─ Core/                     # 无业务方向依赖的核心接口、场景名和对象池
 │  ├─ Config/                   # Runtime DTO、解析、只读索引与资源 Registry
-│  ├─ Input/                    # 指针、采样、几何处理和笔势识别
+│  ├─ Input/                    # 并发触点、单笔采样、几何与单/多指纯规则识别
 │  ├─ Fields/                   # 持续场域配置映射、池化租约、方墙/圆阵纯规则与玩法时间生命周期
 │  ├─ Combat/                   # 命中、伤害、投射物、连斩、评分规则
 │  ├─ Actors/                   # 玩家、敌人、弱点、防御与行为策略
@@ -118,13 +118,13 @@ OneStrokeDemon.Bootstrap ── 所有 Runtime 模块
 |---|---|---|
 | `OneStrokeDemon.Core` | 稳定接口、场景常量、通用对象池合同 | 无 |
 | `OneStrokeDemon.Config` | 配置解析、版本/哈希校验、只读索引、AssetRegistry | Core |
-| `OneStrokeDemon.Input` | 输入统一、Safe Area 映射、采样、几何和识别 | Core |
+| `OneStrokeDemon.Input` | 输入统一、并发Touch、Safe Area映射、采样、几何和单/多指纯规则识别 | Core |
 | `OneStrokeDemon.Fields` | Square/Circle持续场域定义、对象池租约、墙/圆阵纯规则与玩法时间生命周期 | Core、Config、Input |
 | `OneStrokeDemon.Combat` | 笔迹命中、伤害、评分、连斩和投射物 | Core、Config、Input |
 | `OneStrokeDemon.Actors` | 玩家、通用敌人与配置化特殊行为纯规则 | Core、Config、Combat |
 | `OneStrokeDemon.Skills` | 技能效果链和 Boss 阶段控制 | Core、Config、Combat、Actors |
 | `OneStrokeDemon.Levels` | 关卡模式、固定波次、确定性无尽导演、流程、教程、结算和存档模型 | Core、Config、Actors、Skills |
-| `OneStrokeDemon.Presentation` | HUD、三形CD卡、场域/敌人行为视图、轨迹、教程和战斗反馈 | Core、Config、Input、Fields、Combat、Actors、Skills、Levels |
+| `OneStrokeDemon.Presentation` | HUD、特殊技能CD卡、场域/敌人行为视图、轨迹、教程和战斗反馈 | Core、Config、Input、Fields、Combat、Actors、Skills、Levels |
 | `OneStrokeDemon.Platform` | 平台实现边界和平台探针 | Core |
 | `OneStrokeDemon.Bootstrap` | 唯一生产装配层，连接所有 Runtime 模块 | 所有 Runtime 模块 |
 
@@ -139,6 +139,8 @@ OneStrokeDemon.Bootstrap ── 所有 Runtime 模块
 ## 5. 生产启动与场景生命周期
 
 当前生产玩家路径已经接入三个真实场景：
+
+多指玩法迁移按三个原子任务分层：T699W仅在Input层交付并发触点、纯规则识别和普通攻击仲裁；T699X负责配置与生产技能/场域接线；T699Y负责CD卡和教学表现。在T699X/T699Y完成前，生产Battle仍保留旧形状技能路径，不能把输入基础测试通过解释为新玩法已经可手动试玩。
 
 ```text
 Bootstrap.unity

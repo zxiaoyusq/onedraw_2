@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OneStrokeDemon.Input
@@ -95,6 +96,7 @@ namespace OneStrokeDemon.Input
     {
         private readonly IPointerInput pointerInput;
         private readonly StrokeSampler sampler;
+        private readonly HashSet<int> activeTouchPointers = new HashSet<int>();
         private ulong nextStrokeId;
         private int activePointerId;
         private PointerSource activeSource;
@@ -103,6 +105,7 @@ namespace OneStrokeDemon.Input
         private int previewPointCount;
         private bool holdEligible;
         private bool awaitingPointerTerminal;
+        private bool suppressingMultiTouchGroup;
         private bool disposed;
 
         /// <summary>创建采集器并订阅统一指针输入。</summary>
@@ -168,9 +171,11 @@ namespace OneStrokeDemon.Input
 
             pointerInput.PointerChanged -= OnPointerChanged;
             sampler.Cancel();
+            activeTouchPointers.Clear();
             previewPointCount = 0;
             holdEligible = false;
             awaitingPointerTerminal = false;
+            suppressingMultiTouchGroup = false;
             disposed = true;
         }
 
@@ -178,6 +183,11 @@ namespace OneStrokeDemon.Input
         private void OnPointerChanged(PointerInputEvent pointerEvent)
         {
             if (disposed)
+            {
+                return;
+            }
+
+            if (pointerEvent.Source == PointerSource.Touch && UpdateTouchArbitration(pointerEvent))
             {
                 return;
             }
@@ -197,6 +207,56 @@ namespace OneStrokeDemon.Input
                     Cancel(pointerEvent);
                     break;
             }
+        }
+
+        /// <summary>
+        /// 第二指加入后取消当前普通笔迹，并在整组触点全部终止前抑制任何单指补算。
+        /// </summary>
+        private bool UpdateTouchArbitration(PointerInputEvent pointerEvent)
+        {
+            if (pointerEvent.Phase == PointerPhase.Began)
+            {
+                activeTouchPointers.Add(pointerEvent.PointerId);
+                if (activeTouchPointers.Count > 1)
+                {
+                    if (!suppressingMultiTouchGroup)
+                    {
+                        suppressingMultiTouchGroup = true;
+                        CancelActiveStroke(pointerEvent.Timestamp, PointerCancelReason.MultiTouchGesture);
+                    }
+
+                    return true;
+                }
+
+                return suppressingMultiTouchGroup;
+            }
+
+            bool suppressCurrentEvent = suppressingMultiTouchGroup;
+            if (pointerEvent.IsTerminal)
+            {
+                activeTouchPointers.Remove(pointerEvent.PointerId);
+                if (suppressingMultiTouchGroup && activeTouchPointers.Count == 0)
+                {
+                    suppressingMultiTouchGroup = false;
+                }
+            }
+
+            return suppressCurrentEvent;
+        }
+
+        /// <summary>丢弃当前普通笔迹并至多发布一次带原因的取消事实。</summary>
+        private void CancelActiveStroke(double timestamp, PointerCancelReason reason)
+        {
+            if (sampler.IsSampling)
+            {
+                ulong canceledStrokeId = nextStrokeId;
+                sampler.Cancel();
+                StrokeCanceled?.Invoke(new StrokeCanceledEvent(canceledStrokeId, timestamp, reason));
+            }
+
+            previewPointCount = 0;
+            holdEligible = false;
+            awaitingPointerTerminal = false;
         }
 
         /// <summary>为新的活动物理指针分配单调笔迹 ID 并启动采样与预览。</summary>

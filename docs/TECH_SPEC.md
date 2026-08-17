@@ -84,6 +84,8 @@ Tests.EditMode / Tests.PlayMode
 - `StrokeSampler`：采样、长度裁剪、点数上限。
 - `StrokeGeometry`：RDP、重采样、长度、面积、闭合、曲率。
 - `GestureClassifier`：配置驱动笔势匹配。
+- `MultiTouchGestureCollector`：按同时活动的Touch触点组成一次候选组，记录各指起终点、时序与横向最大偏移；任一触点取消时整组拒绝。
+- `MultiTouchGestureRecognizer`：无`MonoBehaviour`依赖的多指纯规则，按注入规则严格匹配手指数、上下方向、加入/释放时间、位移、角度、指距和交叉关系，不拥有技能效果语义。
 - `GestureSpatialResult`：以同一处理点集保存形状中心、边界、半径或顶点，供场域定位，不拥有效果语义。
 - `StrokeHitResolver`：分段NonAlloc命中、排序、同笔去重。
 - `StrokeTrailView`：纯表现，不决定结果。
@@ -116,10 +118,13 @@ Tests.EditMode / Tests.PlayMode
 
 - 输入在Safe Area内转换为1920×1080参考像素，算法测试不依赖设备分辨率。
 - T300由Bootstrap从配置`Global.reference_width/reference_height`初始化`PointerInputRuntime`，不得在Input程序集或Inspector保存另一套参考分辨率；`Screen.safeArea`在事件转换时动态读取，不缓存设备绝对边距。
-- `IPointerInput`统一Mouse与Touch的Began/Moved/Ended/Canceled事件；MVP只锁定第一个活动物理指针，其他指针在其结束或取消前不会接管。Safe Area外起笔无效，合法笔迹移出Safe Area后夹紧到参考边界以保留终止事件。
+- `IPointerInput`统一Mouse与Touch的Began/Moved/Ended/Canceled事件，并按`pointerId`发布全部合法并发Touch；Mouse仍最多一个，Mouse与Touch不得混合成同一活动输入组。Safe Area外起笔无效，合法笔迹移出Safe Area后夹紧到参考边界以保留终止事件。
 - uGUI命中只在起笔时阻断：UI上起笔不会形成笔迹，合法起笔后的移动不因跨过UI而截断。失焦、应用暂停、禁用、系统取消或活动设备断开必须产生至多一次带原因的Canceled事件。
+- `InputSystemPointerAdapter`每帧遍历当前触屏全部TouchControl，不用“第一根手指”替代多指事实；生命周期取消必须逐一终止全部活动触点，不能让旧触点在恢复后继续。
+- `StrokeInputCollector`只拥有单指普通攻击：第二根Touch加入时以`MultiTouchGesture`原因恰好取消一次当前普通笔迹，并抑制整组Touch直到全部结束，避免同一多指操作降级补发普通伤害。
+- 多指候选只有在实际活动数精确等于规则手指数时才可命中；三指组不能拆成两指组。识别阈值必须由调用方构造的不可变`MultiTouchGestureRule`注入，T699W不在Input程序集硬编码技能ID、CD或效果数值。
 - 采样先按最小距离过滤，再按最大长度裁剪，最后RDP与最大点数重采样。
-- `GestureClassifier`输出类型、置信度、长度、速度、角度、曲率、闭合比和只读空间结果；生产普通战斗装配`Square/Triangle/Circle/Charged/Any`。
+- `GestureClassifier`输出类型、置信度、长度、速度、角度、曲率、闭合比和只读空间结果；在T699X完成前，生产普通战斗仍暂时装配旧`Square/Triangle/Circle/Charged/Any`路径，新多指识别结果尚不触发生产技能。
 - 命中用每段胶囊NonAlloc查询或等价低分配实现；不为轨迹生成大量Collider。
 - 命中记录包含 `strokeId`、目标、弱点标记、路径参数、笔势和时间。
 - 同一笔默认同目标只命中一次；重复命中必须由技能配置明确允许。
@@ -143,7 +148,7 @@ Tests.EditMode / Tests.PlayMode
 - Skill只描述触发、目标、CD、能量、EffectGroup。
 - Effect执行器使用显式注册表，不使用运行时反射。
 - Boss阶段由条件、阈值、策略、倍率和进入技能组成，百分比不硬编码。
-- 三角、方形、圆形CD由`SkillService`按skillId和单调Gameplay时间独立维护；只有效果链中`ActivateField`实际返回正受影响数才写入新CD，冷却拒绝和效果失败均保留原截止时间。`GestureCooldownHudRuntime`只读取不可变冷却快照，三张状态卡没有Button且全部Graphic关闭射线；卡片状态不得中断普通轨迹、命中或伤害流水线。
+- 三个特殊技能CD由`SkillService`按skillId和单调Gameplay时间独立维护；只有效果链中`ActivateField`实际返回正受影响数才写入新CD，冷却拒绝和效果失败均保留原截止时间。当前`GestureCooldownHudRuntime`仍投影旧形状语义，须由T699Y改为`2↓防御/3↓减速/2↑持续伤害`；三张状态卡没有Button且全部Graphic关闭射线，卡片状态不得截获输入或反写冷却真相。
 - `EnemyBehaviorRuntime`按`Enemies.behaviorId -> EnemyBehaviors`建立每个租约的纯状态实例。隐身幽灵按Gameplay时钟循环显形/预警/隐藏，隐藏阶段仍有位置提示但从直接轨迹目标集合排除；玩家接近、方墙碰撞和圆阵作用分别以显式原因触发显形，方墙额外触发配置化停顿。表现只读取快照，不以Sprite透明度反推可选中性。
 - 炸弹行为把移动、攻击、接触伤害与击杀奖励明确隔离：实体保持出生位置，自然到期通过非击杀移除链回池；笔迹、圆阵和玩家反弹投射物造成的玩家伤害统一先触发配置反噬，再以危险原因移除。直接笔迹触发炸弹后停止该笔普通伤害和形状技能，避免同笔再生成保护/伤害场域。
 
