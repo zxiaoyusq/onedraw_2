@@ -24,6 +24,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly EnemyArchetypePool pool;
         private readonly ProductionProjectileRuntime projectiles;
         private readonly ProductionSlowVfxRuntime slowVfx;
+        private readonly ProductionGlobalBuffAuraRuntime globalBuffAura;
         private readonly ProductionTriangleSlowFieldVfxRuntime triangleSlowFieldVfx;
         private readonly ProductionSquareWallRuntime squareWall;
         private readonly ProductionCircleDamageFieldRuntime circleDamageField;
@@ -33,6 +34,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly List<long> projectileDefeatedIds = new List<long>();
         private readonly List<long> fieldDefeatedIds = new List<long>();
         private readonly List<long> naturallyExpiredIds = new List<long>();
+        private readonly ISkillEffectTarget[] auraTargetBuffer = new ISkillEffectTarget[1];
         private readonly float referenceWidth;
         private readonly float referenceHeight;
         private readonly AudioSource audioSource;
@@ -74,6 +76,7 @@ namespace OneStrokeDemon.Bootstrap
                 playerBody,
                 root);
             slowVfx = new ProductionSlowVfxRuntime(config, assets, root);
+            globalBuffAura = new ProductionGlobalBuffAuraRuntime(config);
             triangleSlowFieldVfx = new ProductionTriangleSlowFieldVfxRuntime(
                 config,
                 assets,
@@ -310,6 +313,13 @@ namespace OneStrokeDemon.Bootstrap
             active.Add(candidate, item);
             ApplyBehaviorSnapshot(item, behaviorRuntime.Advance(
                 flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d));
+            double gameplayTimestamp = flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d;
+            if (globalBuffAura.TryApplyToSpawnedEnemy(item.Controller, gameplayTimestamp, ActorTimestamp()))
+            {
+                auraTargetBuffer[0] = item.Target;
+                slowVfx.Play(auraTargetBuffer);
+                auraTargetBuffer[0] = null;
+            }
             EnemySpawned?.Invoke(candidate, item.Controller, renderers);
             return true;
         }
@@ -644,6 +654,13 @@ namespace OneStrokeDemon.Bootstrap
             hasPendingGestureSpatialResult = false;
         }
 
+        /// <summary>记录成功多指技能中的全敌Buff，使其持续窗口内的新出生敌人获得剩余效果。</summary>
+        public void NotifyMultiTouchSkillActivated(string skillId, double gameplayTimestamp)
+        {
+            ThrowIfDisposed();
+            globalBuffAura.ActivateFromSkill(skillId, gameplayTimestamp);
+        }
+
         /// <summary>消费当前笔势空间结果并按配置fieldId激活场域；成功后立即同步生产表现。</summary>
         public int ActivatePersistentField(string fieldId, string sourceId, double timestamp)
         {
@@ -846,6 +863,8 @@ namespace OneStrokeDemon.Bootstrap
             squareWall.Dispose();
             triangleSlowFieldVfx.Dispose();
             slowVfx.Dispose();
+            globalBuffAura.Clear();
+            auraTargetBuffer[0] = null;
             pool.Dispose();
             EnemySpawned = null;
             EnemyReleased = null;

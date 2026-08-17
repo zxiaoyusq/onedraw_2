@@ -153,9 +153,21 @@ namespace OneStrokeDemon.Presentation
             rootRect.anchoredPosition = new Vector2(0f, 26f);
             rootRect.sizeDelta = new Vector2(820f, 116f);
 
-            ConfigureCard(config, 0, GestureType.Triangle, ConfigIds.StrokeRules.StrokeTriangle);
-            ConfigureCard(config, 1, GestureType.Square, ConfigIds.StrokeRules.StrokeSquare);
-            ConfigureCard(config, 2, GestureType.Circle, ConfigIds.StrokeRules.StrokeCircle);
+            ConfigureCard(
+                config,
+                0,
+                GestureType.Triangle,
+                ConfigIds.MultiTouchGestures.GestureThreeDownSlow);
+            ConfigureCard(
+                config,
+                1,
+                GestureType.Square,
+                ConfigIds.MultiTouchGestures.GestureTwoDownDefense);
+            ConfigureCard(
+                config,
+                2,
+                GestureType.Circle,
+                ConfigIds.MultiTouchGestures.GestureTwoUpDamage);
             readOnlySnapshots = Array.AsReadOnly(snapshots);
             readOnlyViews = Array.AsReadOnly(views);
         }
@@ -284,10 +296,10 @@ namespace OneStrokeDemon.Presentation
             IConfigProvider config,
             int index,
             GestureType gestureType,
-            string ruleId)
+            string gestureRuleId)
         {
-            StrokeRuleConfig rule = config.GetStrokeRule(ruleId);
-            SkillConfig skill = config.GetSkill(rule.OnMatchSkillId);
+            MultiTouchGestureConfig gesture = config.GetMultiTouchGesture(gestureRuleId);
+            SkillConfig skill = config.GetSkill(gesture.SkillId);
             if (!string.Equals(skill.TriggerType, SkillTriggerTypes.Gesture, StringComparison.Ordinal) ||
                 !string.Equals(skill.GestureType, gestureType.ToString(), StringComparison.Ordinal) ||
                 skill.EnergyCost != 0L || skill.CooldownSec <= 0f)

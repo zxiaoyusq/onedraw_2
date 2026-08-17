@@ -117,7 +117,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
         }
 
         [UnityTest]
-        public IEnumerator HiddenGhostIgnoresDirectStrokeTriangleSlowsAndCircleRevealsWithDamage()
+        public IEnumerator HiddenGhostIgnoresDirectStrokeMultiTouchSlowAndDamageBandRevealIt()
         {
             ProductionBattleSession session = null;
             yield return LoadLevel(root => session = root.CurrentSession);
@@ -170,22 +170,23 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
                 ghostScreen + Vector2.right * 160f);
             Assert.That(ghost.Damage.CurrentHp, Is.EqualTo(hpBeforeDirect));
 
-            yield return DrawPolygon(
-                session,
-                new[]
-                {
-                    new Vector2(Screen.width * 0.34f, Screen.height * 0.35f),
-                    new Vector2(Screen.width * 0.50f, Screen.height * 0.35f),
-                    new Vector2(Screen.width * 0.42f, Screen.height * 0.62f),
-                });
+            yield return SwipeMultiTouch(
+                3,
+                MultiTouchGestureDirection.Down,
+                new Vector2(0.42f, 0.515f),
+                horizontalSpacingRatio: 0.08f,
+                verticalTravelRatio: 0.33f);
             Assert.That(ghost.Buffs.HasType("Slow"), Is.True);
             Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot afterTriangle), Is.True);
             Assert.That(afterTriangle.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
 
             driver.enabled = true;
-            yield return DrawCircle(
-                new Vector2(Screen.width * 0.68f, Screen.height * 0.56f),
-                Mathf.Min(Screen.width, Screen.height) * 0.13f);
+            yield return SwipeMultiTouch(
+                2,
+                MultiTouchGestureDirection.Up,
+                new Vector2(0.68f, 0.56f),
+                horizontalSpacingRatio: 0.08f,
+                verticalTravelRatio: 0.26f);
             driver.enabled = false;
             Assert.That(session.TryGetPersistentField(GestureType.Circle, out PersistentFieldSnapshot field), Is.True);
             ghost.transform.localPosition = field.SpatialResult.CenterReferencePixels;
@@ -222,15 +223,12 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             Assert.That(hidden.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
             MoveOtherEnemiesOffscreen(ghost);
 
-            yield return DrawPolygon(
-                session,
-                new[]
-                {
-                    new Vector2(Screen.width * 0.54f, Screen.height * 0.29f),
-                    new Vector2(Screen.width * 0.68f, Screen.height * 0.29f),
-                    new Vector2(Screen.width * 0.68f, Screen.height * 0.71f),
-                    new Vector2(Screen.width * 0.54f, Screen.height * 0.71f),
-                });
+            yield return SwipeMultiTouch(
+                2,
+                MultiTouchGestureDirection.Down,
+                new Vector2(0.61f, 0.50f),
+                horizontalSpacingRatio: 0.14f,
+                verticalTravelRatio: 0.42f);
             Assert.That(session.TryGetPersistentField(
                 GestureType.Square,
                 out PersistentFieldSnapshot wall), Is.True);
@@ -280,32 +278,53 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             InputSystem.RemoveDevice(mouse);
         }
 
-        private IEnumerator DrawCircle(Vector2 center, float radius)
+        private IEnumerator SwipeMultiTouch(
+            int fingerCount,
+            MultiTouchGestureDirection direction,
+            Vector2 centerRatio,
+            float horizontalSpacingRatio,
+            float verticalTravelRatio)
         {
-            Mouse mouse = InputSystem.AddDevice<Mouse>();
-            const int segments = 36;
-            Vector2 first = center + Vector2.right * radius;
-            Assert.That(
-                new EventSystemPointerUiBlocker().IsBlocked(
-                    first,
-                    InputSystemPointerAdapter.MousePointerId),
-                Is.False);
-            Set(mouse.position, first, queueEventOnly: true);
-            Press(mouse.leftButton, queueEventOnly: true);
-            yield return null;
-            for (int index = 1; index <= segments; index++)
+            Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
+            float centerX = Screen.width * centerRatio.x;
+            float centerY = Screen.height * centerRatio.y;
+            float spacing = Screen.width * horizontalSpacingRatio;
+            float travel = Screen.height * verticalTravelRatio;
+            float sign = direction == MultiTouchGestureDirection.Down ? -1f : 1f;
+            float startY = centerY - (travel * sign * 0.5f);
+            float endY = centerY + (travel * sign * 0.5f);
+            float firstX = centerX - ((fingerCount - 1) * spacing * 0.5f);
+            var starts = new Vector2[fingerCount];
+            var ends = new Vector2[fingerCount];
+            for (int index = 0; index < fingerCount; index++)
             {
-                float angle = index * Mathf.PI * 2f / segments;
-                Set(
-                    mouse.position,
-                    center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius,
-                    queueEventOnly: true);
+                starts[index] = new Vector2(firstX + (index * spacing), startY);
+                ends[index] = new Vector2(firstX + (index * spacing), endY);
+                BeginTouch(6990 + index, starts[index], queueEventOnly: true, screen: touchscreen);
+            }
+
+            yield return null;
+            for (int sample = 1; sample <= 4; sample++)
+            {
+                for (int index = 0; index < fingerCount; index++)
+                {
+                    MoveTouch(
+                        6990 + index,
+                        Vector2.Lerp(starts[index], ends[index], sample / 4f),
+                        queueEventOnly: true,
+                        screen: touchscreen);
+                }
+
                 yield return null;
             }
 
-            Release(mouse.leftButton, queueEventOnly: true);
+            for (int index = 0; index < fingerCount; index++)
+            {
+                EndTouch(6990 + index, ends[index], queueEventOnly: true, screen: touchscreen);
+            }
+
             yield return null;
-            InputSystem.RemoveDevice(mouse);
+            InputSystem.RemoveDevice(touchscreen);
         }
 
         private IEnumerator DrawPolygon(ProductionBattleSession session, Vector2[] vertices)

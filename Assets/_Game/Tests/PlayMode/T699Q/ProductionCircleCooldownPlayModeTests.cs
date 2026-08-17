@@ -46,7 +46,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
         }
 
         [UnityTest]
-        public IEnumerator RealCircleTicksByOccupancyRejectsReplacementAndHudNeverBlocksStroke()
+        public IEnumerator RealTwoFingerUpDamageBandTicksRejectsReplacementAndHudNeverBlocksInput()
         {
             BattleCompositionRoot root = null;
             ProductionBattleSession session = null;
@@ -85,7 +85,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
             Assert.That(session.TryGetPersistentField(GestureType.Circle, out PersistentFieldSnapshot field), Is.True);
             Assert.That(field.FieldId, Is.EqualTo(ConfigIds.PersistentFields.FieldCircleDamage));
             Assert.That(session.CircleDamageFieldView.IsVisible, Is.True);
-            Assert.That(session.CircleDamageFieldView.EdgeRenderer.positionCount, Is.EqualTo(64));
+            Assert.That(session.CircleDamageFieldView.EdgeRenderer.positionCount, Is.EqualTo(4));
             Assert.That(hud.Snapshots[2].Status, Is.EqualTo(GestureCooldownCardStatus.Cooling));
             double cooldownUntil = session.GetSkillCooldown(ConfigIds.Skills.SkillCircleField).CooldownUntil;
             long activationId = field.ActivationId;
@@ -117,7 +117,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
             session.SetPlayerPaused(false);
             session.SetApplicationFocus(true);
 
-            // 在旧圆阵外围绕敌人再画一个圆：普通笔迹仍命中，但技能CD拒绝替换旧场域。
+            // 在旧伤害带外侧再次双指上滑：技能CD拒绝替换旧场域，且不产生普通笔迹。
             enemy.transform.localPosition = field.SpatialResult.CenterReferencePixels +
                                             Vector2.left * (field.SpatialResult.RadiusReferencePixels + 420f);
             Physics2D.SyncTransforms();
@@ -127,8 +127,8 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
             int completedBeforeRedraw = session.CompletedStrokeCount;
             yield return DrawCircle(redrawCenter, redrawRadius, session);
 
-            Assert.That(session.CompletedStrokeCount, Is.EqualTo(completedBeforeRedraw + 1),
-                "CD裁决不得吞掉普通笔迹输入和既有命中流水线。");
+            Assert.That(session.CompletedStrokeCount, Is.EqualTo(completedBeforeRedraw),
+                "多指技能输入不得进入普通单笔笔迹流水线。");
             Assert.That(session.TryGetPersistentField(GestureType.Circle, out PersistentFieldSnapshot afterReject), Is.True);
             Assert.That(afterReject.ActivationId, Is.EqualTo(activationId));
             Assert.That(session.GetSkillCooldown(ConfigIds.Skills.SkillCircleField).CooldownUntil,
@@ -155,33 +155,36 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
             float radius,
             ProductionBattleSession manuallyAdvancedSession = null)
         {
-            Mouse mouse = InputSystem.AddDevice<Mouse>();
-            const int segments = 36;
-            Vector2 first = center + Vector2.right * radius;
-            Assert.That(
-                new EventSystemPointerUiBlocker().IsBlocked(
-                    first,
-                    InputSystemPointerAdapter.MousePointerId),
-                Is.False);
-            Set(mouse.position, first, queueEventOnly: true);
-            Press(mouse.leftButton, queueEventOnly: true);
+            Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
+            var starts = new[]
+            {
+                center + new Vector2(-radius * 0.5f, -radius),
+                center + new Vector2(radius * 0.5f, -radius),
+            };
+            var ends = new[]
+            {
+                center + new Vector2(-radius * 0.5f, radius),
+                center + new Vector2(radius * 0.5f, radius),
+            };
+            BeginTouch(6990, starts[0], queueEventOnly: true, screen: touchscreen);
+            BeginTouch(6991, starts[1], queueEventOnly: true, screen: touchscreen);
             yield return null;
             manuallyAdvancedSession?.Advance(0f);
-            for (int index = 1; index <= segments; index++)
+            for (int sample = 1; sample <= 4; sample++)
             {
-                float angle = index * Mathf.PI * 2f / segments;
-                Set(
-                    mouse.position,
-                    center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius,
-                    queueEventOnly: true);
+                MoveTouch(6990, Vector2.Lerp(starts[0], ends[0], sample / 4f),
+                    queueEventOnly: true, screen: touchscreen);
+                MoveTouch(6991, Vector2.Lerp(starts[1], ends[1], sample / 4f),
+                    queueEventOnly: true, screen: touchscreen);
                 yield return null;
                 manuallyAdvancedSession?.Advance(0f);
             }
 
-            Release(mouse.leftButton, queueEventOnly: true);
+            EndTouch(6990, ends[0], queueEventOnly: true, screen: touchscreen);
+            EndTouch(6991, ends[1], queueEventOnly: true, screen: touchscreen);
             yield return null;
             manuallyAdvancedSession?.Advance(0f);
-            InputSystem.RemoveDevice(mouse);
+            InputSystem.RemoveDevice(touchscreen);
         }
 
         private static IEnumerator LoadLevel(

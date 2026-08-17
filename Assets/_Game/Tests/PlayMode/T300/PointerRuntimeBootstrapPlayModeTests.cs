@@ -43,7 +43,8 @@ namespace OneStrokeDemon.Tests.PlayMode.T300
             Assert.That(PointerInputRuntime.Current, Is.TypeOf<InputSystemPointerAdapter>());
             Assert.That(
                 PointerInputRuntime.CurrentSummary.ToLogMessage(),
-                Does.Contain("safeArea=dynamic uiBeginBlock=true maxActivePointers=1"));
+                Does.Contain(
+                    "safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1"));
         }
 
         private static IEnumerator WaitForScene(string sceneName)

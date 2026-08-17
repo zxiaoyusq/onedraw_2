@@ -10,7 +10,7 @@ namespace OneStrokeDemon.ConfigExporter.Tests;
 public sealed class ExporterDeterminismTests
 {
     private const string ExpectedContentHash =
-        "d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756";
+        "05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce";
 
     [Fact]
     public void SameInputExportsByteIdenticalJsonWithFrozenHash()

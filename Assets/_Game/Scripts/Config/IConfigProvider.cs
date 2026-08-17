@@ -31,6 +31,12 @@ namespace OneStrokeDemon.Config
         /// <summary>获取全部笔画规则的只读列表。</summary>
         IReadOnlyList<StrokeRuleConfig> GetStrokeRules();
 
+        /// <summary>按稳定ID获取多指手势配置。</summary>
+        MultiTouchGestureConfig GetMultiTouchGesture(string gestureId);
+
+        /// <summary>获取全部多指手势配置的只读列表。</summary>
+        IReadOnlyList<MultiTouchGestureConfig> GetMultiTouchGestures();
+
         /// <summary>按公式 ID 获取伤害公式。</summary>
         DamageFormulaConfig GetDamageFormula(string formulaId);
 

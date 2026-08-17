@@ -19,6 +19,7 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 ["PlayersRow"] = typeof(PlayerConfig),
                 ["StancesRow"] = typeof(StanceConfig),
                 ["StrokeRulesRow"] = typeof(StrokeRuleConfig),
+                ["MultiTouchGesturesRow"] = typeof(MultiTouchGestureConfig),
                 ["DamageFormulasRow"] = typeof(DamageFormulaConfig),
                 ["DefenseRulesRow"] = typeof(DefenseRuleConfig),
                 ["WeakpointRulesRow"] = typeof(WeakpointRuleConfig),
@@ -63,15 +64,15 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(13));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.14.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756"));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(14));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.15.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce"));
             Assert.That(summary.TableCount, Is.EqualTo(36));
-            Assert.That(summary.RecordCount, Is.EqualTo(891));
+            Assert.That(summary.RecordCount, Is.EqualTo(907));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=891"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=907"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
@@ -87,6 +88,11 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.Throws<NotSupportedException>(() => mutableLevels.Add(levels[0]));
             Assert.That(service.GetEnemyAttacks("attackset_boss_phase1"), Is.Not.Empty);
             Assert.That(service.GetSkill("skill_triangle_slow").TriggerType, Is.EqualTo("Gesture"));
+            Assert.That(service.GetMultiTouchGestures().Count, Is.EqualTo(3));
+            Assert.That(
+                service.GetMultiTouchGesture(
+                    ConfigIds.MultiTouchGestures.GestureThreeDownSlow).SkillId,
+                Is.EqualTo(ConfigIds.Skills.SkillTriangleSlow));
             Assert.That(service.GetSkill(ConfigIds.Skills.SkillCircleField).CooldownSec, Is.EqualTo(7f));
             Assert.That(service.GetSkill(ConfigIds.Skills.SkillSquareWall).CooldownSec, Is.EqualTo(10f));
             Assert.Throws<GameplayConfigException>(() => service.GetSkill("skill_ultimate_seal"));

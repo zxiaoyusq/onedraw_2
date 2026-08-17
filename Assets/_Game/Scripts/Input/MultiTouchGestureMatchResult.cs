@@ -28,6 +28,8 @@ namespace OneStrokeDemon.Input
             float minY = float.PositiveInfinity;
             float maxX = float.NegativeInfinity;
             float maxY = float.NegativeInfinity;
+            double earliestStart = double.PositiveInfinity;
+            double latestEnd = double.NegativeInfinity;
             for (int index = 0; index < frozenSamples.Length; index += 1)
             {
                 MultiTouchGestureSample sample = frozenSamples[index];
@@ -35,11 +37,14 @@ namespace OneStrokeDemon.Input
                 endCenter += sample.EndPosition;
                 Include(sample.StartPosition, ref minX, ref minY, ref maxX, ref maxY);
                 Include(sample.EndPosition, ref minX, ref minY, ref maxX, ref maxY);
+                earliestStart = Math.Min(earliestStart, sample.StartedAt);
+                latestEnd = Math.Max(latestEnd, sample.EndedAt);
             }
 
             StartCenter = startCenter / frozenSamples.Length;
             EndCenter = endCenter / frozenSamples.Length;
             SwipeBounds = Rect.MinMaxRect(minX, minY, maxX, maxY);
+            DurationSeconds = latestEnd - earliestStart;
         }
 
         /// <summary>获取本次匹配的注入规则。</summary>
@@ -65,6 +70,9 @@ namespace OneStrokeDemon.Input
 
         /// <summary>获取覆盖全部起终点的参考像素包围框。</summary>
         public Rect SwipeBounds { get; }
+
+        /// <summary>获取从最早起指到最晚抬指的完整输入时长。</summary>
+        public double DurationSeconds { get; }
 
         private static void Include(
             Vector2 point,

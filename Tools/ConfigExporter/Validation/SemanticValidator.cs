@@ -13,6 +13,7 @@ internal static partial class SemanticValidator
         ValidateFeedbackColors(context);
         ValidateStrokeTrailColors(context);
         ValidateStrokeChargeVfxAssets(context);
+        ValidateMultiTouchGestures(context);
         ValidatePersistentFields(context);
         ValidateFieldActivationEffects(context);
         ValidateEnemyBehaviors(context);
@@ -24,6 +25,83 @@ internal static partial class SemanticValidator
         ValidateLevelWaveSpawnGraph(context);
         ValidateBossPhases(context);
         ValidateEndlessConfiguration(context);
+    }
+
+    // 首版只允许三种明确签名；识别阈值和技能绑定必须全部来自表内，旧闭合形状不能继续暗中触发技能。
+    private static void ValidateMultiTouchGestures(ConfigValidationContext context)
+    {
+        var table = context.Document.GetRequiredTable("MultiTouchGestures");
+        var skills = context.Document.GetRequiredTable("Skills").Rows.ToDictionary(
+            row => ConfigValues.String(row, "skillId"),
+            StringComparer.Ordinal);
+        var signatures = new HashSet<string>(StringComparer.Ordinal);
+        var skillIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in table.Rows)
+        {
+            long fingerCount = ConfigValues.Integer(row, "fingerCount");
+            string direction = ConfigValues.String(row, "direction");
+            string signature = $"{fingerCount}:{direction}";
+            if (!signatures.Add(signature))
+            {
+                throw Failure(
+                    "CFG009",
+                    $"Multi-touch signature '{signature}' must be unique.",
+                    table,
+                    row,
+                    "direction");
+            }
+
+            decimal minimumSpacing = ConfigValues.Number(row, "minFingerSpacingRefPx");
+            decimal maximumSpacing = ConfigValues.Number(row, "maxFingerSpacingRefPx");
+            if (maximumSpacing <= minimumSpacing)
+            {
+                throw Failure(
+                    "CFG009",
+                    "Multi-touch maximum finger spacing must be greater than its minimum spacing.",
+                    table,
+                    row,
+                    "maxFingerSpacingRefPx");
+            }
+
+            string skillId = ConfigValues.String(row, "skillId");
+            if (!skillIds.Add(skillId) || !skills.TryGetValue(skillId, out ConfigRow? skill) ||
+                !string.Equals(ConfigValues.String(skill, "triggerType"), "Gesture", StringComparison.Ordinal) ||
+                ConfigValues.Integer(skill, "energyCost") != 0L ||
+                ConfigValues.Number(skill, "cooldownSec") <= 0m)
+            {
+                throw Failure(
+                    "CFG009",
+                    "Each multi-touch gesture must reference a different zero-energy Gesture skill with a positive cooldown.",
+                    table,
+                    row,
+                    "skillId");
+            }
+        }
+
+        var expected = new HashSet<string>(new[] { "2:Down", "3:Down", "2:Up" }, StringComparer.Ordinal);
+        if (!signatures.SetEquals(expected))
+        {
+            throw new ConfigExportException(
+                "CFG009",
+                "MultiTouchGestures must define exactly 2:Down, 3:Down and 2:Up in the first version.",
+                "MultiTouchGestures");
+        }
+
+        var strokeRules = context.Document.GetRequiredTable("StrokeRules");
+        foreach (var row in strokeRules.Rows)
+        {
+            string gestureType = ConfigValues.String(row, "gestureType");
+            if ((gestureType == "Triangle" || gestureType == "Square" || gestureType == "Circle") &&
+                ConfigValues.String(row, "onMatchSkillId").Length != 0)
+            {
+                throw Failure(
+                    "CFG009",
+                    "Triangle, Square and Circle stroke rules are legacy geometry only and cannot trigger production skills.",
+                    strokeRules,
+                    row,
+                    "onMatchSkillId");
+            }
+        }
     }
 
     // 特殊行为按类型消费互斥字段组，避免普通敌人意外继承危险数值或危险目标带入接触伤害、得分。

@@ -196,6 +196,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly ScoreService score;
         private readonly SkillService skills;
         private readonly StrokeInputCollector strokeCollector;
+        private readonly MultiTouchGestureCollector multiTouchCollector;
         private readonly StrokeTrailPool trailPool;
         private readonly Material trailMaterial;
         private readonly StrokeRuleConfig chargedStrokeRule;
@@ -319,7 +320,7 @@ namespace OneStrokeDemon.Bootstrap
                     "Charged stroke feedback requires positive chargeHoldSec and hitRadiusRefPx values.");
             }
 
-            // 生产普通战斗只装配实际玩法入口需要的五类规则，并使用固定形状优先级裁决。
+            // 闭合形状只保留底层几何能力；生产单指战斗只把普通笔迹和蓄力作为攻击分类。
             normalGestureClassifier = new GestureClassifier(new[]
             {
                 GestureRuleSetFactory.FromConfig(
@@ -328,15 +329,6 @@ namespace OneStrokeDemon.Bootstrap
                 GestureRuleSetFactory.FromConfig(
                     config,
                     ConfigIds.StrokeRules.StrokeCharged),
-                GestureRuleSetFactory.FromConfig(
-                    config,
-                    ConfigIds.StrokeRules.StrokeTriangle),
-                GestureRuleSetFactory.FromConfig(
-                    config,
-                    ConfigIds.StrokeRules.StrokeSquare),
-                GestureRuleSetFactory.FromConfig(
-                    config,
-                    ConfigIds.StrokeRules.StrokeCircle),
             });
             StrokeHitResolverSettings resolverSettings =
                 StrokeHitSettingsFactory.CreateResolverSettings(config);
@@ -356,6 +348,11 @@ namespace OneStrokeDemon.Bootstrap
             strokeCollector.StrokeHoldProgressed += OnStrokeHoldProgressed;
             strokeCollector.StrokeCompleted += OnStrokeCompleted;
             strokeCollector.StrokeCanceled += OnStrokeCanceled;
+            multiTouchCollector = new MultiTouchGestureCollector(
+                PointerInputRuntime.Current,
+                new MultiTouchGestureRecognizer(
+                    MultiTouchGestureRuleSetFactory.FromConfig(config)));
+            multiTouchCollector.GestureMatched += OnMultiTouchGestureMatched;
             trailMaterial = CreateTrailMaterial();
             VfxCueConfig trailCue = config.GetVfxCue(ConfigIds.VfxCues.VfxSlash);
             GameObject trailViewPrefab = assets.GetPrefab(trailCue.AssetKey);
@@ -655,6 +652,8 @@ namespace OneStrokeDemon.Bootstrap
             strokeCollector.StrokeCompleted -= OnStrokeCompleted;
             strokeCollector.StrokeCanceled -= OnStrokeCanceled;
             strokeCollector.Dispose();
+            multiTouchCollector.GestureMatched -= OnMultiTouchGestureMatched;
+            multiTouchCollector.Dispose();
             trailPool.Clear();
             tutorialOverlay?.Dispose();
             gestureCooldownHud.Dispose();
@@ -883,6 +882,67 @@ namespace OneStrokeDemon.Bootstrap
                 {
                     world.ClearPendingGestureSpatialResult();
                 }
+            }
+        }
+
+        /// <summary>把配置匹配的多指结果映射到稳定技能，并在同步效果链期间提供同一滑动空间结果。</summary>
+        private void OnMultiTouchGestureMatched(MultiTouchGestureMatchResult match)
+        {
+            if (disposed || match == null || battle.Flow.State != BattleFlowState.Playing)
+            {
+                return;
+            }
+
+            MultiTouchGestureConfig gesture = config.GetMultiTouchGesture(match.GestureId);
+            SkillConfig skill = config.GetSkill(gesture.SkillId);
+            GestureType skillGestureType = ParseSkillGestureType(skill);
+            GestureSpatialResult spatial = GestureSpatialResult.FromMultiTouchSwipe(
+                match,
+                skillGestureType);
+            double gameplayTimestamp = battle.Flow.Time.Current.GameplayElapsedSeconds;
+            world.SetPendingGestureSpatialResult(spatial);
+            try
+            {
+                SkillActivationResult activation = skills.TryActivate(
+                    new SkillActivationRequest(
+                        skill.SkillId,
+                        SkillTriggerTypes.Gesture,
+                        skill.GestureType,
+                        gestureIsValid: true,
+                        match.DurationSeconds,
+                        gameplayTimestamp),
+                    new SkillEffectContext(world, gameplayTimestamp));
+                gestureCooldownHud.NotifyActivation(activation, gameplayTimestamp);
+                if (!activation.Succeeded)
+                {
+                    return;
+                }
+
+                world.NotifyMultiTouchSkillActivated(skill.SkillId, gameplayTimestamp);
+                NotifyTutorial(
+                    TutorialEventType.SkillActivated,
+                    1L,
+                    ToTutorialGesture(skillGestureType));
+            }
+            finally
+            {
+                world.ClearPendingGestureSpatialResult();
+            }
+        }
+
+        private static GestureType ParseSkillGestureType(SkillConfig skill)
+        {
+            switch (skill.GestureType)
+            {
+                case "Triangle":
+                    return GestureType.Triangle;
+                case "Square":
+                    return GestureType.Square;
+                case "Circle":
+                    return GestureType.Circle;
+                default:
+                    throw new InvalidOperationException(
+                        $"Multi-touch skill '{skill.SkillId}' has unsupported gestureType '{skill.GestureType}'.");
             }
         }
 

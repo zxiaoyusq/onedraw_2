@@ -56,6 +56,7 @@ internal static class ConfigContract
         Sheet("EnemyPools", "enemyPools", "poolId", "order"),
         Sheet("EncounterTemplates", "encounterTemplates", "levelId", "templateId"),
         Sheet("EncounterSlots", "encounterSlots", "templateId", "order"),
+        Sheet("MultiTouchGestures", "multiTouchGestures", "gestureId"),
     };
 
     public static readonly IReadOnlyList<string> WorkbookSheetOrder = new[] { ReadmeSheetName }
@@ -128,6 +129,9 @@ internal static class ConfigContract
                 StringComparer.Ordinal),
             ["FieldReplacementPolicy"] = new HashSet<string>(
                 new[] { "ReplaceSameType" },
+                StringComparer.Ordinal),
+            ["MultiTouchDirection"] = new HashSet<string>(
+                new[] { "Down", "Up" },
                 StringComparer.Ordinal),
             ["EnemyBehaviorType"] = new HashSet<string>(
                 new[] { "BombHazard", "None", "StealthGhost" },

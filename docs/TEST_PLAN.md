@@ -81,6 +81,8 @@ T699S专项必须覆盖：同一配置、种子和逐帧外部事实得到完全
 
 T699U专项必须覆盖：Triangle、Square和Circle教程示意分别生成独立闭合三边、四边和圆形网格，不能回退为Any/Horizontal横线；Bootstrap生产教程进入第3/4/5步时必须显示配置手势对应的青白描线和方向箭头，步骤完成后Overlay隐藏、`GestureType=None`且不残留网格。图形设备路径分别保存三张1920×1080截图并目检形状可辨识、尺寸不覆盖顶部HUD或底部提示卡。完成门为ConfigExporter 64/64、专项EditMode 4/4、专项PlayMode 1/1、图形路径1/1、全量EditMode 251/251和PlayMode 69/69。
 
+T699X专项必须覆盖：权威配置只包含`2/Down -> skill_square_wall`、`3/Down -> skill_triangle_slow`、`2/Up -> skill_circle_field`三条唯一签名，识别器从DTO取得全部阈值，旧Triangle/Square/Circle的`onMatchSkillId`为空；防御与伤害使用同一次多指轨迹的四边包围带，方墙阻挡敌人和敌方投射物，伤害带按配置Tick；三指下滑为当前全部敌人施加减速，并让效果窗口内的新出生敌人获得同一Buff剩余时长。Bootstrap生产PlayMode必须用真实InputSystem Touch先验证位移不足不触发，再依次激活三种技能，验证CD拒绝不替换旧场域且多指输入不计入普通笔迹。炸弹直接笔迹危险优先保持原合同。完成门为配置漂移门、ConfigExporter 64/64、专项EditMode 3/3、专项PlayMode 1/1、全量EditMode 260/260和PlayMode 70/70。
+
 ## 证据模板
 
 每个任务写`artifacts/evals/TASK-ID/verification.md`。模板真相源为`templates/verification.md`和`templates/change-whitelist.md`，可用下列命令初始化且不会覆盖已有证据：

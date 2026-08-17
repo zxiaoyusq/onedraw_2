@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 13`、`contentVersion = 0.14.0-sample`。
+- 当前冻结版本：`schemaVersion = 14`、`contentVersion = 0.15.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -23,11 +23,11 @@
 
 ## 3. 工作簿物理结构
 
-- 工作簿固定37个Sheet：1个 `README` 加36个数据Sheet；名称和顺序属于契约。
+- 工作簿固定38个Sheet：1个 `README` 加37个数据Sheet；名称和顺序属于契约。
 - 每个数据Sheet第1行为标题、第2行为说明、第3行为策划阅读用中文字段名、第4行为唯一英文API表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有363条记录，完整描述其余35个数据Sheet（包括 `Enums`、`FeedbackCues`、`StrokeTrailStyles`、`PersistentFields`、`EnemyBehaviors` 和四张无尽内容表），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有374条记录，完整描述其余36个数据Sheet（包括 `MultiTouchGestures`、`Enums`、`FeedbackCues`、`StrokeTrailStyles`、`PersistentFields`、`EnemyBehaviors` 和四张无尽内容表），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -38,6 +38,7 @@
 | Players | playerId | — | 玩家基础值与默认架势 |
 | Stances | stanceId | `damageFormulaId`引用伤害公式；`strokeTrailStyleId`引用画笔样式 | 刀/符架势倍率、公式、画笔样式与资源 |
 | StrokeRules | ruleId | — | 笔势阈值与命中半径 |
+| MultiTouchGestures | gestureId | `skillId`引用技能；`fingerCount+direction`唯一 | 并发Touch上下滑识别阈值及稳定技能映射 |
 | DamageFormulas | formulaId | — | 伤害与连斩公式参数 |
 | DefenseRules | defenseRuleId | — | 护甲、蓄力/架势门、破甲 |
 | WeakpointRules | weakpointRuleId | — | 弱点位置、窗口、倍率 |
@@ -448,3 +449,11 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - 教学关固定为7波、10条出生记录、15个敌人实例。`TutorialSteps`按真实玩法事实依次使用`ValidStroke/Any`、`ValidStroke/Charged`、`SkillActivated/Triangle`、`SquareWallBlocked/Square`、`SkillActivated/Circle`、`BombExpired/Any`和`StrokeHitCount/Any`且阈值为3；步骤推进不能由计时器、错误手势或测试专用状态替代。
 - 无尽死亡结算与菜单文案全部来自`Texts`；`Levels`不新增纪录字段。最佳存活时间、最佳分数和最高阶段属于v4进度快照，结算仅在无尽关玩家死亡时对三项分别取最大值；有限关旧成绩不得迁移成无尽纪录。
 - 当前受管快照为36个数据表、891条记录、363条FieldDictionary说明、117个Enums值和34组386个稳定ID常量；37个Sheet中文用途说明与Schema镜像通过严格校验，公式错误为0。content hash为`d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756`。
+
+## 50. T699X多指技能映射与旧形状退役约束
+
+- T699X把schema升级为`14`、content升级为`0.15.0-sample`。新增`MultiTouchGestures`表，字段为`gestureId/fingerCount/direction/joinWindowSec/releaseSkewSec/minTravelRefPx/maxHorizontalDriftRefPx/directionToleranceDeg/minFingerSpacingRefPx/maxFingerSpacingRefPx/skillId`；`gestureId`、`fingerCount+direction`和`skillId`分别唯一，`skillId`必须引用零能量、正CD的Gesture技能。
+- 当前只允许三条精确签名：`gesture_two_down_defense`为两指下滑并映射`skill_square_wall`，`gesture_three_down_slow`为三指下滑并映射`skill_triangle_slow`，`gesture_two_up_damage`为两指上滑并映射`skill_circle_field`。三条规则当前共用0.12秒加入窗口、0.12秒释放差、180参考像素最小位移、80参考像素最大横移、20度方向容差和80–360参考像素相邻指距；Runtime不得复制或覆盖这些数值。
+- `stroke_triangle/stroke_square/stroke_circle.onMatchSkillId`必须为空。旧闭合形状仍可作为底层几何语义供现有场域、表现和教程暂时使用，但生产单指笔迹不再施放减速、方墙或持续伤害；CD卡与教学玩家可见语义的替换归T699Y。
+- 双指下滑和双指上滑都以同组触点的完整包围带冻结四顶点空间结果；三指下滑以起指中心为顶点、抬指左右外点为底边冻结三角空间结果。方墙继续使用既有敌人/敌方投射物阻挡合同，伤害带继续使用既有4秒、0.5秒、10点Tick配置；全敌减速窗口内的新出生敌人获得`buff_slow_30`的剩余时长，不创建第二套倍率或持续时间。
+- 当前受管快照为37个数据表、907条记录、374条FieldDictionary说明、119个Enums值和35组389个稳定ID常量；38个Sheet具有中文用途说明，384个可见中文字段名、33个枚举引用字段和Schema镜像通过严格校验，公式错误为0。content hash为`05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce`。

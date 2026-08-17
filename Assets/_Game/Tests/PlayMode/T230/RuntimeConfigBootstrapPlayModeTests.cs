@@ -17,7 +17,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T230
         private const string IncompatibleSchemaJson =
             "{\"schemaVersion\":999,\"contentVersion\":\"0.5.0-sample\"," +
             "\"contentHash\":\"0000000000000000000000000000000000000000000000000000000000000000\"," +
-            "\"global\":[],\"players\":[],\"stances\":[],\"strokeRules\":[]," +
+            "\"global\":[],\"players\":[],\"stances\":[],\"strokeRules\":[],\"multiTouchGestures\":[]," +
             "\"damageFormulas\":[],\"defenseRules\":[],\"weakpointRules\":[],\"movePatterns\":[]," +
             "\"enemies\":[],\"enemyAttacks\":[],\"projectiles\":[],\"buffs\":[],\"skills\":[]," +
             "\"skillEffects\":[],\"levels\":[],\"waves\":[],\"spawnPoints\":[],\"enemyModifiers\":[]," +
@@ -37,15 +37,15 @@ namespace OneStrokeDemon.Tests.PlayMode.T230
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*schema=13.*content=0\\.14\\.0-sample.*tables=36.*records=891"));
+                new Regex("CONFIG_RUNTIME_READY.*schema=14.*content=0\\.15\\.0-sample.*tables=36.*records=907"));
 
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
 
             Assert.That(GameplayConfigRuntime.IsReady, Is.True);
-            Assert.That(GameplayConfigRuntime.CurrentSummary.RecordCount, Is.EqualTo(891));
+            Assert.That(GameplayConfigRuntime.CurrentSummary.RecordCount, Is.EqualTo(907));
             Assert.That(GameplayConfigRuntime.Current.ContentHash, Is.EqualTo(
-                "d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756"));
+                "05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce"));
             Assert.That(GameplayConfigRuntime.Current.GetEnemy("boss_tomb_king").Tier, Is.EqualTo("Boss"));
         }
 

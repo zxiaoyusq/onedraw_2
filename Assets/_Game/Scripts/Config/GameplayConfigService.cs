@@ -92,6 +92,12 @@ namespace OneStrokeDemon.Config
         public StrokeRuleConfig GetStrokeRule(string ruleId) => Get(RequireSnapshot().StrokeRules, "StrokeRules", "ruleId", ruleId);
         /// <summary>获取全部笔画规则的只读列表。</summary>
         public IReadOnlyList<StrokeRuleConfig> GetStrokeRules() => RequireSnapshot().StrokeRuleEntries;
+        /// <summary>按稳定ID获取多指手势配置。</summary>
+        public MultiTouchGestureConfig GetMultiTouchGesture(string gestureId) =>
+            Get(RequireSnapshot().MultiTouchGestures, "MultiTouchGestures", "gestureId", gestureId);
+        /// <summary>获取全部多指手势配置的只读列表。</summary>
+        public IReadOnlyList<MultiTouchGestureConfig> GetMultiTouchGestures() =>
+            RequireSnapshot().MultiTouchGestureEntries;
         /// <summary>按公式 ID 获取伤害公式。</summary>
         public DamageFormulaConfig GetDamageFormula(string formulaId) => Get(RequireSnapshot().DamageFormulas, "DamageFormulas", "formulaId", formulaId);
         /// <summary>按防御规则 ID 获取防御配置。</summary>

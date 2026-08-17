@@ -24,6 +24,7 @@ internal sealed class ConfigIdsGenerator
         Set("Players", "Players", "playerId"),
         Set("Stances", "Stances", "stanceId"),
         Set("StrokeRules", "StrokeRules", "ruleId"),
+        Set("MultiTouchGestures", "MultiTouchGestures", "gestureId"),
         Set("DamageFormulas", "DamageFormulas", "formulaId"),
         Set("DefenseRules", "DefenseRules", "defenseRuleId"),
         Set("WeakpointRules", "WeakpointRules", "weakpointRuleId"),

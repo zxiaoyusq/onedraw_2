@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 13,
-  "contentVersion": "0.14.0-sample",
-  "contentHash": "d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756",
+  "schemaVersion": 14,
+  "contentVersion": "0.15.0-sample",
+  "contentHash": "05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -46,7 +46,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 13,
+      "intValue": 14,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.14.0-sample",
+      "stringValue": "0.15.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -374,7 +374,7 @@
       "hitRadiusRefPx": 28,
       "shapeFitToleranceRefPx": 0,
       "minCornerAngleDeg": 0,
-      "onMatchSkillId": "skill_circle_field"
+      "onMatchSkillId": ""
     },
     {
       "ruleId": "stroke_diagonal",
@@ -428,7 +428,7 @@
       "hitRadiusRefPx": 18,
       "shapeFitToleranceRefPx": 18,
       "minCornerAngleDeg": 35,
-      "onMatchSkillId": "skill_square_wall"
+      "onMatchSkillId": ""
     },
     {
       "ruleId": "stroke_triangle",
@@ -446,7 +446,7 @@
       "hitRadiusRefPx": 18,
       "shapeFitToleranceRefPx": 40,
       "minCornerAngleDeg": 22,
-      "onMatchSkillId": "skill_triangle_slow"
+      "onMatchSkillId": ""
     },
     {
       "ruleId": "stroke_vertical",
@@ -3884,6 +3884,18 @@
       "value": "Sine",
       "displayName": "Sine",
       "description": "沿起点到终点推进，同时按amplitudeRefPx和frequency在垂直于主路径方向做正弦摆动。"
+    },
+    {
+      "enumType": "MultiTouchDirection",
+      "value": "Down",
+      "displayName": "向下滑动",
+      "description": "所有参与手指都在允许角度内向屏幕下方移动；用于双指防御墙和三指全局减速。"
+    },
+    {
+      "enumType": "MultiTouchDirection",
+      "value": "Up",
+      "displayName": "向上滑动",
+      "description": "所有参与手指都在允许角度内向屏幕上方移动；首版用于双指持续伤害带。"
     },
     {
       "enumType": "PoolExhaustionPolicy",
@@ -8488,6 +8500,138 @@
       "enumType": "SpawnPattern",
       "foreignKey": "",
       "description": "出生阵型：Line=沿出生区域纵向排布；Scatter=稳定散布；Single=保持中心；Stagger=交错偏移。只控制槽位内采样，不创建连接线、连接组或命中顺序。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "gestureId",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "多指手势ID：标识一条可发布、可回放的输入规则，并用于配置查询；发布后不得把同一ID复用为不同手势。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "fingerCount",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 2,
+      "max": 10,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "手指数：只有整段并发输入恰好包含该数量的手指才可匹配；三指规则不会降级触发双指规则。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "direction",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "MultiTouchDirection",
+      "foreignKey": "",
+      "description": "滑动方向：Down=所有手指向屏幕下方移动；Up=所有手指向屏幕上方移动；任一手指方向不符时整组失败。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "joinWindowSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "加入窗口(秒)：最早与最晚手指开始时间差不得超过该值，用于区分有意并发手势与先后发生的普通笔画。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "releaseSkewSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "抬指时间差(秒)：最早与最晚手指结束时间差不得超过该值；超过时不触发技能，避免残留手指导致误判。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "minTravelRefPx",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 1,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "最小主方向位移(参考像素)：每根手指从起点到终点在要求方向上的距离都必须达到该值，短触摸不算手势。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "maxHorizontalDriftRefPx",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "最大横向漂移(参考像素)：每根手指相对自身起点的水平偏移上限，运行时按参考分辨率换算；超过后整组输入无效。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "directionToleranceDeg",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 89,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "方向容差角：每根手指的净位移与目标竖直方向夹角上限；值越小越要求笔直，达到或超过90度不允许。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "minFingerSpacingRefPx",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "最小相邻指距(参考像素)：按手指横向顺序检查开始和结束位置，相邻手指间距都不得小于该值，防止同点误触。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "maxFingerSpacingRefPx",
+      "type": "int",
+      "required": "true",
+      "default": "",
+      "min": 1,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "最大相邻指距(参考像素)：按手指横向顺序检查开始和结束位置，相邻手指间距都不得超过该值，限制有效操作跨度。"
+    },
+    {
+      "sheet": "MultiTouchGestures",
+      "field": "skillId",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "Skills.skillId",
+      "description": "技能ID：手势通过后请求激活该现有技能；冷却、效果组和场域参数仍由Skills、SkillEffects与PersistentFields决定。"
     }
   ],
   "feedbackCues": [
@@ -9288,6 +9432,47 @@
       "count": 1,
       "intervalSec": 0,
       "spawnPattern": "Single"
+    }
+  ],
+  "multiTouchGestures": [
+    {
+      "gestureId": "gesture_three_down_slow",
+      "fingerCount": 3,
+      "direction": "Down",
+      "joinWindowSec": 0.12,
+      "releaseSkewSec": 0.12,
+      "minTravelRefPx": 180,
+      "maxHorizontalDriftRefPx": 80,
+      "directionToleranceDeg": 20,
+      "minFingerSpacingRefPx": 80,
+      "maxFingerSpacingRefPx": 360,
+      "skillId": "skill_triangle_slow"
+    },
+    {
+      "gestureId": "gesture_two_down_defense",
+      "fingerCount": 2,
+      "direction": "Down",
+      "joinWindowSec": 0.12,
+      "releaseSkewSec": 0.12,
+      "minTravelRefPx": 180,
+      "maxHorizontalDriftRefPx": 80,
+      "directionToleranceDeg": 20,
+      "minFingerSpacingRefPx": 80,
+      "maxFingerSpacingRefPx": 360,
+      "skillId": "skill_square_wall"
+    },
+    {
+      "gestureId": "gesture_two_up_damage",
+      "fingerCount": 2,
+      "direction": "Up",
+      "joinWindowSec": 0.12,
+      "releaseSkewSec": 0.12,
+      "minTravelRefPx": 180,
+      "maxHorizontalDriftRefPx": 80,
+      "directionToleranceDeg": 20,
+      "minFingerSpacingRefPx": 80,
+      "maxFingerSpacingRefPx": 360,
+      "skillId": "skill_circle_field"
     }
   ]
 }

@@ -127,7 +127,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699T
             yield return WaitForPlaying(endless);
             Assert.That(endless.LevelMode, Is.EqualTo(LevelMode.Endless));
 
-            yield return DrawSquare();
+            yield return SwipeTwoDown();
             Assert.That(endless.TryGetPersistentField(
                 GestureType.Square,
                 out PersistentFieldSnapshot wall), Is.True);
@@ -236,34 +236,35 @@ namespace OneStrokeDemon.Tests.PlayMode.T699T
             }
         }
 
-        private IEnumerator DrawSquare()
+        private IEnumerator SwipeTwoDown()
         {
-            Mouse mouse = InputSystem.AddDevice<Mouse>();
-            Vector2[] points =
+            Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
+            Vector2[] starts =
+            {
+                new Vector2(Screen.width * 0.54f, Screen.height * 0.64f),
+                new Vector2(Screen.width * 0.70f, Screen.height * 0.64f),
+            };
+            Vector2[] ends =
             {
                 new Vector2(Screen.width * 0.54f, Screen.height * 0.30f),
                 new Vector2(Screen.width * 0.70f, Screen.height * 0.30f),
-                new Vector2(Screen.width * 0.70f, Screen.height * 0.64f),
-                new Vector2(Screen.width * 0.54f, Screen.height * 0.64f),
-                new Vector2(Screen.width * 0.54f, Screen.height * 0.30f),
             };
-            Set(mouse.position, points[0], queueEventOnly: true);
-            Press(mouse.leftButton, queueEventOnly: true);
+            BeginTouch(6990, starts[0], queueEventOnly: true, screen: touchscreen);
+            BeginTouch(6991, starts[1], queueEventOnly: true, screen: touchscreen);
             yield return null;
-            for (int edge = 0; edge < 4; edge += 1)
+            for (int sample = 1; sample <= 4; sample += 1)
             {
-                for (int sample = 1; sample <= 5; sample += 1)
-                {
-                    Set(
-                        mouse.position,
-                        Vector2.Lerp(points[edge], points[edge + 1], sample / 5f),
-                        queueEventOnly: true);
-                    yield return null;
-                }
+                MoveTouch(6990, Vector2.Lerp(starts[0], ends[0], sample / 4f),
+                    queueEventOnly: true, screen: touchscreen);
+                MoveTouch(6991, Vector2.Lerp(starts[1], ends[1], sample / 4f),
+                    queueEventOnly: true, screen: touchscreen);
+                yield return null;
             }
 
-            Release(mouse.leftButton, queueEventOnly: true);
+            EndTouch(6990, ends[0], queueEventOnly: true, screen: touchscreen);
+            EndTouch(6991, ends[1], queueEventOnly: true, screen: touchscreen);
             yield return null;
+            InputSystem.RemoveDevice(touchscreen);
         }
 
         private static string GestureScreenshotPath(string resultPath)

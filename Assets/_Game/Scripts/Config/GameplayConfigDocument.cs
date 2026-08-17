@@ -22,7 +22,7 @@ namespace OneStrokeDemon.Config
         [JsonProperty("contentHash", Required = JsonRequired.Always)]
         public string ContentHash { get; private set; } = string.Empty;
 
-        // 以下数组与冻结 JSON Schema 的36张表一一对应，仅供快照构建器建立只读索引。
+        // 以下数组与冻结 JSON Schema 的37张表一一对应，仅供快照构建器建立只读索引。
         [JsonProperty("global", Required = JsonRequired.Always)] internal GlobalConfig[] GlobalRows { get; private set; } = Array.Empty<GlobalConfig>();
         [JsonProperty("players", Required = JsonRequired.Always)] internal PlayerConfig[] PlayerRows { get; private set; } = Array.Empty<PlayerConfig>();
         [JsonProperty("stances", Required = JsonRequired.Always)] internal StanceConfig[] StanceRows { get; private set; } = Array.Empty<StanceConfig>();
@@ -59,10 +59,11 @@ namespace OneStrokeDemon.Config
         [JsonProperty("strokeTrailStyles", Required = JsonRequired.Always)] internal StrokeTrailStyleConfig[] StrokeTrailStyleRows { get; private set; } = Array.Empty<StrokeTrailStyleConfig>();
         [JsonProperty("persistentFields", Required = JsonRequired.Always)] internal PersistentFieldConfig[] PersistentFieldRows { get; private set; } = Array.Empty<PersistentFieldConfig>();
         [JsonProperty("enemyBehaviors", Required = JsonRequired.Always)] internal EnemyBehaviorConfig[] EnemyBehaviorRows { get; private set; } = Array.Empty<EnemyBehaviorConfig>();
+        [JsonProperty("multiTouchGestures", Required = JsonRequired.Always)] internal MultiTouchGestureConfig[] MultiTouchGestureRows { get; private set; } = Array.Empty<MultiTouchGestureConfig>();
 
         /// <summary>获取所有配置表记录数量之和，用于装载摘要和完整性检查。</summary>
         internal int RecordCount =>
-            GlobalRows.Length + PlayerRows.Length + StanceRows.Length + StrokeRuleRows.Length +
+            GlobalRows.Length + PlayerRows.Length + StanceRows.Length + StrokeRuleRows.Length + MultiTouchGestureRows.Length +
             DamageFormulaRows.Length + DefenseRuleRows.Length + WeakpointRuleRows.Length +
             MovePatternRows.Length + EnemyRows.Length + EnemyAttackRows.Length + ProjectileRows.Length +
             BuffRows.Length + SkillRows.Length + SkillEffectRows.Length + LevelRows.Length + WaveRows.Length +

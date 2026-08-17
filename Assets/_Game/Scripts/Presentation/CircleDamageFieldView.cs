@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OneStrokeDemon.Presentation
 {
-    /// <summary>复用圆环与填充网格显示配置驱动的圆形法阵，并在每次伤害Tick时闪烁。</summary>
+    /// <summary>复用线框与填充网格显示圆形法阵或多指伤害带，并在每次伤害Tick时闪烁。</summary>
     [DisallowMultipleComponent]
     public sealed class CircleDamageFieldView : MonoBehaviour, IDisposable
     {
@@ -13,6 +13,8 @@ namespace OneStrokeDemon.Presentation
         private readonly Vector3[] edgePositions = new Vector3[SegmentCount];
         private readonly Vector3[] fillVertices = new Vector3[SegmentCount + 1];
         private readonly int[] fillTriangles = new int[SegmentCount * 3];
+        private readonly Vector3[] bandVertices = new Vector3[4];
+        private readonly int[] bandTriangles = { 0, 1, 2, 0, 2, 3 };
         private LineRenderer edge;
         private MeshRenderer fillRenderer;
         private Mesh fillMesh;
@@ -33,47 +35,66 @@ namespace OneStrokeDemon.Presentation
             Hide();
         }
 
-        /// <summary>以活动圆形场域快照完整覆盖位置、半径、线宽与颜色。</summary>
+        /// <summary>以活动伤害场域快照完整覆盖圆形或四边带几何、线宽与颜色。</summary>
         public void Show(in PersistentFieldSnapshot snapshot)
         {
             ThrowIfDisposed();
             if (!snapshot.IsActive || snapshot.GestureType != GestureType.Circle ||
-                !snapshot.CircleDamage.IsConfigured || snapshot.SpatialResult.RadiusReferencePixels <= 0f)
+                !snapshot.CircleDamage.IsConfigured || snapshot.SpatialResult.RadiusReferencePixels <= 0f ||
+                (snapshot.SpatialResult.VertexCount != 0 && snapshot.SpatialResult.VertexCount != 4))
             {
                 throw new ArgumentException(
-                    "Circle field presentation requires an active configured Circle field.",
+                    "Damage field presentation requires an active configured Circle semantic field.",
                     nameof(snapshot));
             }
 
             EnsureCreated();
-            Vector2 center = snapshot.SpatialResult.CenterReferencePixels;
-            float radius = snapshot.SpatialResult.RadiusReferencePixels;
-            fillVertices[0] = new Vector3(center.x, center.y, 0f);
-            for (int index = 0; index < SegmentCount; index++)
+            if (snapshot.SpatialResult.VertexCount == 4)
             {
-                float angle = index * Mathf.PI * 2f / SegmentCount;
-                var point = new Vector3(
-                    center.x + Mathf.Cos(angle) * radius,
-                    center.y + Mathf.Sin(angle) * radius,
-                    0f);
-                edgePositions[index] = point;
-                fillVertices[index + 1] = point;
-                int triangle = index * 3;
-                fillTriangles[triangle] = 0;
-                fillTriangles[triangle + 1] = index + 1;
-                fillTriangles[triangle + 2] = (index + 1) % SegmentCount + 1;
+                for (int index = 0; index < 4; index++)
+                {
+                    Vector2 vertex = snapshot.SpatialResult.GetVertex(index);
+                    bandVertices[index] = new Vector3(vertex.x, vertex.y, 0f);
+                }
+
+                edge.positionCount = 4;
+                edge.SetPositions(bandVertices);
+                fillMesh.Clear(false);
+                fillMesh.vertices = bandVertices;
+                fillMesh.triangles = bandTriangles;
+            }
+            else
+            {
+                Vector2 center = snapshot.SpatialResult.CenterReferencePixels;
+                float radius = snapshot.SpatialResult.RadiusReferencePixels;
+                fillVertices[0] = new Vector3(center.x, center.y, 0f);
+                for (int index = 0; index < SegmentCount; index++)
+                {
+                    float angle = index * Mathf.PI * 2f / SegmentCount;
+                    var point = new Vector3(
+                        center.x + Mathf.Cos(angle) * radius,
+                        center.y + Mathf.Sin(angle) * radius,
+                        0f);
+                    edgePositions[index] = point;
+                    fillVertices[index + 1] = point;
+                    int triangle = index * 3;
+                    fillTriangles[triangle] = 0;
+                    fillTriangles[triangle + 1] = index + 1;
+                    fillTriangles[triangle + 2] = (index + 1) % SegmentCount + 1;
+                }
+
+                edge.positionCount = SegmentCount;
+                edge.SetPositions(edgePositions);
+                fillMesh.Clear(false);
+                fillMesh.vertices = fillVertices;
+                fillMesh.triangles = fillTriangles;
             }
 
-            edge.positionCount = SegmentCount;
-            edge.SetPositions(edgePositions);
             edge.startWidth = snapshot.CircleDamage.LineWidthReferencePixels;
             edge.endWidth = snapshot.CircleDamage.LineWidthReferencePixels;
             edgeColor = snapshot.CircleDamage.EdgeColor;
             pulseColor = snapshot.CircleDamage.PulseColor;
             SetEdgeColor(pulseRemaining > 0f ? pulseColor : edgeColor);
-            fillMesh.Clear(false);
-            fillMesh.vertices = fillVertices;
-            fillMesh.triangles = fillTriangles;
             fillMesh.RecalculateBounds();
             fillMaterial.color = snapshot.CircleDamage.FillColor;
             edge.enabled = true;

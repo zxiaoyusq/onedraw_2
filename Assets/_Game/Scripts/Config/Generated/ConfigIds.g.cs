@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 13;
+        public const int SchemaVersion = 14;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.14.0-sample";
+        public const string ContentVersion = "0.15.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756";
+        public const string ContentHash = "05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce";
         // 本文件包含的稳定ID分组数量。
-        public const int IdSetCount = 34;
+        public const int IdSetCount = 35;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 386;
+        public const int IdConstantCount = 389;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -112,6 +112,17 @@ namespace OneStrokeDemon.Config
             public const string StrokeTriangle = "stroke_triangle";
             // 配置ID：stroke_vertical。
             public const string StrokeVertical = "stroke_vertical";
+        }
+
+        // 汇总来自MultiTouchGestures.gestureId的稳定配置ID。
+        public static class MultiTouchGestures
+        {
+            // 配置ID：gesture_three_down_slow。
+            public const string GestureThreeDownSlow = "gesture_three_down_slow";
+            // 配置ID：gesture_two_down_defense。
+            public const string GestureTwoDownDefense = "gesture_two_down_defense";
+            // 配置ID：gesture_two_up_damage。
+            public const string GestureTwoUpDamage = "gesture_two_up_damage";
         }
 
         // 汇总来自DamageFormulas.formulaId的稳定配置ID。

@@ -21,6 +21,14 @@ namespace OneStrokeDemon.Config
             // 对需要保留原始配置顺序的表复制数组，再以只读集合对外提供。
             StrokeRuleEntries = new ReadOnlyCollection<StrokeRuleConfig>(
                 (StrokeRuleConfig[])document.StrokeRuleRows.Clone());
+            MultiTouchGestures = BuildIndex(
+                document.MultiTouchGestureRows,
+                row => row.GestureId,
+                "MultiTouchGestures",
+                "gestureId",
+                source);
+            MultiTouchGestureEntries = new ReadOnlyCollection<MultiTouchGestureConfig>(
+                (MultiTouchGestureConfig[])document.MultiTouchGestureRows.Clone());
             DamageFormulas = BuildIndex(document.DamageFormulaRows, row => row.FormulaId, "DamageFormulas", "formulaId", source);
             DefenseRules = BuildIndex(document.DefenseRuleRows, row => row.DefenseRuleId, "DefenseRules", "defenseRuleId", source);
             WeakpointRules = BuildIndex(document.WeakpointRuleRows, row => row.WeakpointRuleId, "WeakpointRules", "weakpointRuleId", source);
@@ -132,7 +140,7 @@ namespace OneStrokeDemon.Config
                 source);
 
             // 摘要统计使用索引实际条目数，便于验证完整装载结果。
-            PrimaryIndexCount = Globals.Count + Players.Count + Stances.Count + StrokeRules.Count +
+            PrimaryIndexCount = Globals.Count + Players.Count + Stances.Count + StrokeRules.Count + MultiTouchGestures.Count +
                 DamageFormulas.Count + DefenseRules.Count + WeakpointRules.Count + MovePatterns.Count +
                 Enemies.Count + EnemyAttacks.Count + Projectiles.Count + Buffs.Count + Skills.Count + Levels.Count +
                 Waves.Count + SpawnPoints.Count + EnemyModifiers.Count + Spawns.Count + BossPhases.Count + Texts.Count +
@@ -150,6 +158,8 @@ namespace OneStrokeDemon.Config
         public IReadOnlyDictionary<string, StanceConfig> Stances { get; }
         public IReadOnlyDictionary<string, StrokeRuleConfig> StrokeRules { get; }
         public IReadOnlyList<StrokeRuleConfig> StrokeRuleEntries { get; }
+        public IReadOnlyDictionary<string, MultiTouchGestureConfig> MultiTouchGestures { get; }
+        public IReadOnlyList<MultiTouchGestureConfig> MultiTouchGestureEntries { get; }
         public IReadOnlyDictionary<string, DamageFormulaConfig> DamageFormulas { get; }
         public IReadOnlyDictionary<string, DefenseRuleConfig> DefenseRules { get; }
         public IReadOnlyDictionary<string, WeakpointRuleConfig> WeakpointRules { get; }

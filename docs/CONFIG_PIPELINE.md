@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `13` / content `0.14.0-sample` / content hash `d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756`。
-- 权威工作簿、模板镜像与交付副本均为154,630字节、SHA-256 `03800d7c498961592b2eaa71c5ab4ef54e94b3eab80ece0f0c63b87505f45038`，字节完全一致。
-- 受管JSON为309,623字节、文件SHA-256 `a88c0f03d13dcb0c0bb82cc1052b60f3fd73876a5f93b906e7ed3bc0fd95b3a9`，包含36个数据表、891条记录；`ConfigIds.g.cs`为34组386个常量。
-- T699T把最终生产目录固定为`lv_001_tutorial/lv_002_endless`，将教学重编为7步/7波/15怪，并补入无尽结算与纪录文案；FieldDictionary为363条、Enums为117条，Registry仍为76键。37个Sheet结构与关键Sheet渲染目检、公式扫描0错误，ConfigExporter 64项、Unity全量EditMode 247项、PlayMode 68项通过。
+- schema `14` / content `0.15.0-sample` / content hash `05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce`。
+- 权威工作簿、模板镜像与交付副本均为158,206字节、SHA-256 `22fc80240a8a7a20d97471657a06d8cfb534601ec2ad71b399bd50d444919f89`，字节完全一致。
+- 受管JSON为315,652字节、文件SHA-256 `e03a98f0059b7a1c751245c0093edc2cba0ba9c55bdd0337d487d5dedca700f1`，包含37个数据表、907条记录；`ConfigIds.g.cs`为35组389个常量。
+- T699X新增三条`MultiTouchGestures`权威规则，并清空旧Triangle/Square/Circle的特殊技能映射；FieldDictionary为374条、Enums为119条，Registry仍为76键。38个Sheet全量渲染目检、公式扫描0错误，配置漂移门与ConfigExporter 64项、Unity全量EditMode 260项、PlayMode 70项通过。
 
 ## 已实现命令
 

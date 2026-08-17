@@ -8,7 +8,7 @@ namespace OneStrokeDemon.ConfigExporter.Tests;
 public sealed class ConfigPipelineE2ETests
 {
     private const string ExpectedContentHash =
-        "d0873c2ea8799a70858cce66889f33ca01195acad291490f4875c3e6a20e4756";
+        "05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce";
 
     [Fact]
     // 验证两次导出字节一致，并与仓库受管产物（含中文注释）完全相同。
@@ -42,8 +42,8 @@ public sealed class ConfigPipelineE2ETests
         Assert.Equal(ExpectedContentHash, firstResult.ContentHash);
         Assert.Equal(firstResult.ContentHash, secondResult.ContentHash);
         Assert.Equal(firstResult.ContentHash, trackedResult.ContentHash);
-        Assert.Equal(34, firstResult.ConfigIdSetCount);
-        Assert.Equal(386, firstResult.ConfigIdConstantCount);
+        Assert.Equal(35, firstResult.ConfigIdSetCount);
+        Assert.Equal(389, firstResult.ConfigIdConstantCount);
         Assert.Equal(File.ReadAllBytes(first.Json), File.ReadAllBytes(second.Json));
         Assert.Equal(File.ReadAllBytes(first.Hash), File.ReadAllBytes(second.Hash));
         Assert.Equal(File.ReadAllBytes(first.Ids), File.ReadAllBytes(second.Ids));

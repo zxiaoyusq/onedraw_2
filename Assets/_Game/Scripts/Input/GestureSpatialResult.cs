@@ -134,6 +134,69 @@ namespace OneStrokeDemon.Input
                 match.Fourth);
         }
 
+        /// <summary>
+        /// 把同一多指识别结果冻结为技能空间上下文：Square/Circle使用覆盖全部指轨的四边带，
+        /// Triangle使用起指中心和抬指外侧组成的三角区域。调用方只能传需要空间效果的旧技能语义类型。
+        /// </summary>
+        public static GestureSpatialResult FromMultiTouchSwipe(
+            MultiTouchGestureMatchResult match,
+            GestureType gestureType)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException(nameof(match));
+            }
+
+            if (gestureType != GestureType.Square &&
+                gestureType != GestureType.Circle &&
+                gestureType != GestureType.Triangle)
+            {
+                throw new ArgumentOutOfRangeException(nameof(gestureType));
+            }
+
+            Rect bounds = match.SwipeBounds;
+            if (bounds.width <= 0f || bounds.height <= 0f)
+            {
+                throw new ArgumentException(
+                    "Multi-touch spatial results require a non-empty swipe band.",
+                    nameof(match));
+            }
+
+            Vector2 minimum = bounds.min;
+            Vector2 maximum = bounds.max;
+            Vector2 center = bounds.center;
+            float radius = Vector2.Distance(center, maximum);
+            if (gestureType == GestureType.Triangle)
+            {
+                bool down = match.Direction == MultiTouchGestureDirection.Down;
+                Vector2 apex = down ? match.StartCenter : match.EndCenter;
+                float baseY = down ? minimum.y : maximum.y;
+                return new GestureSpatialResult(
+                    gestureType,
+                    center,
+                    minimum,
+                    maximum,
+                    radius,
+                    3,
+                    apex,
+                    new Vector2(maximum.x, baseY),
+                    new Vector2(minimum.x, baseY),
+                    default);
+            }
+
+            return new GestureSpatialResult(
+                gestureType,
+                center,
+                minimum,
+                maximum,
+                radius,
+                4,
+                new Vector2(minimum.x, maximum.y),
+                new Vector2(maximum.x, maximum.y),
+                new Vector2(maximum.x, minimum.y),
+                new Vector2(minimum.x, minimum.y));
+        }
+
         private static void CalculateBounds(
             IReadOnlyList<Vector2> points,
             out Vector2 minimum,

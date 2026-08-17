@@ -163,7 +163,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T300
         }
 
         [UnityTest]
-        public IEnumerator SecondTouchDoesNotReplaceOrExtendTheActiveTouch()
+        public IEnumerator ConcurrentTouchesKeepIndependentLifecycles()
         {
             Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
             InputSystemPointerAdapter adapter = CreateAdapter(new NeverBlocked());
@@ -176,19 +176,27 @@ namespace OneStrokeDemon.Tests.PlayMode.T300
             yield return null;
             BeginTouch(22, secondPosition, queueEventOnly: true, screen: touchscreen);
             yield return null;
+            Assert.That(adapter.ActivePointerCount, Is.EqualTo(2));
             EndTouch(21, firstPosition, queueEventOnly: true, screen: touchscreen);
             yield return null;
 
-            Assert.That(events.Count, Is.EqualTo(2));
+            Assert.That(events.Count, Is.EqualTo(3));
             Assert.That(events[0].PointerId, Is.EqualTo(21));
             Assert.That(events[0].Phase, Is.EqualTo(PointerPhase.Began));
-            Assert.That(events[1].PointerId, Is.EqualTo(21));
-            Assert.That(events[1].Phase, Is.EqualTo(PointerPhase.Ended));
-            Assert.That(adapter.IsPointerActive, Is.False);
+            Assert.That(events[1].PointerId, Is.EqualTo(22));
+            Assert.That(events[1].Phase, Is.EqualTo(PointerPhase.Began));
+            Assert.That(events[2].PointerId, Is.EqualTo(21));
+            Assert.That(events[2].Phase, Is.EqualTo(PointerPhase.Ended));
+            Assert.That(adapter.IsPointerActive, Is.True);
+            Assert.That(adapter.ActivePointerCount, Is.EqualTo(1));
 
             EndTouch(22, secondPosition, queueEventOnly: true, screen: touchscreen);
             yield return null;
-            Assert.That(events.Count, Is.EqualTo(2));
+            Assert.That(events.Count, Is.EqualTo(4));
+            Assert.That(events[3].PointerId, Is.EqualTo(22));
+            Assert.That(events[3].Phase, Is.EqualTo(PointerPhase.Ended));
+            Assert.That(adapter.IsPointerActive, Is.False);
+            Assert.That(adapter.ActivePointerCount, Is.Zero);
         }
 
         [UnityTest]

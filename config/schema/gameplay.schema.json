@@ -43,12 +43,13 @@
     "endlessStages",
     "enemyPools",
     "encounterTemplates",
-    "encounterSlots"
+    "encounterSlots",
+    "multiTouchGestures"
   ],
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 13
+      "const": 14
     },
     "contentVersion": {
       "type": "string",
@@ -272,6 +273,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/EncounterSlotsRow"
+      }
+    },
+    "multiTouchGestures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MultiTouchGesturesRow"
       }
     }
   },
@@ -510,6 +517,74 @@
           "maximum": 90
         },
         "onMatchSkillId": {
+          "type": "string"
+        }
+      }
+    },
+    "MultiTouchGesturesRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gestureId",
+        "fingerCount",
+        "direction",
+        "joinWindowSec",
+        "releaseSkewSec",
+        "minTravelRefPx",
+        "maxHorizontalDriftRefPx",
+        "directionToleranceDeg",
+        "minFingerSpacingRefPx",
+        "maxFingerSpacingRefPx",
+        "skillId"
+      ],
+      "properties": {
+        "gestureId": {
+          "type": "string"
+        },
+        "fingerCount": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "Down",
+            "Up"
+          ]
+        },
+        "joinWindowSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "releaseSkewSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minTravelRefPx": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxHorizontalDriftRefPx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "directionToleranceDeg": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 89
+        },
+        "minFingerSpacingRefPx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxFingerSpacingRefPx": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "skillId": {
           "type": "string"
         }
       }

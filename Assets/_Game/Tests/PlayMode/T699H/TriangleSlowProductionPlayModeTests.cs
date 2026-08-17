@@ -20,7 +20,7 @@ using Object = UnityEngine.Object;
 
 namespace OneStrokeDemon.Tests.PlayMode.T699H
 {
-    /// <summary>验证玩家从生产Battle输入闭合三角形后，当前全部存活敌人获得配置减速。</summary>
+    /// <summary>验证玩家从生产Battle三指下滑后，当前全部存活敌人获得配置减速。</summary>
     [Category("T699H")]
     public sealed class TriangleSlowProductionPlayModeTests : InputTestFixture
     {
@@ -49,7 +49,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
         [UnityTest]
         [Category("T699I")]
         [Category("T699J")]
-        public IEnumerator RealTriangleStrokeAppliesConfiguredSlowToAllActiveEnemies()
+        public IEnumerator RealThreeFingerDownSwipeAppliesConfiguredSlowToAllActiveEnemies()
         {
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
@@ -74,36 +74,16 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
                 ConfigIds.StrokeRules.StrokeTriangle);
             Assert.That(
                 triangleRule.OnMatchSkillId,
-                Is.EqualTo(ConfigIds.Skills.SkillTriangleSlow));
+                Is.Empty,
+                "旧三角形识别不得再触发特殊技能。");
             int strokesBefore = session.CompletedStrokeCount;
-            Mouse mouse = InputSystem.AddDevice<Mouse>();
-            Vector2 first = new Vector2(Screen.width * 0.35f, Screen.height * 0.35f);
+            Vector2 first = new Vector2(Screen.width * 0.485f, Screen.height * 0.68f);
             Vector2 second = new Vector2(Screen.width * 0.62f, Screen.height * 0.35f);
-            Vector2 third = new Vector2(Screen.width * 0.485f, Screen.height * 0.68f);
-            Assert.That(
-                new EventSystemPointerUiBlocker().IsBlocked(
-                    first,
-                    InputSystemPointerAdapter.MousePointerId),
-                Is.False);
+            Vector2 third = new Vector2(Screen.width * 0.35f, Screen.height * 0.35f);
+            yield return SwipeThreeDown(first.y, second.y, third.x, second.x);
 
-            Set(mouse.position, first, queueEventOnly: true);
-            Press(mouse.leftButton, queueEventOnly: true);
-            yield return null;
-            Set(mouse.position, Vector2.Lerp(first, second, 0.5f), queueEventOnly: true);
-            yield return null;
-            Set(mouse.position, second, queueEventOnly: true);
-            yield return null;
-            Set(mouse.position, Vector2.Lerp(second, third, 0.5f), queueEventOnly: true);
-            yield return null;
-            Set(mouse.position, third, queueEventOnly: true);
-            yield return null;
-            Set(mouse.position, Vector2.Lerp(third, first, 0.5f), queueEventOnly: true);
-            yield return null;
-            Set(mouse.position, first + Vector2.one * 2f, queueEventOnly: true);
-            Release(mouse.leftButton, queueEventOnly: true);
-            yield return null;
-
-            Assert.That(session.CompletedStrokeCount, Is.EqualTo(strokesBefore + 1));
+            Assert.That(session.CompletedStrokeCount, Is.EqualTo(strokesBefore),
+                "多指技能输入不得计入普通单笔笔迹。");
             for (int index = 0; index < enemies.Count; index++)
             {
                 EnemyController enemy = enemies[index];
@@ -228,6 +208,50 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
                     FindObjectsSortMode.None),
                 Is.Empty,
                 "Configured triangle field VFX lifetime must return its instance to the pool.");
+        }
+
+        private IEnumerator SwipeThreeDown(float startY, float endY, float leftX, float rightX)
+        {
+            Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
+            var starts = new[]
+            {
+                new Vector2(leftX, startY),
+                new Vector2((leftX + rightX) * 0.5f, startY),
+                new Vector2(rightX, startY),
+            };
+            var ends = new[]
+            {
+                new Vector2(leftX, endY),
+                new Vector2((leftX + rightX) * 0.5f, endY),
+                new Vector2(rightX, endY),
+            };
+            for (int index = 0; index < starts.Length; index++)
+            {
+                BeginTouch(6990 + index, starts[index], queueEventOnly: true, screen: touchscreen);
+            }
+
+            yield return null;
+            for (int sample = 1; sample <= 4; sample++)
+            {
+                for (int index = 0; index < starts.Length; index++)
+                {
+                    MoveTouch(
+                        6990 + index,
+                        Vector2.Lerp(starts[index], ends[index], sample / 4f),
+                        queueEventOnly: true,
+                        screen: touchscreen);
+                }
+
+                yield return null;
+            }
+
+            for (int index = 0; index < starts.Length; index++)
+            {
+                EndTouch(6990 + index, ends[index], queueEventOnly: true, screen: touchscreen);
+            }
+
+            yield return null;
+            InputSystem.RemoveDevice(touchscreen);
         }
 
         /// <summary>确认LineRenderer参考像素宽度已换算到世界空间，避免再次形成遮屏实心块。</summary>

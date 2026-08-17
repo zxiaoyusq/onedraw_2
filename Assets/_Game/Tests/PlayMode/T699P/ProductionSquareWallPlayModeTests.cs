@@ -19,7 +19,7 @@ using Object = UnityEngine.Object;
 
 namespace OneStrokeDemon.Tests.PlayMode.T699P
 {
-    /// <summary>从生产入口验证方墙笔迹、敌人阻挡、五类敌方弹体拦截、玩家弹体放行和重开清理。</summary>
+    /// <summary>从生产入口验证双指下滑方墙、敌人阻挡、敌方弹体拦截、玩家弹体放行和重开清理。</summary>
     [Category("T699P")]
     public sealed class ProductionSquareWallPlayModeTests : InputTestFixture
     {
@@ -46,7 +46,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
         }
 
         [UnityTest]
-        public IEnumerator RealSquareStrokeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState()
+        public IEnumerator RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState()
         {
             BattleCompositionRoot root = null;
             ProductionBattleSession session = null;
@@ -61,7 +61,8 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
             int strokesBefore = session.CompletedStrokeCount;
             yield return DrawSquare(0.54f, 0.68f, 0.29f, 0.71f);
 
-            Assert.That(session.CompletedStrokeCount, Is.EqualTo(strokesBefore + 1));
+            Assert.That(session.CompletedStrokeCount, Is.EqualTo(strokesBefore),
+                "多指技能输入不得计入普通单笔笔迹。");
             Assert.That(session.TryGetPersistentField(GestureType.Square, out PersistentFieldSnapshot wall), Is.True);
             Assert.That(wall.FieldId, Is.EqualTo(ConfigIds.PersistentFields.FieldSquareWall));
             Assert.That(wall.CurrentDurability, Is.EqualTo(180L));
@@ -304,39 +305,33 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
 
         private IEnumerator DrawSquare(float left, float right, float bottom, float top)
         {
-            Mouse mouse = InputSystem.AddDevice<Mouse>();
-            Vector2[] corners =
+            Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
+            Vector2[] starts =
+            {
+                new Vector2(Screen.width * left, Screen.height * top),
+                new Vector2(Screen.width * right, Screen.height * top),
+            };
+            Vector2[] ends =
             {
                 new Vector2(Screen.width * left, Screen.height * bottom),
                 new Vector2(Screen.width * right, Screen.height * bottom),
-                new Vector2(Screen.width * right, Screen.height * top),
-                new Vector2(Screen.width * left, Screen.height * top),
-                new Vector2(Screen.width * left, Screen.height * bottom),
             };
-            Assert.That(
-                new EventSystemPointerUiBlocker().IsBlocked(
-                    corners[0],
-                    InputSystemPointerAdapter.MousePointerId),
-                Is.False);
-            Set(mouse.position, corners[0], queueEventOnly: true);
-            Press(mouse.leftButton, queueEventOnly: true);
+            BeginTouch(6990, starts[0], queueEventOnly: true, screen: touchscreen);
+            BeginTouch(6991, starts[1], queueEventOnly: true, screen: touchscreen);
             yield return null;
-            const int samplesPerEdge = 5;
-            for (int edge = 0; edge < 4; edge++)
+            for (int sample = 1; sample <= 4; sample++)
             {
-                for (int sample = 1; sample <= samplesPerEdge; sample++)
-                {
-                    Vector2 point = Vector2.Lerp(
-                        corners[edge],
-                        corners[edge + 1],
-                        sample / (float)samplesPerEdge);
-                    Set(mouse.position, point, queueEventOnly: true);
-                    yield return null;
-                }
+                MoveTouch(6990, Vector2.Lerp(starts[0], ends[0], sample / 4f),
+                    queueEventOnly: true, screen: touchscreen);
+                MoveTouch(6991, Vector2.Lerp(starts[1], ends[1], sample / 4f),
+                    queueEventOnly: true, screen: touchscreen);
+                yield return null;
             }
 
-            Release(mouse.leftButton, queueEventOnly: true);
+            EndTouch(6990, ends[0], queueEventOnly: true, screen: touchscreen);
+            EndTouch(6991, ends[1], queueEventOnly: true, screen: touchscreen);
             yield return null;
+            InputSystem.RemoveDevice(touchscreen);
         }
 
         private static T GetPrivateField<T>(object owner, string fieldName)

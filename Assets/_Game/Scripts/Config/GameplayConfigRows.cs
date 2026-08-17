@@ -73,6 +73,23 @@ namespace OneStrokeDemon.Config
         [JsonProperty("onMatchSkillId", Required = JsonRequired.Always)] public string OnMatchSkillId { get; private set; } = string.Empty;
     }
 
+    /// <summary>描述一个精确手指数的并发Touch上下滑动规则及其技能映射。</summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class MultiTouchGestureConfig
+    {
+        [JsonProperty("gestureId", Required = JsonRequired.Always)] public string GestureId { get; private set; } = string.Empty;
+        [JsonProperty("fingerCount", Required = JsonRequired.Always)] public long FingerCount { get; private set; }
+        [JsonProperty("direction", Required = JsonRequired.Always)] public string Direction { get; private set; } = string.Empty;
+        [JsonProperty("joinWindowSec", Required = JsonRequired.Always)] public float JoinWindowSec { get; private set; }
+        [JsonProperty("releaseSkewSec", Required = JsonRequired.Always)] public float ReleaseSkewSec { get; private set; }
+        [JsonProperty("minTravelRefPx", Required = JsonRequired.Always)] public long MinTravelRefPx { get; private set; }
+        [JsonProperty("maxHorizontalDriftRefPx", Required = JsonRequired.Always)] public long MaxHorizontalDriftRefPx { get; private set; }
+        [JsonProperty("directionToleranceDeg", Required = JsonRequired.Always)] public long DirectionToleranceDeg { get; private set; }
+        [JsonProperty("minFingerSpacingRefPx", Required = JsonRequired.Always)] public long MinFingerSpacingRefPx { get; private set; }
+        [JsonProperty("maxFingerSpacingRefPx", Required = JsonRequired.Always)] public long MaxFingerSpacingRefPx { get; private set; }
+        [JsonProperty("skillId", Required = JsonRequired.Always)] public string SkillId { get; private set; } = string.Empty;
+    }
+
     /// <summary>描述一次玩家攻击的基础伤害、暴击、连击、能量和得分公式。</summary>
     [JsonObject(MemberSerialization.OptIn)]
     public sealed class DamageFormulaConfig
