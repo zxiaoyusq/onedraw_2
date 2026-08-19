@@ -170,15 +170,13 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
                 ghostScreen + Vector2.right * 160f);
             Assert.That(ghost.Damage.CurrentHp, Is.EqualTo(hpBeforeDirect));
 
-            yield return SwipeMultiTouch(
-                3,
-                MultiTouchGestureDirection.Down,
+            yield return PinchInMultiTouch(
                 new Vector2(0.42f, 0.515f),
-                horizontalSpacingRatio: 0.08f,
-                verticalTravelRatio: 0.33f);
+                startSpacingRatio: 0.18f,
+                endSpacingRatio: 0.05f);
             Assert.That(ghost.Buffs.HasType("Slow"), Is.True);
-            Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot afterTriangle), Is.True);
-            Assert.That(afterTriangle.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
+            Assert.That(session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot afterPinch), Is.True);
+            Assert.That(afterPinch.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
 
             driver.enabled = true;
             yield return SwipeMultiTouch(
@@ -321,6 +319,56 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             for (int index = 0; index < fingerCount; index++)
             {
                 EndTouch(6990 + index, ends[index], queueEventOnly: true, screen: touchscreen);
+            }
+
+            yield return null;
+            InputSystem.RemoveDevice(touchscreen);
+        }
+
+        private IEnumerator PinchInMultiTouch(
+            Vector2 centerRatio,
+            float startSpacingRatio,
+            float endSpacingRatio)
+        {
+            Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
+            Vector2 center = new Vector2(
+                Screen.width * centerRatio.x,
+                Screen.height * centerRatio.y);
+            float startSpacing = Screen.width * startSpacingRatio;
+            float endSpacing = Screen.width * endSpacingRatio;
+            var starts = new[]
+            {
+                center + Vector2.left * (startSpacing * 0.5f),
+                center + Vector2.right * (startSpacing * 0.5f),
+            };
+            var ends = new[]
+            {
+                center + Vector2.left * (endSpacing * 0.5f),
+                center + Vector2.right * (endSpacing * 0.5f),
+            };
+            for (int index = 0; index < starts.Length; index++)
+            {
+                BeginTouch(7090 + index, starts[index], queueEventOnly: true, screen: touchscreen);
+            }
+
+            yield return null;
+            for (int sample = 1; sample <= 4; sample++)
+            {
+                for (int index = 0; index < starts.Length; index++)
+                {
+                    MoveTouch(
+                        7090 + index,
+                        Vector2.Lerp(starts[index], ends[index], sample / 4f),
+                        queueEventOnly: true,
+                        screen: touchscreen);
+                }
+
+                yield return null;
+            }
+
+            for (int index = 0; index < starts.Length; index++)
+            {
+                EndTouch(7090 + index, ends[index], queueEventOnly: true, screen: touchscreen);
             }
 
             yield return null;

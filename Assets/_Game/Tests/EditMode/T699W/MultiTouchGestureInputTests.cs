@@ -7,10 +7,11 @@ using UnityEngine;
 namespace OneStrokeDemon.Tests.EditMode.T699W
 {
     [Category("MultiTouchGesture")]
+    [Category("T699X1")]
     public sealed class MultiTouchGestureInputTests
     {
         [Test]
-        public void RecognizerMatchesTheThreeConfiguredFingerAndDirectionSignatures()
+        public void RecognizerMatchesTheThreeConfiguredTwoFingerMotionSignatures()
         {
             var recognizer = CreateRecognizer();
 
@@ -21,9 +22,10 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
             AssertVector(defense.EndCenter, new Vector2(400f, 400f));
             Assert.That(defense.SwipeBounds, Is.EqualTo(Rect.MinMaxRect(300f, 400f, 500f, 700f)));
 
-            Assert.That(recognizer.TryMatch(ThreeFingerDown(), out MultiTouchGestureMatchResult slow), Is.True);
-            Assert.That(slow.GestureId, Is.EqualTo("gesture_three_down_slow"));
-            Assert.That(slow.FingerCount, Is.EqualTo(3));
+            Assert.That(recognizer.TryMatch(TwoFingerPinchIn(), out MultiTouchGestureMatchResult slow), Is.True);
+            Assert.That(slow.GestureId, Is.EqualTo("gesture_two_pinch_in_slow"));
+            Assert.That(slow.FingerCount, Is.EqualTo(2));
+            Assert.That(slow.Direction, Is.EqualTo(MultiTouchGestureDirection.PinchIn));
 
             Assert.That(recognizer.TryMatch(TwoFingerUp(), out MultiTouchGestureMatchResult damage), Is.True);
             Assert.That(damage.GestureId, Is.EqualTo("gesture_two_up_damage"));
@@ -31,14 +33,48 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
         }
 
         [Test]
-        public void ExactFingerCountPreventsThreeFingerSwipeFromFallingBackToTwoFingerDefense()
+        public void ThreeFingerSwipeDoesNotFallBackToAnyTwoFingerRule()
         {
             var recognizer = CreateRecognizer();
 
-            Assert.That(recognizer.TryMatch(ThreeFingerDown(), out MultiTouchGestureMatchResult result), Is.True);
+            Assert.That(recognizer.TryMatch(ThreeFingerDown(), out _), Is.False);
+        }
 
-            Assert.That(result.GestureId, Is.EqualTo("gesture_three_down_slow"));
-            Assert.That(result.Samples.Count, Is.EqualTo(3));
+        [Test]
+        public void PinchInRejectsParallelShortAsymmetricAndOffAxisMotion()
+        {
+            var recognizer = CreateRecognizer();
+            var invalidCases = new[]
+            {
+                new[]
+                {
+                    Sample(1, 220f, 500f, 270f, 500f, 1d, 1.5d),
+                    Sample(2, 580f, 500f, 530f, 500f, 1.05d, 1.55d),
+                },
+                new[]
+                {
+                    Sample(1, 220f, 500f, 420f, 500f, 1d, 1.5d),
+                    Sample(2, 580f, 500f, 780f, 500f, 1.05d, 1.55d),
+                },
+                new[]
+                {
+                    Sample(1, 220f, 500f, 220f, 500f, 1d, 1.5d),
+                    Sample(2, 580f, 500f, 380f, 500f, 1.05d, 1.55d),
+                },
+                new[]
+                {
+                    Sample(1, 220f, 500f, 320f, 570f, 1d, 1.5d),
+                    Sample(2, 580f, 500f, 480f, 570f, 1.05d, 1.55d),
+                },
+            };
+
+            for (int index = 0; index < invalidCases.Length; index += 1)
+            {
+                Assert.That(
+                    recognizer.TryMatch(invalidCases[index], out _),
+                    Is.False,
+                    $"Invalid PinchIn case {index} must be rejected.");
+            }
         }
 
         [Test]
@@ -163,7 +199,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
             return new MultiTouchGestureRecognizer(new[]
             {
                 Rule("gesture_two_down_defense", 2, MultiTouchGestureDirection.Down),
-                Rule("gesture_three_down_slow", 3, MultiTouchGestureDirection.Down),
+                Rule("gesture_two_pinch_in_slow", 2, MultiTouchGestureDirection.PinchIn),
                 Rule("gesture_two_up_damage", 2, MultiTouchGestureDirection.Up),
             });
         }
@@ -180,7 +216,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
                 joinWindowSeconds: 0.12d,
                 releaseSkewSeconds: 0.12d,
                 minimumTravelReferencePixels: 180f,
-                maximumHorizontalDriftReferencePixels: 80f,
+                maximumOffAxisDriftReferencePixels: 80f,
                 directionToleranceDegrees: 20f,
                 minimumFingerSpacingReferencePixels: 80f,
                 maximumFingerSpacingReferencePixels: 360f);
@@ -202,6 +238,15 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
                 Sample(1, 260f, 700f, 260f, 400f, 1d, 1.5d),
                 Sample(2, 400f, 700f, 400f, 400f, 1.04d, 1.54d),
                 Sample(3, 540f, 700f, 540f, 400f, 1.08d, 1.58d),
+            };
+        }
+
+        private static MultiTouchGestureSample[] TwoFingerPinchIn()
+        {
+            return new[]
+            {
+                Sample(1, 220f, 500f, 320f, 500f, 1d, 1.5d),
+                Sample(2, 580f, 500f, 480f, 500f, 1.05d, 1.55d),
             };
         }
 

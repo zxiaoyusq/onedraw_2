@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OneStrokeDemon.Input
 {
-    /// <summary>按注入规则识别同时存在的多指上划或下划，不依赖Unity生命周期与技能系统。</summary>
+    /// <summary>按注入规则识别同时存在的多指竖滑或双指向内合拢，不依赖Unity生命周期与技能系统。</summary>
     public sealed class MultiTouchGestureRecognizer
     {
         private readonly IReadOnlyList<MultiTouchGestureRule> rules;
@@ -47,7 +47,7 @@ namespace OneStrokeDemon.Input
         /// <summary>获取构造时冻结的识别规则。</summary>
         public IReadOnlyList<MultiTouchGestureRule> Rules => rules;
 
-        /// <summary>尝试按精确手指数匹配一条规则；多出的第四指不会降级成两指或三指。</summary>
+        /// <summary>尝试按精确手指数匹配一条规则；多出的手指不会降级匹配较少手指的规则。</summary>
         public bool TryMatch(
             IReadOnlyList<MultiTouchGestureSample> samples,
             out MultiTouchGestureMatchResult result)
@@ -93,7 +93,6 @@ namespace OneStrokeDemon.Input
             double latestStart = double.NegativeInfinity;
             double earliestEnd = double.PositiveInfinity;
             double latestEnd = double.NegativeInfinity;
-            float directionSign = rule.Direction == MultiTouchGestureDirection.Up ? 1f : -1f;
             for (int index = 0; index < samples.Count; index += 1)
             {
                 MultiTouchGestureSample sample = samples[index];
@@ -101,15 +100,36 @@ namespace OneStrokeDemon.Input
                 latestStart = Math.Max(latestStart, sample.StartedAt);
                 earliestEnd = Math.Min(earliestEnd, sample.EndedAt);
                 latestEnd = Math.Max(latestEnd, sample.EndedAt);
+            }
 
+            if (latestStart - earliestStart > rule.JoinWindowSeconds ||
+                latestEnd - earliestEnd > rule.ReleaseSkewSeconds ||
+                latestStart > earliestEnd)
+            {
+                return false;
+            }
+
+            return rule.Direction == MultiTouchGestureDirection.PinchIn
+                ? MatchesPinchIn(rule, samples)
+                : MatchesVerticalSwipe(rule, samples);
+        }
+
+        private static bool MatchesVerticalSwipe(
+            MultiTouchGestureRule rule,
+            IReadOnlyList<MultiTouchGestureSample> samples)
+        {
+            float directionSign = rule.Direction == MultiTouchGestureDirection.Up ? 1f : -1f;
+            for (int index = 0; index < samples.Count; index += 1)
+            {
+                MultiTouchGestureSample sample = samples[index];
                 Vector2 travel = sample.EndPosition - sample.StartPosition;
                 float directionalTravel = travel.y * directionSign;
                 float horizontalTravel = Mathf.Abs(travel.x);
-                float maximumHorizontalDeviation = Mathf.Max(
+                float maximumOffAxisDeviation = Mathf.Max(
                     horizontalTravel,
                     sample.MaximumHorizontalDeviationReferencePixels);
                 if (directionalTravel < rule.MinimumTravelReferencePixels ||
-                    maximumHorizontalDeviation > rule.MaximumHorizontalDriftReferencePixels)
+                    maximumOffAxisDeviation > rule.MaximumOffAxisDriftReferencePixels)
                 {
                     return false;
                 }
@@ -121,13 +141,73 @@ namespace OneStrokeDemon.Input
                 }
             }
 
-            if (latestStart - earliestStart > rule.JoinWindowSeconds ||
-                latestEnd - earliestEnd > rule.ReleaseSkewSeconds ||
-                latestStart > earliestEnd)
+            return FingerOrderAndSpacingAreValid(rule, samples);
+        }
+
+        /// <summary>
+        /// PinchIn以两指起始中点为共同目标：两指都必须向内移动至少总收缩阈值的一半，
+        /// 起止指距还必须整体缩短到配置值，避免单指横划或两指平移误触。
+        /// </summary>
+        private static bool MatchesPinchIn(
+            MultiTouchGestureRule rule,
+            IReadOnlyList<MultiTouchGestureSample> samples)
+        {
+            if (samples.Count != 2 || !FingerOrderAndSpacingAreValid(rule, samples))
             {
                 return false;
             }
 
+            MultiTouchGestureSample left = samples[0];
+            MultiTouchGestureSample right = samples[1];
+            float startSpacing = Vector2.Distance(left.StartPosition, right.StartPosition);
+            float endSpacing = Vector2.Distance(left.EndPosition, right.EndPosition);
+            if (startSpacing - endSpacing < rule.MinimumTravelReferencePixels)
+            {
+                return false;
+            }
+
+            Vector2 startCenter = (left.StartPosition + right.StartPosition) * 0.5f;
+            Vector2 endCenter = (left.EndPosition + right.EndPosition) * 0.5f;
+            if (Vector2.Distance(startCenter, endCenter) > rule.MaximumOffAxisDriftReferencePixels)
+            {
+                return false;
+            }
+
+            float minimumPerFingerTravel = rule.MinimumTravelReferencePixels * 0.5f;
+            for (int index = 0; index < samples.Count; index += 1)
+            {
+                MultiTouchGestureSample sample = samples[index];
+                Vector2 target = startCenter - sample.StartPosition;
+                Vector2 travel = sample.EndPosition - sample.StartPosition;
+                float targetLength = target.magnitude;
+                if (targetLength <= Mathf.Epsilon)
+                {
+                    return false;
+                }
+
+                Vector2 targetDirection = target / targetLength;
+                float inwardTravel = Vector2.Dot(travel, targetDirection);
+                float offAxisTravel = Mathf.Abs(Cross(travel, targetDirection));
+                if (inwardTravel < minimumPerFingerTravel ||
+                    offAxisTravel > rule.MaximumOffAxisDriftReferencePixels)
+                {
+                    return false;
+                }
+
+                float deviationDegrees = Mathf.Atan2(offAxisTravel, inwardTravel) * Mathf.Rad2Deg;
+                if (deviationDegrees > rule.DirectionToleranceDegrees)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool FingerOrderAndSpacingAreValid(
+            MultiTouchGestureRule rule,
+            IReadOnlyList<MultiTouchGestureSample> samples)
+        {
             for (int index = 1; index < samples.Count; index += 1)
             {
                 MultiTouchGestureSample previous = samples[index - 1];
@@ -145,6 +225,11 @@ namespace OneStrokeDemon.Input
             }
 
             return true;
+        }
+
+        private static float Cross(Vector2 left, Vector2 right)
+        {
+            return left.x * right.y - left.y * right.x;
         }
 
         private static bool SpacingIsValid(float spacing, MultiTouchGestureRule rule)

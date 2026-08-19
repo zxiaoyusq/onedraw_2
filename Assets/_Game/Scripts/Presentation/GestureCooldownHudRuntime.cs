@@ -157,7 +157,7 @@ namespace OneStrokeDemon.Presentation
                 config,
                 0,
                 GestureType.Triangle,
-                ConfigIds.MultiTouchGestures.GestureThreeDownSlow);
+                ConfigIds.MultiTouchGestures.GestureTwoPinchInSlow);
             ConfigureCard(
                 config,
                 1,

@@ -21,6 +21,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
 {
     /// <summary>从Bootstrap生产入口验证三种真实Touch手势、持续减速与冷却拒绝。</summary>
     [Category("T699X")]
+    [Category("T699X1")]
     public sealed class ProductionMultiTouchSkillsPlayModeTests : InputTestFixture
     {
         [SetUp]
@@ -73,7 +74,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
             Assert.That(wall.SpatialResult.VertexCount, Is.EqualTo(4));
             Assert.That(session.SquareWallView.IsVisible, Is.True);
 
-            yield return Swipe(3, MultiTouchGestureDirection.Down);
+            yield return PinchIn();
             Assert.That(current.Buffs.TryGet(
                 ConfigIds.Buffs.BuffSlow30,
                 out EnemyBuffSnapshot currentSlow), Is.True);
@@ -157,6 +158,51 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
             for (int index = 0; index < fingerCount; index++)
             {
                 EndTouch(100 + index, ends[index], queueEventOnly: true, screen: touchscreen);
+            }
+
+            yield return null;
+            InputSystem.RemoveDevice(touchscreen);
+        }
+
+        private IEnumerator PinchIn()
+        {
+            Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
+            Vector2 center = new Vector2(Screen.width * 0.62f, Screen.height * 0.52f);
+            float startSpacing = Screen.width * 0.18f;
+            float endSpacing = Screen.width * 0.05f;
+            var starts = new[]
+            {
+                center + Vector2.left * (startSpacing * 0.5f),
+                center + Vector2.right * (startSpacing * 0.5f),
+            };
+            var ends = new[]
+            {
+                center + Vector2.left * (endSpacing * 0.5f),
+                center + Vector2.right * (endSpacing * 0.5f),
+            };
+            for (int index = 0; index < starts.Length; index++)
+            {
+                BeginTouch(200 + index, starts[index], queueEventOnly: true, screen: touchscreen);
+            }
+
+            yield return null;
+            for (int sample = 1; sample <= 4; sample++)
+            {
+                for (int index = 0; index < starts.Length; index++)
+                {
+                    MoveTouch(
+                        200 + index,
+                        Vector2.Lerp(starts[index], ends[index], sample / 4f),
+                        queueEventOnly: true,
+                        screen: touchscreen);
+                }
+
+                yield return null;
+            }
+
+            for (int index = 0; index < starts.Length; index++)
+            {
+                EndTouch(200 + index, ends[index], queueEventOnly: true, screen: touchscreen);
             }
 
             yield return null;

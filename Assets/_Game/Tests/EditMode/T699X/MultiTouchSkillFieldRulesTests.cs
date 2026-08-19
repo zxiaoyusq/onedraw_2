@@ -12,6 +12,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
 {
     /// <summary>验证权威多指规则、稳定技能映射和防御/伤害带纯几何。</summary>
     [Category("T699X")]
+    [Category("T699X1")]
     public sealed class MultiTouchSkillFieldRulesTests
     {
         private GameplayConfigService config;
@@ -35,9 +36,9 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
                 "Down",
                 ConfigIds.Skills.SkillSquareWall);
             AssertGesture(
-                ConfigIds.MultiTouchGestures.GestureThreeDownSlow,
-                3,
-                "Down",
+                ConfigIds.MultiTouchGestures.GestureTwoPinchInSlow,
+                2,
+                "PinchIn",
                 ConfigIds.Skills.SkillTriangleSlow);
             AssertGesture(
                 ConfigIds.MultiTouchGestures.GestureTwoUpDamage,
@@ -65,7 +66,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
                 Sample(1, 300f, 700f, 300f, 400f, 1d, 1.5d),
                 Sample(2, 500f, 700f, 500f, 400f, 1.04d, 1.54d),
             });
-            GestureSpatialResult wall = GestureSpatialResult.FromMultiTouchSwipe(
+            GestureSpatialResult wall = GestureSpatialResult.FromMultiTouchGesture(
                 defense,
                 GestureType.Square);
 
@@ -86,7 +87,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
                 Sample(11, 320f, 300f, 320f, 620f, 2d, 2.5d),
                 Sample(12, 520f, 300f, 520f, 620f, 2.04d, 2.54d),
             });
-            GestureSpatialResult band = GestureSpatialResult.FromMultiTouchSwipe(
+            GestureSpatialResult band = GestureSpatialResult.FromMultiTouchGesture(
                 damage,
                 GestureType.Circle);
             Assert.That(band.VertexCount, Is.EqualTo(4));
@@ -101,25 +102,24 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
         }
 
         [Test]
-        public void ThreeFingerDownProducesTriangleSemanticWithoutCreatingAField()
+        public void TwoFingerPinchInProducesTriangleSemanticWithoutCreatingAField()
         {
             MultiTouchGestureMatchResult slow = Match(new[]
             {
-                Sample(21, 260f, 700f, 260f, 400f, 3d, 3.5d),
-                Sample(22, 400f, 700f, 400f, 400f, 3.03d, 3.53d),
-                Sample(23, 540f, 700f, 540f, 400f, 3.06d, 3.56d),
+                Sample(21, 260f, 500f, 350f, 500f, 3d, 3.5d),
+                Sample(22, 540f, 500f, 450f, 500f, 3.03d, 3.53d),
             });
-            GestureSpatialResult triangle = GestureSpatialResult.FromMultiTouchSwipe(
+            GestureSpatialResult triangle = GestureSpatialResult.FromMultiTouchGesture(
                 slow,
                 GestureType.Triangle);
 
             Assert.That(slow.GestureId,
-                Is.EqualTo(ConfigIds.MultiTouchGestures.GestureThreeDownSlow));
-            Assert.That(slow.DurationSeconds, Is.EqualTo(0.56d).Within(0.000001d));
+                Is.EqualTo(ConfigIds.MultiTouchGestures.GestureTwoPinchInSlow));
+            Assert.That(slow.DurationSeconds, Is.EqualTo(0.53d).Within(0.000001d));
             Assert.That(triangle.VertexCount, Is.EqualTo(3));
-            Assert.That(triangle.GetVertex(0), Is.EqualTo(new Vector2(400f, 700f)));
-            Assert.That(triangle.GetVertex(1), Is.EqualTo(new Vector2(540f, 400f)));
-            Assert.That(triangle.GetVertex(2), Is.EqualTo(new Vector2(260f, 400f)));
+            Assert.That(triangle.GetVertex(0), Is.EqualTo(new Vector2(260f, 500f)));
+            Assert.That(triangle.GetVertex(1), Is.EqualTo(new Vector2(540f, 500f)));
+            Assert.That(triangle.GetVertex(2), Is.EqualTo(new Vector2(400f, 590f)));
         }
 
         private void AssertGesture(
@@ -135,7 +135,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
             Assert.That(gesture.JoinWindowSec, Is.EqualTo(0.12f));
             Assert.That(gesture.ReleaseSkewSec, Is.EqualTo(0.12f));
             Assert.That(gesture.MinTravelRefPx, Is.EqualTo(180L));
-            Assert.That(gesture.MaxHorizontalDriftRefPx, Is.EqualTo(80L));
+            Assert.That(gesture.MaxOffAxisDriftRefPx, Is.EqualTo(80L));
             Assert.That(gesture.DirectionToleranceDeg, Is.EqualTo(20L));
             Assert.That(gesture.MinFingerSpacingRefPx, Is.EqualTo(80L));
             Assert.That(gesture.MaxFingerSpacingRefPx, Is.EqualTo(360L));

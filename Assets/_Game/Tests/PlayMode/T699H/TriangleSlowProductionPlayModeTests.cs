@@ -20,8 +20,9 @@ using Object = UnityEngine.Object;
 
 namespace OneStrokeDemon.Tests.PlayMode.T699H
 {
-    /// <summary>验证玩家从生产Battle三指下滑后，当前全部存活敌人获得配置减速。</summary>
+    /// <summary>验证玩家从生产Battle双指向内合拢后，当前全部存活敌人获得配置减速。</summary>
     [Category("T699H")]
+    [Category("T699X1")]
     public sealed class TriangleSlowProductionPlayModeTests : InputTestFixture
     {
         [SetUp]
@@ -49,7 +50,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
         [UnityTest]
         [Category("T699I")]
         [Category("T699J")]
-        public IEnumerator RealThreeFingerDownSwipeAppliesConfiguredSlowToAllActiveEnemies()
+        public IEnumerator RealTwoFingerPinchInAppliesConfiguredSlowToAllActiveEnemies()
         {
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
@@ -77,10 +78,11 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
                 Is.Empty,
                 "旧三角形识别不得再触发特殊技能。");
             int strokesBefore = session.CompletedStrokeCount;
-            Vector2 first = new Vector2(Screen.width * 0.485f, Screen.height * 0.68f);
-            Vector2 second = new Vector2(Screen.width * 0.62f, Screen.height * 0.35f);
-            Vector2 third = new Vector2(Screen.width * 0.35f, Screen.height * 0.35f);
-            yield return SwipeThreeDown(first.y, second.y, third.x, second.x);
+            Vector2 leftStart = new Vector2(Screen.width * 0.41f, Screen.height * 0.48f);
+            Vector2 rightStart = new Vector2(Screen.width * 0.59f, Screen.height * 0.48f);
+            Vector2 leftEnd = new Vector2(Screen.width * 0.475f, Screen.height * 0.48f);
+            Vector2 rightEnd = new Vector2(Screen.width * 0.525f, Screen.height * 0.48f);
+            yield return PinchIn(leftStart, rightStart, leftEnd, rightEnd);
 
             Assert.That(session.CompletedStrokeCount, Is.EqualTo(strokesBefore),
                 "多指技能输入不得计入普通单笔笔迹。");
@@ -156,12 +158,16 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
             Assert.That(fieldView.CenterFleckParticleSystem.IsAlive(true), Is.True);
             Camera battleCamera = Camera.main;
             Assert.That(battleCamera, Is.Not.Null);
+            Vector2 axis = rightStart - leftStart;
+            Vector2 normal = new Vector2(-axis.y, axis.x).normalized;
+            float contraction = axis.magnitude - Vector2.Distance(leftEnd, rightEnd);
+            Vector2 apex = (leftEnd + rightEnd) * 0.5f + normal * (contraction * 0.5f);
             AssertTriangleAlignsWithInput(
                 battleCamera,
                 fieldView.OuterTriangleRenderer,
-                first,
-                second,
-                third);
+                leftStart,
+                rightStart,
+                apex);
             AssertReferencePixelLineWidth(
                 battleCamera,
                 fieldView.OuterTriangleRenderer);
@@ -210,20 +216,22 @@ namespace OneStrokeDemon.Tests.PlayMode.T699H
                 "Configured triangle field VFX lifetime must return its instance to the pool.");
         }
 
-        private IEnumerator SwipeThreeDown(float startY, float endY, float leftX, float rightX)
+        private IEnumerator PinchIn(
+            Vector2 leftStart,
+            Vector2 rightStart,
+            Vector2 leftEnd,
+            Vector2 rightEnd)
         {
             Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
             var starts = new[]
             {
-                new Vector2(leftX, startY),
-                new Vector2((leftX + rightX) * 0.5f, startY),
-                new Vector2(rightX, startY),
+                leftStart,
+                rightStart,
             };
             var ends = new[]
             {
-                new Vector2(leftX, endY),
-                new Vector2((leftX + rightX) * 0.5f, endY),
-                new Vector2(rightX, endY),
+                leftEnd,
+                rightEnd,
             };
             for (int index = 0; index < starts.Length; index++)
             {

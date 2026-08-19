@@ -49,7 +49,7 @@
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 14
+      "const": 15
     },
     "contentVersion": {
       "type": "string",
@@ -531,7 +531,7 @@
         "joinWindowSec",
         "releaseSkewSec",
         "minTravelRefPx",
-        "maxHorizontalDriftRefPx",
+        "maxOffAxisDriftRefPx",
         "directionToleranceDeg",
         "minFingerSpacingRefPx",
         "maxFingerSpacingRefPx",
@@ -550,7 +550,8 @@
           "type": "string",
           "enum": [
             "Down",
-            "Up"
+            "Up",
+            "PinchIn"
           ]
         },
         "joinWindowSec": {
@@ -567,7 +568,7 @@
           "type": "integer",
           "minimum": 1
         },
-        "maxHorizontalDriftRefPx": {
+        "maxOffAxisDriftRefPx": {
           "type": "integer",
           "minimum": 0
         },

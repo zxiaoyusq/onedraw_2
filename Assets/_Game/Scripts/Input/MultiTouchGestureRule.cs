@@ -2,7 +2,7 @@ using System;
 
 namespace OneStrokeDemon.Input
 {
-    /// <summary>描述一种由调用方注入的多指滑动识别规则，不携带技能效果语义。</summary>
+    /// <summary>描述一种由调用方注入的多指运动识别规则，不携带技能效果语义。</summary>
     public sealed class MultiTouchGestureRule
     {
         /// <summary>创建一条完整规则；所有距离使用1920×1080参考像素。</summary>
@@ -13,7 +13,7 @@ namespace OneStrokeDemon.Input
             double joinWindowSeconds,
             double releaseSkewSeconds,
             float minimumTravelReferencePixels,
-            float maximumHorizontalDriftReferencePixels,
+            float maximumOffAxisDriftReferencePixels,
             float directionToleranceDegrees,
             float minimumFingerSpacingReferencePixels,
             float maximumFingerSpacingReferencePixels)
@@ -33,12 +33,19 @@ namespace OneStrokeDemon.Input
                 throw new ArgumentOutOfRangeException(nameof(direction));
             }
 
+            if (direction == MultiTouchGestureDirection.PinchIn && fingerCount != 2)
+            {
+                throw new ArgumentException(
+                    "PinchIn currently requires exactly two fingers.",
+                    nameof(fingerCount));
+            }
+
             ValidateFiniteNonNegative(joinWindowSeconds, nameof(joinWindowSeconds));
             ValidateFiniteNonNegative(releaseSkewSeconds, nameof(releaseSkewSeconds));
             ValidateFinitePositive(minimumTravelReferencePixels, nameof(minimumTravelReferencePixels));
             ValidateFiniteNonNegative(
-                maximumHorizontalDriftReferencePixels,
-                nameof(maximumHorizontalDriftReferencePixels));
+                maximumOffAxisDriftReferencePixels,
+                nameof(maximumOffAxisDriftReferencePixels));
             if (!IsFinite(directionToleranceDegrees) ||
                 directionToleranceDegrees < 0f ||
                 directionToleranceDegrees >= 90f)
@@ -65,7 +72,7 @@ namespace OneStrokeDemon.Input
             JoinWindowSeconds = joinWindowSeconds;
             ReleaseSkewSeconds = releaseSkewSeconds;
             MinimumTravelReferencePixels = minimumTravelReferencePixels;
-            MaximumHorizontalDriftReferencePixels = maximumHorizontalDriftReferencePixels;
+            MaximumOffAxisDriftReferencePixels = maximumOffAxisDriftReferencePixels;
             DirectionToleranceDegrees = directionToleranceDegrees;
             MinimumFingerSpacingReferencePixels = minimumFingerSpacingReferencePixels;
             MaximumFingerSpacingReferencePixels = maximumFingerSpacingReferencePixels;
@@ -77,7 +84,7 @@ namespace OneStrokeDemon.Input
         /// <summary>获取必须精确匹配的参与手指数。</summary>
         public int FingerCount { get; }
 
-        /// <summary>获取所有手指必须一致满足的主滑动方向。</summary>
+        /// <summary>获取所有手指必须共同满足的主运动模式。</summary>
         public MultiTouchGestureDirection Direction { get; }
 
         /// <summary>获取最早与最晚起指允许的最大秒差。</summary>
@@ -86,13 +93,13 @@ namespace OneStrokeDemon.Input
         /// <summary>获取最早与最晚抬指允许的最大秒差。</summary>
         public double ReleaseSkewSeconds { get; }
 
-        /// <summary>获取每根手指沿主方向必须达到的最小位移。</summary>
+        /// <summary>获取竖滑单指位移或合拢总收缩量必须达到的最小值。</summary>
         public float MinimumTravelReferencePixels { get; }
 
-        /// <summary>获取任一手指相对起点允许的最大横向漂移。</summary>
-        public float MaximumHorizontalDriftReferencePixels { get; }
+        /// <summary>获取竖滑的横向漂移或合拢手势中心/轨迹偏轴移动上限。</summary>
+        public float MaximumOffAxisDriftReferencePixels { get; }
 
-        /// <summary>获取净位移相对垂直主方向允许的最大夹角。</summary>
+        /// <summary>获取净位移相对竖滑方向或向心方向允许的最大夹角。</summary>
         public float DirectionToleranceDegrees { get; }
 
         /// <summary>获取相邻手指起终点允许的最小间距。</summary>

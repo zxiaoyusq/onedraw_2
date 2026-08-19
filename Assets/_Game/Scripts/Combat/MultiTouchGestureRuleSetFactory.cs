@@ -35,7 +35,7 @@ namespace OneStrokeDemon.Combat
                     row.JoinWindowSec,
                     row.ReleaseSkewSec,
                     row.MinTravelRefPx,
-                    row.MaxHorizontalDriftRefPx,
+                    row.MaxOffAxisDriftRefPx,
                     row.DirectionToleranceDeg,
                     row.MinFingerSpacingRefPx,
                     row.MaxFingerSpacingRefPx);
@@ -52,6 +52,8 @@ namespace OneStrokeDemon.Combat
                     return MultiTouchGestureDirection.Down;
                 case "Up":
                     return MultiTouchGestureDirection.Up;
+                case "PinchIn":
+                    return MultiTouchGestureDirection.PinchIn;
                 default:
                     throw new ArgumentException(
                         $"Multi-touch gesture '{row.GestureId}' has unsupported direction '{row.Direction}'.");

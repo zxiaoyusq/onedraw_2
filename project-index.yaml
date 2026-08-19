@@ -20,13 +20,13 @@ unity:
 gameplay_rework:
   contract_task: T699M
   contract_status: complete
-  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U, T699W, T699X, T699Y]
+  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U, T699W, T699X, T699X1, T699Y]
   target_levels: [lv_001_tutorial, lv_002_endless]
   target_modes: [Timeline, Endless]
   ultimate: removed_by_T699N
   ordinary_gesture_priority: [Charged, Any]
   special_gestures:
-    three_finger_down: configured_global_slow_with_independent_cooldown
+    two_finger_pinch_in: configured_global_slow_with_independent_cooldown
     two_finger_down: swipe_band_wall_blocks_enemies_and_hostile_projectiles
     two_finger_up: swipe_band_persistent_damage_field
   cooldown_ui: three_readonly_non_raycast_cards
@@ -41,9 +41,10 @@ gameplay_rework:
   connected_enemy_lines: disabled
   quality_task_after_rework: T700
 multi_touch_rework:
-  target_gestures: {two_finger_down: defense_wall, three_finger_down: global_slow, two_finger_up: persistent_damage}
+  target_gestures: {two_finger_down: defense_wall, two_finger_pinch_in: global_slow, two_finger_up: persistent_damage}
   input_foundation: {task: T699W, status: complete}
   production_config_and_effects: {task: T699X, status: complete}
+  slow_gesture_android_conflict_fix: {task: T699X1, status: complete}
   cooldown_hud_and_tutorial: {task: T699Y, status: ready}
   current_production_effect_path: configured_multi_touch_gestures
   exact_finger_count: true
@@ -53,10 +54,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 14
-  content_version: 0.15.0-sample
-  content_hash: 05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce
-  workbook_sha256: 22fc80240a8a7a20d97471657a06d8cfb534601ec2ad71b399bd50d444919f89
+  schema_version: 15
+  content_version: 0.16.0-sample
+  content_hash: 065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f
+  workbook_sha256: 36624f468267f42572d41a62c88ff9fcef9ac0cfb724537ee4261573a3027aef
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -66,9 +67,9 @@ config:
     status: pass
     test_count: 64
     exported_tables: 37
-    exported_records: 907
-    output_bytes: 315652
-    output_sha256: e03a98f0059b7a1c751245c0093edc2cba0ba9c55bdd0337d487d5dedca700f1
+    exported_records: 908
+    output_bytes: 315901
+    output_sha256: cd1461be9dd24f94f9ee9eccd99011bc53121fcae17dd20a97bffd87bcee30ea
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
@@ -82,13 +83,13 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_14_content_0_15_x
+    compatibility: schema_15_content_0_16_x
     dto_tables: 37
     dto_fields: 374
-    loaded_records: 907
+    loaded_records: 908
     readonly_primary_indexes: 344
     readonly_group_indexes: 65
-    full_editmode_tests: 260
+    full_editmode_tests: 261
     full_playmode_tests: 70
     bootstrap_smoke: pass
   asset_registry:
@@ -110,23 +111,23 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 315652
-    generated_json_sha256: e03a98f0059b7a1c751245c0093edc2cba0ba9c55bdd0337d487d5dedca700f1
+    generated_json_bytes: 315901
+    generated_json_sha256: cd1461be9dd24f94f9ee9eccd99011bc53121fcae17dd20a97bffd87bcee30ea
     generated_hash_bytes: 65
-    generated_hash_sha256: 0993f8fd10bbf3e613e3d87d93f4350e54e8c6bdc3628f91327d604e982cc14c
-    generated_ids_bytes: 50683
-    generated_ids_sha256: f5d27098623e754982fff488f759bdd8fff8f73323620dd77d41a3a94c2ede02
+    generated_hash_sha256: f0bd36bd0e25a4910bfa218c0a3fa74a5340af7cd67224c5a7435ad1a83d8446
+    generated_ids_bytes: 50688
+    generated_ids_sha256: b56b0353229f9306403f40d8f3308d0586a2f24f825573f0822e5646a8a88ff1
     id_sets: 35
     id_constants: 389
     dotnet_tests: 64
   documentation:
     status: pass
-    task: T699X
+    task: T699X1
     sheet_count: 38
     sheet_purpose_chinese_count: 38
     visible_chinese_field_labels: 384
     documented_business_fields: 374
-    documented_enum_values: 119
+    documented_enum_values: 120
     enum_reference_fields: 33
     placeholder_descriptions: 0
     minimum_description_length: none
@@ -1237,6 +1238,27 @@ t699x_multi_touch_production_skills:
   focused_playmode_tests: 1_of_1
   full_editmode_tests: 260_of_260
   full_playmode_tests: 70_of_70
+t699x1_pinch_in_slow_gesture:
+  status: complete
+  schema_version: 15
+  content_version: 0.16.0-sample
+  content_hash: 065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f
+  configured_signatures:
+    two_down: {gesture_id: gesture_two_down_defense, skill_id: skill_square_wall}
+    two_pinch_in: {gesture_id: gesture_two_pinch_in_slow, skill_id: skill_triangle_slow}
+    two_up: {gesture_id: gesture_two_up_damage, skill_id: skill_circle_field}
+  configured_thresholds: {join_sec: 0.12, release_skew_sec: 0.12, min_travel_ref_px: 180, max_off_axis_drift_ref_px: 80, direction_tolerance_deg: 20, adjacent_spacing_ref_px: [80, 360]}
+  pinch_in_contract: exact_two_fingers_total_contraction_per_finger_inward_center_stability_off_axis_angle_spacing
+  three_finger_fallback: rejected
+  slow_targets: current_and_new_spawns_during_configured_buff_window
+  slow_effect_values_changed: false
+  workbook: {sheets: 38, bytes: 158317, sha256: 36624f468267f42572d41a62c88ff9fcef9ac0cfb724537ee4261573a3027aef}
+  config_exporter_tests: 64_of_64
+  focused_editmode_tests: 9_of_9
+  focused_playmode_tests: 2_of_2
+  full_editmode_tests: 261_of_261
+  full_playmode_tests: 70_of_70
+  evidence: artifacts/evals/T699X1
 execution_order:
   deferred_tasks: [T120, T130]
   deferral_reason: user_prioritized_main_game_content_over_wechat_devtools_device_and_packaging_work

@@ -34,6 +34,12 @@ internal static partial class SemanticValidator
         var skills = context.Document.GetRequiredTable("Skills").Rows.ToDictionary(
             row => ConfigValues.String(row, "skillId"),
             StringComparer.Ordinal);
+        var expectedMappings = new Dictionary<string, (string GestureId, string SkillId)>(StringComparer.Ordinal)
+        {
+            ["2:Down"] = ("gesture_two_down_defense", "skill_square_wall"),
+            ["2:PinchIn"] = ("gesture_two_pinch_in_slow", "skill_triangle_slow"),
+            ["2:Up"] = ("gesture_two_up_damage", "skill_circle_field"),
+        };
         var signatures = new HashSet<string>(StringComparer.Ordinal);
         var skillIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in table.Rows)
@@ -76,14 +82,27 @@ internal static partial class SemanticValidator
                     row,
                     "skillId");
             }
+
+            string gestureId = ConfigValues.String(row, "gestureId");
+            if (!expectedMappings.TryGetValue(signature, out var expectedMapping) ||
+                !string.Equals(gestureId, expectedMapping.GestureId, StringComparison.Ordinal) ||
+                !string.Equals(skillId, expectedMapping.SkillId, StringComparison.Ordinal))
+            {
+                throw Failure(
+                    "CFG009",
+                    $"Multi-touch signature '{signature}' must use its frozen gesture and skill mapping.",
+                    table,
+                    row,
+                    "skillId");
+            }
         }
 
-        var expected = new HashSet<string>(new[] { "2:Down", "3:Down", "2:Up" }, StringComparer.Ordinal);
+        var expected = new HashSet<string>(expectedMappings.Keys, StringComparer.Ordinal);
         if (!signatures.SetEquals(expected))
         {
             throw new ConfigExportException(
                 "CFG009",
-                "MultiTouchGestures must define exactly 2:Down, 3:Down and 2:Up in the first version.",
+                "MultiTouchGestures must define exactly 2:Down, 2:PinchIn and 2:Up in the first version.",
                 "MultiTouchGestures");
         }
 

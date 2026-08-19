@@ -83,7 +83,7 @@ namespace OneStrokeDemon.Config
         [JsonProperty("joinWindowSec", Required = JsonRequired.Always)] public float JoinWindowSec { get; private set; }
         [JsonProperty("releaseSkewSec", Required = JsonRequired.Always)] public float ReleaseSkewSec { get; private set; }
         [JsonProperty("minTravelRefPx", Required = JsonRequired.Always)] public long MinTravelRefPx { get; private set; }
-        [JsonProperty("maxHorizontalDriftRefPx", Required = JsonRequired.Always)] public long MaxHorizontalDriftRefPx { get; private set; }
+        [JsonProperty("maxOffAxisDriftRefPx", Required = JsonRequired.Always)] public long MaxOffAxisDriftRefPx { get; private set; }
         [JsonProperty("directionToleranceDeg", Required = JsonRequired.Always)] public long DirectionToleranceDeg { get; private set; }
         [JsonProperty("minFingerSpacingRefPx", Required = JsonRequired.Always)] public long MinFingerSpacingRefPx { get; private set; }
         [JsonProperty("maxFingerSpacingRefPx", Required = JsonRequired.Always)] public long MaxFingerSpacingRefPx { get; private set; }

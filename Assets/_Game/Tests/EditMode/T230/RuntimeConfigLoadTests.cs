@@ -64,15 +64,15 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(14));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.15.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce"));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(15));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.16.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f"));
             Assert.That(summary.TableCount, Is.EqualTo(36));
-            Assert.That(summary.RecordCount, Is.EqualTo(907));
+            Assert.That(summary.RecordCount, Is.EqualTo(908));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=907"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=908"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
@@ -91,7 +91,7 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.That(service.GetMultiTouchGestures().Count, Is.EqualTo(3));
             Assert.That(
                 service.GetMultiTouchGesture(
-                    ConfigIds.MultiTouchGestures.GestureThreeDownSlow).SkillId,
+                    ConfigIds.MultiTouchGestures.GestureTwoPinchInSlow).SkillId,
                 Is.EqualTo(ConfigIds.Skills.SkillTriangleSlow));
             Assert.That(service.GetSkill(ConfigIds.Skills.SkillCircleField).CooldownSec, Is.EqualTo(7f));
             Assert.That(service.GetSkill(ConfigIds.Skills.SkillSquareWall).CooldownSec, Is.EqualTo(10f));

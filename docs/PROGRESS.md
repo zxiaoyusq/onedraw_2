@@ -1,20 +1,21 @@
 # PROGRESS
 
-- 日期：2026-08-17
+- 日期：2026-08-19
 - 当前成熟度：P7质量与发布准备
 - 当前任务：T699Y
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 14 / content 0.15.0-sample / hash `05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce`
+- 配置版本：schema 15 / content 0.16.0-sample / hash `065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f`
 
 ## 进行中
 
-- 无。下一原子任务T699Y处于`READY`，将负责把现有CD卡和教学示意改为多指方向语义；本次未提前修改其布局、表现或玩家可见文案。
+- 无。下一原子任务T699Y处于`READY`，将负责把现有CD卡和教学示意改为`2↓/双指合拢/2↑`语义；本次未提前修改其布局、表现或玩家可见文案。
 
 ## 已完成
 
+- T699X1：为规避安卓系统级三指截图快捷方式，把生产减速输入从`3/Down`替换为精确`2/PinchIn`。两指必须在配置加入/释放窗口内分别向起始中点移动，指距总收缩至少180参考像素、每指向心投影至少90参考像素，并满足中心/偏轴80参考像素、20度方向角和80–360参考像素起止指距；平行、短距、单边、整体偏移、三指或更多触点均拒绝且不回退普通攻击。效果继续复用`skill_triangle_slow`，当前敌人与2秒效果窗口内新出生敌人取得同一配置Buff剩余时长，方墙、持续伤害、CD和幽灵/炸弹合同未改。配置升级为schema 15/content `0.16.0-sample`，37表908条、FieldDictionary 374条、Enums 120条、35组389个ID常量，hash `065c3ba2...ada4f`；三份工作簿158,317字节且SHA-256均为`36624f46...027aef`，38个Sheet全量渲染目检和公式扫描0错误。配置漂移门与ConfigExporter 64/64、专项EditMode 9/9、专项PlayMode 2/2、全量EditMode 261/261和PlayMode 70/70通过；T699Q测试时钟竞态已稳定为从手势开始手动推进。未修改HUD布局、教程表现、Scene、Prefab、Registry、敌人、关卡或无尽导演。
 - T699X：新增权威`MultiTouchGestures`表和运行时DTO，三条唯一配置映射为`2↓防御墙/3↓全体减速/2↑持续伤害带`，识别窗口、位移、横移、角度和指距阈值全部来自工作簿。生产Battle把真实多指结果映射到现有稳定技能ID；防御墙按双指轨迹带阻挡敌人与敌方投射物，三指减速覆盖当前敌人和2秒效果窗口内的新出生敌人，双指上滑伤害带按原配置4秒/0.5秒/10点Tick。旧Triangle/Square/Circle的技能映射已清空，单指闭合形状不再触发特殊技能，多指输入也不计入普通笔迹。配置升级为schema 14/content `0.15.0-sample`，37个数据表907条、FieldDictionary 374条、Enums 119条、35组389个ID常量，hash `05b88d62...75c2ce`；三份工作簿158,206字节且SHA-256均为`22fc8024...19f89`，38个Sheet全量渲染目检和公式扫描0错误。配置漂移门与ConfigExporter 64/64、专项EditMode 3/3、生产PlayMode 1/1、最终全量EditMode 260/260和PlayMode 70/70通过；没有修改HUD布局、教程表现、Scene、Prefab、Registry、敌人、炸弹或无尽导演规则。
 - T699W：`PointerInputProcessor`和`InputSystemPointerAdapter`现按pointerId并行发布全部合法Touch，同时继续限制Mouse最多一个并拒绝Mouse/Touch混合；失焦、暂停、禁用、设备断开和系统取消可终止全部活动触点。新增无MonoBehaviour依赖的`MultiTouchGestureCollector/Recognizer`，通过构造注入规则严格校验手指数、方向、加入/释放时序、最小位移、横向漂移、角度、相邻指距和交叉，三指组不会降级为两指。`StrokeInputCollector`在第二指加入时只取消一次普通笔迹，并抑制整组直到全部结束。当前Unity Editor专项EditMode 5/5、全量EditMode 257/257通过；工作簿、生成配置、技能、场域、HUD、教程、Scene、Prefab和Registry未修改，生产效果接线明确留给T699X。
 - T699V：定位整体画面洗灰并非Global Light、后处理、Sprite Tint或PNG透明度，而是Linear色彩空间项目中的五个SpriteAtlas都被作者工具写成`sRGB=false`；源背景平均RGB `98/95/136`错误提亮为截图约`167/166/194`，与额外一次Linear→sRGB转换结果`167/164/193`一致。通用T630以及T690/T694/T695/T699K专用图集作者路径现均显式写入`sRGB=true`，并提供只修复现有五图集的菜单；Unity Editor已将Backgrounds、Characters、Enemies、UI、VFX全部重导为`sRGB: 1`，T630测试补上图集色彩空间断言。T630专项EditMode 5/5、最终全量EditMode 251/251与PlayMode 69/69通过；修复后Game View非遮罩背景区域平均饱和度31.7%，接近源PNG 32.8%，修复前证据仅16.7%。工作簿、配置生成物、玩法、Scene、Prefab和Registry均未修改。

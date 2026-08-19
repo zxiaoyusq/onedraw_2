@@ -131,7 +131,7 @@ internal static class ConfigContract
                 new[] { "ReplaceSameType" },
                 StringComparer.Ordinal),
             ["MultiTouchDirection"] = new HashSet<string>(
-                new[] { "Down", "Up" },
+                new[] { "Down", "PinchIn", "Up" },
                 StringComparer.Ordinal),
             ["EnemyBehaviorType"] = new HashSet<string>(
                 new[] { "BombHazard", "None", "StealthGhost" },

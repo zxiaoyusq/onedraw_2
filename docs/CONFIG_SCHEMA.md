@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 14`、`contentVersion = 0.15.0-sample`。
+- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.16.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -38,7 +38,7 @@
 | Players | playerId | — | 玩家基础值与默认架势 |
 | Stances | stanceId | `damageFormulaId`引用伤害公式；`strokeTrailStyleId`引用画笔样式 | 刀/符架势倍率、公式、画笔样式与资源 |
 | StrokeRules | ruleId | — | 笔势阈值与命中半径 |
-| MultiTouchGestures | gestureId | `skillId`引用技能；`fingerCount+direction`唯一 | 并发Touch上下滑识别阈值及稳定技能映射 |
+| MultiTouchGestures | gestureId | `skillId`引用技能；`fingerCount+direction`唯一 | 并发Touch上下滑或双指向内合拢的识别阈值及稳定技能映射 |
 | DamageFormulas | formulaId | — | 伤害与连斩公式参数 |
 | DefenseRules | defenseRuleId | — | 护甲、蓄力/架势门、破甲 |
 | WeakpointRules | weakpointRuleId | — | 弱点位置、窗口、倍率 |
@@ -457,3 +457,11 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - `stroke_triangle/stroke_square/stroke_circle.onMatchSkillId`必须为空。旧闭合形状仍可作为底层几何语义供现有场域、表现和教程暂时使用，但生产单指笔迹不再施放减速、方墙或持续伤害；CD卡与教学玩家可见语义的替换归T699Y。
 - 双指下滑和双指上滑都以同组触点的完整包围带冻结四顶点空间结果；三指下滑以起指中心为顶点、抬指左右外点为底边冻结三角空间结果。方墙继续使用既有敌人/敌方投射物阻挡合同，伤害带继续使用既有4秒、0.5秒、10点Tick配置；全敌减速窗口内的新出生敌人获得`buff_slow_30`的剩余时长，不创建第二套倍率或持续时间。
 - 当前受管快照为37个数据表、907条记录、374条FieldDictionary说明、119个Enums值和35组389个稳定ID常量；38个Sheet具有中文用途说明，384个可见中文字段名、33个枚举引用字段和Schema镜像通过严格校验，公式错误为0。content hash为`05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce`。
+
+## 51. T699X1双指向内合拢减速约束
+
+- T699X1把schema升级为`15`、content升级为`0.16.0-sample`，以本节取代T699X对减速输入签名的历史定义。`MultiTouchGestures.maxHorizontalDriftRefPx`重命名为`maxOffAxisDriftRefPx`：Down/Up时表示单指横向漂移上限，PinchIn时同时限制手势中心移动和单指偏离向心轴线的距离。
+- 当前只允许三条精确签名：`gesture_two_down_defense + 2/Down -> skill_square_wall`、`gesture_two_pinch_in_slow + 2/PinchIn -> skill_triangle_slow`、`gesture_two_up_damage + 2/Up -> skill_circle_field`。`MultiTouchDirection`只登记`Down/PinchIn/Up`；三指或更多触点不能降级触发任一两指规则。
+- PinchIn必须恰好两指，加入/释放时间差继续受配置约束；起止指距至少缩小`minTravelRefPx`，每根手指向两指起始中点的投影位移至少达到该阈值的一半，中心漂移、偏轴距离、方向夹角和起止指距分别受`maxOffAxisDriftRefPx`、`directionToleranceDeg`及80–360参考像素范围约束。平行横移、单指独动、短合拢、整体偏移或交叉均不得触发。
+- 减速效果合同不变：仍通过`skill_triangle_slow -> fx_triangle_slow -> buff_slow_30`作用于全部活动敌人，并把成功效果窗口的剩余时长应用给期间新出生敌人；独立CD、倍率、持续时间和VFX继续来自既有配置。PinchIn的三角表现只使用两指起点和实际收缩量派生，不建立第二套伤害或场域规则。
+- 当前受管快照为37个数据表、908条记录、374条FieldDictionary说明、120个Enums值和35组389个稳定ID常量；38个Sheet具有中文用途说明，384个可见中文字段名、33个枚举引用字段和Schema镜像通过严格校验，公式错误为0。content hash为`065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f`。

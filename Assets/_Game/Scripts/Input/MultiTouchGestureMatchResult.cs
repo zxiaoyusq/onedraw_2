@@ -56,7 +56,7 @@ namespace OneStrokeDemon.Input
         /// <summary>获取实际且精确匹配的手指数。</summary>
         public int FingerCount => Rule.FingerCount;
 
-        /// <summary>获取已匹配的滑动方向。</summary>
+        /// <summary>获取已匹配的主运动模式。</summary>
         public MultiTouchGestureDirection Direction => Rule.Direction;
 
         /// <summary>获取按起点横坐标排序的不可变触点采样。</summary>

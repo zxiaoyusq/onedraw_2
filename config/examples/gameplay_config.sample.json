@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 14,
-  "contentVersion": "0.15.0-sample",
-  "contentHash": "05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce",
+  "schemaVersion": 15,
+  "contentVersion": "0.16.0-sample",
+  "contentHash": "065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -46,7 +46,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 14,
+      "intValue": 15,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.15.0-sample",
+      "stringValue": "0.16.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -3889,13 +3889,19 @@
       "enumType": "MultiTouchDirection",
       "value": "Down",
       "displayName": "向下滑动",
-      "description": "所有参与手指都在允许角度内向屏幕下方移动；用于双指防御墙和三指全局减速。"
+      "description": "所有参与手指都在允许角度内向屏幕下方移动；当前用于双指防御墙。"
+    },
+    {
+      "enumType": "MultiTouchDirection",
+      "value": "PinchIn",
+      "displayName": "双指向内合拢",
+      "description": "两指分别朝它们的起始中点移动，并使指间距离缩小到配置阈值；当前用于全体减速。"
     },
     {
       "enumType": "MultiTouchDirection",
       "value": "Up",
       "displayName": "向上滑动",
-      "description": "所有参与手指都在允许角度内向屏幕上方移动；首版用于双指持续伤害带。"
+      "description": "所有参与手指都在允许角度内向屏幕上方移动；当前用于双指持续伤害带。"
     },
     {
       "enumType": "PoolExhaustionPolicy",
@@ -8523,7 +8529,7 @@
       "max": 10,
       "enumType": "",
       "foreignKey": "",
-      "description": "手指数：只有整段并发输入恰好包含该数量的手指才可匹配；三指规则不会降级触发双指规则。"
+      "description": "手指数：整段并发输入必须恰好包含该数量的触点；多出的触点不会降级触发较少手指的规则。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -8535,7 +8541,7 @@
       "max": null,
       "enumType": "MultiTouchDirection",
       "foreignKey": "",
-      "description": "滑动方向：Down=所有手指向屏幕下方移动；Up=所有手指向屏幕上方移动；任一手指方向不符时整组失败。"
+      "description": "手势方向：Down=全部手指向屏幕下方竖滑；PinchIn=两指分别朝起始中点移动并缩短指距；Up=全部手指向屏幕上方竖滑。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -8571,11 +8577,11 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最小主方向位移(参考像素)：每根手指从起点到终点在要求方向上的距离都必须达到该值，短触摸不算手势。"
+      "description": "最小有效位移(参考像素)：Down/Up要求每根手指的主方向位移达到该值；PinchIn要求两指起止间距至少缩小该值。"
     },
     {
       "sheet": "MultiTouchGestures",
-      "field": "maxHorizontalDriftRefPx",
+      "field": "maxOffAxisDriftRefPx",
       "type": "int",
       "required": "true",
       "default": "",
@@ -8583,7 +8589,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最大横向漂移(参考像素)：每根手指相对自身起点的水平偏移上限，运行时按参考分辨率换算；超过后整组输入无效。"
+      "description": "最大偏轴漂移(参考像素)：Down/Up限制每根手指的水平偏移；PinchIn同时限制手势中心移动及每根手指偏离合拢轴线的距离。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -8595,7 +8601,7 @@
       "max": 89,
       "enumType": "",
       "foreignKey": "",
-      "description": "方向容差角：每根手指的净位移与目标竖直方向夹角上限；值越小越要求笔直，达到或超过90度不允许。"
+      "description": "方向容差角：Down/Up检查净位移与目标竖直方向的夹角；PinchIn检查每根手指与其指向起始中点方向的夹角。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -8607,7 +8613,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最小相邻指距(参考像素)：按手指横向顺序检查开始和结束位置，相邻手指间距都不得小于该值，防止同点误触。"
+      "description": "最小相邻指距(参考像素)：开始和结束位置的相邻触点距离都不得小于该值；PinchIn也据此阻止交叉或重叠。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -8619,7 +8625,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最大相邻指距(参考像素)：按手指横向顺序检查开始和结束位置，相邻手指间距都不得超过该值，限制有效操作跨度。"
+      "description": "最大相邻指距(参考像素)：开始和结束位置的相邻触点距离都不得超过该值，用于限制玩家可完成的操作跨度。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -9436,30 +9442,30 @@
   ],
   "multiTouchGestures": [
     {
-      "gestureId": "gesture_three_down_slow",
-      "fingerCount": 3,
-      "direction": "Down",
-      "joinWindowSec": 0.12,
-      "releaseSkewSec": 0.12,
-      "minTravelRefPx": 180,
-      "maxHorizontalDriftRefPx": 80,
-      "directionToleranceDeg": 20,
-      "minFingerSpacingRefPx": 80,
-      "maxFingerSpacingRefPx": 360,
-      "skillId": "skill_triangle_slow"
-    },
-    {
       "gestureId": "gesture_two_down_defense",
       "fingerCount": 2,
       "direction": "Down",
       "joinWindowSec": 0.12,
       "releaseSkewSec": 0.12,
       "minTravelRefPx": 180,
-      "maxHorizontalDriftRefPx": 80,
+      "maxOffAxisDriftRefPx": 80,
       "directionToleranceDeg": 20,
       "minFingerSpacingRefPx": 80,
       "maxFingerSpacingRefPx": 360,
       "skillId": "skill_square_wall"
+    },
+    {
+      "gestureId": "gesture_two_pinch_in_slow",
+      "fingerCount": 2,
+      "direction": "PinchIn",
+      "joinWindowSec": 0.12,
+      "releaseSkewSec": 0.12,
+      "minTravelRefPx": 180,
+      "maxOffAxisDriftRefPx": 80,
+      "directionToleranceDeg": 20,
+      "minFingerSpacingRefPx": 80,
+      "maxFingerSpacingRefPx": 360,
+      "skillId": "skill_triangle_slow"
     },
     {
       "gestureId": "gesture_two_up_damage",
@@ -9468,7 +9474,7 @@
       "joinWindowSec": 0.12,
       "releaseSkewSec": 0.12,
       "minTravelRefPx": 180,
-      "maxHorizontalDriftRefPx": 80,
+      "maxOffAxisDriftRefPx": 80,
       "directionToleranceDeg": 20,
       "minFingerSpacingRefPx": 80,
       "maxFingerSpacingRefPx": 360,

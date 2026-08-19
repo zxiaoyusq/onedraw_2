@@ -177,7 +177,7 @@ public sealed class WorkbookDocumentationTests
             documentedEnumCount++;
         }
 
-        Assert.Equal(119, documentedEnumCount);
+        Assert.Equal(120, documentedEnumCount);
 
         WorksheetPart dictionaryPart = GetWorksheetPart(workbookPart, sheets["FieldDictionary"]);
         SheetData dictionaryData = dictionaryPart.Worksheet?.GetFirstChild<SheetData>()

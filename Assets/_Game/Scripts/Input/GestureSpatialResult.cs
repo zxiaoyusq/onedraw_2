@@ -135,10 +135,10 @@ namespace OneStrokeDemon.Input
         }
 
         /// <summary>
-        /// 把同一多指识别结果冻结为技能空间上下文：Square/Circle使用覆盖全部指轨的四边带，
-        /// Triangle使用起指中心和抬指外侧组成的三角区域。调用方只能传需要空间效果的旧技能语义类型。
+        /// 把同一多指识别结果冻结为技能空间上下文：Square/Circle使用覆盖全部指轨的四边带；
+        /// Triangle竖滑使用滑动包围三角，PinchIn则用两指起点与合拢收缩量派生非退化三角表现。
         /// </summary>
-        public static GestureSpatialResult FromMultiTouchSwipe(
+        public static GestureSpatialResult FromMultiTouchGesture(
             MultiTouchGestureMatchResult match,
             GestureType gestureType)
         {
@@ -152,6 +152,12 @@ namespace OneStrokeDemon.Input
                 gestureType != GestureType.Triangle)
             {
                 throw new ArgumentOutOfRangeException(nameof(gestureType));
+            }
+
+            if (gestureType == GestureType.Triangle &&
+                match.Direction == MultiTouchGestureDirection.PinchIn)
+            {
+                return FromPinchInTriangle(match);
             }
 
             Rect bounds = match.SwipeBounds;
@@ -195,6 +201,57 @@ namespace OneStrokeDemon.Input
                 new Vector2(maximum.x, maximum.y),
                 new Vector2(maximum.x, minimum.y),
                 new Vector2(minimum.x, minimum.y));
+        }
+
+        private static GestureSpatialResult FromPinchInTriangle(
+            MultiTouchGestureMatchResult match)
+        {
+            if (match.Samples.Count != 2)
+            {
+                throw new ArgumentException(
+                    "PinchIn triangle spatial results require exactly two samples.",
+                    nameof(match));
+            }
+
+            Vector2 first = match.Samples[0].StartPosition;
+            Vector2 second = match.Samples[1].StartPosition;
+            Vector2 axis = second - first;
+            float startSpacing = axis.magnitude;
+            float endSpacing = Vector2.Distance(
+                match.Samples[0].EndPosition,
+                match.Samples[1].EndPosition);
+            float contraction = startSpacing - endSpacing;
+            if (startSpacing <= Mathf.Epsilon || contraction <= Mathf.Epsilon)
+            {
+                throw new ArgumentException(
+                    "PinchIn triangle spatial results require a contracting finger pair.",
+                    nameof(match));
+            }
+
+            Vector2 normal = new Vector2(-axis.y, axis.x) / startSpacing;
+            if (normal.y < 0f || (Mathf.Approximately(normal.y, 0f) && normal.x < 0f))
+            {
+                normal = -normal;
+            }
+
+            Vector2 third = match.EndCenter + normal * (contraction * 0.5f);
+            Vector2 minimum = Vector2.Min(Vector2.Min(first, second), third);
+            Vector2 maximum = Vector2.Max(Vector2.Max(first, second), third);
+            Vector2 center = (minimum + maximum) * 0.5f;
+            float radius = Mathf.Max(
+                Vector2.Distance(center, first),
+                Mathf.Max(Vector2.Distance(center, second), Vector2.Distance(center, third)));
+            return new GestureSpatialResult(
+                GestureType.Triangle,
+                center,
+                minimum,
+                maximum,
+                radius,
+                3,
+                first,
+                second,
+                third,
+                default);
         }
 
         private static void CalculateBounds(

@@ -83,6 +83,8 @@ T699U专项必须覆盖：Triangle、Square和Circle教程示意分别生成独�
 
 T699X专项必须覆盖：权威配置只包含`2/Down -> skill_square_wall`、`3/Down -> skill_triangle_slow`、`2/Up -> skill_circle_field`三条唯一签名，识别器从DTO取得全部阈值，旧Triangle/Square/Circle的`onMatchSkillId`为空；防御与伤害使用同一次多指轨迹的四边包围带，方墙阻挡敌人和敌方投射物，伤害带按配置Tick；三指下滑为当前全部敌人施加减速，并让效果窗口内的新出生敌人获得同一Buff剩余时长。Bootstrap生产PlayMode必须用真实InputSystem Touch先验证位移不足不触发，再依次激活三种技能，验证CD拒绝不替换旧场域且多指输入不计入普通笔迹。炸弹直接笔迹危险优先保持原合同。完成门为配置漂移门、ConfigExporter 64/64、专项EditMode 3/3、专项PlayMode 1/1、全量EditMode 260/260和PlayMode 70/70。
 
+T699X1专项必须覆盖：权威配置精确替换为`2/Down -> skill_square_wall`、`2/PinchIn -> skill_triangle_slow`、`2/Up -> skill_circle_field`，旧`gesture_three_down_slow`和三指回退均不存在；PinchIn正例同时满足同步起落、总收缩、双指向心、中心稳定、偏轴、角度与起止指距，平行横移、位移不足、单指独动和整体偏轴反例均失败。空间结果必须从两指起点与实际收缩量派生非退化三角表现；生产PlayMode用真实Touch验证当前敌人和效果窗口中新出生敌人都获得同一配置减速，原防御、持续伤害、CD拒绝、幽灵和炸弹合同不回归。完成门为配置漂移门、ConfigExporter 64/64、专项EditMode 9/9、专项PlayMode 2/2、全量EditMode 261/261和PlayMode 70/70。
+
 ## 证据模板
 
 每个任务写`artifacts/evals/TASK-ID/verification.md`。模板真相源为`templates/verification.md`和`templates/change-whitelist.md`，可用下列命令初始化且不会覆盖已有证据：

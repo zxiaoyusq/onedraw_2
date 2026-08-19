@@ -79,9 +79,12 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
                 Is.False,
                 "CD卡不得被UGUI射线视为画笔输入阻挡。");
 
+            MonoBehaviour driver = GetPrivateField<MonoBehaviour>(session, "driver");
+            driver.enabled = false;
             yield return DrawCircle(
                 new Vector2(Screen.width * 0.68f, Screen.height * 0.56f),
-                Mathf.Min(Screen.width, Screen.height) * 0.13f);
+                Mathf.Min(Screen.width, Screen.height) * 0.13f,
+                session);
             Assert.That(session.TryGetPersistentField(GestureType.Circle, out PersistentFieldSnapshot field), Is.True);
             Assert.That(field.FieldId, Is.EqualTo(ConfigIds.PersistentFields.FieldCircleDamage));
             Assert.That(session.CircleDamageFieldView.IsVisible, Is.True);
@@ -90,8 +93,6 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
             double cooldownUntil = session.GetSkillCooldown(ConfigIds.Skills.SkillCircleField).CooldownUntil;
             long activationId = field.ActivationId;
 
-            MonoBehaviour driver = GetPrivateField<MonoBehaviour>(session, "driver");
-            driver.enabled = false;
             enemy.transform.localPosition = field.SpatialResult.CenterReferencePixels;
             Physics2D.SyncTransforms();
             long hpBeforeTick = enemy.Damage.CurrentHp;

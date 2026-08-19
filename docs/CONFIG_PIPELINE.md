@@ -20,10 +20,10 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `14` / content `0.15.0-sample` / content hash `05b88d62c92b04a186948bbf514ce2be2ee32b62f5d4dac837d02bbe5475c2ce`。
-- 权威工作簿、模板镜像与交付副本均为158,206字节、SHA-256 `22fc80240a8a7a20d97471657a06d8cfb534601ec2ad71b399bd50d444919f89`，字节完全一致。
-- 受管JSON为315,652字节、文件SHA-256 `e03a98f0059b7a1c751245c0093edc2cba0ba9c55bdd0337d487d5dedca700f1`，包含37个数据表、907条记录；`ConfigIds.g.cs`为35组389个常量。
-- T699X新增三条`MultiTouchGestures`权威规则，并清空旧Triangle/Square/Circle的特殊技能映射；FieldDictionary为374条、Enums为119条，Registry仍为76键。38个Sheet全量渲染目检、公式扫描0错误，配置漂移门与ConfigExporter 64项、Unity全量EditMode 260项、PlayMode 70项通过。
+- schema `15` / content `0.16.0-sample` / content hash `065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f`。
+- 权威工作簿、模板镜像与交付副本均为158,317字节、SHA-256 `36624f468267f42572d41a62c88ff9fcef9ac0cfb724537ee4261573a3027aef`，字节完全一致。
+- 受管JSON为315,901字节、文件SHA-256 `cd1461be9dd24f94f9ee9eccd99011bc53121fcae17dd20a97bffd87bcee30ea`，包含37个数据表、908条记录；`ConfigIds.g.cs`为35组389个常量，文件SHA-256 `b56b0353229f9306403f40d8f3308d0586a2f24f825573f0822e5646a8a88ff1`。
+- T699X1把减速签名从`3/Down`替换为`2/PinchIn`，并把偏移字段统一为`maxOffAxisDriftRefPx`；FieldDictionary为374条、Enums为120条，Registry仍为76键。38个Sheet全量渲染目检、公式扫描0错误，配置漂移门与ConfigExporter 64项、Unity全量EditMode 261项、PlayMode 70项通过。
 
 ## 已实现命令
 

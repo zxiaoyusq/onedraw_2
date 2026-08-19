@@ -896,7 +896,7 @@ namespace OneStrokeDemon.Bootstrap
             MultiTouchGestureConfig gesture = config.GetMultiTouchGesture(match.GestureId);
             SkillConfig skill = config.GetSkill(gesture.SkillId);
             GestureType skillGestureType = ParseSkillGestureType(skill);
-            GestureSpatialResult spatial = GestureSpatialResult.FromMultiTouchSwipe(
+            GestureSpatialResult spatial = GestureSpatialResult.FromMultiTouchGesture(
                 match,
                 skillGestureType);
             double gameplayTimestamp = battle.Flow.Time.Current.GameplayElapsedSeconds;
