@@ -22,6 +22,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
     /// <summary>从Bootstrap生产入口验证三种真实Touch手势、持续减速与冷却拒绝。</summary>
     [Category("T699X")]
     [Category("T699X1")]
+    [Category("T699X2")]
     public sealed class ProductionMultiTouchSkillsPlayModeTests : InputTestFixture
     {
         [SetUp]
@@ -71,8 +72,20 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
                 GestureType.Square,
                 out PersistentFieldSnapshot wall), Is.True);
             Assert.That(wall.FieldId, Is.EqualTo(ConfigIds.PersistentFields.FieldSquareWall));
-            Assert.That(wall.SpatialResult.VertexCount, Is.EqualTo(4));
+            Assert.That(wall.SpatialResult.VertexCount, Is.GreaterThan(2));
+            Assert.That(wall.SpatialResult.IsClosedPath, Is.False);
             Assert.That(session.SquareWallView.IsVisible, Is.True);
+            Assert.That(session.SquareWallView.EdgeRenderer.loop, Is.False);
+            Assert.That(session.SquareWallView.EdgeRenderer.positionCount,
+                Is.EqualTo(wall.SpatialResult.VertexCount));
+            StrokeTrailView defenseTrace = FindLatestActiveMultiTouchTrail();
+            Assert.That(defenseTrace, Is.Not.Null, "双指下滑松手后必须保留一条完成轨迹用于淡出。");
+            Assert.That(defenseTrace.SourcePoints, Has.Count.EqualTo(wall.SpatialResult.VertexCount));
+            for (int index = 0; index < wall.SpatialResult.VertexCount; index += 1)
+            {
+                Assert.That(defenseTrace.SourcePoints[index],
+                    Is.EqualTo(wall.SpatialResult.GetVertex(index)));
+            }
 
             yield return PinchIn();
             Assert.That(current.Buffs.TryGet(
@@ -98,6 +111,9 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
             Assert.That(damage.SpatialResult.VertexCount, Is.EqualTo(4));
             Assert.That(session.CircleDamageFieldView.IsVisible, Is.True);
             Assert.That(session.CircleDamageFieldView.EdgeRenderer.positionCount, Is.EqualTo(4));
+            StrokeTrailView damageTrace = FindLatestActiveMultiTouchTrail();
+            Assert.That(damageTrace, Is.Not.Null, "双指上滑松手后必须保留一条完成轨迹用于淡出。");
+            Assert.That(damageTrace.SourcePoints, Has.Count.GreaterThan(2));
             long activationId = damage.ActivationId;
             double cooldownUntil = session.GetSkillCooldown(
                 ConfigIds.Skills.SkillCircleField).CooldownUntil;
@@ -263,6 +279,28 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
             }
 
             return null;
+        }
+
+        private static StrokeTrailView FindLatestActiveMultiTouchTrail()
+        {
+            StrokeTrailView latest = null;
+            StrokeTrailView[] views = Object.FindObjectsByType<StrokeTrailView>(
+                FindObjectsSortMode.None);
+            for (int index = 0; index < views.Length; index += 1)
+            {
+                StrokeTrailView candidate = views[index];
+                if (!candidate.IsActive || (candidate.StrokeId & (1UL << 63)) == 0UL)
+                {
+                    continue;
+                }
+
+                if (latest == null || candidate.ActivationSequence > latest.ActivationSequence)
+                {
+                    latest = candidate;
+                }
+            }
+
+            return latest;
         }
 
         private static IEnumerator WaitForEnemy()

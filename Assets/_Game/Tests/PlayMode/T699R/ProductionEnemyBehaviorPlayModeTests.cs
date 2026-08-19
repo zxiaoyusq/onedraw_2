@@ -221,22 +221,29 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             Assert.That(hidden.VisibilityPhase, Is.EqualTo(EnemyVisibilityPhase.Hidden));
             MoveOtherEnemiesOffscreen(ghost);
 
+            // 开放轨迹墙不再拥有“两指间矩形右边界”；把真实中点轨迹画在幽灵当前路径前方。
+            Transform referenceRoot = ghost.transform.parent;
+            Vector3 wallWorldPosition = referenceRoot.TransformPoint(
+                ghost.transform.localPosition + Vector3.left * 80f);
+            Vector3 wallScreenPosition = Camera.main.WorldToScreenPoint(wallWorldPosition);
+            var wallCenterRatio = new Vector2(
+                wallScreenPosition.x / Screen.width,
+                wallScreenPosition.y / Screen.height);
+
             yield return SwipeMultiTouch(
                 2,
                 MultiTouchGestureDirection.Down,
-                new Vector2(0.61f, 0.50f),
+                wallCenterRatio,
                 horizontalSpacingRatio: 0.14f,
                 verticalTravelRatio: 0.42f);
             Assert.That(session.TryGetPersistentField(
                 GestureType.Square,
                 out PersistentFieldSnapshot wall), Is.True);
-            ghost.transform.localPosition = new Vector3(
-                wall.SpatialResult.MaximumReferencePixels.x + 30f,
-                wall.SpatialResult.CenterReferencePixels.y,
-                0f);
-            Physics2D.SyncTransforms();
+            Assert.That(wall.SpatialResult.IsClosedPath, Is.False);
+            Assert.That(ghost.transform.localPosition.x,
+                Is.GreaterThan(wall.SpatialResult.CenterReferencePixels.x));
 
-            for (int step = 0; step < 30; step++)
+            for (int step = 0; step < 60; step++)
             {
                 session.Advance(0.05f);
                 session.TryGetEnemyBehavior(ghostEntityId, out EnemyBehaviorSnapshot snapshot);

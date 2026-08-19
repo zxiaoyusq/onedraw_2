@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace OneStrokeDemon.Fields
 {
-    /// <summary>提供方墙四条有限厚边的连续运动拦截规则，不依赖物理帧或MonoBehaviour。</summary>
+    /// <summary>提供开放轨迹墙或既有闭合方墙的有限厚边连续拦截规则，不依赖物理帧或MonoBehaviour。</summary>
     public static class SquareWallGeometry
     {
         private const float Epsilon = 0.0001f;
@@ -33,18 +33,20 @@ namespace OneStrokeDemon.Fields
             }
 
             float clearance = bodyRadiusReferencePixels + boundaryThicknessReferencePixels * 0.5f;
-            bool insideBefore = IsPointInside(wall, previousReferencePosition);
-            bool insideAfter = IsPointInside(wall, desiredReferencePosition);
-            if (insideBefore != insideAfter)
+            if (wall.IsClosedPath &&
+                IsPointInside(wall, previousReferencePosition) !=
+                IsPointInside(wall, desiredReferencePosition))
             {
                 resolvedReferencePosition = previousReferencePosition;
                 return true;
             }
 
-            for (int edgeIndex = 0; edgeIndex < 4; edgeIndex++)
+            int segmentCount = GetSegmentCount(wall);
+            for (int edgeIndex = 0; edgeIndex < segmentCount; edgeIndex++)
             {
                 Vector2 edgeStart = wall.GetVertex(edgeIndex);
-                Vector2 edgeEnd = wall.GetVertex((edgeIndex + 1) & 3);
+                Vector2 edgeEnd = wall.GetVertex(
+                    wall.IsClosedPath ? (edgeIndex + 1) % wall.VertexCount : edgeIndex + 1);
                 float sweptDistance = SegmentDistanceSquared(
                     previousReferencePosition,
                     desiredReferencePosition,
@@ -89,18 +91,22 @@ namespace OneStrokeDemon.Fields
             ValidateWall(wall);
             ValidateVector(firstReferencePosition, nameof(firstReferencePosition));
             ValidateVector(secondReferencePosition, nameof(secondReferencePosition));
-            if (IsPointInside(wall, firstReferencePosition) != IsPointInside(wall, secondReferencePosition))
+            if (wall.IsClosedPath &&
+                IsPointInside(wall, firstReferencePosition) !=
+                IsPointInside(wall, secondReferencePosition))
             {
                 return true;
             }
 
-            for (int edgeIndex = 0; edgeIndex < 4; edgeIndex++)
+            int segmentCount = GetSegmentCount(wall);
+            for (int edgeIndex = 0; edgeIndex < segmentCount; edgeIndex++)
             {
                 if (SegmentsIntersect(
                         firstReferencePosition,
                         secondReferencePosition,
                         wall.GetVertex(edgeIndex),
-                        wall.GetVertex((edgeIndex + 1) & 3)))
+                        wall.GetVertex(
+                            wall.IsClosedPath ? (edgeIndex + 1) % wall.VertexCount : edgeIndex + 1)))
                 {
                     return true;
                 }
@@ -109,13 +115,20 @@ namespace OneStrokeDemon.Fields
             return false;
         }
 
-        /// <summary>使用奇偶射线规则判断点是否位于识别产生的四边形内部。</summary>
+        /// <summary>使用奇偶射线规则判断点是否位于识别产生的闭合方形轮廓内部。</summary>
         public static bool IsPointInside(in GestureSpatialResult wall, Vector2 point)
         {
             ValidateWall(wall);
+            if (!wall.IsClosedPath)
+            {
+                throw new ArgumentException(
+                    "An open trajectory wall has no inside region.",
+                    nameof(wall));
+            }
+
             bool inside = false;
-            int previous = 3;
-            for (int current = 0; current < 4; current++)
+            int previous = wall.VertexCount - 1;
+            for (int current = 0; current < wall.VertexCount; current++)
             {
                 Vector2 a = wall.GetVertex(current);
                 Vector2 b = wall.GetVertex(previous);
@@ -188,11 +201,19 @@ namespace OneStrokeDemon.Fields
 
         private static void ValidateWall(in GestureSpatialResult wall)
         {
-            if (!wall.IsValid || wall.GestureType != GestureType.Square || wall.VertexCount != 4)
+            bool hasValidTopology = wall.IsClosedPath
+                ? wall.VertexCount >= 3
+                : wall.VertexCount >= 2;
+            if (!wall.IsValid || wall.GestureType != GestureType.Square || !hasValidTopology)
             {
-                throw new ArgumentException("Square wall geometry requires a valid four-vertex Square result.", nameof(wall));
+                throw new ArgumentException(
+                    "Square wall geometry requires a valid closed outline or open trajectory.",
+                    nameof(wall));
             }
         }
+
+        private static int GetSegmentCount(in GestureSpatialResult wall) =>
+            wall.IsClosedPath ? wall.VertexCount : wall.VertexCount - 1;
 
         private static void ValidateVector(Vector2 value, string parameterName)
         {

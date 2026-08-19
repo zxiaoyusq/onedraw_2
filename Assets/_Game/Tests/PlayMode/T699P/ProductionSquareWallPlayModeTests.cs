@@ -21,6 +21,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
 {
     /// <summary>从生产入口验证双指下滑方墙、敌人阻挡、敌方弹体拦截、玩家弹体放行和重开清理。</summary>
     [Category("T699P")]
+    [Category("T699X2")]
     public sealed class ProductionSquareWallPlayModeTests : InputTestFixture
     {
         [SetUp]
@@ -72,8 +73,11 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
             Assert.That(view.CurrentDurability, Is.EqualTo(180L));
             Assert.That(view.MaximumDurability, Is.EqualTo(180L));
             Assert.That(view.EdgeRenderer.enabled, Is.True);
-            Assert.That(view.EdgeRenderer.positionCount, Is.EqualTo(4));
-            Assert.That(view.EdgeRenderer.loop, Is.True);
+            Assert.That(wall.SpatialResult.IsClosedPath, Is.False);
+            Assert.That(view.EdgeRenderer.positionCount,
+                Is.EqualTo(wall.SpatialResult.VertexCount));
+            Assert.That(view.EdgeRenderer.positionCount, Is.GreaterThan(2));
+            Assert.That(view.EdgeRenderer.loop, Is.False);
             Assert.That(view.EdgeRenderer.startWidth, Is.EqualTo(18f));
             Assert.That(view.EdgeRenderer.startColor, Is.EqualTo((Color)wall.SquareWall.EdgeColor));
 
@@ -93,10 +97,8 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
                 session.SetApplicationPaused(false);
                 session.SetApplicationFocus(true);
                 session.Advance(0.05f);
-                Assert.That(
-                    SquareWallGeometry.IsPointInside(wall.SpatialResult, enemy.transform.localPosition),
-                    Is.False,
-                    "生产普通敌人不得从方墙外侧穿入墙内。");
+                Assert.That(enemy.transform.localPosition.x, Is.GreaterThanOrEqualTo(wallRight),
+                    "生产普通敌人不得穿过玩家实际画出的开放轨迹墙。");
             }
 
             Assert.That(enemy.transform.localPosition.x, Is.GreaterThanOrEqualTo(wallRight));

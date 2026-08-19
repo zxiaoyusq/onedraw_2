@@ -5,11 +5,11 @@ using UnityEngine;
 
 namespace OneStrokeDemon.Presentation
 {
-    /// <summary>复用单个线框与填充网格显示配置驱动的方墙，并在承伤时播放玩法时间闪光。</summary>
+    /// <summary>复用单个线框显示配置驱动的轨迹墙，并兼容既有闭合方墙填充与承伤闪光。</summary>
     [DisallowMultipleComponent]
     public sealed class SquareWallView : MonoBehaviour, IDisposable
     {
-        private readonly Vector3[] vertices = new Vector3[4];
+        private Vector3[] vertices = Array.Empty<Vector3>();
         private readonly int[] triangles = { 0, 1, 2, 0, 2, 3 };
         private LineRenderer edge;
         private MeshFilter fillFilter;
@@ -50,19 +50,28 @@ namespace OneStrokeDemon.Presentation
             if (!snapshot.IsActive ||
                 snapshot.GestureType != GestureType.Square ||
                 !snapshot.SquareWall.IsConfigured ||
-                snapshot.SpatialResult.VertexCount != 4)
+                (snapshot.SpatialResult.IsClosedPath
+                    ? snapshot.SpatialResult.VertexCount != 4
+                    : snapshot.SpatialResult.VertexCount < 2))
             {
                 throw new ArgumentException("Square wall presentation requires an active configured Square field.", nameof(snapshot));
             }
 
             EnsureCreated();
-            for (int index = 0; index < 4; index++)
+            int pointCount = snapshot.SpatialResult.VertexCount;
+            if (vertices.Length != pointCount)
+            {
+                vertices = new Vector3[pointCount];
+            }
+
+            for (int index = 0; index < pointCount; index++)
             {
                 Vector2 vertex = snapshot.SpatialResult.GetVertex(index);
                 vertices[index] = new Vector3(vertex.x, vertex.y, 0f);
             }
 
-            edge.positionCount = 4;
+            edge.loop = snapshot.SpatialResult.IsClosedPath;
+            edge.positionCount = pointCount;
             edge.SetPositions(vertices);
             edge.startWidth = snapshot.SquareWall.BoundaryThicknessReferencePixels;
             edge.endWidth = snapshot.SquareWall.BoundaryThicknessReferencePixels;
@@ -71,14 +80,23 @@ namespace OneStrokeDemon.Presentation
             edge.startColor = hitFlashRemaining > 0f ? hitColor : edgeColor;
             edge.endColor = edge.startColor;
             fillMesh.Clear(false);
-            fillMesh.vertices = vertices;
-            fillMesh.triangles = triangles;
-            fillMesh.RecalculateBounds();
             fillMaterial.color = snapshot.SquareWall.FillColor;
+            if (snapshot.SpatialResult.IsClosedPath)
+            {
+                fillMesh.vertices = vertices;
+                fillMesh.triangles = triangles;
+                fillMesh.RecalculateBounds();
+                fillRenderer.enabled = true;
+            }
+            else
+            {
+                // 双指墙的真实形状就是开放轨迹；不再用两指包围盒补矩形填充。
+                fillRenderer.enabled = false;
+            }
+
             currentDurability = snapshot.CurrentDurability;
             maximumDurability = snapshot.SquareWall.MaximumDurability;
             edge.enabled = true;
-            fillRenderer.enabled = true;
             visible = true;
         }
 

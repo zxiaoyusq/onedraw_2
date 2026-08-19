@@ -14,6 +14,7 @@ namespace OneStrokeDemon.Input
         private readonly Vector2 vertex1;
         private readonly Vector2 vertex2;
         private readonly Vector2 vertex3;
+        private readonly IReadOnlyList<Vector2> pathVertices;
 
         private GestureSpatialResult(
             GestureType gestureType,
@@ -25,18 +26,22 @@ namespace OneStrokeDemon.Input
             Vector2 first,
             Vector2 second,
             Vector2 third,
-            Vector2 fourth)
+            Vector2 fourth,
+            bool isClosedPath = true,
+            IReadOnlyList<Vector2> arbitraryPathVertices = null)
         {
             GestureType = gestureType;
             CenterReferencePixels = centerReferencePixels;
             MinimumReferencePixels = minimumReferencePixels;
             MaximumReferencePixels = maximumReferencePixels;
             RadiusReferencePixels = radiusReferencePixels;
-            VertexCount = vertexCount;
+            pathVertices = FreezePath(arbitraryPathVertices);
+            VertexCount = pathVertices?.Count ?? vertexCount;
             vertex0 = first;
             vertex1 = second;
             vertex2 = third;
             vertex3 = fourth;
+            IsClosedPath = isClosedPath;
             IsValid = true;
         }
 
@@ -61,12 +66,20 @@ namespace OneStrokeDemon.Input
         /// <summary>获取形状识别确认的候选顶点数；圆形为零。</summary>
         public int VertexCount { get; }
 
+        /// <summary>获取候选顶点是否首尾闭合；双指下滑墙为开放折线，单指方形仍为闭合轮廓。</summary>
+        public bool IsClosedPath { get; }
+
         /// <summary>按识别顺序获取候选顶点，索引必须落在零到VertexCount减一之间。</summary>
         public Vector2 GetVertex(int index)
         {
             if (index < 0 || index >= VertexCount)
             {
                 throw new ArgumentOutOfRangeException(nameof(index));
+            }
+
+            if (pathVertices != null)
+            {
+                return pathVertices[index];
             }
 
             switch (index)
@@ -135,8 +148,8 @@ namespace OneStrokeDemon.Input
         }
 
         /// <summary>
-        /// 把同一多指识别结果冻结为技能空间上下文：Square/Circle使用覆盖全部指轨的四边带；
-        /// Triangle竖滑使用滑动包围三角，PinchIn则用两指起点与合拢收缩量派生非退化三角表现。
+        /// 把同一多指识别结果冻结为技能空间上下文：Square直接使用双指中点开放轨迹；
+        /// Circle继续使用覆盖全部指轨的伤害带；PinchIn用两指起点与合拢收缩量派生三角表现。
         /// </summary>
         public static GestureSpatialResult FromMultiTouchGesture(
             MultiTouchGestureMatchResult match,
@@ -158,6 +171,11 @@ namespace OneStrokeDemon.Input
                 match.Direction == MultiTouchGestureDirection.PinchIn)
             {
                 return FromPinchInTriangle(match);
+            }
+
+            if (gestureType == GestureType.Square)
+            {
+                return FromOpenSquarePath(match.RepresentativePath);
             }
 
             Rect bounds = match.SwipeBounds;
@@ -201,6 +219,36 @@ namespace OneStrokeDemon.Input
                 new Vector2(maximum.x, maximum.y),
                 new Vector2(maximum.x, minimum.y),
                 new Vector2(minimum.x, minimum.y));
+        }
+
+        private static GestureSpatialResult FromOpenSquarePath(
+            IReadOnlyList<Vector2> representativePath)
+        {
+            CalculateBounds(
+                representativePath,
+                out Vector2 minimum,
+                out Vector2 maximum,
+                out float radius);
+            if (representativePath.Count < 2 || radius <= Mathf.Epsilon)
+            {
+                throw new ArgumentException(
+                    "A multi-touch wall requires a non-degenerate representative path.",
+                    nameof(representativePath));
+            }
+
+            return new GestureSpatialResult(
+                GestureType.Square,
+                (minimum + maximum) * 0.5f,
+                minimum,
+                maximum,
+                radius,
+                0,
+                default,
+                default,
+                default,
+                default,
+                isClosedPath: false,
+                arbitraryPathVertices: representativePath);
         }
 
         private static GestureSpatialResult FromPinchInTriangle(
@@ -286,6 +334,29 @@ namespace OneStrokeDemon.Input
             }
 
             radius = Mathf.Sqrt(radiusSquared);
+        }
+
+        private static IReadOnlyList<Vector2> FreezePath(IReadOnlyList<Vector2> points)
+        {
+            if (points == null)
+            {
+                return null;
+            }
+
+            var frozen = new Vector2[points.Count];
+            for (int index = 0; index < points.Count; index += 1)
+            {
+                Vector2 point = points[index];
+                if (float.IsNaN(point.x) || float.IsInfinity(point.x) ||
+                    float.IsNaN(point.y) || float.IsInfinity(point.y))
+                {
+                    throw new ArgumentException("Path vertices must be finite.", nameof(points));
+                }
+
+                frozen[index] = point;
+            }
+
+            return Array.AsReadOnly(frozen);
         }
     }
 }

@@ -8,6 +8,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
 {
     [Category("MultiTouchGesture")]
     [Category("T699X1")]
+    [Category("T699X2")]
     public sealed class MultiTouchGestureInputTests
     {
         [Test]
@@ -21,6 +22,10 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
             AssertVector(defense.StartCenter, new Vector2(400f, 700f));
             AssertVector(defense.EndCenter, new Vector2(400f, 400f));
             Assert.That(defense.SwipeBounds, Is.EqualTo(Rect.MinMaxRect(300f, 400f, 500f, 700f)));
+            Assert.That(defense.TraceId, Is.Zero);
+            Assert.That(defense.RepresentativePath, Has.Count.EqualTo(2));
+            AssertVector(defense.RepresentativePath[0], defense.StartCenter);
+            AssertVector(defense.RepresentativePath[1], defense.EndCenter);
 
             Assert.That(recognizer.TryMatch(TwoFingerPinchIn(), out MultiTouchGestureMatchResult slow), Is.True);
             Assert.That(slow.GestureId, Is.EqualTo("gesture_two_pinch_in_slow"));
@@ -136,13 +141,27 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
             using var strokes = new StrokeInputCollector(
                 pointer,
                 new StrokeSamplingSettings(1f, 2000f, 32));
-            using var gestures = new MultiTouchGestureCollector(pointer, CreateRecognizer());
+            using var gestures = new MultiTouchGestureCollector(
+                pointer,
+                CreateRecognizer(),
+                new StrokeSamplingSettings(1f, 2000f, 32));
             var completed = new List<StrokeData>();
             var canceled = new List<StrokeCanceledEvent>();
             var matched = new List<MultiTouchGestureMatchResult>();
+            var traceIds = new List<ulong>();
+            var tracePoints = new List<Vector2>();
             strokes.StrokeCompleted += completed.Add;
             strokes.StrokeCanceled += canceled.Add;
             gestures.GestureMatched += matched.Add;
+            gestures.TraceStarted += (traceId, points) =>
+            {
+                traceIds.Add(traceId);
+                for (int index = 0; index < points.Count; index += 1)
+                {
+                    tracePoints.Add(points[index]);
+                }
+            };
+            gestures.TracePointAdded += (_, point) => tracePoints.Add(point);
 
             pointer.Emit(Event(1, PointerPhase.Began, new Vector2(300f, 700f), 1d));
             pointer.Emit(Event(1, PointerPhase.Moved, new Vector2(300f, 650f), 1.03d));
@@ -157,6 +176,15 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
             Assert.That(canceled[0].Reason, Is.EqualTo(PointerCancelReason.MultiTouchGesture));
             Assert.That(matched.Count, Is.EqualTo(1));
             Assert.That(matched[0].GestureId, Is.EqualTo("gesture_two_down_defense"));
+            Assert.That(traceIds, Has.Count.EqualTo(1), "双指竖滑只能建立一条中点轨迹。");
+            Assert.That(traceIds[0] & (1UL << 63), Is.Not.Zero);
+            Assert.That(matched[0].TraceId, Is.EqualTo(traceIds[0]));
+            Assert.That(matched[0].RepresentativePath, Has.Count.EqualTo(tracePoints.Count));
+            for (int index = 0; index < tracePoints.Count; index += 1)
+            {
+                AssertVector(tracePoints[index], matched[0].RepresentativePath[index]);
+                Assert.That(tracePoints[index].x, Is.EqualTo(400f).Within(0.001f));
+            }
 
             pointer.Emit(Event(3, PointerPhase.Began, new Vector2(700f, 500f), 2d));
             pointer.Emit(Event(3, PointerPhase.Moved, new Vector2(800f, 500f), 2.1d));
@@ -171,7 +199,10 @@ namespace OneStrokeDemon.Tests.EditMode.T699W
         public void CanceledFingerRejectsWholeGroupAndDoesNotLeaveCollectorTracking()
         {
             var pointer = new FakePointerInput();
-            using var collector = new MultiTouchGestureCollector(pointer, CreateRecognizer());
+            using var collector = new MultiTouchGestureCollector(
+                pointer,
+                CreateRecognizer(),
+                new StrokeSamplingSettings(1f, 2000f, 32));
             var matched = new List<MultiTouchGestureMatchResult>();
             collector.GestureMatched += matched.Add;
 

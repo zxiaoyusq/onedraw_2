@@ -20,14 +20,14 @@ unity:
 gameplay_rework:
   contract_task: T699M
   contract_status: complete
-  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U, T699W, T699X, T699X1, T699Y]
+  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U, T699W, T699X, T699X1, T699X2, T699Y]
   target_levels: [lv_001_tutorial, lv_002_endless]
   target_modes: [Timeline, Endless]
   ultimate: removed_by_T699N
   ordinary_gesture_priority: [Charged, Any]
   special_gestures:
     two_finger_pinch_in: configured_global_slow_with_independent_cooldown
-    two_finger_down: swipe_band_wall_blocks_enemies_and_hostile_projectiles
+    two_finger_down: single_midpoint_trace_is_open_wall_and_blocks_enemies_and_hostile_projectiles
     two_finger_up: swipe_band_persistent_damage_field
   cooldown_ui: three_readonly_non_raycast_cards
   wall_projectile_policy:
@@ -45,6 +45,7 @@ multi_touch_rework:
   input_foundation: {task: T699W, status: complete}
   production_config_and_effects: {task: T699X, status: complete}
   slow_gesture_android_conflict_fix: {task: T699X1, status: complete}
+  single_trace_and_open_path_wall: {task: T699X2, status: complete}
   cooldown_hud_and_tutorial: {task: T699Y, status: ready}
   current_production_effect_path: configured_multi_touch_gestures
   exact_finger_count: true
@@ -89,7 +90,7 @@ config:
     loaded_records: 908
     readonly_primary_indexes: 344
     readonly_group_indexes: 65
-    full_editmode_tests: 261
+    full_editmode_tests: 262
     full_playmode_tests: 70
     bootstrap_smoke: pass
   asset_registry:

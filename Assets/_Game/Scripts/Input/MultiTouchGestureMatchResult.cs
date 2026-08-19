@@ -8,10 +8,13 @@ namespace OneStrokeDemon.Input
     public sealed class MultiTouchGestureMatchResult
     {
         private readonly IReadOnlyList<MultiTouchGestureSample> samples;
+        private readonly IReadOnlyList<Vector2> representativePath;
 
         internal MultiTouchGestureMatchResult(
             MultiTouchGestureRule rule,
-            MultiTouchGestureSample[] sortedSamples)
+            MultiTouchGestureSample[] sortedSamples,
+            ulong traceId,
+            IReadOnlyList<Vector2> capturedRepresentativePath)
         {
             Rule = rule ?? throw new ArgumentNullException(nameof(rule));
             if (sortedSamples == null || sortedSamples.Length != rule.FingerCount)
@@ -45,6 +48,11 @@ namespace OneStrokeDemon.Input
             EndCenter = endCenter / frozenSamples.Length;
             SwipeBounds = Rect.MinMaxRect(minX, minY, maxX, maxY);
             DurationSeconds = latestEnd - earliestStart;
+            TraceId = traceId;
+            representativePath = FreezeRepresentativePath(
+                capturedRepresentativePath,
+                StartCenter,
+                EndCenter);
         }
 
         /// <summary>获取本次匹配的注入规则。</summary>
@@ -62,6 +70,14 @@ namespace OneStrokeDemon.Input
         /// <summary>获取按起点横坐标排序的不可变触点采样。</summary>
         public IReadOnlyList<MultiTouchGestureSample> Samples => samples;
 
+        /// <summary>获取生产输入为本组分配的高位命名空间轨迹ID；纯识别调用返回零。</summary>
+        public ulong TraceId { get; }
+
+        /// <summary>
+        /// 获取双指位置中点形成的唯一不可变路径；没有逐点采样的纯规则调用退化为起终中心连线。
+        /// </summary>
+        public IReadOnlyList<Vector2> RepresentativePath => representativePath;
+
         /// <summary>获取全部手指起点的平均中心。</summary>
         public Vector2 StartCenter { get; }
 
@@ -73,6 +89,34 @@ namespace OneStrokeDemon.Input
 
         /// <summary>获取从最早起指到最晚抬指的完整输入时长。</summary>
         public double DurationSeconds { get; }
+
+        private static IReadOnlyList<Vector2> FreezeRepresentativePath(
+            IReadOnlyList<Vector2> capturedPath,
+            Vector2 startCenter,
+            Vector2 endCenter)
+        {
+            if (capturedPath != null && capturedPath.Count >= 2)
+            {
+                var frozen = new Vector2[capturedPath.Count];
+                for (int index = 0; index < capturedPath.Count; index += 1)
+                {
+                    Vector2 point = capturedPath[index];
+                    if (float.IsNaN(point.x) || float.IsInfinity(point.x) ||
+                        float.IsNaN(point.y) || float.IsInfinity(point.y))
+                    {
+                        throw new ArgumentException(
+                            "Representative path points must be finite.",
+                            nameof(capturedPath));
+                    }
+
+                    frozen[index] = point;
+                }
+
+                return Array.AsReadOnly(frozen);
+            }
+
+            return Array.AsReadOnly(new[] { startCenter, endCenter });
+        }
 
         private static void Include(
             Vector2 point,

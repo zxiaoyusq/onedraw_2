@@ -340,9 +340,11 @@ namespace OneStrokeDemon.Bootstrap
                     includeTriggers: true,
                     referenceRoot));
             hits = new HitRecord[resolverSettings.MaximumUniqueTargets];
+            StrokeSamplingSettings strokeSamplingSettings =
+                StrokeSamplingSettingsFactory.FromConfig(sampling);
             strokeCollector = new StrokeInputCollector(
                 PointerInputRuntime.Current,
-                StrokeSamplingSettingsFactory.FromConfig(sampling));
+                strokeSamplingSettings);
             strokeCollector.StrokeStarted += OnStrokeStarted;
             strokeCollector.StrokePointAdded += OnStrokePointAdded;
             strokeCollector.StrokeHoldProgressed += OnStrokeHoldProgressed;
@@ -351,8 +353,12 @@ namespace OneStrokeDemon.Bootstrap
             multiTouchCollector = new MultiTouchGestureCollector(
                 PointerInputRuntime.Current,
                 new MultiTouchGestureRecognizer(
-                    MultiTouchGestureRuleSetFactory.FromConfig(config)));
+                    MultiTouchGestureRuleSetFactory.FromConfig(config)),
+                strokeSamplingSettings);
             multiTouchCollector.GestureMatched += OnMultiTouchGestureMatched;
+            multiTouchCollector.TraceStarted += OnMultiTouchTraceStarted;
+            multiTouchCollector.TracePointAdded += OnMultiTouchTracePointAdded;
+            multiTouchCollector.TraceCanceled += OnMultiTouchTraceCanceled;
             trailMaterial = CreateTrailMaterial();
             VfxCueConfig trailCue = config.GetVfxCue(ConfigIds.VfxCues.VfxSlash);
             GameObject trailViewPrefab = assets.GetPrefab(trailCue.AssetKey);
@@ -653,6 +659,9 @@ namespace OneStrokeDemon.Bootstrap
             strokeCollector.StrokeCanceled -= OnStrokeCanceled;
             strokeCollector.Dispose();
             multiTouchCollector.GestureMatched -= OnMultiTouchGestureMatched;
+            multiTouchCollector.TraceStarted -= OnMultiTouchTraceStarted;
+            multiTouchCollector.TracePointAdded -= OnMultiTouchTracePointAdded;
+            multiTouchCollector.TraceCanceled -= OnMultiTouchTraceCanceled;
             multiTouchCollector.Dispose();
             trailPool.Clear();
             tutorialOverlay?.Dispose();
@@ -888,9 +897,32 @@ namespace OneStrokeDemon.Bootstrap
         /// <summary>把配置匹配的多指结果映射到稳定技能，并在同步效果链期间提供同一滑动空间结果。</summary>
         private void OnMultiTouchGestureMatched(MultiTouchGestureMatchResult match)
         {
-            if (disposed || match == null || battle.Flow.State != BattleFlowState.Playing)
+            if (disposed || match == null)
             {
                 return;
+            }
+
+            if (battle.Flow.State != BattleFlowState.Playing)
+            {
+                if (match.TraceId != 0UL)
+                {
+                    trailPool.CancelPreview(match.TraceId);
+                }
+
+                return;
+            }
+
+            if ((match.Direction == MultiTouchGestureDirection.Down ||
+                 match.Direction == MultiTouchGestureDirection.Up) &&
+                match.TraceId != 0UL)
+            {
+                trailPool.CompletePreview(
+                    new StrokeTrailPath(match.TraceId, match.RepresentativePath),
+                    CreateCurrentTrailStyle());
+            }
+            else if (match.TraceId != 0UL)
+            {
+                trailPool.CancelPreview(match.TraceId);
             }
 
             MultiTouchGestureConfig gesture = config.GetMultiTouchGesture(match.GestureId);
@@ -928,6 +960,48 @@ namespace OneStrokeDemon.Bootstrap
             {
                 world.ClearPendingGestureSpatialResult();
             }
+        }
+
+        /// <summary>把双指中点初始点集装配为唯一实时轨迹；每根手指不会各占一个轨迹实例。</summary>
+        private void OnMultiTouchTraceStarted(
+            ulong traceId,
+            IReadOnlyList<Vector2> initialPoints)
+        {
+            if (disposed || battle.Flow.State != BattleFlowState.Playing ||
+                traceId == 0UL || initialPoints == null || initialPoints.Count < 2)
+            {
+                return;
+            }
+
+            trailPool.BeginPreview(traceId, initialPoints[0], CreateCurrentTrailStyle());
+            for (int index = 1; index < initialPoints.Count; index += 1)
+            {
+                trailPool.TryAppendPreviewPoint(traceId, initialPoints[index]);
+            }
+        }
+
+        private void OnMultiTouchTracePointAdded(ulong traceId, Vector2 point)
+        {
+            if (!disposed)
+            {
+                trailPool.TryAppendPreviewPoint(traceId, point);
+            }
+        }
+
+        private void OnMultiTouchTraceCanceled(ulong traceId)
+        {
+            if (!disposed)
+            {
+                trailPool.CancelPreview(traceId);
+            }
+        }
+
+        private StrokeTrailStyle CreateCurrentTrailStyle()
+        {
+            return StrokeTrailSettingsFactory.CreateStyle(
+                config,
+                player.Current.StanceId,
+                ConfigIds.VfxCues.VfxSlash);
         }
 
         private static GestureType ParseSkillGestureType(SkillConfig skill)

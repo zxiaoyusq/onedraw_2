@@ -84,9 +84,9 @@ Tests.EditMode / Tests.PlayMode
 - `StrokeSampler`：采样、长度裁剪、点数上限。
 - `StrokeGeometry`：RDP、重采样、长度、面积、闭合、曲率。
 - `GestureClassifier`：配置驱动笔势匹配。
-- `MultiTouchGestureCollector`：按同时活动的Touch触点组成一次候选组，记录各指起终点、时序与横向最大偏移；任一触点取消时整组拒绝。
+- `MultiTouchGestureCollector`：按同时活动的Touch触点组成一次候选组，记录各指起终点、时序与横向最大偏移，并按普通笔迹同一配置采样两指中点的唯一代表路径；任一触点取消时整组拒绝。
 - `MultiTouchGestureRecognizer`：无`MonoBehaviour`依赖的多指纯规则，按注入规则严格匹配手指数、上下或向内合拢运动、加入/释放时间、位移、角度、指距和交叉关系，不拥有技能效果语义。
-- `GestureSpatialResult`：以同一处理点集保存形状中心、边界、半径或顶点，供场域定位，不拥有效果语义。
+- `GestureSpatialResult`：以同一处理点集保存形状中心、边界、半径、顶点及开放/闭合拓扑，供场域定位，不拥有效果语义。
 - `StrokeHitResolver`：分段NonAlloc命中、排序、同笔去重。
 - `StrokeTrailView`：纯表现，不决定结果。
 
@@ -122,22 +122,22 @@ Tests.EditMode / Tests.PlayMode
 - uGUI命中只在起笔时阻断：UI上起笔不会形成笔迹，合法起笔后的移动不因跨过UI而截断。失焦、应用暂停、禁用、系统取消或活动设备断开必须产生至多一次带原因的Canceled事件。
 - `InputSystemPointerAdapter`每帧遍历当前触屏全部TouchControl，不用“第一根手指”替代多指事实；生命周期取消必须逐一终止全部活动触点，不能让旧触点在恢复后继续。
 - `StrokeInputCollector`只拥有单指普通攻击：第二根Touch加入时以`MultiTouchGesture`原因恰好取消一次当前普通笔迹，并抑制整组Touch直到全部结束，避免同一多指操作降级补发普通伤害。
-- 多指候选只有在实际活动数精确等于规则手指数时才可命中；多出的触点不能拆出两指组。识别阈值必须由调用方构造的不可变`MultiTouchGestureRule`注入，T699W不在Input程序集硬编码技能ID、CD或效果数值。`PinchIn`当前精确要求两指，校验指距总收缩、每指向起始中点的位移、手势中心漂移、偏轴距离和方向夹角。
+- 多指候选只有在实际活动数精确等于规则手指数时才可命中；多出的触点不能拆出两指组。识别阈值必须由调用方构造的不可变`MultiTouchGestureRule`注入，Input程序集不硬编码技能ID、CD或效果数值。双指中点路径复用普通笔迹配置的点距、最大长度与最大点数；只有两指形成同向竖滑候选后才发布一条实时预览，`PinchIn`中心抖动不得误显示成竖滑轨迹。
 - 采样先按最小距离过滤，再按最大长度裁剪，最后RDP与最大点数重采样。
-- `GestureClassifier`输出类型、置信度、长度、速度、角度、曲率、闭合比和只读空间结果；在T699X完成前，生产普通战斗仍暂时装配旧`Square/Triangle/Circle/Charged/Any`路径，新多指识别结果尚不触发生产技能。
+- `GestureClassifier`输出类型、置信度、长度、速度、角度、曲率、闭合比和只读空间结果；生产普通战斗只装配`Charged/Any`攻击分类，多指识别结果通过配置映射现有技能。
 - 命中用每段胶囊NonAlloc查询或等价低分配实现；不为轨迹生成大量Collider。
 - 命中记录包含 `strokeId`、目标、弱点标记、路径参数、笔势和时间。
 - 同一笔默认同目标只命中一次；重复命中必须由技能配置明确允许。
-- 视觉和碰撞使用同一简化点集合。
+- 单指视觉和命中使用同一简化点集合；双指上/下滑只渲染一条中点轨迹，下滑墙的可见点集与连续碰撞点集必须是同一不可变路径。
 - 直接命中按危险优先级结算：炸弹反噬先于普通伤害和形状技能；笔迹被炸弹消费后不得继续触发方墙或法阵。
 
 ### 持续场域与投射物
 
 - 方墙和圆形法阵只消费`GestureSpatialResult`与配置定义；识别器不引用场域、Buff或敌人。
 - 同类型场域最多一个，新实例精确释放旧租约后替换；暂停、结算、重开和场景释放均走同一所有权边界。
-- `SquareWallGeometry`是无Unity依赖的唯一阻挡规则：把手绘四条有限边界解释为配置厚度的粗线段，使用上一帧到当前帧的连续扫描与身体半径处理墙外进入、墙内离开和单帧高速穿越；未跨过有限边段、无实体全屏效果和直接伤害不受阻挡。普通怪、精英、Boss和弹体必须复用该规则，不能依赖逐敌人专属MonoBehaviour或Collider回调作为玩法真相。
+- `SquareWallGeometry`是无Unity生命周期依赖的唯一阻挡规则：生产双指下滑把两指中点的开放折线解释为配置厚度的有限粗线段，只遍历相邻采样点且绝不补首尾边；底层单指Square仍兼容闭合轮廓。连续扫描与身体半径处理触碰和单帧高速穿越，未跨过实际轨迹、无实体全屏效果和直接伤害不受阻挡。普通怪、精英、Boss和弹体必须复用该规则，不能依赖逐敌人专属MonoBehaviour或Collider回调作为玩法真相。
 - 敌人被约束在原侧；近战/冲锋跨墙时由配置攻击伤害消耗墙耐久而不伤玩家。敌方当前归属投射物跨越墙边界后精确回池并按自身配置伤害消耗墙耐久；已反弹玩家归属投射物穿过且不消耗耐久。墙不把投射物命中玩家、画笔切断和反弹三条既有真相链合并。
-- `SquareWallView`只按配置投影边线、半透明填充、参考像素厚度和受击闪白，不挂玩法Collider。`ProductionSquareWallRuntime`只同步Fields快照到世界与视图；到期、耐久归零、同类替换、Restart和Dispose必须同时清除约束、视图与池租约。
+- `SquareWallView`只按配置投影参考像素厚度、颜色和受击闪白，不挂玩法Collider；开放轨迹关闭LineRenderer首尾循环与填充，只有旧闭合四边形才允许半透明填充。`ProductionSquareWallRuntime`只同步Fields快照到世界与视图；到期、耐久归零、同类替换、Restart和Dispose必须同时清除约束、视图与池租约。
 - `CircleFieldGeometry`以手绘中心/半径和目标身体半径判断当次Tick是否在区内；`CircleFieldTickScheduler`按激活实例ID重置节拍，只消费Gameplay delta且将单帧消费限制在场域剩余寿命。每个到期Tick重新查询当前活动敌人，因此后来进入者从下一Tick受伤、离开者立即停止，暂停传0不累计。
 - `CircleDamageFieldView`预建64段闭合边线和填充网格，只投影配置线宽、颜色与Tick脉冲，不挂玩法Collider；替换、到期、Restart和Dispose必须同时隐藏并清空节拍。查询使用复用ID缓冲，不在逐帧热路径创建临时集合。
 

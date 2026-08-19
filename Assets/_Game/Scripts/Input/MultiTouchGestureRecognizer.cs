@@ -52,6 +52,16 @@ namespace OneStrokeDemon.Input
             IReadOnlyList<MultiTouchGestureSample> samples,
             out MultiTouchGestureMatchResult result)
         {
+            return TryMatch(samples, 0UL, null, out result);
+        }
+
+        /// <summary>供输入收集器在不改变识别规则的前提下附带同组双指中点轨迹。</summary>
+        internal bool TryMatch(
+            IReadOnlyList<MultiTouchGestureSample> samples,
+            ulong traceId,
+            IReadOnlyList<Vector2> representativePath,
+            out MultiTouchGestureMatchResult result)
+        {
             result = null;
             if (samples == null || samples.Count < 2)
             {
@@ -77,7 +87,11 @@ namespace OneStrokeDemon.Input
                 MultiTouchGestureRule rule = rules[index];
                 if (rule.FingerCount == sortedSamples.Length && Matches(rule, sortedSamples))
                 {
-                    result = new MultiTouchGestureMatchResult(rule, sortedSamples);
+                    result = new MultiTouchGestureMatchResult(
+                        rule,
+                        sortedSamples,
+                        traceId,
+                        representativePath);
                     return true;
                 }
             }
