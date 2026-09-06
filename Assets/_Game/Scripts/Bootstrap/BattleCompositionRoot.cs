@@ -954,7 +954,7 @@ namespace OneStrokeDemon.Bootstrap
                 NotifyTutorial(
                     TutorialEventType.SkillActivated,
                     1L,
-                    ToTutorialGesture(skillGestureType));
+                    TutorialProtocol.FromMultiTouch(match.FingerCount, match.Direction.ToString()));
             }
             finally
             {
@@ -1182,7 +1182,7 @@ namespace OneStrokeDemon.Bootstrap
             NotifyTutorial(
                 TutorialEventType.SquareWallBlocked,
                 1L,
-                TutorialGestureType.Square);
+                TutorialGestureType.TwoFingerDown);
         }
 
         // 响应 OnAttackExecuted 对应的入口装配逻辑，并维护会话所有权和跨场景边界。

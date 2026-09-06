@@ -78,17 +78,17 @@ namespace OneStrokeDemon.Tests.PlayMode.T699T
                 new TutorialGameplayEvent(
                     TutorialEventType.SkillActivated,
                     1L,
-                    TutorialGestureType.Triangle));
+                    TutorialGestureType.TwoFingerPinchIn));
             yield return CompleteStep(tutorialSession, tutorial, 4,
                 new TutorialGameplayEvent(
                     TutorialEventType.SquareWallBlocked,
                     1L,
-                    TutorialGestureType.Square));
+                    TutorialGestureType.TwoFingerDown));
             yield return CompleteStep(tutorialSession, tutorial, 5,
                 new TutorialGameplayEvent(
                     TutorialEventType.SkillActivated,
                     1L,
-                    TutorialGestureType.Circle));
+                    TutorialGestureType.TwoFingerUp));
             yield return CompleteStep(tutorialSession, tutorial, 6,
                 new TutorialGameplayEvent(TutorialEventType.BombExpired),
                 removeWithoutDefeat: true);

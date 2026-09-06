@@ -38,7 +38,7 @@ namespace OneStrokeDemon.Tests.EditMode.T610
                 expected.UnionWith(row.Value<string>("zhCN"));
             }
 
-            Assert.That(actualText.Length, Is.EqualTo(340));
+            Assert.That(actualText.Length, Is.EqualTo(361));
             Assert.That(actual.Count, Is.EqualTo(actualText.Length), "Character list contains duplicates.");
             Assert.That(actual, Is.SupersetOf(expected));
             Assert.That("-1234567890 +98765 暴击".All(actual.Contains), Is.True);
@@ -63,7 +63,7 @@ namespace OneStrokeDemon.Tests.EditMode.T610
             Assert.That(fallback.atlasTexture.width, Is.EqualTo(1024));
             Assert.That(fallback.atlasTexture.height, Is.EqualTo(1024));
             Assert.That(primary.characterTable.Count, Is.EqualTo(96));
-            Assert.That(fallback.characterTable.Count, Is.EqualTo(244));
+            Assert.That(fallback.characterTable.Count, Is.EqualTo(265));
             Assert.That(primary.fallbackFontAssetTable, Is.EqualTo(new[] { fallback }));
 
             foreach (char character in characters)
@@ -96,10 +96,10 @@ namespace OneStrokeDemon.Tests.EditMode.T610
         {
             string fontPath = Absolute(LocalizationFontAssetAuthoring.SourceFontPath);
             var file = new FileInfo(fontPath);
-            Assert.That(file.Length, Is.EqualTo(137576));
+            Assert.That(file.Length, Is.EqualTo(142764));
             Assert.That(file.Length, Is.LessThan(200_000));
             Assert.That(Sha256(fontPath), Is.EqualTo(
-                "898b7165bceea311131326ccdac8dfea8873c5e2b458b7aaf08cfedcb143d22c"));
+                "af595ede3ab9eadad58a3dbbb0b9051c5d459ad8986a28c49fd7cc092d772d54"));
             Assert.That(AssetDatabase.LoadAssetAtPath<Font>(
                 LocalizationFontAssetAuthoring.SourceFontPath).name,
                 Is.EqualTo("OneStrokeDemonUI-Regular"));

@@ -130,6 +130,7 @@ namespace OneStrokeDemon.Presentation
             coordinator.Tutorial.EventPublished -= OnTutorialEvent;
             view.SkipRequested -= OnSkipRequested;
             view.ReviewRequested -= OnReviewRequested;
+            HideOverlay(reviewVisible: false);
         }
 
         // 响应 OnTutorialEvent 对应的表现逻辑，使视图与只读战斗状态保持同步。

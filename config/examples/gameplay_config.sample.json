@@ -1,7 +1,7 @@
 {
   "schemaVersion": 15,
-  "contentVersion": "0.16.0-sample",
-  "contentHash": "065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f",
+  "contentVersion": "0.17.0-sample",
+  "contentHash": "2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -58,7 +58,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.16.0-sample",
+      "stringValue": "0.17.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -1154,7 +1154,7 @@
     },
     {
       "skillId": "skill_circle_field",
-      "displayNameKey": "text_buff_burn",
+      "displayNameKey": "text_skill_two_up_damage",
       "triggerType": "Gesture",
       "requiredStanceId": "",
       "energyCost": 0,
@@ -1167,7 +1167,7 @@
     },
     {
       "skillId": "skill_square_wall",
-      "displayNameKey": "text_buff_shield",
+      "displayNameKey": "text_skill_two_down_defense",
       "triggerType": "Gesture",
       "requiredStanceId": "",
       "energyCost": 0,
@@ -1193,7 +1193,7 @@
     },
     {
       "skillId": "skill_triangle_slow",
-      "displayNameKey": "text_buff_slow",
+      "displayNameKey": "text_skill_two_pinch_in_slow",
       "triggerType": "Gesture",
       "requiredStanceId": "",
       "energyCost": 0,
@@ -1940,7 +1940,7 @@
       "minDisplaySec": 0.5,
       "completeEvent": "SkillActivated",
       "textKey": "text_tutorial_triangle",
-      "highlightTarget": "GestureCooldowns",
+      "highlightTarget": "BattleArea",
       "gestureType": "Triangle"
     },
     {
@@ -2152,6 +2152,24 @@
       "context": "技能说明"
     },
     {
+      "textKey": "text_skill_two_down_defense",
+      "zhCN": "双指下滑防御",
+      "enUS": "Swipe down: wall",
+      "context": "技能名"
+    },
+    {
+      "textKey": "text_skill_two_pinch_in_slow",
+      "zhCN": "双指合拢减速",
+      "enUS": "Pinch in: slow",
+      "context": "技能名"
+    },
+    {
+      "textKey": "text_skill_two_up_damage",
+      "zhCN": "双指上滑伤害",
+      "enUS": "Swipe up: damage",
+      "context": "技能名"
+    },
+    {
       "textKey": "text_stance_blade",
       "zhCN": "斩妖刀",
       "enUS": "Demon Blade",
@@ -2177,8 +2195,8 @@
     },
     {
       "textKey": "text_tutorial_circle",
-      "zhCN": "画出圆形生成持续伤害法阵",
-      "enUS": "Draw a circle to create a damage field",
+      "zhCN": "两根手指一起向上滑后松开，生成持续伤害区域。下方卡片显示冷却。",
+      "enUS": "Swipe two fingers up, then release to create a damage field. Check the cooldown card.",
       "context": "教程"
     },
     {
@@ -2195,8 +2213,8 @@
     },
     {
       "textKey": "text_tutorial_square",
-      "zhCN": "画出方形立起结界墙，阻挡妖怪和投射物",
-      "enUS": "Draw a square wall to block monsters and projectiles",
+      "zhCN": "两根手指一起向下滑后松开，沿轨迹生成墙体，挡住妖怪和投射物。",
+      "enUS": "Swipe two fingers down, then release. Your trace becomes a wall blocking monsters and projectiles.",
       "context": "教程"
     },
     {
@@ -2213,8 +2231,8 @@
     },
     {
       "textKey": "text_tutorial_triangle",
-      "zhCN": "画出三角形，使全场妖怪短暂减速",
-      "enUS": "Draw a triangle to slow all monsters",
+      "zhCN": "两根手指向中间合拢后松开，使全场妖怪减速。下方卡片显示冷却。",
+      "enUS": "Pinch two fingers together, then release to slow all monsters. Check the cooldown card.",
       "context": "教程"
     },
     {
@@ -6897,7 +6915,7 @@
       "max": null,
       "enumType": "GestureType",
       "foreignKey": "",
-      "description": "笔势类型：决定该教程步骤期望玩家完成的笔势；实际完成还要由completeEvent到达，不能只靠显示提示。 允许值及作用：Any=不限制具体笔势类别；Horizontal=要求笔迹主方向接近水平线；Vertical=要求笔迹主方向接近竖直线；Diagonal=要求笔迹主方向为斜线；Arc=要求笔迹形成达到minArcCurvature阈值的弧线，不要求首尾闭合；Circle=要求笔迹首尾距离和包围面积同时达到圆形规则，用于闭合环形输入；Charged=要求持续按住达到chargeHoldSec后释放的蓄力输入，不以普通直线方向分类；Triangle=要求首尾近似闭合且三条边、三个角点满足配置拟合阈值；Square=要求首尾近似闭合且四条边、四个角点满足配置拟合阈值。 配置约束：不得留空。"
+      "description": "笔势类型：限定步骤完成事件的操作语义，实际操作通过completeEvent验证。Any=不限普通笔势；Horizontal=水平笔势；Vertical=竖直笔势；Diagonal=斜线笔势；Arc=弧线笔势；Charged=按住蓄力后释放；Triangle=减速技能旧标识，映射双指合拢；Square=防御技能旧标识，映射双指下滑；Circle=持续伤害技能旧标识，映射双指上滑。后三种通过Skills和MultiTouchGestures查询实际操作，不再要求画闭合图形。"
     },
     {
       "sheet": "Texts",
@@ -8577,7 +8595,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最小有效位移(参考像素)：Down/Up要求每根手指的主方向位移达到该值；PinchIn要求两指起止间距至少缩小该值。"
+      "description": "最小有效位移(参考像素)：上下滑要求每根手指的纵向净位移达到该值；合拢要求两指间距至少缩小该值，且两指都朝内移动，不要求移动距离相等。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -8613,7 +8631,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最小相邻指距(参考像素)：开始和结束位置的相邻触点距离都不得小于该值；PinchIn也据此阻止交叉或重叠。"
+      "description": "最小相邻指距(参考像素)：上下滑在开始和结束时都检查；合拢只检查开始指距，结束时允许两指靠拢或接触，交叉则拒绝。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -8625,7 +8643,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最大相邻指距(参考像素)：开始和结束位置的相邻触点距离都不得超过该值，用于限制玩家可完成的操作跨度。"
+      "description": "最大相邻指距(参考像素)：上下滑在开始和结束时都检查；合拢只限制开始跨度，支持水平、竖直或斜向放置两指。"
     },
     {
       "sheet": "MultiTouchGestures",
@@ -9445,39 +9463,39 @@
       "gestureId": "gesture_two_down_defense",
       "fingerCount": 2,
       "direction": "Down",
-      "joinWindowSec": 0.12,
-      "releaseSkewSec": 0.12,
-      "minTravelRefPx": 180,
-      "maxOffAxisDriftRefPx": 80,
-      "directionToleranceDeg": 20,
-      "minFingerSpacingRefPx": 80,
-      "maxFingerSpacingRefPx": 360,
+      "joinWindowSec": 0.25,
+      "releaseSkewSec": 0.25,
+      "minTravelRefPx": 150,
+      "maxOffAxisDriftRefPx": 240,
+      "directionToleranceDeg": 40,
+      "minFingerSpacingRefPx": 48,
+      "maxFingerSpacingRefPx": 640,
       "skillId": "skill_square_wall"
     },
     {
       "gestureId": "gesture_two_pinch_in_slow",
       "fingerCount": 2,
       "direction": "PinchIn",
-      "joinWindowSec": 0.12,
-      "releaseSkewSec": 0.12,
-      "minTravelRefPx": 180,
-      "maxOffAxisDriftRefPx": 80,
-      "directionToleranceDeg": 20,
-      "minFingerSpacingRefPx": 80,
-      "maxFingerSpacingRefPx": 360,
+      "joinWindowSec": 0.25,
+      "releaseSkewSec": 0.25,
+      "minTravelRefPx": 120,
+      "maxOffAxisDriftRefPx": 160,
+      "directionToleranceDeg": 50,
+      "minFingerSpacingRefPx": 100,
+      "maxFingerSpacingRefPx": 1000,
       "skillId": "skill_triangle_slow"
     },
     {
       "gestureId": "gesture_two_up_damage",
       "fingerCount": 2,
       "direction": "Up",
-      "joinWindowSec": 0.12,
-      "releaseSkewSec": 0.12,
-      "minTravelRefPx": 180,
-      "maxOffAxisDriftRefPx": 80,
-      "directionToleranceDeg": 20,
-      "minFingerSpacingRefPx": 80,
-      "maxFingerSpacingRefPx": 360,
+      "joinWindowSec": 0.25,
+      "releaseSkewSec": 0.25,
+      "minTravelRefPx": 150,
+      "maxOffAxisDriftRefPx": 240,
+      "directionToleranceDeg": 40,
+      "minFingerSpacingRefPx": 48,
+      "maxFingerSpacingRefPx": 640,
       "skillId": "skill_circle_field"
     }
   ]

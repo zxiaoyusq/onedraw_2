@@ -15,6 +15,9 @@ namespace OneStrokeDemon.Tests.EditMode.T699U
         [TestCase(TutorialGestureType.Triangle, 20)]
         [TestCase(TutorialGestureType.Square, 24)]
         [TestCase(TutorialGestureType.Circle, 104)]
+        [TestCase(TutorialGestureType.TwoFingerDown, 52)]
+        [TestCase(TutorialGestureType.TwoFingerPinchIn, 52)]
+        [TestCase(TutorialGestureType.TwoFingerUp, 52)]
         public void SpecialShapeGuideUsesDedicatedClosedPath(
             TutorialGestureType gestureType,
             int expectedVertexCount)
@@ -23,8 +26,10 @@ namespace OneStrokeDemon.Tests.EditMode.T699U
             try
             {
                 Assert.That(mesh.vertexCount, Is.EqualTo(expectedVertexCount));
-                Assert.That(mesh.bounds.size.x, Is.GreaterThan(200f));
-                Assert.That(mesh.bounds.size.y, Is.GreaterThan(200f));
+                Assert.That(mesh.bounds.size.x, Is.GreaterThan(
+                    gestureType == TutorialGestureType.TwoFingerDown || gestureType == TutorialGestureType.TwoFingerUp ? 120f : 200f));
+                Assert.That(mesh.bounds.size.y, Is.GreaterThan(
+                    gestureType == TutorialGestureType.TwoFingerPinchIn ? 20f : 200f));
             }
             finally
             {

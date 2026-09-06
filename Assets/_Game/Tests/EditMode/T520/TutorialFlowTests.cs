@@ -137,17 +137,17 @@ namespace OneStrokeDemon.Tests.EditMode.T520
             sequence.Advance(0.5d);
             Assert.That(sequence.Notify(new TutorialGameplayEvent(
                 TutorialEventType.SkillActivated,
-                gestureType: TutorialGestureType.Triangle)).StepCompleted, Is.True);
+                gestureType: TutorialGestureType.TwoFingerPinchIn)).StepCompleted, Is.True);
             sequence.Notify(new TutorialGameplayEvent(TutorialEventType.GhostSpawned));
             sequence.Advance(0.5d);
             Assert.That(sequence.Notify(new TutorialGameplayEvent(
                 TutorialEventType.SquareWallBlocked,
-                gestureType: TutorialGestureType.Square)).StepCompleted, Is.True);
+                gestureType: TutorialGestureType.TwoFingerDown)).StepCompleted, Is.True);
             sequence.Notify(new TutorialGameplayEvent(TutorialEventType.WaveMultiTarget));
             sequence.Advance(0.5d);
             Assert.That(sequence.Notify(new TutorialGameplayEvent(
                 TutorialEventType.SkillActivated,
-                gestureType: TutorialGestureType.Circle)).StepCompleted, Is.True);
+                gestureType: TutorialGestureType.TwoFingerUp)).StepCompleted, Is.True);
             sequence.Notify(new TutorialGameplayEvent(TutorialEventType.BombSpawned));
             sequence.Advance(0.5d);
             Assert.That(sequence.Notify(new TutorialGameplayEvent(

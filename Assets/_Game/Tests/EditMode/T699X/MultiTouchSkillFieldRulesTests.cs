@@ -174,6 +174,52 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
                 SquareWallGeometry.IsPointInside(wall, new Vector2(430f, 550f)));
         }
 
+        [Test]
+        public void CurvedDownSwipeDoesNotRequireRulerStraightFingers()
+        {
+            Assert.That(recognizer.TryMatch(new[]
+            {
+                new MultiTouchGestureSample(41, new Vector2(500, 800), new Vector2(600, 400), 1, 1.5, 180),
+                new MultiTouchGestureSample(42, new Vector2(720, 800), new Vector2(820, 400), 1.18, 1.68, 180),
+            }, out MultiTouchGestureMatchResult match), Is.True);
+            Assert.That(match.Direction, Is.EqualTo(MultiTouchGestureDirection.Down));
+        }
+
+        [TestCase(400, 500, 900, 500, 640, 510, 670, 510)]
+        [TestCase(600, 300, 600, 800, 610, 530, 610, 560)]
+        [TestCase(400, 300, 800, 700, 610, 510, 630, 530)]
+        public void PinchInAcceptsCloseFingertipsInAnyOrientation(
+            float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy)
+        {
+            Assert.That(recognizer.TryMatch(new[]
+            {
+                Sample(51, ax, ay, cx, cy, 1, 1.5),
+                Sample(52, bx, by, dx, dy, 1.16, 1.65),
+            }, out MultiTouchGestureMatchResult match), Is.True);
+            Assert.That(match.Direction, Is.EqualTo(MultiTouchGestureDirection.PinchIn));
+        }
+
+        [Test]
+        public void NaturalToleranceStillRejectsStationaryFingerSpreadCrossAndParallelMotion()
+        {
+            Vector2[][] endpoints =
+            {
+                new[] { new Vector2(400, 500), new Vector2(600, 500) },
+                new[] { new Vector2(300, 500), new Vector2(1000, 500) },
+                new[] { new Vector2(700, 500), new Vector2(600, 500) },
+                new[] { new Vector2(600, 500), new Vector2(1100, 500) },
+                new[] { new Vector2(420, 500), new Vector2(880, 500) },
+            };
+            foreach (Vector2[] end in endpoints)
+            {
+                Assert.That(recognizer.TryMatch(new[]
+                {
+                    Sample(71, 400, 500, end[0].x, end[0].y, 1, 1.5),
+                    Sample(72, 900, 500, end[1].x, end[1].y, 1.05, 1.55),
+                }, out _), Is.False);
+            }
+        }
+
         private void AssertGesture(
             string gestureId,
             long fingerCount,
@@ -184,13 +230,14 @@ namespace OneStrokeDemon.Tests.EditMode.T699X
             Assert.That(gesture.FingerCount, Is.EqualTo(fingerCount));
             Assert.That(gesture.Direction, Is.EqualTo(direction));
             Assert.That(gesture.SkillId, Is.EqualTo(skillId));
-            Assert.That(gesture.JoinWindowSec, Is.EqualTo(0.12f));
-            Assert.That(gesture.ReleaseSkewSec, Is.EqualTo(0.12f));
-            Assert.That(gesture.MinTravelRefPx, Is.EqualTo(180L));
-            Assert.That(gesture.MaxOffAxisDriftRefPx, Is.EqualTo(80L));
-            Assert.That(gesture.DirectionToleranceDeg, Is.EqualTo(20L));
-            Assert.That(gesture.MinFingerSpacingRefPx, Is.EqualTo(80L));
-            Assert.That(gesture.MaxFingerSpacingRefPx, Is.EqualTo(360L));
+            bool pinch = direction == "PinchIn";
+            Assert.That(gesture.JoinWindowSec, Is.EqualTo(0.25f));
+            Assert.That(gesture.ReleaseSkewSec, Is.EqualTo(0.25f));
+            Assert.That(gesture.MinTravelRefPx, Is.EqualTo(pinch ? 120L : 150L));
+            Assert.That(gesture.MaxOffAxisDriftRefPx, Is.EqualTo(pinch ? 160L : 240L));
+            Assert.That(gesture.DirectionToleranceDeg, Is.EqualTo(pinch ? 50L : 40L));
+            Assert.That(gesture.MinFingerSpacingRefPx, Is.EqualTo(pinch ? 100L : 48L));
+            Assert.That(gesture.MaxFingerSpacingRefPx, Is.EqualTo(pinch ? 1000L : 640L));
         }
 
         private MultiTouchGestureMatchResult Match(

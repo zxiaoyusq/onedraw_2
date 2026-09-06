@@ -218,6 +218,26 @@ namespace OneStrokeDemon.Tests.PlayMode.T300
             Assert.That(adapter.IsPointerActive, Is.False);
         }
 
+        [UnityTest]
+        public IEnumerator TouchBeginningAndMovingBetweenFramesStillEmitsBeginAndEnd()
+        {
+            Touchscreen screen = InputSystem.AddDevice<Touchscreen>();
+            InputSystemPointerAdapter adapter = CreateAdapter(new NeverBlocked());
+            var events = new List<PointerInputEvent>();
+            adapter.PointerChanged += events.Add;
+            Vector2 start = new Vector2(Screen.width * 0.4f, Screen.height * 0.7f);
+            Vector2 end = new Vector2(Screen.width * 0.4f, Screen.height * 0.4f);
+            BeginTouch(81, start, queueEventOnly: true, screen: screen);
+            MoveTouch(81, end, queueEventOnly: true, screen: screen);
+            yield return null;
+            yield return null;
+            EndTouch(81, end, queueEventOnly: true, screen: screen);
+            yield return null;
+            Assert.That(events.FindAll(value => value.Phase == PointerPhase.Began), Has.Count.EqualTo(1));
+            Assert.That(events.FindAll(value => value.Phase == PointerPhase.Ended), Has.Count.EqualTo(1));
+            Assert.That(adapter.IsPointerActive, Is.False);
+        }
+
         private InputSystemPointerAdapter CreateAdapter(IPointerUiBlocker blocker)
         {
             var adapterObject = new GameObject("T300 Pointer Adapter");

@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.16.0-sample`。
+- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.17.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -465,3 +465,11 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - PinchIn必须恰好两指，加入/释放时间差继续受配置约束；起止指距至少缩小`minTravelRefPx`，每根手指向两指起始中点的投影位移至少达到该阈值的一半，中心漂移、偏轴距离、方向夹角和起止指距分别受`maxOffAxisDriftRefPx`、`directionToleranceDeg`及80–360参考像素范围约束。平行横移、单指独动、短合拢、整体偏移或交叉均不得触发。
 - 减速效果合同不变：仍通过`skill_triangle_slow -> fx_triangle_slow -> buff_slow_30`作用于全部活动敌人，并把成功效果窗口的剩余时长应用给期间新出生敌人；独立CD、倍率、持续时间和VFX继续来自既有配置。PinchIn的三角表现只使用两指起点和实际收缩量派生，不建立第二套伤害或场域规则。
 - 当前受管快照为37个数据表、908条记录、374条FieldDictionary说明、120个Enums值和35组389个稳定ID常量；38个Sheet具有中文用途说明，384个可见中文字段名、33个枚举引用字段和Schema镜像通过严格校验，公式错误为0。content hash为`065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f`。
+
+## 52. T699Y多指教学与自然操作容差（当前合同）
+
+- schema仍为15，content为`0.17.0-sample`，本节取代第51节中每指等距收缩、起止指距和旧默认阈值要求；JSON字段、类型和枚举不变。
+- 三条规则的加入窗口和释放差均为0.25秒。Down/Up最小纵向位移150、最大水平漂移240参考像素、方向角40度、起止指距48–640；PinchIn最小总收缩120、中心/偏轴漂移160参考像素、方向角50度、开始指距100–1000。所有值均来自MultiTouchGestures，不是代码常量；后续真机调优仍走工作簿导出。
+- PinchIn支持任意指间轴方向；最小/最大指距仅检查开始，两指结束时允许靠近或重合，但终点指间向量不得反转。两指向内投影必须分别为正，不要求各承担总收缩阈值的一半。整体平移、单指不动、短收缩、张开和交叉均拒绝。
+- Tutorials.gestureType中的Triangle/Square/Circle保留稳定技能语义，通过Skills与MultiTouchGestures映射为实际双指操作；不是画形状的指令。新增三条Skills.displayNameKey对应Texts文案，三个教程提示同步为操作及松手说明；减速教学高亮目标改为BattleArea。
+- 当前38个Sheet、37数据表911条、FieldDictionary374条、Enums120条、35组392个ID；content hash为`2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917`。Texts原生表扩展到A4:D75，其他Sheet顺序、公式、合并、验证、冻结及原生结构无漂移。

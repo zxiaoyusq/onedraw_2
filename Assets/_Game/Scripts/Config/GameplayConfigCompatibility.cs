@@ -16,7 +16,7 @@ namespace OneStrokeDemon.Config
         public const int SupportedContentMajor = 0;
 
         /// <summary>客户端支持的内容次版本。</summary>
-        public const int SupportedContentMinor = 16;
+        public const int SupportedContentMinor = 17;
 
         private static readonly Regex ContentVersionPattern = new Regex(
             "^(?<major>[0-9]+)\\.(?<minor>[0-9]+)\\.(?<patch>[0-9]+)(?:-[a-z0-9][a-z0-9.-]*)?$",
@@ -48,7 +48,7 @@ namespace OneStrokeDemon.Config
                     "contentVersion");
             }
 
-            // 同一0.16.x内容线可在不升级客户端代码的前提下加载。
+            // 同一0.17.x内容线可在不升级客户端代码的前提下加载。
             if (major != SupportedContentMajor || minor != SupportedContentMinor)
             {
                 throw new GameplayConfigException(

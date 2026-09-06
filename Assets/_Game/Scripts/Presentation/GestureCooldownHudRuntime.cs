@@ -314,16 +314,16 @@ namespace OneStrokeDemon.Presentation
                 SkillId = skill.SkillId,
                 DisplayName = text.Get(skill.DisplayNameKey),
             };
-            views[index] = CreateCard(root.transform, index, gestureType);
+            views[index] = CreateCard(root.transform, index, gesture);
         }
 
         private static GestureCooldownCardView CreateCard(
             Transform parent,
             int index,
-            GestureType gestureType)
+            MultiTouchGestureConfig gesture)
         {
             var cardObject = new GameObject(
-                $"{gestureType} Cooldown Card",
+                $"{gesture.GestureId} Cooldown Card",
                 typeof(RectTransform),
                 typeof(Image),
                 typeof(GestureCooldownCardView));
@@ -350,9 +350,9 @@ namespace OneStrokeDemon.Presentation
             shapeRect.sizeDelta = new Vector2(88f, -16f);
             GestureCooldownShapeGraphic shape =
                 shapeRect.gameObject.AddComponent<GestureCooldownShapeGraphic>();
-            shape.Configure(gestureType);
+            shape.Configure(gesture.FingerCount, gesture.Direction);
 
-            TMP_Text name = CreateText("Name", rect, 23f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text name = CreateText("Name", rect, 22f, TextAlignmentOptions.MidlineLeft);
             name.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             name.rectTransform.anchorMax = new Vector2(1f, 1f);
             name.rectTransform.offsetMin = new Vector2(100f, 0f);

@@ -163,7 +163,8 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
                 {
                     MoveTouch(
                         100 + index,
-                        Vector2.Lerp(starts[index], ends[index], sample / 4f),
+                        Vector2.Lerp(starts[index], ends[index], sample / 4f) +
+                        Vector2.right * (Screen.width * 0.09f * Mathf.Sin(sample / 4f * Mathf.PI)),
                         queueEventOnly: true,
                         screen: touchscreen);
                 }
@@ -184,17 +185,17 @@ namespace OneStrokeDemon.Tests.PlayMode.T699X
         {
             Touchscreen touchscreen = InputSystem.AddDevice<Touchscreen>();
             Vector2 center = new Vector2(Screen.width * 0.62f, Screen.height * 0.52f);
-            float startSpacing = Screen.width * 0.18f;
-            float endSpacing = Screen.width * 0.05f;
+            float startSpacing = Screen.height * 0.45f;
+            float endSpacing = Screen.height * 0.02f;
             var starts = new[]
             {
-                center + Vector2.left * (startSpacing * 0.5f),
-                center + Vector2.right * (startSpacing * 0.5f),
+                center + Vector2.down * (startSpacing * 0.5f),
+                center + Vector2.up * (startSpacing * 0.5f),
             };
             var ends = new[]
             {
-                center + Vector2.left * (endSpacing * 0.5f),
-                center + Vector2.right * (endSpacing * 0.5f),
+                center + Vector2.down * (endSpacing * 0.5f),
+                center + Vector2.up * (endSpacing * 0.5f),
             };
             for (int index = 0; index < starts.Length; index++)
             {

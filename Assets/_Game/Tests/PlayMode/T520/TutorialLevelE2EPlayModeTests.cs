@@ -75,7 +75,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T520
             CompleteAction(
                 coordinator,
                 TutorialEventType.SkillActivated,
-                TutorialGestureType.Triangle);
+                TutorialGestureType.TwoFingerPinchIn);
             EnterNextWave(coordinator, 4);
 
             StartStep(coordinator, TutorialEventType.GhostSpawned, 4);
@@ -84,7 +84,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T520
             CompleteAction(
                 coordinator,
                 TutorialEventType.SquareWallBlocked,
-                TutorialGestureType.Square);
+                TutorialGestureType.TwoFingerDown);
             EnterNextWave(coordinator, 5);
 
             StartStep(coordinator, TutorialEventType.WaveMultiTarget, 5);
@@ -93,7 +93,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T520
             CompleteAction(
                 coordinator,
                 TutorialEventType.SkillActivated,
-                TutorialGestureType.Circle);
+                TutorialGestureType.TwoFingerUp);
             EnterNextWave(coordinator, 6);
 
             StartStep(coordinator, TutorialEventType.BombSpawned, 6);

@@ -133,6 +133,12 @@ namespace OneStrokeDemon.Tests.EditMode.T699Q
             Assert.That(hud.Snapshots[0].GestureType, Is.EqualTo(GestureType.Triangle));
             Assert.That(hud.Snapshots[1].GestureType, Is.EqualTo(GestureType.Square));
             Assert.That(hud.Snapshots[2].GestureType, Is.EqualTo(GestureType.Circle));
+            Assert.That(hud.Cards[0].Shape.GestureType, Is.EqualTo(OneStrokeDemon.Levels.TutorialGestureType.TwoFingerPinchIn));
+            Assert.That(hud.Cards[1].Shape.GestureType, Is.EqualTo(OneStrokeDemon.Levels.TutorialGestureType.TwoFingerDown));
+            Assert.That(hud.Cards[2].Shape.GestureType, Is.EqualTo(OneStrokeDemon.Levels.TutorialGestureType.TwoFingerUp));
+            Assert.That(hud.Snapshots[0].DisplayName, Is.EqualTo("双指合拢减速"));
+            Assert.That(hud.Snapshots[1].DisplayName, Is.EqualTo("双指下滑防御"));
+            Assert.That(hud.Snapshots[2].DisplayName, Is.EqualTo("双指上滑伤害"));
             Assert.That(hud.Snapshots[0].Status, Is.EqualTo(GestureCooldownCardStatus.Ready));
             Assert.That(hud.Root.GetComponentsInChildren<Button>(true), Is.Empty);
             foreach (Graphic graphic in hud.Root.GetComponentsInChildren<Graphic>(true))

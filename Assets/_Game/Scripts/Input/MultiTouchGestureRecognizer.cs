@@ -159,14 +159,14 @@ namespace OneStrokeDemon.Input
         }
 
         /// <summary>
-        /// PinchIn以两指起始中点为共同目标：两指都必须向内移动至少总收缩阈值的一半，
-        /// 起止指距还必须整体缩短到配置值，避免单指横划或两指平移误触。
+        /// PinchIn按两指自身连线判断合拢，不要求水平摆放；最小指距仅约束起点，
+        /// 终点允许靠拢。两指都须向内移动，但不要求两指承担相同的收缩距离。
         /// </summary>
         private static bool MatchesPinchIn(
             MultiTouchGestureRule rule,
             IReadOnlyList<MultiTouchGestureSample> samples)
         {
-            if (samples.Count != 2 || !FingerOrderAndSpacingAreValid(rule, samples))
+            if (samples.Count != 2)
             {
                 return false;
             }
@@ -175,7 +175,11 @@ namespace OneStrokeDemon.Input
             MultiTouchGestureSample right = samples[1];
             float startSpacing = Vector2.Distance(left.StartPosition, right.StartPosition);
             float endSpacing = Vector2.Distance(left.EndPosition, right.EndPosition);
-            if (startSpacing - endSpacing < rule.MinimumTravelReferencePixels)
+            Vector2 startAxis = right.StartPosition - left.StartPosition;
+            Vector2 endAxis = right.EndPosition - left.EndPosition;
+            if (!SpacingIsValid(startSpacing, rule) ||
+                Vector2.Dot(startAxis, endAxis) < 0f ||
+                startSpacing - endSpacing < rule.MinimumTravelReferencePixels)
             {
                 return false;
             }
@@ -187,7 +191,6 @@ namespace OneStrokeDemon.Input
                 return false;
             }
 
-            float minimumPerFingerTravel = rule.MinimumTravelReferencePixels * 0.5f;
             for (int index = 0; index < samples.Count; index += 1)
             {
                 MultiTouchGestureSample sample = samples[index];
@@ -202,7 +205,7 @@ namespace OneStrokeDemon.Input
                 Vector2 targetDirection = target / targetLength;
                 float inwardTravel = Vector2.Dot(travel, targetDirection);
                 float offAxisTravel = Mathf.Abs(Cross(travel, targetDirection));
-                if (inwardTravel < minimumPerFingerTravel ||
+                if (inwardTravel <= 0f ||
                     offAxisTravel > rule.MaximumOffAxisDriftReferencePixels)
                 {
                     return false;
@@ -226,7 +229,9 @@ namespace OneStrokeDemon.Input
             {
                 MultiTouchGestureSample previous = samples[index - 1];
                 MultiTouchGestureSample current = samples[index];
-                if (current.EndPosition.x <= previous.EndPosition.x ||
+                // 沿起始指间轴判断是否交叉，不能把屏幕 X 顺序误当成所有手势的手指顺序。
+                if (Vector2.Dot(current.EndPosition - previous.EndPosition,
+                        current.StartPosition - previous.StartPosition) <= 0f ||
                     !SpacingIsValid(
                         Vector2.Distance(previous.StartPosition, current.StartPosition),
                         rule) ||

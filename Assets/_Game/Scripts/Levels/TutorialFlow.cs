@@ -40,6 +40,12 @@ namespace OneStrokeDemon.Levels
         Charged = 7,
         Triangle = 8,
         Square = 9,
+        /// <summary>双指同时向下滑，沿中点轨迹生成防御墙。</summary>
+        TwoFingerDown = 10,
+        /// <summary>双指向内合拢，触发全场减速。</summary>
+        TwoFingerPinchIn = 11,
+        /// <summary>双指同时向上滑，触发持续伤害区域。</summary>
+        TwoFingerUp = 12,
     }
 
     // 定义 TutorialSequenceState 的关卡领域契约，用于描述时间线、流程或持久化边界。
@@ -315,6 +321,7 @@ namespace OneStrokeDemon.Levels
                     row.GestureType,
                     row.TutorialId,
                     expectedOrder);
+                gesture = TutorialProtocol.ResolveSkillInput(configProvider, gesture);
 
                 steps[index] = new TutorialStepDefinition(
                     row.TutorialId,
@@ -802,7 +809,7 @@ namespace OneStrokeDemon.Levels
     }
 
     // 定义 TutorialProtocol 的关卡领域契约，用于描述时间线、流程或持久化边界。
-    internal static class TutorialProtocol
+    public static class TutorialProtocol
     {
         // 处理 ParseEvent 对应的关卡逻辑，并保持时间线、进度与结算状态一致。
         public static TutorialEventType ParseEvent(
@@ -836,6 +843,41 @@ namespace OneStrokeDemon.Levels
                         $"contains unsupported event '{value}'.",
                         "configProvider");
             }
+        }
+
+        /// <summary>
+        /// 配置保留旧技能语义ID；教学用实际多指规则映射，避免将Triangle等内部标识展示为画图指令。
+        /// </summary>
+        public static TutorialGestureType ResolveSkillInput(IConfigProvider config, TutorialGestureType gesture)
+        {
+            if (gesture != TutorialGestureType.Triangle && gesture != TutorialGestureType.Square &&
+                gesture != TutorialGestureType.Circle)
+            {
+                return gesture;
+            }
+
+            foreach (MultiTouchGestureConfig row in config.GetMultiTouchGestures())
+            {
+                if (string.Equals(config.GetSkill(row.SkillId).GestureType, gesture.ToString(), StringComparison.Ordinal))
+                {
+                    return FromMultiTouch(row.FingerCount, row.Direction);
+                }
+            }
+
+            throw new InvalidOperationException($"Tutorial skill '{gesture}' has no multi-touch input mapping.");
+        }
+
+        /// <summary>把经过识别的真实指数组合映射为教学语义，拒绝未实现的组合。</summary>
+        public static TutorialGestureType FromMultiTouch(long fingerCount, string direction)
+        {
+            if (fingerCount != 2) throw new ArgumentOutOfRangeException(nameof(fingerCount));
+            return direction switch
+            {
+                "Down" => TutorialGestureType.TwoFingerDown,
+                "PinchIn" => TutorialGestureType.TwoFingerPinchIn,
+                "Up" => TutorialGestureType.TwoFingerUp,
+                _ => throw new ArgumentOutOfRangeException(nameof(direction)),
+            };
         }
 
         // 处理 ParseGesture 对应的关卡逻辑，并保持时间线、进度与结算状态一致。

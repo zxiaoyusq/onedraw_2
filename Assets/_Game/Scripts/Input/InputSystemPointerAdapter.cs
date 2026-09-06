@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.EnhancedTouch;
+using EnhancedTouch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 namespace OneStrokeDemon.Input
 {
@@ -17,6 +18,7 @@ namespace OneStrokeDemon.Input
         private Touchscreen activeTouchscreen;
         private Mouse activeMouse;
         private bool subscribedToDeviceChanges;
+        private bool ownsEnhancedTouch;
 
         /// <summary>统一指针状态变化事件。</summary>
         public event Action<PointerInputEvent> PointerChanged;
@@ -55,6 +57,7 @@ namespace OneStrokeDemon.Input
             processor = new PointerInputProcessor(converter, safeAreaProvider, uiBlocker);
             processor.PointerChanged += ForwardPointerEvent;
             SubscribeToDeviceChanges();
+            EnableTouchHistory();
         }
 
         /// <summary>以未缩放时间取消全部活动指针，并清除物理设备所有权。</summary>
@@ -73,6 +76,7 @@ namespace OneStrokeDemon.Input
         private void OnEnable()
         {
             SubscribeToDeviceChanges();
+            EnableTouchHistory();
         }
 
         /// <summary>组件禁用时先取消活动笔迹，再解除设备变化订阅。</summary>
@@ -80,6 +84,11 @@ namespace OneStrokeDemon.Input
         {
             Cancel(PointerCancelReason.AdapterDisabled);
             UnsubscribeFromDeviceChanges();
+            if (ownsEnhancedTouch)
+            {
+                EnhancedTouchSupport.Disable();
+                ownsEnhancedTouch = false;
+            }
         }
 
         /// <summary>销毁时解除所有订阅，并通知全局运行时释放当前适配器。</summary>
@@ -127,7 +136,20 @@ namespace OneStrokeDemon.Input
             }
         }
 
-        /// <summary>轮询触屏全部槽位，并按各自touchId维护独立生命周期。</summary>
+        /// <summary>启用引用计数触摸历史；本适配器只释放自己持有的那一次Enable。</summary>
+        private void EnableTouchHistory()
+        {
+            if (processor != null && isActiveAndEnabled && !ownsEnhancedTouch)
+            {
+                EnhancedTouchSupport.Enable();
+                ownsEnhancedTouch = true;
+            }
+        }
+
+        /// <summary>
+        /// 使用保留Began/Ended的逐帧触摸视图。直接轮询Touchscreen槽位会丢失同一帧内的开始与移动，
+        /// 导致手机触摸被当成从未开始，后续手势也无法完成。
+        /// </summary>
         private bool UpdateTouches()
         {
             Touchscreen touchscreen = Touchscreen.current;
@@ -144,12 +166,14 @@ namespace OneStrokeDemon.Input
 
             bool handled = processor.ActiveSource == PointerSource.Touch;
             double timestamp = Time.unscaledTimeAsDouble;
-            for (int index = 0; index < touchscreen.touches.Count; index += 1)
+            var touches = EnhancedTouch.activeTouches;
+            for (int index = 0; index < touches.Count; index += 1)
             {
-                TouchControl touch = touchscreen.touches[index];
-                UnityEngine.InputSystem.TouchPhase phase = touch.phase.ReadValue();
-                int pointerId = touch.touchId.ReadValue();
-                Vector2 position = touch.position.ReadValue();
+                EnhancedTouch touch = touches[index];
+                if (touch.screen != touchscreen) continue;
+                UnityEngine.InputSystem.TouchPhase phase = touch.phase;
+                int pointerId = touch.touchId;
+                Vector2 position = touch.screenPosition;
                 switch (phase)
                 {
                     case UnityEngine.InputSystem.TouchPhase.Began:
@@ -161,8 +185,7 @@ namespace OneStrokeDemon.Input
                         break;
                     case UnityEngine.InputSystem.TouchPhase.Moved:
                     case UnityEngine.InputSystem.TouchPhase.Stationary:
-                        if (touch.press.isPressed &&
-                            processor.TryMove(pointerId, PointerSource.Touch, position, timestamp))
+                        if (processor.TryMove(pointerId, PointerSource.Touch, position, timestamp))
                         {
                             handled = true;
                         }

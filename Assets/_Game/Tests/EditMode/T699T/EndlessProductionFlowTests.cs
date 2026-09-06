@@ -34,10 +34,10 @@ namespace OneStrokeDemon.Tests.EditMode.T699T
             Assert.That(tutorial.Steps[0].Completion.EventType, Is.EqualTo(TutorialEventType.ValidStroke));
             Assert.That(tutorial.Steps[1].GestureType, Is.EqualTo(TutorialGestureType.Charged));
             Assert.That(tutorial.Steps[2].Completion.EventType, Is.EqualTo(TutorialEventType.SkillActivated));
-            Assert.That(tutorial.Steps[2].GestureType, Is.EqualTo(TutorialGestureType.Triangle));
+            Assert.That(tutorial.Steps[2].GestureType, Is.EqualTo(TutorialGestureType.TwoFingerPinchIn));
             Assert.That(tutorial.Steps[3].Completion.EventType, Is.EqualTo(TutorialEventType.SquareWallBlocked));
-            Assert.That(tutorial.Steps[3].GestureType, Is.EqualTo(TutorialGestureType.Square));
-            Assert.That(tutorial.Steps[4].GestureType, Is.EqualTo(TutorialGestureType.Circle));
+            Assert.That(tutorial.Steps[3].GestureType, Is.EqualTo(TutorialGestureType.TwoFingerDown));
+            Assert.That(tutorial.Steps[4].GestureType, Is.EqualTo(TutorialGestureType.TwoFingerUp));
             Assert.That(tutorial.Steps[5].Trigger.EventType, Is.EqualTo(TutorialEventType.BombSpawned));
             Assert.That(tutorial.Steps[5].Completion.EventType, Is.EqualTo(TutorialEventType.BombExpired));
             Assert.That(tutorial.Steps[6].Completion.EventType, Is.EqualTo(TutorialEventType.StrokeHitCount));

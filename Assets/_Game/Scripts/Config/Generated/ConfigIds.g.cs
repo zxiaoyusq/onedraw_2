@@ -10,13 +10,13 @@ namespace OneStrokeDemon.Config
         // 当前配置契约的schema版本。
         public const int SchemaVersion = 15;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.16.0-sample";
+        public const string ContentVersion = "0.17.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f";
+        public const string ContentHash = "2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 35;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 389;
+        public const int IdConstantCount = 392;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -509,6 +509,12 @@ namespace OneStrokeDemon.Config
             public const string TextSkillTalismanBind = "text_skill_talisman_bind";
             // 配置ID：text_skill_talisman_bind_desc。
             public const string TextSkillTalismanBindDesc = "text_skill_talisman_bind_desc";
+            // 配置ID：text_skill_two_down_defense。
+            public const string TextSkillTwoDownDefense = "text_skill_two_down_defense";
+            // 配置ID：text_skill_two_pinch_in_slow。
+            public const string TextSkillTwoPinchInSlow = "text_skill_two_pinch_in_slow";
+            // 配置ID：text_skill_two_up_damage。
+            public const string TextSkillTwoUpDamage = "text_skill_two_up_damage";
             // 配置ID：text_stance_blade。
             public const string TextStanceBlade = "text_stance_blade";
             // 配置ID：text_stance_talisman。

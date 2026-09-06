@@ -246,7 +246,7 @@ namespace OneStrokeDemon.Presentation
 
     [RequireComponent(typeof(CanvasRenderer))]
     // 定义 TutorialGestureGraphic 的表现层契约，隔离战斗状态与具体Unity视图实现。
-    public sealed class TutorialGestureGraphic : Graphic
+    public class TutorialGestureGraphic : MaskableGraphic
     {
         private TutorialGestureType gestureType;
 
@@ -281,6 +281,35 @@ namespace OneStrokeDemon.Presentation
                 Mathf.Min(rect.width, rect.height) * 0.42f,
                 320f);
             float thickness = Mathf.Clamp(scale * 0.09f, 6f, 18f);
+            if (gestureType == TutorialGestureType.TwoFingerDown ||
+                gestureType == TutorialGestureType.TwoFingerUp ||
+                gestureType == TutorialGestureType.TwoFingerPinchIn)
+            {
+                // 教学和CD图标共用双触点箭头，明确表示两根手指，而非需要描摹的闭合图形。
+                for (int finger = 0; finger < 2; finger++)
+                {
+                    float side = finger == 0 ? -1f : 1f;
+                    bool pinch = gestureType == TutorialGestureType.TwoFingerPinchIn;
+                    float vertical = gestureType == TutorialGestureType.TwoFingerDown ? 1f : -1f;
+                    Vector2 start = pinch
+                        ? new Vector2(side * 0.85f, 0f) * scale
+                        : new Vector2(side * 0.45f, vertical * 0.75f) * scale;
+                    Vector2 end = pinch
+                        ? new Vector2(side * 0.16f, 0f) * scale
+                        : new Vector2(side * 0.45f, -vertical * 0.75f) * scale;
+                    // CD卡图标使用左侧pivot，不能假定局部原点就是绘制区域中心。
+                    start += rect.center;
+                    end += rect.center;
+                    AddDisc(vertexHelper, start, thickness * 1.4f, 12);
+                    AddSegment(vertexHelper, start, end, thickness);
+                    Vector2 direction = (end - start).normalized;
+                    Vector2 normal = new Vector2(-direction.y, direction.x);
+                    AddSegment(vertexHelper, end, end - direction * thickness * 2.2f + normal * thickness * 1.2f, thickness * 0.7f);
+                    AddSegment(vertexHelper, end, end - direction * thickness * 2.2f - normal * thickness * 1.2f, thickness * 0.7f);
+                }
+
+                return;
+            }
             List<Vector2> points = CreatePoints(gestureType, scale);
             // 逐项更新视图或池对象，保持显示顺序和回收行为一致。
             for (int index = 1; index < points.Count; index += 1)

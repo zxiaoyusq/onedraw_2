@@ -120,7 +120,8 @@ Tests.EditMode / Tests.PlayMode
 - T300由Bootstrap从配置`Global.reference_width/reference_height`初始化`PointerInputRuntime`，不得在Input程序集或Inspector保存另一套参考分辨率；`Screen.safeArea`在事件转换时动态读取，不缓存设备绝对边距。
 - `IPointerInput`统一Mouse与Touch的Began/Moved/Ended/Canceled事件，并按`pointerId`发布全部合法并发Touch；Mouse仍最多一个，Mouse与Touch不得混合成同一活动输入组。Safe Area外起笔无效，合法笔迹移出Safe Area后夹紧到参考边界以保留终止事件。
 - uGUI命中只在起笔时阻断：UI上起笔不会形成笔迹，合法起笔后的移动不因跨过UI而截断。失焦、应用暂停、禁用、系统取消或活动设备断开必须产生至多一次带原因的Canceled事件。
-- `InputSystemPointerAdapter`每帧遍历当前触屏全部TouchControl，不用“第一根手指”替代多指事实；生命周期取消必须逐一终止全部活动触点，不能让旧触点在恢复后继续。
+- `InputSystemPointerAdapter`每帧读取当前触屏的`EnhancedTouch.Touch.activeTouches`，不用“第一根手指”替代多指事实。直接轮询TouchControl会漏掉同帧按下后立即移动的Began；EnhancedTouch保留生命周期边界。适配器启用/初始化时持有一次EnhancedTouchSupport引用，禁用时取消全部指针并释放该引用，恢复不能续接旧触点。
+- 上下滑允许配置范围内的弯曲，以净纵向位移、最大横移和方向角共同判断；合拢沿两指起始连线判断，不依赖屏幕X顺序。合拢的最小/最大指距只约束起点，终点允许接近；两指都必须朝内，指距总收缩达到配置阈值且不交叉，中心和偏轴漂移继续受配置约束。
 - `StrokeInputCollector`只拥有单指普通攻击：第二根Touch加入时以`MultiTouchGesture`原因恰好取消一次当前普通笔迹，并抑制整组Touch直到全部结束，避免同一多指操作降级补发普通伤害。
 - 多指候选只有在实际活动数精确等于规则手指数时才可命中；多出的触点不能拆出两指组。识别阈值必须由调用方构造的不可变`MultiTouchGestureRule`注入，Input程序集不硬编码技能ID、CD或效果数值。双指中点路径复用普通笔迹配置的点距、最大长度与最大点数；只有两指形成同向竖滑候选后才发布一条实时预览，`PinchIn`中心抖动不得误显示成竖滑轨迹。
 - 采样先按最小距离过滤，再按最大长度裁剪，最后RDP与最大点数重采样。
@@ -148,7 +149,8 @@ Tests.EditMode / Tests.PlayMode
 - Skill只描述触发、目标、CD、能量、EffectGroup。
 - Effect执行器使用显式注册表，不使用运行时反射。
 - Boss阶段由条件、阈值、策略、倍率和进入技能组成，百分比不硬编码。
-- 三个特殊技能CD由`SkillService`按skillId和单调Gameplay时间独立维护；只有效果链实际返回正受影响数才写入新CD，冷却拒绝和效果失败均保留原截止时间。当前`GestureCooldownHudRuntime`仍投影旧形状语义，须由T699Y改为`2↓防御/双指合拢减速/2↑持续伤害`；三张状态卡没有Button且全部Graphic关闭射线，卡片状态不得截获输入或反写冷却真相。
+- 三个特殊技能CD由`SkillService`按skillId和单调Gameplay时间独立维护；只有效果链实际返回正受影响数才写入新CD，冷却拒绝和效果失败均保留原截止时间。`GestureCooldownHudRuntime`从MultiTouchGestures读取图标方向、从Skills.displayNameKey读取文案，显示双指下滑防御/合拢减速/上滑伤害；三张状态卡没有Button且全部Graphic关闭射线，不截获输入或反写冷却真相。
+- TutorialProtocol将配置中保留的Triangle/Square/Circle技能语义映射为TwoFingerPinchIn/Down/Up。完成事件来自真实多指识别或实际墙体阻挡，不由示意图、计时器或旧形状事件驱动。教程与CD共用双触点箭头；步骤结束、跳过、回看关闭和Dispose均清除教学示意。
 - `EnemyBehaviorRuntime`按`Enemies.behaviorId -> EnemyBehaviors`建立每个租约的纯状态实例。隐身幽灵按Gameplay时钟循环显形/预警/隐藏，隐藏阶段仍有位置提示但从直接轨迹目标集合排除；玩家接近、方墙碰撞和圆阵作用分别以显式原因触发显形，方墙额外触发配置化停顿。表现只读取快照，不以Sprite透明度反推可选中性。
 - 炸弹行为把移动、攻击、接触伤害与击杀奖励明确隔离：实体保持出生位置，自然到期通过非击杀移除链回池；笔迹、圆阵和玩家反弹投射物造成的玩家伤害统一先触发配置反噬，再以危险原因移除。直接笔迹触发炸弹后停止该笔普通伤害和形状技能，避免同笔再生成保护/伤害场域。
 

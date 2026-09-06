@@ -181,3 +181,13 @@
 - 最小修复范围：
 - 回归测试：
 - 证据：
+
+## BUG-0012 · PlayMode Test Runner域重载后偶发初始化空引用
+
+- 状态：OPEN
+- 严重度：S3（测试环境，不是玩家运行时）
+- 发现版本：Unity6000.5.1f1 / Test Framework f3e6c9a02477 / T699Y
+- 复现：脚本重载后启动PlayMode任务，已发现用例但完成数保持0；Console在PlayModeRunTask.cs:52报告NullReferenceException，Editor已回到idle，MCP仍显示running。
+- 处理边界：核对Editor状态、Console与结果XML，确认无测试在运行后清除孤立任务再重试；不得把初始化失败算作产品用例失败或PASS，不修改Test Framework包掩盖异常。
+- 当前结果：两次初始化中断后可重试执行；最终完整EditMode270/270、PlayMode71/71通过。后台场景时序失败3项经前台隔离与全量复核通过，真机结论不从这些测试推断。
+- 后续：T710复核测试环境和域重载初始化稳定性；证据见T699Y closeout。
