@@ -24,10 +24,10 @@ namespace OneStrokeDemon.Tests.PlayMode.T240
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*hash=2dbfdde8.*tables=36.*records=911"));
+                new Regex("CONFIG_RUNTIME_READY.*hash=c2b5801a.*tables=36.*records=921"));
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("ASSET_REGISTRY_READY.*configHash=2dbfdde8.*entries=76.*prefabs=43.*sprites=17.*audioClips=15.*scenes=1"));
+                new Regex("ASSET_REGISTRY_READY.*configHash=c2b5801a.*entries=76.*prefabs=43.*sprites=17.*audioClips=15.*scenes=1"));
 
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);

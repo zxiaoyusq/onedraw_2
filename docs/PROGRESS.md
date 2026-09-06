@@ -1,20 +1,21 @@
 # PROGRESS
 
 - 日期：2026-09-07
-- 当前成熟度：P7质量与发布准备
-- 当前任务：T700
+- 当前成熟度：P6操作手感分化
+- 当前任务：T699Z2
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 15 / content 0.17.0-sample / hash `2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917`
+- 配置版本：schema 15 / content 0.18.0-sample / hash `c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111`
 
 ## 进行中
 
-- 无。T699Y已完成，下一原子任务T700为`READY`，本次不提前实施。Android无连接设备，需用最新工程重新打包复测操作手感。
+- 无。T699Z1已完成，下一原子任务T699Z2为`READY`，本次不提前实施；T700后移。笔仍沿既有抬手结算路径，尚无普通笔迹留墨伤害。Android无连接设备，需用最新工程重新打包复测操作手感。
 
 ## 已完成
 
+- T699Z1：刀架势在双指加入窗口确认后按新增采样段实时命中，不等抬手；短划释放可立即结算，同笔同目标去重，抬手不重播。蓄力按首个有效移动冻结，长度/点数自动完成仍受多指仲裁，暂停/失焦取消未提交伤害；炸弹按真实接触顺序截断后续攻击、不回滚已生效伤害。刀光改为280参考像素尖端短尾、停手/抬手后0.14秒渐隐；普通命中不停顿，弱点/破甲/击杀使用分层短顿帧和震屏，同级连续反馈不无限续停。挥刀、命中、弱点和破甲4个Registry键替换为原创离线合成PCM，其余11个音频键仍静音占位。配置37表921条、374条字段说明、120个枚举、35组402个ID，schema 15/content 0.18.0；最终ConfigExporter 67/67、EditMode 279/279、PlayMode全量74/75加旧hash快照修正后定向1/1和Bootstrap冒烟通过。生产截图已目检；无APK或真机手感结论。证据见`artifacts/evals/T699Z1/closeout.md`。
 - T699Y：教程和三张只读CD卡已改为双指合拢减速、双指下滑防御、双指上滑持续伤害；共用双触点箭头，文案由权威工作簿提供。教学按配置映射实际多指语义，旧形状完成事件不能推进；实际Touch完成三步，回看/关闭/跳过/重开/释放无示意残留。合拢按指间轴判断、支持任意摆放方向和靠近的终点，不再要求终点仍保持最小指距或两指等距移动；上下滑允许配置内的自然弯曲，仍沿唯一中点轨迹形成实际墙体。加入/释放窗口及其他容差均由MultiTouchGestures调整。采集改用EnhancedTouch保留同帧Began/Move，按生命周期成对Enable/Disable。新增21个字形，保留既有字体GUID和静态Atlas尺寸。配置37表911条、374条字段说明、120个枚举、35组392个ID；最终ConfigExporter 64/64、EditMode 270/270、PlayMode 71/71及Bootstrap冒烟通过。后台首轮场景3项失败，隔离复核3/3且前台全量71/71；Test Runner两次初始化空引用在0用例时中断，不计产品结果。证据见`artifacts/evals/T699Y/closeout.md`。
 - T699X2：两指上划和下划现在只显示一条由两指位置中点形成的实时轨迹，采样直接复用`StrokeRules.stroke_any`映射出的最小点距、最大长度和最大点数，不新增Inspector或代码数值；竖滑完成后沿既有画笔样式淡出，合拢手势不会误显示竖滑轨迹。多指匹配结果冻结同一代表路径，Square空间结果改为开放折线，`SquareWallGeometry`只检测真实相邻段而不补首尾闭合边；`SquareWallView`按同一组点关闭loop和矩形填充，因此所见轨迹就是敌人、近战/冲锋和敌方投射物实际碰撞的墙，玩家归属投射物仍放行。原单指Square继续保留闭合四边形能力，双指上滑持续伤害带范围、三种技能/CD和配置均未改。专项EditMode 10/10、专项PlayMode 3/3、幽灵轨迹墙1/1、教学长流程1/1、最终全量EditMode 262/262和PlayMode 70/70通过，编译及Console Error/Warning为0；无筛选EditMode和两次域重载后PlayMode初始化任务在0用例时超时，未计入结论。未修改工作簿、生成配置、Scene、Prefab、Registry、ProjectSettings、Packages、敌人、关卡或无尽导演。
 - T699X1：为规避安卓系统级三指截图快捷方式，把生产减速输入从`3/Down`替换为精确`2/PinchIn`。两指必须在配置加入/释放窗口内分别向起始中点移动，指距总收缩至少180参考像素、每指向心投影至少90参考像素，并满足中心/偏轴80参考像素、20度方向角和80–360参考像素起止指距；平行、短距、单边、整体偏移、三指或更多触点均拒绝且不回退普通攻击。效果继续复用`skill_triangle_slow`，当前敌人与2秒效果窗口内新出生敌人取得同一配置Buff剩余时长，方墙、持续伤害、CD和幽灵/炸弹合同未改。配置升级为schema 15/content `0.16.0-sample`，37表908条、FieldDictionary 374条、Enums 120条、35组389个ID常量，hash `065c3ba2...ada4f`；三份工作簿158,317字节且SHA-256均为`36624f46...027aef`，38个Sheet全量渲染目检和公式扫描0错误。配置漂移门与ConfigExporter 64/64、专项EditMode 9/9、专项PlayMode 2/2、全量EditMode 261/261和PlayMode 70/70通过；T699Q测试时钟竞态已稳定为从手势开始手动推进。未修改HUD布局、教程表现、Scene、Prefab、Registry、敌人、关卡或无尽导演。

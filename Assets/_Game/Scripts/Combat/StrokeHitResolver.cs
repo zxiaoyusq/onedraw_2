@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using OneStrokeDemon.Input;
 using UnityEngine;
 
@@ -82,15 +83,31 @@ namespace OneStrokeDemon.Combat
                     nameof(hitRule));
             }
 
-            // 累计段长把每段局部接触参数转换为整条笔迹上的绝对路径距离。
+            return ResolveSegments(geometry.Points, 0, geometry.PointCount - 1,
+                gesture, hitRule, geometry.EndedAt, results);
+        }
+
+        /// <summary>解析半开区间内的新增轨迹段；复用固定缓冲，不建立每帧几何快照。</summary>
+        public int ResolveSegments(IReadOnlyList<Vector2> points, int firstSegment, int endSegment,
+            GestureMatchResult gesture, StrokeHitRule hitRule, double timestamp, HitRecord[] results)
+        {
+            if (points == null || gesture == null || results == null) throw new ArgumentNullException();
+            if (firstSegment < 0 || endSegment >= points.Count || endSegment < firstSegment ||
+                results.Length < settings.MaximumUniqueTargets) throw new ArgumentOutOfRangeException();
+            Array.Clear(results, 0, results.Length);
+            if (!gesture.IsMatch) return 0;
+            if (!string.Equals(gesture.RuleId, hitRule.RuleId, StringComparison.Ordinal))
+                throw new ArgumentException("Gesture and hit rule must match.");
+
+            // 累计段长把每段局部接触参数转换为本次增量路径距离。
             int uniqueTargetCount = 0;
             float cumulativeDistance = 0f;
             try
             {
-                for (int segmentIndex = 0; segmentIndex < geometry.PointCount - 1; segmentIndex++)
+                for (int segmentIndex = firstSegment; segmentIndex < endSegment; segmentIndex++)
                 {
-                    Vector2 start = geometry.Points[segmentIndex];
-                    Vector2 end = geometry.Points[segmentIndex + 1];
+                    Vector2 start = points[segmentIndex];
+                    Vector2 end = points[segmentIndex + 1];
                     float segmentLength = Vector2.Distance(start, end);
                     if (segmentLength <= 0f)
                     {
@@ -160,16 +177,16 @@ namespace OneStrokeDemon.Combat
                 for (int index = 0; index < uniqueTargetCount; index++)
                 {
                     float normalizedPath = Mathf.Clamp01(
-                        distanceBuffer[index] / geometry.LengthReferencePixels);
+                        distanceBuffer[index] / cumulativeDistance);
                     results[index] = new HitRecord(
-                        geometry.StrokeId,
+                        gesture.StrokeId,
                         targetBuffer[index],
                         targetIdBuffer[index],
                         weakpointBuffer[index],
                         normalizedPath,
                         distanceBuffer[index],
                         gesture,
-                        geometry.EndedAt);
+                        timestamp);
                 }
 
                 return uniqueTargetCount;

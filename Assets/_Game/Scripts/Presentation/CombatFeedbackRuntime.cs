@@ -22,6 +22,10 @@ namespace OneStrokeDemon.Presentation
             CombatFeedbackType.ProjectileReflect,
             CombatFeedbackType.PlayerHit,
             CombatFeedbackType.EnemyDeath,
+            CombatFeedbackType.BladeHit,
+            CombatFeedbackType.BladeWeakpoint,
+            CombatFeedbackType.BladeArmorBreak,
+            CombatFeedbackType.BladeDeath,
         };
 
         // 定义 TargetState 的表现层契约，隔离战斗状态与具体Unity视图实现。
@@ -79,6 +83,8 @@ namespace OneStrokeDemon.Presentation
         {
             private readonly AudioSource[] sources;
             private readonly float cooldownSeconds;
+            private readonly float pitchMin;
+            private readonly float pitchMax;
             private double lastPlayedTimestamp = double.NegativeInfinity;
 
             // 初始化 AudioChannel，并建立表现层所需的引用与初始显示状态。
@@ -93,6 +99,8 @@ namespace OneStrokeDemon.Presentation
                 }
 
                 cooldownSeconds = cue.CooldownSec;
+                pitchMin = cue.PitchMin;
+                pitchMax = cue.PitchMax;
                 sources = new AudioSource[(int)cue.MaxConcurrent];
                 // 逐项更新视图或池对象，保持显示顺序和回收行为一致。
                 for (int index = 0; index < sources.Length; index += 1)
@@ -129,6 +137,9 @@ namespace OneStrokeDemon.Presentation
                         continue;
                     }
 
+                    // 表内音高范围配合确定性序列，连续切击不再永久使用同一个平均音高。
+                    uint phase = unchecked(((uint)PlayCount + 1u) * 2654435761u);
+                    sources[index].pitch = Mathf.Lerp(pitchMin, pitchMax, phase / (float)uint.MaxValue);
                     sources[index].Play();
                     lastPlayedTimestamp = timestamp;
                     PlayCount += 1;
@@ -284,7 +295,13 @@ namespace OneStrokeDemon.Presentation
 
             targets.TryGetValue(command.Event.TargetId, out TargetState target);
             Vector3 position = target?.Transform != null ? target.Transform.position : Vector3.zero;
-            battleTime.ApplyGameplayScale(command.Profile.TimeScale, command.Profile.TimeScaleSeconds);
+            bool blade = command.Event.Type >= CombatFeedbackType.BladeHit &&
+                command.Event.Type <= CombatFeedbackType.BladeDeath;
+            // 轻命中不能覆盖尚未结束的重击顿挫；同强度密集击杀不无限续期。
+            if (!blade || (command.Profile.TimeScale < 1f &&
+                (battleTime.Current.GameplayScaleRemainingSeconds <= 0d ||
+                 command.Profile.TimeScale < battleTime.Current.GameplayScale)))
+                battleTime.ApplyGameplayScale(command.Profile.TimeScale, command.Profile.TimeScaleSeconds);
             EmitVfx(command.Profile, target?.Transform, position);
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
             if (command.Event.SignedAmount != 0L)
@@ -295,12 +312,21 @@ namespace OneStrokeDemon.Presentation
             ApplyFlash(target, command.Profile.FlashSeconds);
             ApplyShake(command.Profile);
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
-            if (audioChannels[command.Profile.AudioKey].TryPlay(command.Event.Timestamp))
+            // 共用音频池的各类事件必须使用同一个时钟，不能混用玩法时间与设备时间。
+            if (audioChannels[command.Profile.AudioKey].TryPlay(Time.unscaledTimeAsDouble))
             {
                 AudioPlayCount += 1;
             }
 
             EmittedCount += 1;
+        }
+
+        /// <summary>一次有效刀斩只发出一次挥空声；音频时钟不被战斗顿帧冻结。</summary>
+        public void PlayBladeSwing()
+        {
+            ThrowIfDisposed();
+            if (audioChannels[ConfigIds.AudioCues.SfxSlash].TryPlay(Time.unscaledTimeAsDouble))
+                AudioPlayCount++;
         }
 
         // 处理 Advance 对应的表现逻辑，使视图与只读战斗状态保持同步。
@@ -432,6 +458,10 @@ namespace OneStrokeDemon.Presentation
             pools.RegisterPool(ObjectPoolConfiguration.CreateDamageNumberPool(
                 configProvider,
                 CreateDamageNumber));
+            AudioCueConfig swing = configProvider.GetAudioCue(ConfigIds.AudioCues.SfxSlash);
+            if (!audioChannels.ContainsKey(swing.AudioKey))
+                audioChannels.Add(swing.AudioKey, new AudioChannel(swing,
+                    assetRegistry.GetAudioClip(swing.AssetKey), root));
         }
 
         // 创建 CreateVfx 对应的表现逻辑，使视图与只读战斗状态保持同步。

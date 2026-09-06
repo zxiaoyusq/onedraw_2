@@ -10,13 +10,13 @@ namespace OneStrokeDemon.Config
         // 当前配置契约的schema版本。
         public const int SchemaVersion = 15;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.17.0-sample";
+        public const string ContentVersion = "0.18.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917";
+        public const string ContentHash = "c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 35;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 392;
+        public const int IdConstantCount = 402;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -27,6 +27,12 @@ namespace OneStrokeDemon.Config
             public const string BattleBackgroundScrollSpeedRefPxPerSec = "battle_background_scroll_speed_ref_px_per_sec";
             // 配置ID：battle_countdown_sec。
             public const string BattleCountdownSec = "battle_countdown_sec";
+            // 配置ID：blade_trail_lifetime_sec。
+            public const string BladeTrailLifetimeSec = "blade_trail_lifetime_sec";
+            // 配置ID：blade_trail_tail_length_ref_px。
+            public const string BladeTrailTailLengthRefPx = "blade_trail_tail_length_ref_px";
+            // 配置ID：blade_trail_tip_width_ratio。
+            public const string BladeTrailTipWidthRatio = "blade_trail_tip_width_ratio";
             // 配置ID：combo_timeout_sec。
             public const string ComboTimeoutSec = "combo_timeout_sec";
             // 配置ID：config_schema_version。
@@ -614,6 +620,10 @@ namespace OneStrokeDemon.Config
             public const string SfxArmorBreak = "sfx_armor_break";
             // 配置ID：sfx_bind。
             public const string SfxBind = "sfx_bind";
+            // 配置ID：sfx_blade_finish。
+            public const string SfxBladeFinish = "sfx_blade_finish";
+            // 配置ID：sfx_blade_hit。
+            public const string SfxBladeHit = "sfx_blade_hit";
             // 配置ID：sfx_boss_pin。
             public const string SfxBossPin = "sfx_boss_pin";
             // 配置ID：sfx_break。
@@ -877,6 +887,14 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：feedback_armor_break。
             public const string FeedbackArmorBreak = "feedback_armor_break";
+            // 配置ID：feedback_blade_armor_break。
+            public const string FeedbackBladeArmorBreak = "feedback_blade_armor_break";
+            // 配置ID：feedback_blade_death。
+            public const string FeedbackBladeDeath = "feedback_blade_death";
+            // 配置ID：feedback_blade_hit。
+            public const string FeedbackBladeHit = "feedback_blade_hit";
+            // 配置ID：feedback_blade_weakpoint。
+            public const string FeedbackBladeWeakpoint = "feedback_blade_weakpoint";
             // 配置ID：feedback_enemy_death。
             public const string FeedbackEnemyDeath = "feedback_enemy_death";
             // 配置ID：feedback_enemy_hit。
@@ -892,6 +910,8 @@ namespace OneStrokeDemon.Config
         // 汇总来自StrokeTrailStyles.styleId的稳定配置ID。
         public static class StrokeTrailStyles
         {
+            // 配置ID：stroke_trail_blade。
+            public const string StrokeTrailBlade = "stroke_trail_blade";
             // 配置ID：stroke_trail_lightning_c。
             public const string StrokeTrailLightningC = "stroke_trail_lightning_c";
         }

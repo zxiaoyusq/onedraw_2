@@ -20,11 +20,12 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `15` / content `0.17.0-sample` / content hash `2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917`。
-- 权威工作簿与模板镜像均为158,563字节，SHA-256 `f34171dcd6fac07d2b3603a332e6a64a8e9255283b725aefdcb006313fcf8b12`，字节一致。
-- 受管JSON为316,453字节、文件SHA-256 `9bd82ddeb8469c75e2007479a590d9dd19b79212dcba4da4df26846316587a92`，包含37个数据表911条记录；ConfigIds为35组392个常量、51,119字节，SHA-256 `ce05a7c843e57f1b8a53a4f745833db954df6d3cc730c4cb670f51afbe92fa46`。
-- T699Y修改MultiTouchGestures默认容差、三个教程文案和技能显示名，FieldDictionary仍374条、Enums仍120条、Registry仍76键；审查样例由导出器重新生成。变更范围渲染与38表结构对比通过，公式扫描0错误。
-- 配置只读漂移门与ConfigExporter 64/64，Unity另行执行最终全量EditMode 270/270、PlayMode 71/71，覆盖配置分类与生产路径。`--skip-unity`命令自身仅报告PARTIAL_PASS，不伪称单次CLI完整门已运行。
+- schema `15` / content `0.18.0-sample` / content hash `c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111`。
+- 权威工作簿与模板镜像均为159,852字节，SHA-256 `578a3fbe428be72fb8d5d87ddfe7d4bdebc7bff97cef2cd4c7d5e99b2918442c`，字节一致。
+- 受管JSON为321,162字节、文件SHA-256 `5d7f9e56c4ca6c883059e0bd5037700ccebc7130aac05f313b7b490ee6be7054`，包含37个数据表921条记录；ConfigIds为35组402个常量、52,430字节，SHA-256 `46f51ade844cce94379dae43d4985ff9af494b8f1e15c725a07dad8348037bcf`。65字节hash旁车的文件SHA-256为`f34d9095bc8cd76747e77de749a3aafb9bba3103e4a7742b0ce838fc0a8146dc`。
+- T699Z1增加3条Global刀光参数、1条样式、2条AudioCue和4条FeedbackCue，修改刀样式引用及4条实际音频资产说明；FieldDictionary仍374条、Enums仍120条、Registry仍76键。权威源经既有导出器重新生成JSON/hash/ConfigIds和审查样例，Runtime兼容0.18.x。
+- 工作簿编辑前后对比保留38表顺序、字段、无关单元格/公式、合并、验证、冻结与图形；只扩大TblGlobal（A4:H16→A4:H83，补齐原先未覆盖的既有行）和TblAudioCues（A4:H21→A4:H23），保留表名称和样式。变更范围渲染与结构复核通过，公式扫描0错误。
+- 新增3个非法参数用例后，ConfigExporter为67/67、非法配置样本47个；只读漂移门通过，Unity另行执行最终全量EditMode 279/279、PlayMode全量74/75加旧hash快照修正后定向1/1。`--skip-unity`命令自身仅报告PARTIAL_PASS，不伪称单次CLI完整门已运行。
 
 ## 已实现命令
 

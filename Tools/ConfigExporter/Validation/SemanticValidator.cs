@@ -18,6 +18,7 @@ internal static partial class SemanticValidator
         ValidateFieldActivationEffects(context);
         ValidateEnemyBehaviors(context);
         ValidateGlobalTypedUnion(context);
+        ValidateBladeTrail(context);
         ValidateOrderedPairs(context);
         ValidateGroupOrders(context);
         ValidateLevelStarThresholds(context);
@@ -25,6 +26,21 @@ internal static partial class SemanticValidator
         ValidateLevelWaveSpawnGraph(context);
         ValidateBossPhases(context);
         ValidateEndlessConfiguration(context);
+    }
+
+    // 刀光三个Global参数属于本次明确合同，必须在导出期而不是手机运行时拒绝错误类型和范围。
+    private static void ValidateBladeTrail(ConfigValidationContext context)
+    {
+        var table = context.Document.GetRequiredTable("Global");
+        foreach (string key in new[] { "blade_trail_lifetime_sec", "blade_trail_tail_length_ref_px", "blade_trail_tip_width_ratio" })
+        {
+            var row = table.Rows.FirstOrDefault(value => ConfigValues.String(value, "key") == key);
+            if (row is null)
+                throw new ConfigExportException("CFG009", $"Required blade trail setting '{key}' is missing.", "Global", 5, "key");
+            if (ConfigValues.String(row, "valueType") != "float" || ConfigValues.Number(row, "floatValue") <= 0m ||
+                (key == "blade_trail_tip_width_ratio" && ConfigValues.Number(row, "floatValue") > 1m))
+                throw Failure("CFG009", $"Blade trail setting '{key}' must be a positive float; tip ratio cannot exceed 1.", table, row, "floatValue");
+        }
     }
 
     // 首版只允许三种明确签名；识别阈值和技能绑定必须全部来自表内，旧闭合形状不能继续暗中触发技能。

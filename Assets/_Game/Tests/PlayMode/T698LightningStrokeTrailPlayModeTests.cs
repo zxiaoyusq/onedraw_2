@@ -33,7 +33,7 @@ namespace OneStrokeDemon.Tests.PlayMode
             var material = new Material(shader);
             StrokeTrailStyle style = StrokeTrailSettingsFactory.CreateStyle(
                 config,
-                ConfigIds.Stances.StanceBlade,
+                ConfigIds.Stances.StanceTalisman,
                 ConfigIds.VfxCues.VfxSlash);
             pool.Initialize(
                 StrokeTrailSettingsFactory.CreatePoolSettings(

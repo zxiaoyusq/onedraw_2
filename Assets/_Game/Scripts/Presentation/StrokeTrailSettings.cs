@@ -99,7 +99,9 @@ namespace OneStrokeDemon.Presentation
             float branchJitterReferencePixels,
             float branchWidthMultiplier,
             int branchSegmentCount,
-            string chargeVfxAssetKey)
+            string chargeVfxAssetKey,
+            float tailLengthReferencePixels = 0f,
+            float tipWidthRatio = 1f)
         {
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
             if (string.IsNullOrWhiteSpace(stanceId))
@@ -131,6 +133,9 @@ namespace OneStrokeDemon.Presentation
             ValidatePositive(outerWidthMultiplier, nameof(outerWidthMultiplier));
             ValidatePositive(bodyWidthMultiplier, nameof(bodyWidthMultiplier));
             ValidatePositive(coreWidthMultiplier, nameof(coreWidthMultiplier));
+            ValidateNonNegative(tailLengthReferencePixels, nameof(tailLengthReferencePixels));
+            ValidatePositive(tipWidthRatio, nameof(tipWidthRatio));
+            if (tipWidthRatio > 1f) throw new ArgumentOutOfRangeException(nameof(tipWidthRatio));
             ValidatePositive(branchSpacingReferencePixels, nameof(branchSpacingReferencePixels));
             ValidatePositive(branchLengthReferencePixels, nameof(branchLengthReferencePixels));
             ValidateNonNegative(branchJitterReferencePixels, nameof(branchJitterReferencePixels));
@@ -169,6 +174,8 @@ namespace OneStrokeDemon.Presentation
             BranchWidthMultiplier = branchWidthMultiplier;
             BranchSegmentCount = branchSegmentCount;
             ChargeVfxAssetKey = chargeVfxAssetKey;
+            TailLengthReferencePixels = tailLengthReferencePixels;
+            TipWidthRatio = tipWidthRatio;
         }
 
         public string StanceId { get; }
@@ -208,6 +215,10 @@ namespace OneStrokeDemon.Presentation
         public int BranchSegmentCount { get; }
 
         public string ChargeVfxAssetKey { get; }
+
+        /// <summary>大于零时只显示刀尖后方此长度的原路径；零保留笔/多指全轨迹。</summary>
+        public float TailLengthReferencePixels { get; }
+        public float TipWidthRatio { get; }
 
         // 判断是否 IsFinite 对应的表现逻辑，使视图与只读战斗状态保持同步。
         private static bool IsFinite(float value)

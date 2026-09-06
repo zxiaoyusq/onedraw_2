@@ -1,7 +1,7 @@
 {
   "schemaVersion": 15,
-  "contentVersion": "0.17.0-sample",
-  "contentHash": "2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917",
+  "contentVersion": "0.18.0-sample",
+  "contentHash": "c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -34,6 +34,36 @@
       "description": "关卡开始倒计时"
     },
     {
+      "key": "blade_trail_lifetime_sec",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 0.14,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "sec",
+      "description": "刀光停止移动或抬手后的淡出秒数；不改变笔架势和双指完整轨迹寿命。"
+    },
+    {
+      "key": "blade_trail_tail_length_ref_px",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 280,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "refPx",
+      "description": "刀光只显示指尖后方最近这段长度，单位为参考像素；只影响视觉尾长，不改变已划轨迹的首次命中。"
+    },
+    {
+      "key": "blade_trail_tip_width_ratio",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 0.08,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "ratio",
+      "description": "刀光两端宽度相对中段的比例；越小越尖锐，取值大于0且不超过1。"
+    },
+    {
       "key": "combo_timeout_sec",
       "valueType": "float",
       "intValue": null,
@@ -58,7 +88,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.17.0-sample",
+      "stringValue": "0.18.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -287,7 +317,7 @@
       "switchCooldownSec": 1,
       "onSwitchEffectGroupId": "fx_switch_to_blade",
       "assetKey": "icon_stance_blade",
-      "strokeTrailStyleId": "stroke_trail_lightning_c"
+      "strokeTrailStyleId": "stroke_trail_blade"
     },
     {
       "stanceId": "stance_talisman",
@@ -2478,6 +2508,26 @@
       "cooldownSec": 0.05
     },
     {
+      "audioKey": "sfx_blade_finish",
+      "assetKey": "audio_sfx_hit",
+      "category": "SFX",
+      "volume": 0.8,
+      "pitchMin": 0.88,
+      "pitchMax": 1.02,
+      "maxConcurrent": 6,
+      "cooldownSec": 0.04
+    },
+    {
+      "audioKey": "sfx_blade_hit",
+      "assetKey": "audio_sfx_hit",
+      "category": "SFX",
+      "volume": 0.65,
+      "pitchMin": 0.93,
+      "pitchMax": 1.13,
+      "maxConcurrent": 6,
+      "cooldownSec": 0
+    },
+    {
       "audioKey": "sfx_boss_pin",
       "assetKey": "audio_sfx_boss_pin",
       "category": "SFX",
@@ -2946,7 +2996,7 @@
       "assetType": "AudioClip",
       "addressOrPath": "Assets/_Game/Art/Audio/audio_sfx_armor_break.wav",
       "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
+      "notes": "T699Z1原创离线合成原型音效；实际PCM资源由Unity作者工具导入并绑定，不再使用静音占位。"
     },
     {
       "assetKey": "audio_sfx_bind",
@@ -2981,7 +3031,7 @@
       "assetType": "AudioClip",
       "addressOrPath": "Assets/_Game/Art/Audio/audio_sfx_hit.wav",
       "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
+      "notes": "T699Z1原创离线合成原型音效；实际PCM资源由Unity作者工具导入并绑定，不再使用静音占位。"
     },
     {
       "assetKey": "audio_sfx_seal",
@@ -3002,7 +3052,7 @@
       "assetType": "AudioClip",
       "addressOrPath": "Assets/_Game/Art/Audio/audio_sfx_slash.wav",
       "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
+      "notes": "T699Z1原创离线合成原型音效；实际PCM资源由Unity作者工具导入并绑定，不再使用静音占位。"
     },
     {
       "assetKey": "audio_sfx_switch",
@@ -3016,7 +3066,7 @@
       "assetType": "AudioClip",
       "addressOrPath": "Assets/_Game/Art/Audio/audio_sfx_talisman_hit.wav",
       "requiredInMvp": true,
-      "notes": "模板占位路径，导入资源后更新"
+      "notes": "T699Z1原创离线合成原型音效；实际PCM资源由Unity作者工具导入并绑定，不再使用静音占位。"
     },
     {
       "assetKey": "bg_red_cave",
@@ -8678,6 +8728,78 @@
       "description": "破甲：橙色爆发、强震屏与重震动。"
     },
     {
+      "feedbackId": "feedback_blade_armor_break",
+      "vfxKey": "vfx_armor_break",
+      "audioKey": "sfx_armor_break",
+      "timeScale": 0.12,
+      "timeScaleSec": 0.065,
+      "flashSec": 0.11,
+      "shakeStrengthRefPx": 8,
+      "shakeSec": 0.1,
+      "vibrationPattern": "Heavy",
+      "damageNumberColorHex": "#FF9F43FF",
+      "damageNumberFontSizeRefPx": 42,
+      "damageNumberLifeSec": 0.9,
+      "damageNumberRiseRefPx": 72,
+      "vfxTintColorHex": "#FF9F43FF",
+      "vfxScaleRefPx": 44,
+      "description": "刀破甲：本组最强的短顿挫和震屏，突出击碎护甲。"
+    },
+    {
+      "feedbackId": "feedback_blade_death",
+      "vfxKey": "vfx_enemy_death",
+      "audioKey": "sfx_blade_finish",
+      "timeScale": 0.15,
+      "timeScaleSec": 0.045,
+      "flashSec": 0.04,
+      "shakeStrengthRefPx": 4,
+      "shakeSec": 0.07,
+      "vibrationPattern": "Medium",
+      "damageNumberColorHex": "#FFFFFFFF",
+      "damageNumberFontSizeRefPx": 34,
+      "damageNumberLifeSec": 0.92,
+      "damageNumberRiseRefPx": 64,
+      "vfxTintColorHex": "#FFFFFFFF",
+      "vfxScaleRefPx": 96,
+      "description": "刀击杀：短促收尾顿挫和较低音高，区别普通命中。"
+    },
+    {
+      "feedbackId": "feedback_blade_hit",
+      "vfxKey": "vfx_hit",
+      "audioKey": "sfx_blade_hit",
+      "timeScale": 1,
+      "timeScaleSec": 0.025,
+      "flashSec": 0.06,
+      "shakeStrengthRefPx": 1.5,
+      "shakeSec": 0.045,
+      "vibrationPattern": "Off",
+      "damageNumberColorHex": "#FFFFFFFF",
+      "damageNumberFontSizeRefPx": 30,
+      "damageNumberLifeSec": 0.65,
+      "damageNumberRiseRefPx": 48,
+      "vfxTintColorHex": "#FFFFFFFF",
+      "vfxScaleRefPx": 48,
+      "description": "刀普通命中：轻闪与短促声，不顿帧，仅轻微震屏。"
+    },
+    {
+      "feedbackId": "feedback_blade_weakpoint",
+      "vfxKey": "vfx_weakpoint_hit",
+      "audioKey": "sfx_talisman_hit",
+      "timeScale": 0.25,
+      "timeScaleSec": 0.045,
+      "flashSec": 0.09,
+      "shakeStrengthRefPx": 5,
+      "shakeSec": 0.075,
+      "vibrationPattern": "Medium",
+      "damageNumberColorHex": "#FFE066FF",
+      "damageNumberFontSizeRefPx": 38,
+      "damageNumberLifeSec": 0.8,
+      "damageNumberRiseRefPx": 64,
+      "vfxTintColorHex": "#FFE066FF",
+      "vfxScaleRefPx": 34,
+      "description": "刀命中弱点：短顿挫、弱点特效和清晰的击中声。"
+    },
+    {
       "feedbackId": "feedback_enemy_death",
       "vfxKey": "vfx_enemy_death",
       "audioKey": "sfx_hit",
@@ -8769,6 +8891,22 @@
     }
   ],
   "strokeTrailStyles": [
+    {
+      "styleId": "stroke_trail_blade",
+      "outerColorHex": "#7DD8FF80",
+      "bodyColorHex": "#D6F5FFFF",
+      "coreColorHex": "#FFFFFFFF",
+      "outerWidthMultiplier": 1.15,
+      "bodyWidthMultiplier": 0.7,
+      "coreWidthMultiplier": 0.22,
+      "branchColorHex": "#FFFFFF00",
+      "branchSpacingRefPx": 120,
+      "branchLengthRefPx": 64,
+      "branchJitterRefPx": 18,
+      "branchWidthMultiplier": 0.14,
+      "branchSegmentCount": 3,
+      "chargeVfxAssetKey": "vfx_stroke_charge"
+    },
     {
       "styleId": "stroke_trail_lightning_c",
       "outerColorHex": "#39D5FFFF",

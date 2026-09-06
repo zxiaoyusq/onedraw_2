@@ -35,6 +35,10 @@ namespace OneStrokeDemon.Presentation
         private string[] chargeVfxAssetKeys = Array.Empty<string>();
         private StrokeChargeVfxView[] chargeVfxViews = Array.Empty<StrokeChargeVfxView>();
         private StrokeChargeVfxView activeChargeVfx;
+        private readonly List<Vector2> previewPath = new List<Vector2>(96);
+        private AnimationCurve taperedWidth;
+        private float cachedTipRatio = float.NaN;
+        private static readonly AnimationCurve FlatWidth = AnimationCurve.Linear(0f, 1f, 1f, 1f);
 
         public bool IsInitialized { get; private set; }
 
@@ -60,6 +64,10 @@ namespace OneStrokeDemon.Presentation
         public string StyleId { get; private set; }
 
         public IReadOnlyList<Vector2> SourcePoints => sourcePoints;
+
+        /// <summary>短刀尾裁剪不减少真实预览点数，池容量仍按完整输入采样计数。</summary>
+        public int PreviewPointCount => !IsPreviewing ? 0 :
+            currentStyle.TailLengthReferencePixels > 0f ? previewPath.Count : outerLineRenderer.positionCount;
 
         /// <summary>保留原有外层LineRenderer访问口，既有调用方无需改写。</summary>
         public LineRenderer LineRenderer => outerLineRenderer;
@@ -216,6 +224,7 @@ namespace OneStrokeDemon.Presentation
             lifetimeSeconds = style.LifetimeSeconds;
             ConfigureStyle(style);
             activeChargeVfx = FindChargeVfx(style.ChargeVfxAssetKey);
+            previewPath.Add(firstPoint);
             SetMainPositionCount(1);
             SetMainPosition(0, ReferenceToWorld(firstPoint));
             IsActive = true;
@@ -235,6 +244,15 @@ namespace OneStrokeDemon.Presentation
 
             HideChargePreview();
             int index = outerLineRenderer.positionCount;
+            if (currentStyle.TailLengthReferencePixels > 0f)
+            {
+                previewPath.Add(point);
+                SetMainPath(previewPath);
+                elapsedSeconds = 0f;
+                ApplyAlpha(1f);
+                SetMainEnabled(true);
+                return;
+            }
             SetMainPositionCount(index + 1);
             SetMainPosition(index, ReferenceToWorld(point));
             SetMainEnabled(true);
@@ -317,6 +335,11 @@ namespace OneStrokeDemon.Presentation
 
             if (IsPreviewing)
             {
+                if (currentStyle.TailLengthReferencePixels > 0f && previewPath.Count > 1)
+                {
+                    elapsedSeconds += unscaledDeltaSeconds;
+                    ApplyAlpha(Mathf.Clamp01(1f - elapsedSeconds / lifetimeSeconds));
+                }
                 return false;
             }
 
@@ -347,6 +370,7 @@ namespace OneStrokeDemon.Presentation
             StanceId = null;
             StyleId = null;
             sourcePoints = null;
+            previewPath.Clear();
             elapsedSeconds = 0f;
             lifetimeSeconds = 0f;
             ReferencePixelWorldScale = 0f;
@@ -378,6 +402,16 @@ namespace OneStrokeDemon.Presentation
                 Mathf.Abs(referenceSpace.lossyScale.x),
                 Mathf.Abs(referenceSpace.lossyScale.y));
             float worldBaseWidth = style.WidthReferencePixels * ReferencePixelWorldScale;
+            if (cachedTipRatio != style.TipWidthRatio)
+            {
+                cachedTipRatio = style.TipWidthRatio;
+                taperedWidth = new AnimationCurve(new Keyframe(0f, cachedTipRatio),
+                    new Keyframe(0.5f, 1f), new Keyframe(1f, cachedTipRatio));
+            }
+            AnimationCurve width = style.TailLengthReferencePixels > 0f ? taperedWidth : FlatWidth;
+            outerLineRenderer.widthCurve = width;
+            bodyLineRenderer.widthCurve = width;
+            coreLineRenderer.widthCurve = width;
 
             outerColor = style.OuterColor;
             bodyColor = style.BodyColor;
@@ -417,10 +451,28 @@ namespace OneStrokeDemon.Presentation
         // 三个主层严格共享同一组完成路径点。
         private void SetMainPath(IReadOnlyList<Vector2> path)
         {
-            SetMainPositionCount(path.Count);
-            for (int index = 0; index < path.Count; index++)
+            int first = 0;
+            Vector2 firstPoint = path[0];
+            if (currentStyle.TailLengthReferencePixels > 0f)
             {
-                SetMainPosition(index, ReferenceToWorld(path[index]));
+                float remaining = currentStyle.TailLengthReferencePixels;
+                for (int i = path.Count - 2; i >= 0; i--)
+                {
+                    float length = Vector2.Distance(path[i], path[i + 1]);
+                    if (length > remaining)
+                    {
+                        first = i;
+                        firstPoint = Vector2.Lerp(path[i + 1], path[i], remaining / length);
+                        break;
+                    }
+                    remaining -= length;
+                }
+            }
+            SetMainPositionCount(path.Count - first);
+            SetMainPosition(0, ReferenceToWorld(firstPoint));
+            for (int index = first + 1; index < path.Count; index++)
+            {
+                SetMainPosition(index - first, ReferenceToWorld(path[index]));
             }
         }
 
@@ -429,6 +481,11 @@ namespace OneStrokeDemon.Presentation
             IReadOnlyList<Vector2> path,
             StrokeTrailStyle style)
         {
+            if (style.BranchColor.a <= 0f)
+            {
+                ActiveBranchCount = 0;
+                return;
+            }
             int branchCount = LightningBranchLayout.CountBranches(
                 path,
                 style.BranchSpacingReferencePixels,
@@ -515,8 +572,7 @@ namespace OneStrokeDemon.Presentation
             int sortingOrder)
         {
             renderer.sharedMaterial = sharedTrailMaterial;
-            renderer.startWidth = width;
-            renderer.endWidth = width;
+            renderer.widthMultiplier = width;
             renderer.startColor = color;
             renderer.endColor = color;
             renderer.sortingLayerID = sortingLayerId;

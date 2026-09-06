@@ -79,7 +79,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
             StrokeTrailPath path = StrokeTrailPath.FromGeometry(geometry);
             StrokeTrailPool pool = CreatePool(poolSettings, config);
 
-            StrokeTrailView view = pool.Show(path, bladeStyle);
+            StrokeTrailView view = pool.Show(path, talismanStyle);
 
             Assert.That(poolSettings.Capacity, Is.EqualTo(12));
             Assert.That(poolSettings.MaximumActiveTrailCount, Is.EqualTo(3));
@@ -87,7 +87,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
             Assert.That(bladeStyle.WidthReferencePixels, Is.EqualTo(18f));
             Assert.That(talismanStyle.WidthReferencePixels, Is.EqualTo(28f));
             Assert.That(talismanStyle.WidthReferencePixels, Is.GreaterThan(bladeStyle.WidthReferencePixels));
-            Assert.That(bladeStyle.LifetimeSeconds, Is.EqualTo(0.3f).Within(0.0001f));
+            Assert.That(bladeStyle.LifetimeSeconds, Is.EqualTo(config.GetGlobal(ConfigIds.GlobalKeys.BladeTrailLifetimeSec).FloatValue.Value));
             Assert.That(bladeStyle.SortingLayerId, Is.EqualTo(SortingLayer.NameToID(vfxCue.SortingLayer)));
             Assert.That(bladeStyle.SortingLayerId, Is.Not.Zero);
             Assert.That(bladeStyle.SortingOrder, Is.EqualTo(20));
@@ -97,18 +97,18 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
             Assert.That(
                 view.LineRenderer.startWidth,
                 Is.EqualTo(
-                    bladeStyle.WidthReferencePixels *
-                    bladeStyle.OuterWidthMultiplier));
+                    talismanStyle.WidthReferencePixels *
+                    talismanStyle.OuterWidthMultiplier));
             Assert.That(
                 view.BodyLineRenderer.startWidth,
                 Is.EqualTo(
-                    bladeStyle.WidthReferencePixels *
-                    bladeStyle.BodyWidthMultiplier));
+                    talismanStyle.WidthReferencePixels *
+                    talismanStyle.BodyWidthMultiplier));
             Assert.That(
                 view.CoreLineRenderer.startWidth,
                 Is.EqualTo(
-                    bladeStyle.WidthReferencePixels *
-                    bladeStyle.CoreWidthMultiplier));
+                    talismanStyle.WidthReferencePixels *
+                    talismanStyle.CoreWidthMultiplier));
             Assert.That(view.StyleId, Is.EqualTo(ConfigIds.StrokeTrailStyles.StrokeTrailLightningC));
             Assert.That(view.LineRenderer.sharedMaterial, Is.SameAs(sharedMaterial));
             for (int index = 0; index < geometry.PointCount; index++)
@@ -147,7 +147,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
 
             StrokeTrailView firstUse = pool.Show(bladePath, bladeStyle);
             pool.Advance(bladeStyle.LifetimeSeconds * 0.5f);
-            Assert.That(firstUse.LineRenderer.startColor.a, Is.EqualTo(0.5f).Within(1f / 255f));
+            Assert.That(firstUse.LineRenderer.startColor.a, Is.EqualTo(bladeStyle.OuterColor.a * 0.5f).Within(1f / 255f));
             Assert.That(firstUse.NormalizedLifetime, Is.EqualTo(0.5f).Within(0.001f));
 
             pool.Advance(bladeStyle.LifetimeSeconds * 0.5f);
@@ -308,7 +308,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
                 Is.EqualTo(style.CoreColor));
             Assert.That(
                 chargeVfx.RingRenderers[1].startWidth,
-                Is.EqualTo(view.CoreLineRenderer.startWidth));
+                Is.EqualTo(view.CoreLineRenderer.widthMultiplier));
             Assert.That(chargeVfx.RingRenderers[2].enabled, Is.True);
             Assert.That(
                 chargeVfx.RingRenderers[2].positionCount,
@@ -404,10 +404,12 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
             Assert.That(view.IsActive, Is.True);
             Assert.That(view.StrokeId, Is.EqualTo(geometry.StrokeId));
             Assert.That(view.SourcePoints, Is.SameAs(geometry.Points));
-            Assert.That(view.LineRenderer.positionCount, Is.EqualTo(geometry.PointCount));
+            Assert.That(view.LineRenderer.positionCount, Is.LessThan(geometry.PointCount));
+            Assert.That(view.LineRenderer.GetPosition(view.LineRenderer.positionCount - 1),
+                Is.EqualTo((Vector3)geometry.Points[geometry.PointCount - 1]));
             Assert.That(view.LineRenderer.enabled, Is.True);
             Assert.That(
-                view.LineRenderer.startWidth,
+                view.LineRenderer.widthMultiplier,
                 Is.EqualTo(18f * style.OuterWidthMultiplier));
             Assert.That(adapter.IsPointerActive, Is.False);
         }

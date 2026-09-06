@@ -203,6 +203,13 @@ namespace OneStrokeDemon.Bootstrap
         private readonly GestureClassifier normalGestureClassifier;
         private readonly PersistentFieldRuntime persistentFields;
         private readonly StrokeHitResolver resolver;
+        private readonly LiveStrokeGate liveBlade;
+        private readonly StrokeRuleConfig normalStrokeRule;
+        private readonly double touchJoinWindow;
+        private GestureMatchResult liveGesture;
+        private string strokeStanceId;
+        private float liveExtraMultiplier;
+        private StrokeData deferredBladeCompletion;
         private readonly HitRecord[] hits;
         private readonly SystemRandomSource random = new SystemRandomSource();
         private readonly BattleHudStateBinding hudBinding;
@@ -340,6 +347,10 @@ namespace OneStrokeDemon.Bootstrap
                     includeTriggers: true,
                     referenceRoot));
             hits = new HitRecord[resolverSettings.MaximumUniqueTargets];
+            normalStrokeRule = sampling;
+            liveBlade = new LiveStrokeGate((int)sampling.MaxPointCount, resolverSettings.MaximumUniqueTargets);
+            foreach (MultiTouchGestureConfig rule in config.GetMultiTouchGestures())
+                touchJoinWindow = Math.Max(touchJoinWindow, rule.JoinWindowSec);
             StrokeSamplingSettings strokeSamplingSettings =
                 StrokeSamplingSettingsFactory.FromConfig(sampling);
             strokeCollector = new StrokeInputCollector(
@@ -528,6 +539,13 @@ namespace OneStrokeDemon.Bootstrap
             if (report.State == BattleFlowState.Playing)
             {
                 strokeCollector.Advance(Time.unscaledTimeAsDouble);
+                ResolveLiveBlade(Time.unscaledTimeAsDouble, released: false);
+                if (deferredBladeCompletion != null && !liveBlade.IsInJoinWindow(Time.unscaledTimeAsDouble))
+                {
+                    StrokeData completed = deferredBladeCompletion;
+                    deferredBladeCompletion = null;
+                    CompleteBlade(completed);
+                }
             }
 
             combo.AdvanceTime(gameplayTimestamp);
@@ -556,6 +574,7 @@ namespace OneStrokeDemon.Bootstrap
         public void SetPlayerPaused(bool paused)
         {
             battle.SetPlayerPaused(paused);
+            if (paused) liveBlade.Stop();
         }
 
         // 处理 SwitchStance 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -619,12 +638,14 @@ namespace OneStrokeDemon.Bootstrap
         public void SetApplicationFocus(bool hasFocus)
         {
             battle.SetApplicationFocus(hasFocus);
+            if (!hasFocus) liveBlade.Stop();
         }
 
         // 设置 SetApplicationPaused 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         public void SetApplicationPaused(bool paused)
         {
             battle.SetApplicationPaused(paused);
+            if (paused) liveBlade.Stop();
         }
 
         // 释放 Dispose 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -687,6 +708,15 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             completedStrokeCount += 1;
+            // 刀的已提交伤害不可在抬手后重放；最终轨迹也保留同一采样点，不再用RDP改写。
+            if (liveBlade.StrokeId == stroke.StrokeId)
+            {
+                if (stroke.CompletionReason != StrokeCompletionReason.PointerEnded &&
+                    liveBlade.IsInJoinWindow(stroke.EndedAt) && !liveBlade.IsStopped)
+                    deferredBladeCompletion = stroke;
+                else CompleteBlade(stroke);
+                return;
+            }
             lastResolvedHitCount = 0;
 
             StrokeRuleConfig sampling = config.GetStrokeRule(ConfigIds.StrokeRules.StrokeAny);
@@ -753,16 +783,56 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             float extraMultiplier = world.ConsumeNextStrokeDamageMultiplier();
+            ApplyStrokeHits(count, gesture, gameplayTimestamp, player.Current.StanceId,
+                extraMultiplier, realtimeBlade: false);
+            ResolveMatchedGestureSkill(stroke, gesture, gameplayTimestamp);
+        }
+
+        /// <summary>正常抬手或自动截断后仲裁到期，只完成一次表现与教程，不重新查询旧路径。</summary>
+        private void CompleteBlade(StrokeData stroke)
+        {
+            ResolveLiveBlade(Math.Max(stroke.EndedAt, Time.unscaledTimeAsDouble),
+                released: stroke.CompletionReason == StrokeCompletionReason.PointerEnded);
+            if (stroke.PointCount >= 2)
+                trailPool.CompletePreview(new StrokeTrailPath(stroke.StrokeId, stroke.Points),
+                    StrokeTrailSettingsFactory.CreateStyle(config, strokeStanceId, ConfigIds.VfxCues.VfxSlash));
+            else trailPool.CancelPreview(stroke.StrokeId);
+            if (liveGesture != null)
+            {
+                if (liveBlade.HitCount > 0)
+                    NotifyTutorial(TutorialEventType.StrokeHitCount, liveBlade.HitCount,
+                        ToTutorialGesture(liveGesture.GestureType));
+                if (!liveBlade.IsStopped) ResolveMatchedGestureSkill(stroke, liveGesture, GameplayTimestamp);
+            }
+            liveBlade.Reset();
+            liveGesture = null;
+        }
+
+        /// <summary>两种结算入口共用伤害、投射物、连斩和教程链；刀按实际接触顺序截断炸弹之后的伤害。</summary>
+        private void ApplyStrokeHits(int count, GestureMatchResult gesture, double gameplayTimestamp,
+            string stanceId, float extraMultiplier, bool realtimeBlade)
+        {
             // 逐项装配或释放会话资源，保持创建与回收顺序一致。
             for (int index = 0; index < count; index++)
             {
                 HitRecord hit = hits[index];
+                if (realtimeBlade)
+                {
+                    if (!liveBlade.TryHit(hit.TargetId)) continue;
+                    lastResolvedHitCount = liveBlade.HitCount;
+                    if (!(hit.Target is ProjectileHitTarget) &&
+                        world.TryTriggerBombByStroke(hit.TargetId, gameplayTimestamp))
+                    {
+                        liveBlade.Stop();
+                        return;
+                    }
+                }
                 // 投射物必须由真实笔迹路径命中；规则决定切断、反弹、架势不符或不可切断。
                 if (hit.Target is ProjectileHitTarget)
                 {
                     if (world.TryResolveProjectileStroke(
                             hit,
-                            player.Current.StanceId,
+                            stanceId,
                             out ProjectileStrokeResult projectileResult) &&
                         (projectileResult.Outcome == ProjectileStrokeOutcome.Cut ||
                          projectileResult.Outcome == ProjectileStrokeOutcome.Reflected))
@@ -788,13 +858,13 @@ namespace OneStrokeDemon.Bootstrap
                 ComboSnapshot comboState = combo.RegisterHit(gameplayTimestamp);
                 DamageRuleSet rules = DamageRuleSetFactory.CreateForEnemy(
                     config,
-                    player.Current.StanceId,
+                    stanceId,
                     enemy.Definition.EnemyId);
                 var context = new DamageContext(
                     hit.StrokeId,
                     hit.TargetId,
                     hit.GestureType,
-                    player.Current.StanceId,
+                    stanceId,
                     hit.IsWeakpoint,
                     comboState.Count,
                     gameplayTimestamp);
@@ -822,7 +892,7 @@ namespace OneStrokeDemon.Bootstrap
                     damage,
                     applied,
                     $"stroke:{hit.StrokeId}",
-                    gameplayTimestamp);
+                    gameplayTimestamp, realtimeBlade);
                 // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
                 if (hit.IsWeakpoint)
                 {
@@ -838,11 +908,35 @@ namespace OneStrokeDemon.Bootstrap
                 // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
                 if (!enemy.IsAlive)
                 {
-                    NotifyEnemyDefeated(entityId);
+                    CompleteEnemyDefeat(entityId, realtimeBlade);
                 }
             }
+        }
 
-            ResolveMatchedGestureSkill(stroke, gesture, gameplayTimestamp);
+        /// <summary>仲裁结束后消费新增刀段；伤害独立于时间缩放，静止刀光不反复查询敌人。</summary>
+        private void ResolveLiveBlade(double timestamp, bool released)
+        {
+            if (disposed || battle.Flow.State != BattleFlowState.Playing) return;
+            bool charged = liveBlade.InitialHoldSeconds >= chargedStrokeRule.ChargeHoldSec;
+            StrokeRuleConfig rule = charged ? chargedStrokeRule : normalStrokeRule;
+            if (!liveBlade.CanResolve(timestamp, rule.MinLengthRefPx, released)) return;
+            if (liveGesture == null)
+            {
+                liveGesture = GestureMatchResult.DirectStroke(liveBlade.StrokeId, rule.RuleId,
+                    charged, liveBlade.Length, liveBlade.InitialHoldSeconds);
+                liveExtraMultiplier = world.ConsumeNextStrokeDamageMultiplier();
+                world.ClearStrokeSelection();
+                if (playerAnimator != null) playerAnimator.SetTrigger(T694PlayerAnimationContract.AttackTriggerHash);
+                feedbackRuntime.PlayBladeSwing();
+                NotifyTutorial(TutorialEventType.ValidStroke, 1L, ToTutorialGesture(liveGesture.GestureType));
+            }
+            Physics2D.SyncTransforms();
+            int count = resolver.ResolveSegments(liveBlade.Points, liveBlade.NextSegment,
+                liveBlade.Points.Count - 1, liveGesture, StrokeHitSettingsFactory.CreateRule(rule),
+                timestamp, hits);
+            liveBlade.ConsumeSegments();
+            ApplyStrokeHits(count, liveGesture, GameplayTimestamp, strokeStanceId,
+                liveExtraMultiplier, realtimeBlade: true);
         }
 
         /// <summary>按命中规则配置的技能ID触发效果，使形状识别层不直接依赖具体减速或伤害实现。</summary>
@@ -1000,7 +1094,7 @@ namespace OneStrokeDemon.Bootstrap
         {
             return StrokeTrailSettingsFactory.CreateStyle(
                 config,
-                player.Current.StanceId,
+                ConfigIds.Stances.StanceTalisman,
                 ConfigIds.VfxCues.VfxSlash);
         }
 
@@ -1029,6 +1123,16 @@ namespace OneStrokeDemon.Bootstrap
                 return;
             }
 
+            strokeStanceId = player.Current.StanceId;
+            liveGesture = null;
+            liveBlade.Reset();
+            deferredBladeCompletion = null;
+            if (strokeStanceId == ConfigIds.Stances.StanceBlade)
+            {
+                lastResolvedHitCount = 0;
+                liveBlade.Begin(preview.StrokeId, preview.ReferencePosition, preview.Timestamp,
+                    preview.Source == PointerSource.Touch ? touchJoinWindow : 0d);
+            }
             trailPool.BeginPreview(
                 preview.StrokeId,
                 preview.ReferencePosition,
@@ -1044,6 +1148,11 @@ namespace OneStrokeDemon.Bootstrap
             trailPool.TryAppendPreviewPoint(
                 preview.StrokeId,
                 preview.ReferencePosition);
+            if (liveBlade.StrokeId == preview.StrokeId)
+            {
+                liveBlade.Append(preview.ReferencePosition, preview.Timestamp);
+                ResolveLiveBlade(preview.Timestamp, released: false);
+            }
         }
 
         /// <summary>把起笔停留事实映射为配置驱动的触点蓄力环，不提前确认手势或造成命中。</summary>
@@ -1067,10 +1176,18 @@ namespace OneStrokeDemon.Bootstrap
         private void OnStrokeCanceled(StrokeCanceledEvent canceled)
         {
             trailPool.CancelPreview(canceled.StrokeId);
+            if (liveBlade.StrokeId == canceled.StrokeId)
+            {
+                liveBlade.Reset();
+                liveGesture = null;
+                deferredBladeCompletion = null;
+            }
         }
 
         // 处理 NotifyEnemyDefeated 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
-        private void NotifyEnemyDefeated(long entityId)
+        private void NotifyEnemyDefeated(long entityId) => CompleteEnemyDefeat(entityId, false);
+
+        private void CompleteEnemyDefeat(long entityId, bool blade)
         {
             bool accepted = boss != null
                 ? boss.NotifyEnemyDefeated(entityId)
@@ -1086,7 +1203,7 @@ namespace OneStrokeDemon.Bootstrap
                     feedback.HandleEnemyDeath(
                         defeatedEnemy.Damage.HitTargetId,
                         $"enemy_death:{entityId}",
-                        battle.Flow.Time.Current.GameplayElapsedSeconds);
+                        battle.Flow.Time.Current.GameplayElapsedSeconds, blade);
                 }
 
                 world.Release(entityId);

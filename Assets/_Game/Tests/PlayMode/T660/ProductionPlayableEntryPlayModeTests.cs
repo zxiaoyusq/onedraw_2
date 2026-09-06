@@ -144,7 +144,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
                 liveTrailStyle.OuterWidthMultiplier *
                 liveTrail.ReferencePixelWorldScale;
             Assert.That(
-                liveTrail.LineRenderer.startWidth,
+                liveTrail.LineRenderer.widthMultiplier,
                 Is.EqualTo(expectedWorldWidth).Within(0.001f),
                 "Reference-pixel trail width must be converted to world width exactly once.");
 
@@ -165,7 +165,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T660
             Assert.That(completedTrail.LineRenderer.startWidth, Is.GreaterThan(0f));
             Assert.That(completedTrail.BodyLineRenderer.enabled, Is.True);
             Assert.That(completedTrail.CoreLineRenderer.enabled, Is.True);
-            Assert.That(completedTrail.ActiveBranchCount, Is.GreaterThan(0));
+            Assert.That(completedTrail.ActiveBranchCount, Is.Zero, "刀光不再产生闪电分支。");
             string lightningScreenshotPath = Environment.GetEnvironmentVariable(
                 "ONEDRAW_T698_SCREENSHOT");
             if (!string.IsNullOrWhiteSpace(lightningScreenshotPath))

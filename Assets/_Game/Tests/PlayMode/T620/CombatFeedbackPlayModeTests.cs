@@ -49,7 +49,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T620
         [UnityTest]
         public IEnumerator FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly()
         {
-            LogAssert.Expect(LogType.Log, new Regex("CONFIG_RUNTIME_READY.*schema=15.*records=911"));
+            LogAssert.Expect(LogType.Log, new Regex("CONFIG_RUNTIME_READY.*schema=15.*records=921"));
             LogAssert.Expect(LogType.Log, new Regex("ASSET_REGISTRY_READY.*entries=76"));
             yield return SceneManager.LoadSceneAsync(SceneNames.Bootstrap, LoadSceneMode.Single);
             yield return WaitForScene(SceneNames.MainMenu);
@@ -86,6 +86,8 @@ namespace OneStrokeDemon.Tests.PlayMode.T620
 
             for (int index = 0; index < types.Length; index += 1)
             {
+                // 事件时间戳是玩法事实，不再伪装成声卡时间；分开试听需真实经过音效冷却。
+                yield return new WaitForSecondsRealtime(0.06f);
                 GameObject target = CreateTarget(index, baseColors[index]);
                 targets.Add(target);
                 int targetId = 62001 + index;

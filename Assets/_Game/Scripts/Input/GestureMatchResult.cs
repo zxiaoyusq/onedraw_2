@@ -3,6 +3,12 @@ namespace OneStrokeDemon.Input
     /// <summary>保存一次笔势分类的不可变结果及用于解释结果的几何指标。</summary>
     public sealed class GestureMatchResult
     {
+        /// <summary>实时攻击仅有普通/蓄力语义，几何形状不能在尚未完成的笔迹上推断。</summary>
+        public static GestureMatchResult DirectStroke(
+            ulong strokeId, string ruleId, bool charged, float length, double initialHoldSeconds) =>
+            new GestureMatchResult(strokeId, ruleId, charged ? GestureType.Charged : GestureType.Any,
+                1f, length, 0d, 0f, 0f, 0f, 0f, 0f, initialHoldSeconds, default);
+
         /// <summary>由分类器创建一份完整识别结果。</summary>
         internal GestureMatchResult(
             ulong strokeId,

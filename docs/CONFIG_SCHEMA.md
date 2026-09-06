@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.17.0-sample`。
+- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.18.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -466,10 +466,19 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - 减速效果合同不变：仍通过`skill_triangle_slow -> fx_triangle_slow -> buff_slow_30`作用于全部活动敌人，并把成功效果窗口的剩余时长应用给期间新出生敌人；独立CD、倍率、持续时间和VFX继续来自既有配置。PinchIn的三角表现只使用两指起点和实际收缩量派生，不建立第二套伤害或场域规则。
 - 当前受管快照为37个数据表、908条记录、374条FieldDictionary说明、120个Enums值和35组389个稳定ID常量；38个Sheet具有中文用途说明，384个可见中文字段名、33个枚举引用字段和Schema镜像通过严格校验，公式错误为0。content hash为`065c3ba26022037c28de8bf21fdebc08b0ecae980c8d16807a897b29fe5ada4f`。
 
-## 52. T699Y多指教学与自然操作容差（当前合同）
+## 52. T699Y多指教学与自然操作容差
 
 - schema仍为15，content为`0.17.0-sample`，本节取代第51节中每指等距收缩、起止指距和旧默认阈值要求；JSON字段、类型和枚举不变。
 - 三条规则的加入窗口和释放差均为0.25秒。Down/Up最小纵向位移150、最大水平漂移240参考像素、方向角40度、起止指距48–640；PinchIn最小总收缩120、中心/偏轴漂移160参考像素、方向角50度、开始指距100–1000。所有值均来自MultiTouchGestures，不是代码常量；后续真机调优仍走工作簿导出。
 - PinchIn支持任意指间轴方向；最小/最大指距仅检查开始，两指结束时允许靠近或重合，但终点指间向量不得反转。两指向内投影必须分别为正，不要求各承担总收缩阈值的一半。整体平移、单指不动、短收缩、张开和交叉均拒绝。
 - Tutorials.gestureType中的Triangle/Square/Circle保留稳定技能语义，通过Skills与MultiTouchGestures映射为实际双指操作；不是画形状的指令。新增三条Skills.displayNameKey对应Texts文案，三个教程提示同步为操作及松手说明；减速教学高亮目标改为BattleArea。
-- 当前38个Sheet、37数据表911条、FieldDictionary374条、Enums120条、35组392个ID；content hash为`2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917`。Texts原生表扩展到A4:D75，其他Sheet顺序、公式、合并、验证、冻结及原生结构无漂移。
+- T699Y快照为38个Sheet、37数据表911条、FieldDictionary374条、Enums120条、35组392个ID；content hash为`2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917`。Texts原生表扩展到A4:D75，其他Sheet顺序、公式、合并、验证、冻结及原生结构无漂移。
+
+## 53. T699Z1刀光、实时结算与分层反馈（当前快照）
+
+- schema保持15，content升级为`0.18.0-sample`；不增加字段或枚举。当前38个Sheet、37数据表921条、FieldDictionary374条、Enums120条、35组402个ID，content hash为`c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111`。
+- Global新增3条float：`blade_trail_lifetime_sec=0.14`是停手或抬手后刀光淡出秒数；`blade_trail_tail_length_ref_px=280`限制可见的最近尾段长度，不改变命中半径；`blade_trail_tip_width_ratio=0.08`是两端宽度相对中段比例，越小越尖。三者必须为正，比例不超过1；缺失/非法值由CFG009定位到表、行、字段并拒绝导出。
+- `stance_blade.strokeTrailStyleId`改为新增`stroke_trail_blade`，独立青白外层/主体/白芯且branch颜色透明；刀宽仍18参考像素，笔仍28并用原lightning样式。上述寿命只覆盖刀，笔和双指完整轨迹继续读取既有VfxCue寿命；蓄力资源引用不变。
+- AudioCues新增`sfx_blade_hit`和`sfx_blade_finish`，复用`audio_sfx_hit`但分别配置音量、音高区间、冷却和并发；挥刀仍引用`sfx_slash`。FeedbackCues新增`blade_hit/weakpoint/armor_break/death`，普通命中scale=1，弱点/破甲/击杀采用独立短停顿、闪白与震屏。仅更强或已过期反馈可替换当前刀停顿，不以每次命中无限续停。
+- `audio_sfx_slash/hit/talisman_hit/armor_break`四个已有AssetManifest地址现在绑定实际原创原型PCM，说明同步更新；Registry类型/键数不变。工作簿原生表TblGlobal扩大到A4:H83、TblAudioCues扩大到A4:H23，保留名称和样式；其余表顺序、字段、公式、合并、验证、保护、冻结与图形结构不变。
+- 本节补充第47节炸弹合同：刀的实时结算不能撤回过去命中，按接触顺序在炸弹处停止后续段；笔旧抬手批量路径仍先裁决炸弹。伤害、蓄力阈值、命中半径、三种技能/CD、敌人和关卡数值均未调整。

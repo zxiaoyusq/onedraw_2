@@ -8,7 +8,8 @@ namespace OneStrokeDemon.Input
     public readonly struct StrokePreviewPointEvent
     {
         /// <summary>创建带非零笔迹 ID 的预览点事件。</summary>
-        public StrokePreviewPointEvent(ulong strokeId, Vector2 referencePosition)
+        public StrokePreviewPointEvent(ulong strokeId, Vector2 referencePosition,
+            double timestamp = 0d, PointerSource source = PointerSource.Mouse)
         {
             if (strokeId == 0)
             {
@@ -17,6 +18,8 @@ namespace OneStrokeDemon.Input
 
             StrokeId = strokeId;
             ReferencePosition = referencePosition;
+            Timestamp = timestamp;
+            Source = source;
         }
 
         /// <summary>获取预览所属笔迹 ID。</summary>
@@ -24,6 +27,10 @@ namespace OneStrokeDemon.Input
 
         /// <summary>获取预览点的参考像素坐标。</summary>
         public Vector2 ReferencePosition { get; }
+
+        /// <summary>原始非缩放输入时间与来源，用于实时命中的双指仲裁。</summary>
+        public double Timestamp { get; }
+        public PointerSource Source { get; }
     }
 
     /// <summary>表示活动指针尚未产生有效位移时的起笔停留进度。</summary>
@@ -247,7 +254,7 @@ namespace OneStrokeDemon.Input
         /// <summary>丢弃当前普通笔迹并至多发布一次带原因的取消事实。</summary>
         private void CancelActiveStroke(double timestamp, PointerCancelReason reason)
         {
-            if (sampler.IsSampling)
+            if (sampler.IsSampling || awaitingPointerTerminal)
             {
                 ulong canceledStrokeId = nextStrokeId;
                 sampler.Cancel();
@@ -282,7 +289,7 @@ namespace OneStrokeDemon.Input
             holdEligible = true;
             StrokeStarted?.Invoke(new StrokePreviewPointEvent(
                 nextStrokeId,
-                pointerEvent.ReferencePosition));
+                pointerEvent.ReferencePosition, pointerEvent.Timestamp, pointerEvent.Source));
         }
 
         /// <summary>把当前物理指针移动交给采样器，并同步接受点或自动完成结果。</summary>
@@ -299,7 +306,7 @@ namespace OneStrokeDemon.Input
             if (result == StrokeSampleResult.Accepted)
             {
                 holdEligible = false;
-                PublishPreviewPoint(pointerEvent.ReferencePosition);
+                PublishPreviewPoint(pointerEvent.ReferencePosition, pointerEvent.Timestamp);
             }
             else if (result == StrokeSampleResult.CompletedMaximumLength ||
                 result == StrokeSampleResult.CompletedMaximumPointCount)
@@ -342,7 +349,7 @@ namespace OneStrokeDemon.Input
                 return;
             }
 
-            if (sampler.IsSampling)
+            if (sampler.IsSampling || awaitingPointerTerminal)
             {
                 ulong canceledStrokeId = nextStrokeId;
                 sampler.Cancel();
@@ -362,17 +369,17 @@ namespace OneStrokeDemon.Input
         {
             while (previewPointCount < stroke.PointCount)
             {
-                PublishPreviewPoint(stroke.Points[previewPointCount]);
+                PublishPreviewPoint(stroke.Points[previewPointCount], stroke.EndedAt);
             }
         }
 
         /// <summary>递增预览计数并发布一个新增参考像素点。</summary>
-        private void PublishPreviewPoint(Vector2 referencePosition)
+        private void PublishPreviewPoint(Vector2 referencePosition, double timestamp)
         {
             previewPointCount += 1;
             StrokePointAdded?.Invoke(new StrokePreviewPointEvent(
                 nextStrokeId,
-                referencePosition));
+                referencePosition, timestamp, activeSource));
         }
 
         /// <summary>判断事件是否属于当前采样或等待终止的物理指针。</summary>

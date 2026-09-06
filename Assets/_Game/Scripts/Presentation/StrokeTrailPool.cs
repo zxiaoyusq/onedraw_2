@@ -99,7 +99,7 @@ namespace OneStrokeDemon.Presentation
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
             if (!TryGetActiveView(strokeId, out StrokeTrailView view) ||
                 !view.IsPreviewing ||
-                view.LineRenderer.positionCount >= settings.MaximumPointCount)
+                view.PreviewPointCount >= settings.MaximumPointCount)
             {
                 return false;
             }

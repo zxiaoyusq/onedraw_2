@@ -406,6 +406,21 @@
       "mutations": [
         { "operation": "set", "sheet": "AssetManifest", "match": { "assetKey": "vfx_stroke_charge" }, "values": { "assetType": "Sprite" } }
       ]
+    },
+    {
+      "id": "blade_lifetime_zero",
+      "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "floatValue",
+      "mutations": [{ "operation": "set", "sheet": "Global", "match": { "key": "blade_trail_lifetime_sec" }, "values": { "floatValue": "0" } }]
+    },
+    {
+      "id": "blade_tip_ratio_too_large",
+      "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "floatValue",
+      "mutations": [{ "operation": "set", "sheet": "Global", "match": { "key": "blade_trail_tip_width_ratio" }, "values": { "floatValue": "2" } }]
+    },
+    {
+      "id": "blade_tail_missing",
+      "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "key",
+      "mutations": [{ "operation": "remove", "sheet": "Global", "match": { "key": "blade_trail_tail_length_ref_px" } }]
     }
   ]
 }

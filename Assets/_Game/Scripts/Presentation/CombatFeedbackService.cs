@@ -15,6 +15,11 @@ namespace OneStrokeDemon.Presentation
         ProjectileReflect = 3,
         PlayerHit = 4,
         EnemyDeath = 5,
+        /// <summary>刀命中使用独立配置，不让笔的后续留墨继承强切割反馈。</summary>
+        BladeHit = 6,
+        BladeWeakpoint = 7,
+        BladeArmorBreak = 8,
+        BladeDeath = 9,
     }
 
     // 定义 FeedbackVibrationPattern 的表现层契约，隔离战斗状态与具体Unity视图实现。
@@ -208,6 +213,14 @@ namespace OneStrokeDemon.Presentation
                         configProvider,
                         CombatFeedbackType.EnemyDeath,
                         ConfigIds.FeedbackCues.FeedbackEnemyDeath),
+                    [CombatFeedbackType.BladeHit] = CreateProfile(configProvider, CombatFeedbackType.BladeHit,
+                        ConfigIds.FeedbackCues.FeedbackBladeHit),
+                    [CombatFeedbackType.BladeWeakpoint] = CreateProfile(configProvider, CombatFeedbackType.BladeWeakpoint,
+                        ConfigIds.FeedbackCues.FeedbackBladeWeakpoint),
+                    [CombatFeedbackType.BladeArmorBreak] = CreateProfile(configProvider, CombatFeedbackType.BladeArmorBreak,
+                        ConfigIds.FeedbackCues.FeedbackBladeArmorBreak),
+                    [CombatFeedbackType.BladeDeath] = CreateProfile(configProvider, CombatFeedbackType.BladeDeath,
+                        ConfigIds.FeedbackCues.FeedbackBladeDeath),
                 });
         }
 
@@ -356,7 +369,8 @@ namespace OneStrokeDemon.Presentation
             in DamageResult resolvedDamage,
             in EnemyHitResolution appliedHit,
             string sourceId,
-            double timestamp)
+            double timestamp,
+            bool blade = false)
         {
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
             if (!resolvedDamage.IsResolved || !appliedHit.IsValid || !appliedHit.Damage.Changed)
@@ -369,6 +383,9 @@ namespace OneStrokeDemon.Presentation
                 : resolvedDamage.IsWeakpoint
                     ? CombatFeedbackType.WeakpointHit
                     : CombatFeedbackType.EnemyHit;
+            if (blade)
+                type = appliedHit.Damage.ArmorBroken ? CombatFeedbackType.BladeArmorBreak :
+                    resolvedDamage.IsWeakpoint ? CombatFeedbackType.BladeWeakpoint : CombatFeedbackType.BladeHit;
             Publish(new CombatFeedbackEvent(
                 type,
                 resolvedDamage.TargetId,
@@ -379,10 +396,10 @@ namespace OneStrokeDemon.Presentation
         }
 
         // 怪物死亡判定已由关卡流程确认后，只发布不带伤害数字的死亡表现事件。
-        public void HandleEnemyDeath(int targetId, string sourceId, double timestamp)
+        public void HandleEnemyDeath(int targetId, string sourceId, double timestamp, bool blade = false)
         {
             Publish(new CombatFeedbackEvent(
-                CombatFeedbackType.EnemyDeath,
+                blade ? CombatFeedbackType.BladeDeath : CombatFeedbackType.EnemyDeath,
                 targetId,
                 sourceId,
                 0L,

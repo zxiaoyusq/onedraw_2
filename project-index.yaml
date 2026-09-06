@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T700
+current_task: T699Z2
 current_task_status: READY
 unity:
   project_root: .
@@ -20,7 +20,7 @@ unity:
 gameplay_rework:
   contract_task: T699M
   contract_status: complete
-  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U, T699W, T699X, T699X1, T699X2, T699Y]
+  implementation_range: [T699N, T699O, T699P, T699Q, T699R, T699S, T699T, T699U, T699W, T699X, T699X1, T699X2, T699Y, T699Z1, T699Z2]
   target_levels: [lv_001_tutorial, lv_002_endless]
   target_modes: [Timeline, Endless]
   ultimate: removed_by_T699N
@@ -50,15 +50,28 @@ multi_touch_rework:
   current_production_effect_path: configured_multi_touch_gestures
   exact_finger_count: true
   invalid_group_fallback_to_ordinary_damage: false
+weapon_feel:
+  blade: {task: T699Z1, status: complete}
+  brush_persistent_ink: {task: T699Z2, status: ready_not_implemented}
+  live_blade: new_sampled_segments_after_multi_touch_join_window
+  per_stroke_target_policy: first_contact_once_no_release_replay
+  bomb_policy: truncate_future_hits_without_rollback
+  trail: configured_short_tapered_tail_without_lingering_damage
+  multi_touch_preview: full_midpoint_path_unaffected_by_blade_tail
+  audio: four_original_editor_authored_pcm_clips
+  tests: {config_exporter: 67, editmode: 279, playmode: 75}
+  final_playmode_evidence: full_74_of_75_then_old_hash_snapshot_retest_1_of_1
+  evidence: artifacts/evals/T699Z1/closeout.md
+  android_hand_feel: not_run_no_connected_device
 config:
   source: Design/Config/GameConfig.xlsx
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
   schema_version: 15
-  content_version: 0.17.0-sample
-  content_hash: 2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917
-  workbook_sha256: f34171dcd6fac07d2b3603a332e6a64a8e9255283b725aefdcb006313fcf8b12
+  content_version: 0.18.0-sample
+  content_hash: c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111
+  workbook_sha256: 578a3fbe428be72fb8d5d87ddfe7d4bdebc7bff97cef2cd4c7d5e99b2918442c
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -66,17 +79,17 @@ config:
     framework: net8.0
     xlsx_library: DocumentFormat.OpenXml@3.5.1
     status: pass
-    test_count: 64
+    test_count: 67
     exported_tables: 37
-    exported_records: 911
-    output_bytes: 316453
-    output_sha256: 9bd82ddeb8469c75e2007479a590d9dd19b79212dcba4da4df26846316587a92
+    exported_records: 921
+    output_bytes: 321162
+    output_sha256: 5d7f9e56c4ca6c883059e0bd5037700ccebc7130aac05f313b7b490ee6be7054
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
     status: pass
-    test_count: 64
-    invalid_case_count: 44
+    test_count: 67
+    invalid_case_count: 47
     diagnostic_location: Sheet/ExcelRow/Field
     schema_mirror_check: pass
     whole_package_rejection: true
@@ -84,14 +97,16 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_15_content_0_17_x
+    compatibility: schema_15_content_0_18_x
     dto_tables: 37
     dto_fields: 374
-    loaded_records: 911
-    readonly_primary_indexes: 347
+    loaded_records: 921
+    readonly_primary_indexes: 357
     readonly_group_indexes: 65
-    full_editmode_tests: 270
-    full_playmode_tests: 71
+    full_editmode_tests: 279
+    full_playmode_tests: 75
+    full_playmode_passed: 74
+    snapshot_only_failure_retest_passed: 1
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -102,7 +117,9 @@ config:
     audio_clips: 15
     scenes: 1
     scene_reference: Assets/_Game/Scenes/Battle.unity
-    placeholder_strategy: actual_visual_assets_and_managed_silent_audio_placeholder
+    placeholder_strategy: actual_visual_assets_four_original_pcm_clips_and_eleven_silent_audio_keys
+    actual_audio_clips: 4
+    silent_audio_keys: 11
     address_or_path_lookup: disabled
     build_preprocessor: enabled
     bootstrap_smoke: pass
@@ -112,15 +129,15 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 316453
-    generated_json_sha256: 9bd82ddeb8469c75e2007479a590d9dd19b79212dcba4da4df26846316587a92
+    generated_json_bytes: 321162
+    generated_json_sha256: 5d7f9e56c4ca6c883059e0bd5037700ccebc7130aac05f313b7b490ee6be7054
     generated_hash_bytes: 65
-    generated_hash_sha256: a96e8dffbb83274f26206024e00ee1b0f6947c75bd4532e29406702604a30b13
-    generated_ids_bytes: 51119
-    generated_ids_sha256: ce05a7c843e57f1b8a53a4f745833db954df6d3cc730c4cb670f51afbe92fa46
+    generated_hash_sha256: f34d9095bc8cd76747e77de749a3aafb9bba3103e4a7742b0ce838fc0a8146dc
+    generated_ids_bytes: 52430
+    generated_ids_sha256: 46f51ade844cce94379dae43d4985ff9af494b8f1e15c725a07dad8348037bcf
     id_sets: 35
-    id_constants: 392
-    dotnet_tests: 64
+    id_constants: 402
+    dotnet_tests: 67
   documentation:
     status: pass
     task: T699X1

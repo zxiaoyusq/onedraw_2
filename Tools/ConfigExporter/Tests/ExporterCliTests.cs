@@ -58,7 +58,7 @@ public sealed class ExporterCliTests
 
         Assert.Equal(ConfigExporterApplication.SuccessExitCode, exitCode);
         Assert.Contains("CONFIG_GENERATED_VERIFY_PASS", output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("idSets=35 idConstants=392", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("idSets=35 idConstants=402", output.ToString(), StringComparison.Ordinal);
         Assert.Equal(string.Empty, error.ToString());
     }
 

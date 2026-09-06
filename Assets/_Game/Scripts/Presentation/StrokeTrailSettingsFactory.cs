@@ -75,6 +75,7 @@ namespace OneStrokeDemon.Presentation
             }
 
             StanceConfig stance = configProvider.GetStance(stanceId);
+            bool blade = stanceId == ConfigIds.Stances.StanceBlade;
             VfxCueConfig vfxCue = configProvider.GetVfxCue(vfxKey);
             StrokeTrailStyleConfig style = configProvider.GetStrokeTrailStyle(
                 stance.StrokeTrailStyleId);
@@ -107,7 +108,7 @@ namespace OneStrokeDemon.Presentation
                 stance.StanceId,
                 style.StyleId,
                 width,
-                vfxCue.LifeSec,
+                blade ? configProvider.GetGlobal(ConfigIds.GlobalKeys.BladeTrailLifetimeSec).FloatValue.Value : vfxCue.LifeSec,
                 SortingLayer.NameToID(vfxCue.SortingLayer),
                 (int)vfxCue.SortingOrder,
                 ParseColor(style.OuterColorHex, nameof(style.OuterColorHex)),
@@ -122,7 +123,9 @@ namespace OneStrokeDemon.Presentation
                 CheckedNonNegative(style.BranchJitterRefPx, nameof(style.BranchJitterRefPx)),
                 CheckedPositive(style.BranchWidthMultiplier, nameof(style.BranchWidthMultiplier)),
                 CheckedPositiveInt(style.BranchSegmentCount, nameof(style.BranchSegmentCount)),
-                style.ChargeVfxAssetKey);
+                style.ChargeVfxAssetKey,
+                blade ? configProvider.GetGlobal(ConfigIds.GlobalKeys.BladeTrailTailLengthRefPx).FloatValue.Value : 0f,
+                blade ? configProvider.GetGlobal(ConfigIds.GlobalKeys.BladeTrailTipWidthRatio).FloatValue.Value : 1f);
         }
 
         // 处理 CheckedPositiveInt 对应的表现逻辑，使视图与只读战斗状态保持同步。

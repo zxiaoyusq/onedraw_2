@@ -15,7 +15,7 @@ namespace OneStrokeDemon.Tests.EditMode
         public void CanonicalConfigAndPrefabResolveLightningStyleC()
         {
             GameplayConfigService config = AssetRegistryEditorValidator.LoadCanonicalConfig();
-            StanceConfig blade = config.GetStance(ConfigIds.Stances.StanceBlade);
+            StanceConfig blade = config.GetStance(ConfigIds.Stances.StanceTalisman);
             StrokeTrailStyleConfig row = config.GetStrokeTrailStyle(blade.StrokeTrailStyleId);
             StrokeTrailStyle style = StrokeTrailSettingsFactory.CreateStyle(
                 config,
