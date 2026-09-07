@@ -58,6 +58,9 @@ namespace OneStrokeDemon.Bootstrap
         /// <summary>获取当前仍处于活动生命周期的真实投射物数量。</summary>
         public int ActiveCount => active.Count;
 
+        /// <summary>发布已结束的租约目标ID，连续笔不保留已回池弹体的去重历史。</summary>
+        public event Action<int> TargetReleased;
+
         /// <summary>读取投射物对象池计数，验证墙拦截是否精确结束租约。</summary>
         public PoolServiceSnapshot GetPoolSnapshot()
         {
@@ -271,6 +274,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             pool.Dispose();
+            TargetReleased = null;
             Destroy(poolRoot.gameObject);
             disposed = true;
         }
@@ -387,6 +391,7 @@ namespace OneStrokeDemon.Bootstrap
                 if (ReferenceEquals(controller, reusedController) ||
                     !controller.IsPoolActive)
                 {
+                    TargetReleased?.Invoke(active[index].HitTargetId);
                     active.RemoveAt(index);
                 }
                 else if (!controller.IsActive)
@@ -402,6 +407,7 @@ namespace OneStrokeDemon.Bootstrap
             ActiveProjectile item = active[index];
             pool.Release(item.Controller, item.Lease, reason);
             active.RemoveAt(index);
+            TargetReleased?.Invoke(item.HitTargetId);
         }
 
         /// <summary>按编辑器或运行模式销毁会话根。</summary>
@@ -434,11 +440,14 @@ namespace OneStrokeDemon.Bootstrap
             {
                 Controller = controller ?? throw new ArgumentNullException(nameof(controller));
                 Lease = lease;
+                HitTargetId = controller.HitTarget.HitTargetId;
             }
 
             public ProjectileController Controller { get; }
 
             public PoolLease Lease { get; }
+
+            public int HitTargetId { get; }
         }
     }
 }

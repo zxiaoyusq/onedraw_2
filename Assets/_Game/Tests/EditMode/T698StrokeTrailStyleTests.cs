@@ -12,7 +12,7 @@ namespace OneStrokeDemon.Tests.EditMode
     public sealed class T698StrokeTrailStyleTests
     {
         [Test]
-        public void CanonicalConfigAndPrefabResolveLightningStyleC()
+        public void CanonicalConfigAndPrefabResolveCurrentBrushStyle()
         {
             GameplayConfigService config = AssetRegistryEditorValidator.LoadCanonicalConfig();
             StanceConfig blade = config.GetStance(ConfigIds.Stances.StanceTalisman);
@@ -24,17 +24,18 @@ namespace OneStrokeDemon.Tests.EditMode
             VfxCueConfig cue = config.GetVfxCue(ConfigIds.VfxCues.VfxSlash);
             AssetManifestConfig asset = config.GetAsset(cue.AssetKey);
 
-            Assert.That(row.StyleId, Is.EqualTo(ConfigIds.StrokeTrailStyles.StrokeTrailLightningC));
+            Assert.That(row.StyleId, Is.EqualTo(ConfigIds.StrokeTrailStyles.StrokeTrailInk));
             Assert.That(row.ChargeVfxAssetKey, Is.EqualTo(ConfigIds.Assets.VfxStrokeCharge));
             Assert.That(style.StyleId, Is.EqualTo(row.StyleId));
             Assert.That(
                 style.OuterColor,
-                Is.EqualTo((Color)new Color32(0x39, 0xD5, 0xFF, 0xFF)));
+                Is.EqualTo((Color)new Color32(0x0E, 0x3B, 0x52, 0xB3)));
             Assert.That(
                 style.BodyColor,
-                Is.EqualTo((Color)new Color32(0x9A, 0xF0, 0xFF, 0xFF)));
-            Assert.That(style.CoreColor, Is.EqualTo(Color.white));
-            Assert.That(style.OuterWidthMultiplier, Is.EqualTo(1.75f));
+                Is.EqualTo((Color)new Color32(0x76, 0xDD, 0xD9, 0xE6)));
+            Assert.That(style.CoreColor, Is.EqualTo((Color)new Color32(0xD2, 0xFF, 0xF2, 0xBF)));
+            Assert.That(style.OuterWidthMultiplier, Is.EqualTo(1.1f));
+            Assert.That(style.BranchColor.a, Is.Zero);
             Assert.That(style.BranchSegmentCount, Is.EqualTo(3));
             Assert.That(asset.AddressOrPath, Is.EqualTo(T698StrokeTrailVfxAuthoring.PrefabPath));
 

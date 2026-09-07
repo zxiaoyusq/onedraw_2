@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Failed(Child)" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.211021">
+  <test-suite type="TestSuite" id="1177" name="onedraw_2" fullname="onedraw_2" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.211021" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1127" name="OneStrokeDemon.Tests.PlayMode.dll" fullname="/Users/cqmizhangxiaoyu2/dev/u3d/onedraw_2/Library/ScriptAssemblies/OneStrokeDemon.Tests.PlayMode.dll" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.198611" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2847" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1128" name="OneStrokeDemon" fullname="OneStrokeDemon" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.191728" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1129" name="Tests" fullname="OneStrokeDemon.Tests" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.186460" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1130" name="PlayMode" fullname="OneStrokeDemon.Tests.PlayMode" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.182200" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="1131" name="T699Z2" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.174465" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1007" name="PersistentBrushProductionTests" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:47:08Z" duration="16.170014" total="4" passed="2" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699Z2" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1011" name="BombIgnoresOlderInkButNewInkConsumesStrokeAndBacklashesOnce" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.BombIgnoresOlderInkButNewInkConsumesStrokeAndBacklashesOnce" methodname="BombIgnoresOlderInkButNewInkConsumesStrokeAndBacklashesOnce" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="2057905257" result="Passed" start-time="2026-09-07 14:46:51Z" end-time="2026-09-07 14:46:56Z" duration="4.077444" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1009" name="EnemyEnteringOldOverlappingInkTakesOneTickWithoutComboRewards" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.EnemyEnteringOldOverlappingInkTakesOneTickWithoutComboRewards" methodname="EnemyEnteringOldOverlappingInkTakesOneTickWithoutComboRewards" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="960210976" result="Failed" start-time="2026-09-07 14:46:56Z" end-time="2026-09-07 14:46:59Z" duration="3.482732" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 22
+  But was:  30
+]]></message>
+                    <stack-trace><![CDATA[at OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests+<EnemyEnteringOldOverlappingInkTakesOneTickWithoutComboRewards>d__6.MoveNext () [0x00186] in /Users/cqmizhangxiaoyu2/dev/u3d/onedraw_2/Assets/_Game/Tests/PlayMode/T699Z2/PersistentBrushProductionTests.cs:100
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@f3e6c9a02477/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1008" name="LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch" methodname="LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="645939572" result="Failed" start-time="2026-09-07 14:46:59Z" end-time="2026-09-07 14:47:03Z" duration="4.351011" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 384
+  But was:  296
+]]></message>
+                    <stack-trace><![CDATA[at OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests+<LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch>d__5.MoveNext () [0x00166] in /Users/cqmizhangxiaoyu2/dev/u3d/onedraw_2/Assets/_Game/Tests/PlayMode/T699Z2/PersistentBrushProductionTests.cs:63
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@f3e6c9a02477/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1010" name="PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit" methodname="PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="1170446869" result="Passed" start-time="2026-09-07 14:47:03Z" end-time="2026-09-07 14:47:08Z" duration="4.239590" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/cqmizhangxiaoyu2/Library/Application Support/DefaultCompany/onedraw_2/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

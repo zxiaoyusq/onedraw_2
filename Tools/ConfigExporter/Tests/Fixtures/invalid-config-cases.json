@@ -1,6 +1,18 @@
 {
   "cases": [
     {
+      "id": "ink_damage_must_be_positive", "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "intValue",
+      "mutations": [{"operation":"set","sheet":"Global","match":{"key":"ink_tick_damage"},"values":{"intValue":"0"}}]
+    },
+    {
+      "id": "ink_geometry_capacity_bounded", "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "key",
+      "mutations": [{"operation":"set","sheet":"Global","match":{"key":"ink_max_segments"},"values":{"intValue":"513"}}]
+    },
+    {
+      "id": "ink_lifetime_exceeds_tick", "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "key",
+      "mutations": [{"operation":"set","sheet":"Global","match":{"key":"ink_lifetime_sec"},"values":{"floatValue":"0.5"}}]
+    },
+    {
       "id": "required_cell_empty",
       "expectedCode": "CFG003",
       "expectedSheet": "Players",

@@ -20,12 +20,12 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `15` / content `0.18.0-sample` / content hash `c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111`。
-- 权威工作簿与模板镜像均为159,852字节，SHA-256 `578a3fbe428be72fb8d5d87ddfe7d4bdebc7bff97cef2cd4c7d5e99b2918442c`，字节一致。
-- 受管JSON为321,162字节、文件SHA-256 `5d7f9e56c4ca6c883059e0bd5037700ccebc7130aac05f313b7b490ee6be7054`，包含37个数据表921条记录；ConfigIds为35组402个常量、52,430字节，SHA-256 `46f51ade844cce94379dae43d4985ff9af494b8f1e15c725a07dad8348037bcf`。65字节hash旁车的文件SHA-256为`f34d9095bc8cd76747e77de749a3aafb9bba3103e4a7742b0ce838fc0a8146dc`。
-- T699Z1增加3条Global刀光参数、1条样式、2条AudioCue和4条FeedbackCue，修改刀样式引用及4条实际音频资产说明；FieldDictionary仍374条、Enums仍120条、Registry仍76键。权威源经既有导出器重新生成JSON/hash/ConfigIds和审查样例，Runtime兼容0.18.x。
-- 工作簿编辑前后对比保留38表顺序、字段、无关单元格/公式、合并、验证、冻结与图形；只扩大TblGlobal（A4:H16→A4:H83，补齐原先未覆盖的既有行）和TblAudioCues（A4:H21→A4:H23），保留表名称和样式。变更范围渲染与结构复核通过，公式扫描0错误。
-- 新增3个非法参数用例后，ConfigExporter为67/67、非法配置样本47个；只读漂移门通过，Unity另行执行最终全量EditMode 279/279、PlayMode全量74/75加旧hash快照修正后定向1/1。`--skip-unity`命令自身仅报告PARTIAL_PASS，不伪称单次CLI完整门已运行。
+- schema `15` / content `0.19.0-sample` / content hash `ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d`。
+- 权威工作簿与镜像均160,907字节，SHA-256 `2fbf699d972d13f593cd16f56fc5e02b5a95b2b45f328983a8bba4c664cfb220`，字节一致。
+- JSON为324,869字节、SHA-256 `64e04d7ea4b6501aa398f10b3c590363e2ba7b8dbc7ef00b2ad4b10ddb16b9e2`，37表930条；ConfigIds为35组411常量、53,467字节，SHA-256 `6a6f436c9f873456cd942478f788ac593718ac12afbf2212c5d59ddc7d75120d`；65字节hash旁车SHA-256为`f9ad381e271461fb3fc948d198db82d9f743d2b092841552d72ff59674ba767c`。
+- T699Z2增加5条Global、1样式、1AudioCue、2FeedbackCue，修改笔样式引用；FieldDictionary仍374、Enums仍120、Registry仍76键。权威源经既有导出器重新生成JSON/hash/ConfigIds与审查样例，Runtime兼容0.19.x。
+- 38Sheet结构/无关值/公式保留，仅扩TblGlobal（A4:H83→A4:H88）与TblAudioCues（A4:H23→A4:H24），表名/样式不变。变更范围渲染目检和结构比较通过，公式扫描0错误。
+- 新增3个非法样本后共50个。ConfigExporter 70/70及只读漂移门、全量EditMode 288/288通过；PlayMode全量77/79，旧透明度断言与测试抬手等待修正后相关两组10/10复核，覆盖全部79项。`--skip-unity`命令自身仅报告PARTIAL_PASS，Unity证据独立保存于T699Z2目录。
 
 ## 已实现命令
 

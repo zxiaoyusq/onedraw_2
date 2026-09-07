@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699Z2
+current_task: T700
 current_task_status: READY
 unity:
   project_root: .
@@ -52,16 +52,20 @@ multi_touch_rework:
   invalid_group_fallback_to_ordinary_damage: false
 weapon_feel:
   blade: {task: T699Z1, status: complete}
-  brush_persistent_ink: {task: T699Z2, status: ready_not_implemented}
+  brush_persistent_ink: {task: T699Z2, status: complete}
   live_blade: new_sampled_segments_after_multi_touch_join_window
   per_stroke_target_policy: first_contact_once_no_release_replay
   bomb_policy: truncate_future_hits_without_rollback
-  trail: configured_short_tapered_tail_without_lingering_damage
+  blade_trail: configured_short_tapered_tail_without_lingering_damage
+  brush_trail: bounded_continuous_round_ink_segments_with_gameplay_age_fade
+  ink_defaults: {lifetime_sec: 3, interval_sec: 0.5, damage: 8, max_segments: 384, max_stacks: 1}
+  ink_target_policy: visible_enemies_only_no_projectiles_no_combo_energy_or_damage_score
+  ink_bomb_policy: exclude_pre_spawn_ink_consume_new_source_stroke_on_backlash
   multi_touch_preview: full_midpoint_path_unaffected_by_blade_tail
   audio: four_original_editor_authored_pcm_clips
-  tests: {config_exporter: 67, editmode: 279, playmode: 75}
-  final_playmode_evidence: full_74_of_75_then_old_hash_snapshot_retest_1_of_1
-  evidence: artifacts/evals/T699Z1/closeout.md
+  tests: {config_exporter: 70, editmode: 288, playmode: 79}
+  final_playmode_evidence: full_77_of_79_then_alpha_and_touch_terminal_test_fixes_retest_10_of_10
+  evidence: artifacts/evals/T699Z2/closeout.md
   android_hand_feel: not_run_no_connected_device
 config:
   source: Design/Config/GameConfig.xlsx
@@ -69,9 +73,9 @@ config:
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
   schema_version: 15
-  content_version: 0.18.0-sample
-  content_hash: c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111
-  workbook_sha256: 578a3fbe428be72fb8d5d87ddfe7d4bdebc7bff97cef2cd4c7d5e99b2918442c
+  content_version: 0.19.0-sample
+  content_hash: ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d
+  workbook_sha256: 2fbf699d972d13f593cd16f56fc5e02b5a95b2b45f328983a8bba4c664cfb220
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -79,17 +83,17 @@ config:
     framework: net8.0
     xlsx_library: DocumentFormat.OpenXml@3.5.1
     status: pass
-    test_count: 67
+    test_count: 70
     exported_tables: 37
-    exported_records: 921
-    output_bytes: 321162
-    output_sha256: 5d7f9e56c4ca6c883059e0bd5037700ccebc7130aac05f313b7b490ee6be7054
+    exported_records: 930
+    output_bytes: 324869
+    output_sha256: 64e04d7ea4b6501aa398f10b3c590363e2ba7b8dbc7ef00b2ad4b10ddb16b9e2
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
     status: pass
-    test_count: 67
-    invalid_case_count: 47
+    test_count: 70
+    invalid_case_count: 50
     diagnostic_location: Sheet/ExcelRow/Field
     schema_mirror_check: pass
     whole_package_rejection: true
@@ -97,16 +101,16 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_15_content_0_18_x
+    compatibility: schema_15_content_0_19_x
     dto_tables: 37
     dto_fields: 374
-    loaded_records: 921
-    readonly_primary_indexes: 357
+    loaded_records: 930
+    readonly_primary_indexes: 366
     readonly_group_indexes: 65
-    full_editmode_tests: 279
-    full_playmode_tests: 75
-    full_playmode_passed: 74
-    snapshot_only_failure_retest_passed: 1
+    full_editmode_tests: 288
+    full_playmode_tests: 79
+    full_playmode_passed: 77
+    test_only_fixes_group_retest_passed: 10
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -129,15 +133,15 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 321162
-    generated_json_sha256: 5d7f9e56c4ca6c883059e0bd5037700ccebc7130aac05f313b7b490ee6be7054
+    generated_json_bytes: 324869
+    generated_json_sha256: 64e04d7ea4b6501aa398f10b3c590363e2ba7b8dbc7ef00b2ad4b10ddb16b9e2
     generated_hash_bytes: 65
-    generated_hash_sha256: f34d9095bc8cd76747e77de749a3aafb9bba3103e4a7742b0ce838fc0a8146dc
-    generated_ids_bytes: 52430
-    generated_ids_sha256: 46f51ade844cce94379dae43d4985ff9af494b8f1e15c725a07dad8348037bcf
+    generated_hash_sha256: f9ad381e271461fb3fc948d198db82d9f743d2b092841552d72ff59674ba767c
+    generated_ids_bytes: 53467
+    generated_ids_sha256: 6a6f436c9f873456cd942478f788ac593718ac12afbf2212c5d59ddc7d75120d
     id_sets: 35
-    id_constants: 402
-    dotnet_tests: 67
+    id_constants: 411
+    dotnet_tests: 70
   documentation:
     status: pass
     task: T699X1

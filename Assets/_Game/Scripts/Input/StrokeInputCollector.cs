@@ -114,6 +114,13 @@ namespace OneStrokeDemon.Input
         private bool awaitingPointerTerminal;
         private bool suppressingMultiTouchGroup;
         private bool disposed;
+        private Vector2 streamingLastPoint;
+
+        /// <summary>由生产入口在StrokeStarted时按本笔架势选择；连续模式只保存最后采样点，不冻结整条历史。</summary>
+        public bool StreamContinuously { get; set; }
+
+        /// <summary>连续模式仅发布物理抬手身份，不伪造截断的StrokeData或中途重置蓄力。</summary>
+        public event Action<ulong> StreamingStrokeEnded;
 
         /// <summary>创建采集器并订阅统一指针输入。</summary>
         public StrokeInputCollector(
@@ -283,6 +290,8 @@ namespace OneStrokeDemon.Input
             activeSource = pointerEvent.Source;
             activeStartPosition = pointerEvent.ReferencePosition;
             activeStartedAt = pointerEvent.Timestamp;
+            streamingLastPoint = pointerEvent.ReferencePosition;
+            StreamContinuously = false;
             nextStrokeId++;
             sampler.Begin(nextStrokeId, pointerEvent.ReferencePosition, pointerEvent.Timestamp);
             previewPointCount = 1;
@@ -300,6 +309,16 @@ namespace OneStrokeDemon.Input
                 return;
             }
 
+            if (StreamContinuously)
+            {
+                float spacing = sampler.Settings.MinimumPointDistanceReferencePixels;
+                if ((pointerEvent.ReferencePosition - streamingLastPoint).sqrMagnitude < spacing * spacing) return;
+                holdEligible = false;
+                streamingLastPoint = pointerEvent.ReferencePosition;
+                StrokePointAdded?.Invoke(new StrokePreviewPointEvent(nextStrokeId, streamingLastPoint,
+                    pointerEvent.Timestamp, activeSource));
+                return;
+            }
             StrokeSampleResult result = sampler.AddPoint(
                 pointerEvent.ReferencePosition,
                 pointerEvent.Timestamp);
@@ -327,6 +346,15 @@ namespace OneStrokeDemon.Input
                 return;
             }
 
+            if (StreamContinuously && sampler.IsSampling)
+            {
+                Move(pointerEvent);
+                sampler.Cancel();
+                holdEligible = false;
+                awaitingPointerTerminal = false;
+                StreamingStrokeEnded?.Invoke(nextStrokeId);
+                return;
+            }
             if (sampler.IsSampling)
             {
                 StrokeData stroke = sampler.End(

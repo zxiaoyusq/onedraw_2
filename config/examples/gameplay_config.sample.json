@@ -1,7 +1,7 @@
 {
   "schemaVersion": 15,
-  "contentVersion": "0.18.0-sample",
-  "contentHash": "c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111",
+  "contentVersion": "0.19.0-sample",
+  "contentHash": "ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -88,7 +88,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.18.0-sample",
+      "stringValue": "0.19.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -142,6 +142,56 @@
       "boolValue": null,
       "unit": "sec",
       "description": "特殊笔势在冷却中被再次识别时，CD卡保持红色拒绝反馈的玩法时间。"
+    },
+    {
+      "key": "ink_lifetime_sec",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 3,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "sec",
+      "description": "每段墨从画出开始保留的玩法秒数，随年龄渐隐，到期不再伤害。暂停时寿命冻结。"
+    },
+    {
+      "key": "ink_max_segments",
+      "valueType": "int",
+      "intValue": 384,
+      "floatValue": null,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "segment",
+      "description": "同屏最多保存的墨段数，范围4到512。容量满时移除最旧段，继续接收新笔迹，不中断当前长划。"
+    },
+    {
+      "key": "ink_max_stacks",
+      "valueType": "int",
+      "intValue": 1,
+      "floatValue": null,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "stack",
+      "description": "同一敌人在一个墨伤害节拍最多承受的不同笔迹层数，范围1到4。同一笔回涂或相邻段只算一层。"
+    },
+    {
+      "key": "ink_tick_damage",
+      "valueType": "int",
+      "intValue": 8,
+      "floatValue": null,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "hp",
+      "description": "每个伤害节拍、每层墨对接触敌人造成的直接伤害。消耗护甲但不触发弱点、暴击、连斩或重复命中奖励。"
+    },
+    {
+      "key": "ink_tick_interval_sec",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 0.5,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "sec",
+      "description": "留墨检查接触伤害的玩法时间间隔。墨段至少存在这么久才伤害，避免与落笔直接命中同帧叠伤。"
     },
     {
       "key": "max_active_enemies",
@@ -330,7 +380,7 @@
       "switchCooldownSec": 1,
       "onSwitchEffectGroupId": "fx_switch_to_talisman",
       "assetKey": "icon_stance_talisman",
-      "strokeTrailStyleId": "stroke_trail_lightning_c"
+      "strokeTrailStyleId": "stroke_trail_ink"
     }
   ],
   "strokeRules": [
@@ -2566,6 +2616,16 @@
       "pitchMax": 1.08,
       "maxConcurrent": 6,
       "cooldownSec": 0.03
+    },
+    {
+      "audioKey": "sfx_ink_touch",
+      "assetKey": "audio_sfx_hit",
+      "category": "SFX",
+      "volume": 0.28,
+      "pitchMin": 0.75,
+      "pitchMax": 0.95,
+      "maxConcurrent": 6,
+      "cooldownSec": 0.1
     },
     {
       "audioKey": "sfx_seal",
@@ -8836,6 +8896,42 @@
       "description": "普通命中：短停顿、轻震屏与白色伤害数字。"
     },
     {
+      "feedbackId": "feedback_ink_death",
+      "vfxKey": "vfx_enemy_death",
+      "audioKey": "sfx_ink_touch",
+      "timeScale": 1,
+      "timeScaleSec": 0.01,
+      "flashSec": 0,
+      "shakeStrengthRefPx": 0,
+      "shakeSec": 0.04,
+      "vibrationPattern": "Off",
+      "damageNumberColorHex": "#FFFFFFFF",
+      "damageNumberFontSizeRefPx": 34,
+      "damageNumberLifeSec": 0.92,
+      "damageNumberRiseRefPx": 64,
+      "vfxTintColorHex": "#FFFFFFFF",
+      "vfxScaleRefPx": 96,
+      "description": "画笔或留墨击杀：保留死亡特效，使用低音量收尾声，不顿帧、不震屏。"
+    },
+    {
+      "feedbackId": "feedback_ink_hit",
+      "vfxKey": "vfx_hit",
+      "audioKey": "sfx_ink_touch",
+      "timeScale": 1,
+      "timeScaleSec": 0.01,
+      "flashSec": 0.04,
+      "shakeStrengthRefPx": 0,
+      "shakeSec": 0.04,
+      "vibrationPattern": "Off",
+      "damageNumberColorHex": "#FFFFFFFF",
+      "damageNumberFontSizeRefPx": 30,
+      "damageNumberLifeSec": 0.65,
+      "damageNumberRiseRefPx": 48,
+      "vfxTintColorHex": "#FFFFFFFF",
+      "vfxScaleRefPx": 32,
+      "description": "画笔首次接触：柔和轻闪和低音量触碰声，不顿帧、不震屏。留墨Tick不重复播放本反馈。"
+    },
+    {
       "feedbackId": "feedback_player_hit",
       "vfxKey": "vfx_hit",
       "audioKey": "sfx_hit",
@@ -8899,6 +8995,22 @@
       "outerWidthMultiplier": 1.15,
       "bodyWidthMultiplier": 0.7,
       "coreWidthMultiplier": 0.22,
+      "branchColorHex": "#FFFFFF00",
+      "branchSpacingRefPx": 120,
+      "branchLengthRefPx": 64,
+      "branchJitterRefPx": 18,
+      "branchWidthMultiplier": 0.14,
+      "branchSegmentCount": 3,
+      "chargeVfxAssetKey": "vfx_stroke_charge"
+    },
+    {
+      "styleId": "stroke_trail_ink",
+      "outerColorHex": "#0E3B52B3",
+      "bodyColorHex": "#76DDD9E6",
+      "coreColorHex": "#D2FFF2BF",
+      "outerWidthMultiplier": 1.1,
+      "bodyWidthMultiplier": 0.75,
+      "coreWidthMultiplier": 0.14,
       "branchColorHex": "#FFFFFF00",
       "branchSpacingRefPx": 120,
       "branchLengthRefPx": 64,

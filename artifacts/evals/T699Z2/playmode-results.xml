@@ -1,0 +1,1250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="79" result="Failed(Child)" total="79" passed="77" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:54:50Z" duration="197.7810271">
+  <test-suite type="TestSuite" id="1177" name="onedraw_2" fullname="onedraw_2" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:54:50Z" duration="197.781027" total="79" passed="77" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1127" name="OneStrokeDemon.Tests.PlayMode.dll" fullname="/Users/cqmizhangxiaoyu2/dev/u3d/onedraw_2/Library/ScriptAssemblies/OneStrokeDemon.Tests.PlayMode.dll" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:54:50Z" duration="197.774094" total="79" passed="77" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2847" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1128" name="OneStrokeDemon" fullname="OneStrokeDemon" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:54:50Z" duration="197.772598" total="79" passed="77" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1129" name="Tests" fullname="OneStrokeDemon.Tests" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:54:50Z" duration="197.771537" total="79" passed="77" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1130" name="PlayMode" fullname="OneStrokeDemon.Tests.PlayMode" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:54:50Z" duration="197.769756" total="79" passed="77" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1001" name="InputBaselinePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.InputBaselinePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.InputBaselinePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:51:32Z" duration="0.105519" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="MouseAndTouchCanDriveTheSamePointerAction" fullname="OneStrokeDemon.Tests.PlayMode.InputBaselinePlayModeTests.MouseAndTouchCanDriveTheSamePointerAction" methodname="MouseAndTouchCanDriveTheSamePointerAction" classname="OneStrokeDemon.Tests.PlayMode.InputBaselinePlayModeTests" runstate="Runnable" seed="989534585" result="Passed" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:51:32Z" duration="0.095693" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1003" name="SceneFlowSmokePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.SceneFlowSmokePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.SceneFlowSmokePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:51:34Z" duration="1.819760" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1004" name="BootstrapLoadsMainMenuThenSceneFlowLoadsBattleGraybox" fullname="OneStrokeDemon.Tests.PlayMode.SceneFlowSmokePlayModeTests.BootstrapLoadsMainMenuThenSceneFlowLoadsBattleGraybox" methodname="BootstrapLoadsMainMenuThenSceneFlowLoadsBattleGraybox" classname="OneStrokeDemon.Tests.PlayMode.SceneFlowSmokePlayModeTests" runstate="Runnable" seed="1484346571" result="Passed" start-time="2026-09-07 14:51:32Z" end-time="2026-09-07 14:51:34Z" duration="1.817313" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestSuite" id="1173" name="T230" fullname="OneStrokeDemon.Tests.PlayMode.T230" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:34Z" end-time="2026-09-07 14:51:35Z" duration="1.015451" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1124" name="RuntimeConfigBootstrapPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:34Z" end-time="2026-09-07 14:51:35Z" duration="0.953305" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="ConfigPipeline" />
+                </properties>
+                <test-case id="1125" name="BootstrapLoadsAndIndexesGeneratedSnapshotBeforeMainMenu" fullname="OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests.BootstrapLoadsAndIndexesGeneratedSnapshotBeforeMainMenu" methodname="BootstrapLoadsAndIndexesGeneratedSnapshotBeforeMainMenu" classname="OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests" runstate="Runnable" seed="1609047404" result="Passed" start-time="2026-09-07 14:51:34Z" end-time="2026-09-07 14:51:35Z" duration="0.906804" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1126" name="IncompatibleVersionLogsContextAndBlocksSceneAdvance" fullname="OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests.IncompatibleVersionLogsContextAndBlocksSceneAdvance" methodname="IncompatibleVersionLogsContextAndBlocksSceneAdvance" classname="OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests" runstate="Runnable" seed="845332347" result="Passed" start-time="2026-09-07 14:51:35Z" end-time="2026-09-07 14:51:35Z" duration="0.043008" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_FAILED error=CFGRT003 [TextAsset:gameplay_config::schemaVersion]: Unsupported schema version 999; expected 15.
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1172" name="T240" fullname="OneStrokeDemon.Tests.PlayMode.T240" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:35Z" end-time="2026-09-07 14:51:36Z" duration="0.892438" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1122" name="AssetRegistryBootstrapPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:35Z" end-time="2026-09-07 14:51:36Z" duration="0.889489" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="ConfigPipeline" />
+                </properties>
+                <test-case id="1123" name="BootstrapValidatesRegistryBeforeEnteringMainMenu" fullname="OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests.BootstrapValidatesRegistryBeforeEnteringMainMenu" methodname="BootstrapValidatesRegistryBeforeEnteringMainMenu" classname="OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests" runstate="Runnable" seed="626804525" result="Passed" start-time="2026-09-07 14:51:35Z" end-time="2026-09-07 14:51:36Z" duration="0.886696" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1171" name="T300" fullname="OneStrokeDemon.Tests.PlayMode.T300" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:37Z" duration="1.024789" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1112" name="PointerCancelPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.099775" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="PointerInput" />
+                </properties>
+                <test-case id="1116" name="ApplicationPauseCancelsAnActivePointer" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests.ApplicationPauseCancelsAnActivePointer" methodname="ApplicationPauseCancelsAnActivePointer" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" seed="2055873931" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.025002" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1117" name="ConcurrentTouchesKeepIndependentLifecycles" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests.ConcurrentTouchesKeepIndependentLifecycles" methodname="ConcurrentTouchesKeepIndependentLifecycles" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" seed="337208477" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.016356" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1115" name="FocusLossCancelsAnActivePointerExactlyOnce" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests.FocusLossCancelsAnActivePointerExactlyOnce" methodname="FocusLossCancelsAnActivePointerExactlyOnce" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" seed="361239316" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.005783" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1113" name="MouseAndTouchEmitTheSamePointerContract" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests.MouseAndTouchEmitTheSamePointerContract" methodname="MouseAndTouchEmitTheSamePointerContract" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" seed="956086944" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.016626" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1118" name="RemovingTheActiveDeviceCancelsThePointer" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests.RemovingTheActiveDeviceCancelsThePointer" methodname="RemovingTheActiveDeviceCancelsThePointer" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" seed="1772098247" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.005980" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1119" name="TouchBeginningAndMovingBetweenFramesStillEmitsBeginAndEnd" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests.TouchBeginningAndMovingBetweenFramesStillEmitsBeginAndEnd" methodname="TouchBeginningAndMovingBetweenFramesStillEmitsBeginAndEnd" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" seed="1654489007" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.008933" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1114" name="UiBeginIsBlockedAndDoesNotBecomeAStrokeAfterLeavingUi" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests.UiBeginIsBlockedAndDoesNotBecomeAStrokeAfterLeavingUi" methodname="UiBeginIsBlockedAndDoesNotBecomeAStrokeAfterLeavingUi" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerCancelPlayModeTests" runstate="Runnable" seed="999598334" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:36Z" duration="0.016622" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1120" name="PointerRuntimeBootstrapPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerRuntimeBootstrapPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerRuntimeBootstrapPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:37Z" duration="0.900299" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="PointerInput" />
+                </properties>
+                <test-case id="1121" name="BootstrapInitializesPointerRuntimeFromConfigBeforeMainMenu" fullname="OneStrokeDemon.Tests.PlayMode.T300.PointerRuntimeBootstrapPlayModeTests.BootstrapInitializesPointerRuntimeFromConfigBeforeMainMenu" methodname="BootstrapInitializesPointerRuntimeFromConfigBeforeMainMenu" classname="OneStrokeDemon.Tests.PlayMode.T300.PointerRuntimeBootstrapPlayModeTests" runstate="Runnable" seed="639400459" result="Passed" start-time="2026-09-07 14:51:36Z" end-time="2026-09-07 14:51:37Z" duration="0.898292" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1170" name="T310" fullname="OneStrokeDemon.Tests.PlayMode.T310" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:37Z" duration="0.076688" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1110" name="StrokeInputCollectorPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T310.StrokeInputCollectorPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T310.StrokeInputCollectorPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:37Z" duration="0.034147" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="StrokeSampling" />
+                </properties>
+                <test-case id="1111" name="MouseDragFlowsThroughPointerAdapterIntoOneImmutableStroke" fullname="OneStrokeDemon.Tests.PlayMode.T310.StrokeInputCollectorPlayModeTests.MouseDragFlowsThroughPointerAdapterIntoOneImmutableStroke" methodname="MouseDragFlowsThroughPointerAdapterIntoOneImmutableStroke" classname="OneStrokeDemon.Tests.PlayMode.T310.StrokeInputCollectorPlayModeTests" runstate="Runnable" seed="1300755888" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:37Z" duration="0.028231" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1169" name="T320" fullname="OneStrokeDemon.Tests.PlayMode.T320" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:37Z" duration="0.021558" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1108" name="StrokeGeometryPipelinePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T320.StrokeGeometryPipelinePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T320.StrokeGeometryPipelinePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:37Z" duration="0.019660" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="StrokeGeometry" />
+                </properties>
+                <test-case id="1109" name="MouseGestureProducesOneSharedImmutableGeometryResult" fullname="OneStrokeDemon.Tests.PlayMode.T320.StrokeGeometryPipelinePlayModeTests.MouseGestureProducesOneSharedImmutableGeometryResult" methodname="MouseGestureProducesOneSharedImmutableGeometryResult" classname="OneStrokeDemon.Tests.PlayMode.T320.StrokeGeometryPipelinePlayModeTests" runstate="Runnable" seed="74978876" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:37Z" duration="0.016971" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1168" name="T330" fullname="OneStrokeDemon.Tests.PlayMode.T330" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:38Z" duration="1.136124" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1106" name="GestureClassificationPipelinePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T330.GestureClassificationPipelinePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T330.GestureClassificationPipelinePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:38Z" duration="1.134110" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="GestureClassifier" />
+                </properties>
+                <test-case id="1107" name="MousePathUsesRuntimeStrokeRulesForSamplingGeometryAndClassification" fullname="OneStrokeDemon.Tests.PlayMode.T330.GestureClassificationPipelinePlayModeTests.MousePathUsesRuntimeStrokeRulesForSamplingGeometryAndClassification" methodname="MousePathUsesRuntimeStrokeRulesForSamplingGeometryAndClassification" classname="OneStrokeDemon.Tests.PlayMode.T330.GestureClassificationPipelinePlayModeTests" runstate="Runnable" seed="2091839975" result="Passed" start-time="2026-09-07 14:51:37Z" end-time="2026-09-07 14:51:38Z" duration="1.131417" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1167" name="T340" fullname="OneStrokeDemon.Tests.PlayMode.T340" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-09-07 14:51:38Z" end-time="2026-09-07 14:51:42Z" duration="3.901230" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1099" name="StrokeTrailPoolPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-09-07 14:51:38Z" end-time="2026-09-07 14:51:42Z" duration="3.897423" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="StrokeTrail" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1100" name="ConfigurationAndGeometryUseOneSharedPointCollection" fullname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests.ConfigurationAndGeometryUseOneSharedPointCollection" methodname="ConfigurationAndGeometryUseOneSharedPointCollection" classname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" runstate="Runnable" seed="924956757" result="Passed" start-time="2026-09-07 14:51:38Z" end-time="2026-09-07 14:51:39Z" duration="0.586434" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1101" name="FadeExpiryAndReuseCompletelyResetViewState" fullname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests.FadeExpiryAndReuseCompletelyResetViewState" methodname="FadeExpiryAndReuseCompletelyResetViewState" classname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" runstate="Runnable" seed="960307197" result="Failed" start-time="2026-09-07 14:51:39Z" end-time="2026-09-07 14:51:40Z" duration="0.661978" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 1.0f
+  But was:  0.701960802f
+]]></message>
+                    <stack-trace><![CDATA[at OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests+<FadeExpiryAndReuseCompletelyResetViewState>d__6.MoveNext () [0x00323] in /Users/cqmizhangxiaoyu2/dev/u3d/onedraw_2/Assets/_Game/Tests/PlayMode/T340/StrokeTrailPoolPlayModeTests.cs:176
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@f3e6c9a02477/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1105" name="MousePlayerPathDisplaysTheProcessedRuntimeConfiguredStroke" fullname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests.MousePlayerPathDisplaysTheProcessedRuntimeConfiguredStroke" methodname="MousePlayerPathDisplaysTheProcessedRuntimeConfiguredStroke" classname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" runstate="Runnable" seed="441523088" result="Passed" start-time="2026-09-07 14:51:40Z" end-time="2026-09-07 14:51:40Z" duration="0.539853" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1102" name="RapidStrokesRecycleOldestAndKeepThreeSharedMaterialViews" fullname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests.RapidStrokesRecycleOldestAndKeepThreeSharedMaterialViews" methodname="RapidStrokesRecycleOldestAndKeepThreeSharedMaterialViews" classname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" runstate="Runnable" seed="758120772" result="Passed" start-time="2026-09-07 14:51:40Z" end-time="2026-09-07 14:51:41Z" duration="0.609567" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1104" name="StationaryHoldDrawsConfiguredThunderCoreThenMovementBecomesTrail" fullname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests.StationaryHoldDrawsConfiguredThunderCoreThenMovementBecomesTrail" methodname="StationaryHoldDrawsConfiguredThunderCoreThenMovementBecomesTrail" classname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" runstate="Runnable" seed="1757286945" result="Passed" start-time="2026-09-07 14:51:41Z" end-time="2026-09-07 14:51:42Z" duration="0.914443" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1103" name="WarmPoolShowAndReclaimHotPathAllocatesNoManagedMemory" fullname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests.WarmPoolShowAndReclaimHotPathAllocatesNoManagedMemory" methodname="WarmPoolShowAndReclaimHotPathAllocatesNoManagedMemory" classname="OneStrokeDemon.Tests.PlayMode.T340.StrokeTrailPoolPlayModeTests" runstate="Runnable" seed="1236857864" result="Passed" start-time="2026-09-07 14:51:42Z" end-time="2026-09-07 14:51:42Z" duration="0.577475" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1166" name="T350" fullname="OneStrokeDemon.Tests.PlayMode.T350" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:42Z" end-time="2026-09-07 14:51:44Z" duration="1.272944" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1096" name="MultiTargetHitPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T350.MultiTargetHitPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T350.MultiTargetHitPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:42Z" end-time="2026-09-07 14:51:44Z" duration="1.244473" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="StrokeHitResolver" />
+                </properties>
+                <test-case id="1097" name="MouseStrokeSharesTrailPointsAndHitsMultipleTargetsInPathOrder" fullname="OneStrokeDemon.Tests.PlayMode.T350.MultiTargetHitPlayModeTests.MouseStrokeSharesTrailPointsAndHitsMultipleTargetsInPathOrder" methodname="MouseStrokeSharesTrailPointsAndHitsMultipleTargetsInPathOrder" classname="OneStrokeDemon.Tests.PlayMode.T350.MultiTargetHitPlayModeTests" runstate="Runnable" seed="733549748" result="Passed" start-time="2026-09-07 14:51:42Z" end-time="2026-09-07 14:51:43Z" duration="0.759709" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1098" name="WarmPhysicsCircleCastAndResolveHotPathAllocatesNoManagedMemory" fullname="OneStrokeDemon.Tests.PlayMode.T350.MultiTargetHitPlayModeTests.WarmPhysicsCircleCastAndResolveHotPathAllocatesNoManagedMemory" methodname="WarmPhysicsCircleCastAndResolveHotPathAllocatesNoManagedMemory" classname="OneStrokeDemon.Tests.PlayMode.T350.MultiTargetHitPlayModeTests" runstate="Runnable" seed="1649656315" result="Passed" start-time="2026-09-07 14:51:43Z" end-time="2026-09-07 14:51:44Z" duration="0.481368" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1165" name="T360" fullname="OneStrokeDemon.Tests.PlayMode.T360" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:44Z" end-time="2026-09-07 14:51:44Z" duration="0.536597" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1094" name="CombatResolutionPipelinePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T360.CombatResolutionPipelinePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T360.CombatResolutionPipelinePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:44Z" end-time="2026-09-07 14:51:44Z" duration="0.515502" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="CombatResolutionPipeline" />
+                </properties>
+                <test-case id="1095" name="MouseStrokeResolvesOrderedTargetsIntoConfiguredDamageScoreAndEnergy" fullname="OneStrokeDemon.Tests.PlayMode.T360.CombatResolutionPipelinePlayModeTests.MouseStrokeResolvesOrderedTargetsIntoConfiguredDamageScoreAndEnergy" methodname="MouseStrokeResolvesOrderedTargetsIntoConfiguredDamageScoreAndEnergy" classname="OneStrokeDemon.Tests.PlayMode.T360.CombatResolutionPipelinePlayModeTests" runstate="Runnable" seed="1360314564" result="Passed" start-time="2026-09-07 14:51:44Z" end-time="2026-09-07 14:51:44Z" duration="0.512858" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1164" name="T370" fullname="OneStrokeDemon.Tests.PlayMode.T370" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:44Z" end-time="2026-09-07 14:51:45Z" duration="1.189245" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1091" name="ProjectileReflectPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T370.ProjectileReflectPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T370.ProjectileReflectPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:44Z" end-time="2026-09-07 14:51:45Z" duration="1.188312" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="ProjectileReflect" />
+                </properties>
+                <test-case id="1093" name="CutStanceGateAndLifetimeTransitionsUseRealStrokeColliders" fullname="OneStrokeDemon.Tests.PlayMode.T370.ProjectileReflectPlayModeTests.CutStanceGateAndLifetimeTransitionsUseRealStrokeColliders" methodname="CutStanceGateAndLifetimeTransitionsUseRealStrokeColliders" classname="OneStrokeDemon.Tests.PlayMode.T370.ProjectileReflectPlayModeTests" runstate="Runnable" seed="290169031" result="Passed" start-time="2026-09-07 14:51:44Z" end-time="2026-09-07 14:51:45Z" duration="0.527112" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1092" name="MouseStrokeReflectsProjectileAndPreservesDamageAttributionAcrossReuse" fullname="OneStrokeDemon.Tests.PlayMode.T370.ProjectileReflectPlayModeTests.MouseStrokeReflectsProjectileAndPreservesDamageAttributionAcrossReuse" methodname="MouseStrokeReflectsProjectileAndPreservesDamageAttributionAcrossReuse" classname="OneStrokeDemon.Tests.PlayMode.T370.ProjectileReflectPlayModeTests" runstate="Runnable" seed="11331723" result="Passed" start-time="2026-09-07 14:51:45Z" end-time="2026-09-07 14:51:45Z" duration="0.659286" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1163" name="T400" fullname="OneStrokeDemon.Tests.PlayMode.T400" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:45Z" end-time="2026-09-07 14:51:47Z" duration="1.362855" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1088" name="StanceSwitchPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T400.StanceSwitchPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T400.StanceSwitchPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:51:45Z" end-time="2026-09-07 14:51:47Z" duration="1.360648" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="StanceSwitch" />
+                </properties>
+                <test-case id="1090" name="ResolvedDamageEnergySkillCostAndSameFrameDeathShareOnePlayerState" fullname="OneStrokeDemon.Tests.PlayMode.T400.StanceSwitchPlayModeTests.ResolvedDamageEnergySkillCostAndSameFrameDeathShareOnePlayerState" methodname="ResolvedDamageEnergySkillCostAndSameFrameDeathShareOnePlayerState" classname="OneStrokeDemon.Tests.PlayMode.T400.StanceSwitchPlayModeTests" runstate="Runnable" seed="1321848100" result="Passed" start-time="2026-09-07 14:51:45Z" end-time="2026-09-07 14:51:46Z" duration="0.563043" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1089" name="SwitchIntentImmediatelyChangesTrailDamageAndProjectileInteraction" fullname="OneStrokeDemon.Tests.PlayMode.T400.StanceSwitchPlayModeTests.SwitchIntentImmediatelyChangesTrailDamageAndProjectileInteraction" methodname="SwitchIntentImmediatelyChangesTrailDamageAndProjectileInteraction" classname="OneStrokeDemon.Tests.PlayMode.T400.StanceSwitchPlayModeTests" runstate="Runnable" seed="866743063" result="Passed" start-time="2026-09-07 14:51:46Z" end-time="2026-09-07 14:51:47Z" duration="0.794002" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1162" name="T420" fullname="OneStrokeDemon.Tests.PlayMode.T420" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:47Z" duration="0.583305" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1086" name="EnemyWeakpointCombatPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T420.EnemyWeakpointCombatPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T420.EnemyWeakpointCombatPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:47Z" duration="0.558347" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T420" />
+                </properties>
+                <test-case id="1087" name="DiagonalMouseStrokeHitsConfiguredBossWeakpointAndInterruptsAttack" fullname="OneStrokeDemon.Tests.PlayMode.T420.EnemyWeakpointCombatPlayModeTests.DiagonalMouseStrokeHitsConfiguredBossWeakpointAndInterruptsAttack" methodname="DiagonalMouseStrokeHitsConfiguredBossWeakpointAndInterruptsAttack" classname="OneStrokeDemon.Tests.PlayMode.T420.EnemyWeakpointCombatPlayModeTests" runstate="Runnable" seed="1381967059" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:47Z" duration="0.554080" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1161" name="T430" fullname="OneStrokeDemon.Tests.PlayMode.T430" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:47Z" duration="0.038713" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1084" name="AttackTelegraphPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T430.AttackTelegraphPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T430.AttackTelegraphPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:47Z" duration="0.037072" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T430" />
+                </properties>
+                <test-case id="1085" name="SupportTelegraphExecutesConfiguredShieldOnceAtActiveBoundary" fullname="OneStrokeDemon.Tests.PlayMode.T430.AttackTelegraphPlayModeTests.SupportTelegraphExecutesConfiguredShieldOnceAtActiveBoundary" methodname="SupportTelegraphExecutesConfiguredShieldOnceAtActiveBoundary" classname="OneStrokeDemon.Tests.PlayMode.T430.AttackTelegraphPlayModeTests" runstate="Runnable" seed="789120314" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:47Z" duration="0.035782" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1160" name="T440" fullname="OneStrokeDemon.Tests.PlayMode.T440" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:48Z" duration="0.551400" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1082" name="RestartThreeTimesPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T440.RestartThreeTimesPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T440.RestartThreeTimesPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:48Z" duration="0.549968" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T440" />
+                </properties>
+                <test-case id="1083" name="SpawnKillClearAndRestartThreeTimesLeavesNoOldState" fullname="OneStrokeDemon.Tests.PlayMode.T440.RestartThreeTimesPlayModeTests.SpawnKillClearAndRestartThreeTimesLeavesNoOldState" methodname="SpawnKillClearAndRestartThreeTimesLeavesNoOldState" classname="OneStrokeDemon.Tests.PlayMode.T440.RestartThreeTimesPlayModeTests" runstate="Runnable" seed="2093068529" result="Passed" start-time="2026-09-07 14:51:47Z" end-time="2026-09-07 14:51:48Z" duration="0.546998" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1159" name="T450" fullname="OneStrokeDemon.Tests.PlayMode.T450" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:48Z" duration="0.528573" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1080" name="EnemyGalleryPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T450.EnemyGalleryPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T450.EnemyGalleryPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:48Z" duration="0.526252" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T450" />
+                </properties>
+                <test-case id="1081" name="SevenConfiguredEnemiesSpawnAndOnlySixCombatArchetypesAttackBeforePoolReturn" fullname="OneStrokeDemon.Tests.PlayMode.T450.EnemyGalleryPlayModeTests.SevenConfiguredEnemiesSpawnAndOnlySixCombatArchetypesAttackBeforePoolReturn" methodname="SevenConfiguredEnemiesSpawnAndOnlySixCombatArchetypesAttackBeforePoolReturn" classname="OneStrokeDemon.Tests.PlayMode.T450.EnemyGalleryPlayModeTests" runstate="Runnable" seed="703870674" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:48Z" duration="0.524421" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1158" name="T460" fullname="OneStrokeDemon.Tests.PlayMode.T460" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:48Z" duration="0.038387" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1078" name="BossBattlePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T460.BossBattlePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T460.BossBattlePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:48Z" duration="0.036063" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T460" />
+                </properties>
+                <test-case id="1079" name="TombKingRunsThreeConfiguredProfilesEffectsAndAttacksOnce" fullname="OneStrokeDemon.Tests.PlayMode.T460.BossBattlePlayModeTests.TombKingRunsThreeConfiguredProfilesEffectsAndAttacksOnce" methodname="TombKingRunsThreeConfiguredProfilesEffectsAndAttacksOnce" classname="OneStrokeDemon.Tests.PlayMode.T460.BossBattlePlayModeTests" runstate="Runnable" seed="745138852" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:48Z" duration="0.034172" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1157" name="T500" fullname="OneStrokeDemon.Tests.PlayMode.T500" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:49Z" duration="0.656022" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1076" name="WaveRunnerPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T500.WaveRunnerPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T500.WaveRunnerPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:49Z" duration="0.655192" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T500" />
+                </properties>
+                <test-case id="1077" name="TutorialRunsSevenConfiguredWavesAndPauseFreezesEverything" fullname="OneStrokeDemon.Tests.PlayMode.T500.WaveRunnerPlayModeTests.TutorialRunsSevenConfiguredWavesAndPauseFreezesEverything" methodname="TutorialRunsSevenConfiguredWavesAndPauseFreezesEverything" classname="OneStrokeDemon.Tests.PlayMode.T500.WaveRunnerPlayModeTests" runstate="Runnable" seed="1071946946" result="Passed" start-time="2026-09-07 14:51:48Z" end-time="2026-09-07 14:51:49Z" duration="0.654161" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1156" name="T510" fullname="OneStrokeDemon.Tests.PlayMode.T510" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:49Z" end-time="2026-09-07 14:51:50Z" duration="0.644261" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1074" name="NoAdvanceBeforePlayerActionTests" fullname="OneStrokeDemon.Tests.PlayMode.T510.NoAdvanceBeforePlayerActionTests" classname="OneStrokeDemon.Tests.PlayMode.T510.NoAdvanceBeforePlayerActionTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:49Z" end-time="2026-09-07 14:51:50Z" duration="0.642220" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T510" />
+                </properties>
+                <test-case id="1075" name="FocusAndApplicationPauseCancelStrokeOnceFreezeAndRequireFullResume" fullname="OneStrokeDemon.Tests.PlayMode.T510.NoAdvanceBeforePlayerActionTests.FocusAndApplicationPauseCancelStrokeOnceFreezeAndRequireFullResume" methodname="FocusAndApplicationPauseCancelStrokeOnceFreezeAndRequireFullResume" classname="OneStrokeDemon.Tests.PlayMode.T510.NoAdvanceBeforePlayerActionTests" runstate="Runnable" seed="890634014" result="Passed" start-time="2026-09-07 14:51:49Z" end-time="2026-09-07 14:51:50Z" duration="0.640571" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1155" name="T520" fullname="OneStrokeDemon.Tests.PlayMode.T520" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:50Z" end-time="2026-09-07 14:51:50Z" duration="0.550258" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1072" name="TutorialLevelE2EPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T520.TutorialLevelE2EPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T520.TutorialLevelE2EPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:50Z" end-time="2026-09-07 14:51:50Z" duration="0.546618" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T520" />
+                </properties>
+                <test-case id="1073" name="SevenConfiguredActionsDriveTutorialToVictoryWithoutTimerShortcuts" fullname="OneStrokeDemon.Tests.PlayMode.T520.TutorialLevelE2EPlayModeTests.SevenConfiguredActionsDriveTutorialToVictoryWithoutTimerShortcuts" methodname="SevenConfiguredActionsDriveTutorialToVictoryWithoutTimerShortcuts" classname="OneStrokeDemon.Tests.PlayMode.T520.TutorialLevelE2EPlayModeTests" runstate="Runnable" seed="243133456" result="Passed" start-time="2026-09-07 14:51:50Z" end-time="2026-09-07 14:51:50Z" duration="0.544954" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1154" name="T530" fullname="OneStrokeDemon.Tests.PlayMode.T530" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:50Z" end-time="2026-09-07 14:51:53Z" duration="2.902789" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1070" name="NormalLevelE2EPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T530.NormalLevelE2EPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T530.NormalLevelE2EPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:50Z" end-time="2026-09-07 14:51:53Z" duration="2.900732" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T530" />
+                  <property name="Category" value="T699S" />
+                </properties>
+                <test-case id="1071" name="ProductionSecondLevelRunsEndlesslyAndPauseFreezesDirector" fullname="OneStrokeDemon.Tests.PlayMode.T530.NormalLevelE2EPlayModeTests.ProductionSecondLevelRunsEndlesslyAndPauseFreezesDirector" methodname="ProductionSecondLevelRunsEndlesslyAndPauseFreezesDirector" classname="OneStrokeDemon.Tests.PlayMode.T530.NormalLevelE2EPlayModeTests" runstate="Runnable" seed="1601152871" result="Passed" start-time="2026-09-07 14:51:50Z" end-time="2026-09-07 14:51:53Z" duration="2.898782" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1153" name="T550" fullname="OneStrokeDemon.Tests.PlayMode.T550" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:53Z" end-time="2026-09-07 14:51:54Z" duration="0.942871" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1068" name="RestartThreeTimesPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T550.RestartThreeTimesPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T550.RestartThreeTimesPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:53Z" end-time="2026-09-07 14:51:54Z" duration="0.937600" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T550" />
+                </properties>
+                <test-case id="1069" name="RestartThreeTimesThenNextLevelDisposesEveryOldSessionAndPoolLease" fullname="OneStrokeDemon.Tests.PlayMode.T550.RestartThreeTimesPlayModeTests.RestartThreeTimesThenNextLevelDisposesEveryOldSessionAndPoolLease" methodname="RestartThreeTimesThenNextLevelDisposesEveryOldSessionAndPoolLease" classname="OneStrokeDemon.Tests.PlayMode.T550.RestartThreeTimesPlayModeTests" runstate="Runnable" seed="361040086" result="Passed" start-time="2026-09-07 14:51:53Z" end-time="2026-09-07 14:51:54Z" duration="0.935747" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1152" name="T600" fullname="OneStrokeDemon.Tests.PlayMode.T600" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:54Z" end-time="2026-09-07 14:51:55Z" duration="0.519844" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1066" name="HudBindingPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:54Z" end-time="2026-09-07 14:51:55Z" duration="0.518172" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T600" />
+                </properties>
+                <test-case id="1067" name="RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons" fullname="OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests.RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons" methodname="RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons" classname="OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests" runstate="Runnable" seed="299564444" result="Passed" start-time="2026-09-07 14:51:54Z" end-time="2026-09-07 14:51:55Z" duration="0.516615" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1151" name="T610" fullname="OneStrokeDemon.Tests.PlayMode.T610" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:55Z" end-time="2026-09-07 14:51:55Z" duration="0.568757" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1064" name="LocalizationGlyphPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:55Z" end-time="2026-09-07 14:51:55Z" duration="0.566990" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T610" />
+                </properties>
+                <test-case id="1065" name="ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping" fullname="OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests.ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping" methodname="ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping" classname="OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests" runstate="Runnable" seed="1188664377" result="Passed" start-time="2026-09-07 14:51:55Z" end-time="2026-09-07 14:51:55Z" duration="0.565626" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1150" name="T620" fullname="OneStrokeDemon.Tests.PlayMode.T620" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:55Z" end-time="2026-09-07 14:51:56Z" duration="0.853648" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1062" name="CombatFeedbackPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:55Z" end-time="2026-09-07 14:51:56Z" duration="0.850787" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T620" />
+                </properties>
+                <test-case id="1063" name="FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly" fullname="OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests.FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly" methodname="FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly" classname="OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests" runstate="Runnable" seed="58650302" result="Passed" start-time="2026-09-07 14:51:55Z" end-time="2026-09-07 14:51:56Z" duration="0.848545" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1149" name="T650" fullname="OneStrokeDemon.Tests.PlayMode.T650" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:56Z" end-time="2026-09-07 14:51:57Z" duration="0.812363" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1060" name="TutorialSkipPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:51:56Z" end-time="2026-09-07 14:51:57Z" duration="0.811376" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T650" />
+                </properties>
+                <test-case id="1061" name="SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable" fullname="OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests.SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable" methodname="SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable" classname="OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests" runstate="Runnable" seed="468532586" result="Passed" start-time="2026-09-07 14:51:56Z" end-time="2026-09-07 14:51:57Z" duration="0.810231" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1148" name="T660" fullname="OneStrokeDemon.Tests.PlayMode.T660" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-09-07 14:51:57Z" end-time="2026-09-07 14:52:21Z" duration="24.346275" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1053" name="ProductionPlayableEntryPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-09-07 14:51:57Z" end-time="2026-09-07 14:52:21Z" duration="24.344759" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T660" />
+                </properties>
+                <test-case id="1056" name="BootstrapBattlePauseRestartAndDisposeExposeNoUltimateEntry" fullname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests.BootstrapBattlePauseRestartAndDisposeExposeNoUltimateEntry" methodname="BootstrapBattlePauseRestartAndDisposeExposeNoUltimateEntry" classname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" runstate="Runnable" seed="1155176855" result="Passed" start-time="2026-09-07 14:51:57Z" end-time="2026-09-07 14:51:59Z" duration="2.674523" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="Category" value="T699N" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1054" name="BootstrapMenuClickCreatesHudAndRealStrokeDamagesEnemy" fullname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests.BootstrapMenuClickCreatesHudAndRealStrokeDamagesEnemy" methodname="BootstrapMenuClickCreatesHudAndRealStrokeDamagesEnemy" classname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" runstate="Runnable" seed="1480255729" result="Passed" start-time="2026-09-07 14:51:59Z" end-time="2026-09-07 14:52:03Z" duration="3.569694" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1059" name="ResultRestartCreatesFreshSessionAndMainMenuReturnsToEntry" fullname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests.ResultRestartCreatesFreshSessionAndMainMenuReturnsToEntry" methodname="ResultRestartCreatesFreshSessionAndMainMenuReturnsToEntry" classname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" runstate="Runnable" seed="1608866679" result="Passed" start-time="2026-09-07 14:52:03Z" end-time="2026-09-07 14:52:11Z" duration="7.824033" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1058" name="StanceSwitchResolvesConfiguredAudioCueToRegistryAsset" fullname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests.StanceSwitchResolvesConfiguredAudioCueToRegistryAsset" methodname="StanceSwitchResolvesConfiguredAudioCueToRegistryAsset" classname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" runstate="Runnable" seed="1810603616" result="Passed" start-time="2026-09-07 14:52:11Z" end-time="2026-09-07 14:52:14Z" duration="3.405110" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1055" name="StationaryHoldShowsConfiguredChargeRingBeforeSwipe" fullname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests.StationaryHoldShowsConfiguredChargeRingBeforeSwipe" methodname="StationaryHoldShowsConfiguredChargeRingBeforeSwipe" classname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" runstate="Runnable" seed="78443431" result="Passed" start-time="2026-09-07 14:52:14Z" end-time="2026-09-07 14:52:18Z" duration="3.466626" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1057" name="UnlockedNormalChoiceEntersProductionSessionAndCatalogHasOnlyTwoLevels" fullname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests.UnlockedNormalChoiceEntersProductionSessionAndCatalogHasOnlyTwoLevels" methodname="UnlockedNormalChoiceEntersProductionSessionAndCatalogHasOnlyTwoLevels" classname="OneStrokeDemon.Tests.PlayMode.T660.ProductionPlayableEntryPlayModeTests" runstate="Runnable" seed="1434968663" result="Passed" start-time="2026-09-07 14:52:18Z" end-time="2026-09-07 14:52:21Z" duration="3.398010" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1147" name="T690" fullname="OneStrokeDemon.Tests.PlayMode.T690" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:21Z" end-time="2026-09-07 14:52:22Z" duration="1.114552" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1051" name="FireFishAnimationPoolPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T690.FireFishAnimationPoolPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T690.FireFishAnimationPoolPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:21Z" end-time="2026-09-07 14:52:22Z" duration="1.113256" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T690" />
+                </properties>
+                <test-case id="1052" name="FireFishPoolInstanceAnimatesAndReturnsCleanly" fullname="OneStrokeDemon.Tests.PlayMode.T690.FireFishAnimationPoolPlayModeTests.FireFishPoolInstanceAnimatesAndReturnsCleanly" methodname="FireFishPoolInstanceAnimatesAndReturnsCleanly" classname="OneStrokeDemon.Tests.PlayMode.T690.FireFishAnimationPoolPlayModeTests" runstate="Runnable" seed="201096643" result="Passed" start-time="2026-09-07 14:52:21Z" end-time="2026-09-07 14:52:22Z" duration="1.110784" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1146" name="T692" fullname="OneStrokeDemon.Tests.PlayMode.T692" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:22Z" end-time="2026-09-07 14:52:23Z" duration="0.452689" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1049" name="GlobalLightSortingLayerPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T692.GlobalLightSortingLayerPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T692.GlobalLightSortingLayerPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:22Z" end-time="2026-09-07 14:52:23Z" duration="0.451103" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T692" />
+                </properties>
+                <test-case id="1050" name="BattleGlobalLightIncludesActorsLayerAtRuntime" fullname="OneStrokeDemon.Tests.PlayMode.T692.GlobalLightSortingLayerPlayModeTests.BattleGlobalLightIncludesActorsLayerAtRuntime" methodname="BattleGlobalLightIncludesActorsLayerAtRuntime" classname="OneStrokeDemon.Tests.PlayMode.T692.GlobalLightSortingLayerPlayModeTests" runstate="Runnable" seed="882851692" result="Passed" start-time="2026-09-07 14:52:22Z" end-time="2026-09-07 14:52:23Z" duration="0.449017" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1145" name="T694" fullname="OneStrokeDemon.Tests.PlayMode.T694" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:23Z" end-time="2026-09-07 14:52:27Z" duration="4.464393" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1047" name="MoyanAnimationProductionPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T694.MoyanAnimationProductionPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T694.MoyanAnimationProductionPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:23Z" end-time="2026-09-07 14:52:27Z" duration="4.396941" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T694" />
+                </properties>
+                <test-case id="1048" name="ValidProductionStrokePlaysAttackThenReturnsToIdle" fullname="OneStrokeDemon.Tests.PlayMode.T694.MoyanAnimationProductionPlayModeTests.ValidProductionStrokePlaysAttackThenReturnsToIdle" methodname="ValidProductionStrokePlaysAttackThenReturnsToIdle" classname="OneStrokeDemon.Tests.PlayMode.T694.MoyanAnimationProductionPlayModeTests" runstate="Runnable" seed="933438558" result="Passed" start-time="2026-09-07 14:52:23Z" end-time="2026-09-07 14:52:27Z" duration="4.391885" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1144" name="T695" fullname="OneStrokeDemon.Tests.PlayMode.T695" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:27Z" end-time="2026-09-07 14:52:31Z" duration="3.894146" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1044" name="EnemyDeathVfxPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T695.EnemyDeathVfxPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T695.EnemyDeathVfxPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:27Z" end-time="2026-09-07 14:52:31Z" duration="3.892844" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T695" />
+                </properties>
+                <test-case id="1046" name="ProductionLethalStrokePublishesDeathVfxBeforeEnemyRelease" fullname="OneStrokeDemon.Tests.PlayMode.T695.EnemyDeathVfxPlayModeTests.ProductionLethalStrokePublishesDeathVfxBeforeEnemyRelease" methodname="ProductionLethalStrokePublishesDeathVfxBeforeEnemyRelease" classname="OneStrokeDemon.Tests.PlayMode.T695.EnemyDeathVfxPlayModeTests" runstate="Runnable" seed="80234851" result="Passed" start-time="2026-09-07 14:52:27Z" end-time="2026-09-07 14:52:30Z" duration="3.078968" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1045" name="RuntimeSnapshotsDeathPositionsAndReusedItemsRestartAtFirstFrame" fullname="OneStrokeDemon.Tests.PlayMode.T695.EnemyDeathVfxPlayModeTests.RuntimeSnapshotsDeathPositionsAndReusedItemsRestartAtFirstFrame" methodname="RuntimeSnapshotsDeathPositionsAndReusedItemsRestartAtFirstFrame" classname="OneStrokeDemon.Tests.PlayMode.T695.EnemyDeathVfxPlayModeTests" runstate="Runnable" seed="801931469" result="Passed" start-time="2026-09-07 14:52:30Z" end-time="2026-09-07 14:52:31Z" duration="0.810736" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1005" name="T698LightningStrokeTrailPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T698LightningStrokeTrailPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T698LightningStrokeTrailPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:31Z" end-time="2026-09-07 14:52:32Z" duration="1.097595" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties>
+                <property name="Category" value="T698" />
+              </properties>
+              <test-case id="1006" name="ConfiguredPrefabRendersDeterministicLayersAndFadesAsOne" fullname="OneStrokeDemon.Tests.PlayMode.T698LightningStrokeTrailPlayModeTests.ConfiguredPrefabRendersDeterministicLayersAndFadesAsOne" methodname="ConfiguredPrefabRendersDeterministicLayersAndFadesAsOne" classname="OneStrokeDemon.Tests.PlayMode.T698LightningStrokeTrailPlayModeTests" runstate="Runnable" seed="2087943202" result="Passed" start-time="2026-09-07 14:52:31Z" end-time="2026-09-07 14:52:32Z" duration="1.095543" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestSuite" id="1143" name="T699" fullname="OneStrokeDemon.Tests.PlayMode.T699" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:32Z" end-time="2026-09-07 14:52:36Z" duration="4.049879" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1042" name="EnemyContactProductionPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699.EnemyContactProductionPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699.EnemyContactProductionPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:32Z" end-time="2026-09-07 14:52:36Z" duration="3.919280" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699" />
+                </properties>
+                <test-case id="1043" name="RightSideEnemyApproachesAndDamagesOnlyAfterBodyContact" fullname="OneStrokeDemon.Tests.PlayMode.T699.EnemyContactProductionPlayModeTests.RightSideEnemyApproachesAndDamagesOnlyAfterBodyContact" methodname="RightSideEnemyApproachesAndDamagesOnlyAfterBodyContact" classname="OneStrokeDemon.Tests.PlayMode.T699.EnemyContactProductionPlayModeTests" runstate="Runnable" seed="1945167816" result="Passed" start-time="2026-09-07 14:52:32Z" end-time="2026-09-07 14:52:36Z" duration="3.913081" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1142" name="T699A" fullname="OneStrokeDemon.Tests.PlayMode.T699A" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:36Z" end-time="2026-09-07 14:52:45Z" duration="8.371996" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1039" name="ProductionProjectilePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:36Z" end-time="2026-09-07 14:52:45Z" duration="8.370218" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699A" />
+                </properties>
+                <test-case id="1041" name="RealHorizontalStrokeCutsNonReflectableSoulShardProjectile" fullname="OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.RealHorizontalStrokeCutsNonReflectableSoulShardProjectile" methodname="RealHorizontalStrokeCutsNonReflectableSoulShardProjectile" classname="OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests" runstate="Runnable" seed="315559151" result="Passed" start-time="2026-09-07 14:52:36Z" end-time="2026-09-07 14:52:40Z" duration="3.880053" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1040" name="VisibleSlowProjectileDamagesPlayerOnlyOnImpact" fullname="OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.VisibleSlowProjectileDamagesPlayerOnlyOnImpact" methodname="VisibleSlowProjectileDamagesPlayerOnlyOnImpact" classname="OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests" runstate="Runnable" seed="1862177158" result="Passed" start-time="2026-09-07 14:52:40Z" end-time="2026-09-07 14:52:45Z" duration="4.485721" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1141" name="T699H" fullname="OneStrokeDemon.Tests.PlayMode.T699H" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:45Z" end-time="2026-09-07 14:52:49Z" duration="3.977692" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1037" name="TriangleSlowProductionPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699H.TriangleSlowProductionPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699H.TriangleSlowProductionPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:45Z" end-time="2026-09-07 14:52:49Z" duration="3.975504" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699H" />
+                  <property name="Category" value="T699X1" />
+                </properties>
+                <test-case id="1038" name="RealTwoFingerPinchInAppliesConfiguredSlowToAllActiveEnemies" fullname="OneStrokeDemon.Tests.PlayMode.T699H.TriangleSlowProductionPlayModeTests.RealTwoFingerPinchInAppliesConfiguredSlowToAllActiveEnemies" methodname="RealTwoFingerPinchInAppliesConfiguredSlowToAllActiveEnemies" classname="OneStrokeDemon.Tests.PlayMode.T699H.TriangleSlowProductionPlayModeTests" runstate="Runnable" seed="1614658916" result="Passed" start-time="2026-09-07 14:52:45Z" end-time="2026-09-07 14:52:49Z" duration="3.972504" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="Category" value="T699I" />
+                    <property name="Category" value="T699J" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1140" name="T699K" fullname="OneStrokeDemon.Tests.PlayMode.T699K" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:49Z" end-time="2026-09-07 14:52:53Z" duration="4.725025" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1035" name="ScrollingBackgroundProductionPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699K.ScrollingBackgroundProductionPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699K.ScrollingBackgroundProductionPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:52:49Z" end-time="2026-09-07 14:52:53Z" duration="4.721797" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699K" />
+                </properties>
+                <test-case id="1036" name="ProductionBattleUsesConfiguredScrollingBackground" fullname="OneStrokeDemon.Tests.PlayMode.T699K.ScrollingBackgroundProductionPlayModeTests.ProductionBattleUsesConfiguredScrollingBackground" methodname="ProductionBattleUsesConfiguredScrollingBackground" classname="OneStrokeDemon.Tests.PlayMode.T699K.ScrollingBackgroundProductionPlayModeTests" runstate="Runnable" seed="980541622" result="Passed" start-time="2026-09-07 14:52:49Z" end-time="2026-09-07 14:52:53Z" duration="4.703783" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1139" name="T699O" fullname="OneStrokeDemon.Tests.PlayMode.T699O" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:53Z" end-time="2026-09-07 14:52:58Z" duration="4.293518" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1032" name="PersistentFieldLifecyclePlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699O.PersistentFieldLifecyclePlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699O.PersistentFieldLifecyclePlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:53Z" end-time="2026-09-07 14:52:58Z" duration="4.282239" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699O" />
+                </properties>
+                <test-case id="1034" name="ProductionTwoFingerUpSwipeCreatesConfiguredDamageField" fullname="OneStrokeDemon.Tests.PlayMode.T699O.PersistentFieldLifecyclePlayModeTests.ProductionTwoFingerUpSwipeCreatesConfiguredDamageField" methodname="ProductionTwoFingerUpSwipeCreatesConfiguredDamageField" classname="OneStrokeDemon.Tests.PlayMode.T699O.PersistentFieldLifecyclePlayModeTests" runstate="Runnable" seed="1918975480" result="Passed" start-time="2026-09-07 14:52:53Z" end-time="2026-09-07 14:52:57Z" duration="4.155821" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1033" name="ReplacementPauseRecycleAndRestartRemainLeakFreeAcrossFrames" fullname="OneStrokeDemon.Tests.PlayMode.T699O.PersistentFieldLifecyclePlayModeTests.ReplacementPauseRecycleAndRestartRemainLeakFreeAcrossFrames" methodname="ReplacementPauseRecycleAndRestartRemainLeakFreeAcrossFrames" classname="OneStrokeDemon.Tests.PlayMode.T699O.PersistentFieldLifecyclePlayModeTests" runstate="Runnable" seed="1676860213" result="Passed" start-time="2026-09-07 14:52:57Z" end-time="2026-09-07 14:52:58Z" duration="0.103971" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1138" name="T699P" fullname="OneStrokeDemon.Tests.PlayMode.T699P" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:58Z" end-time="2026-09-07 14:53:07Z" duration="9.078589" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1029" name="ProductionSquareWallPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-09-07 14:52:58Z" end-time="2026-09-07 14:53:07Z" duration="9.076636" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699P" />
+                  <property name="Category" value="T699X2" />
+                </properties>
+                <test-case id="1031" name="FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses" fullname="OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses" methodname="FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses" classname="OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests" runstate="Runnable" seed="2010887870" result="Passed" start-time="2026-09-07 14:52:58Z" end-time="2026-09-07 14:53:02Z" duration="4.469392" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1030" name="RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState" fullname="OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState" methodname="RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState" classname="OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests" runstate="Runnable" seed="1704405586" result="Passed" start-time="2026-09-07 14:53:02Z" end-time="2026-09-07 14:53:07Z" duration="4.600512" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1137" name="T699Q" fullname="OneStrokeDemon.Tests.PlayMode.T699Q" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:07Z" end-time="2026-09-07 14:53:15Z" duration="8.390438" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1027" name="ProductionCircleCooldownPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699Q.ProductionCircleCooldownPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699Q.ProductionCircleCooldownPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:07Z" end-time="2026-09-07 14:53:15Z" duration="8.388509" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699Q" />
+                </properties>
+                <test-case id="1028" name="RealTwoFingerUpDamageBandTicksRejectsReplacementAndHudNeverBlocksInput" fullname="OneStrokeDemon.Tests.PlayMode.T699Q.ProductionCircleCooldownPlayModeTests.RealTwoFingerUpDamageBandTicksRejectsReplacementAndHudNeverBlocksInput" methodname="RealTwoFingerUpDamageBandTicksRejectsReplacementAndHudNeverBlocksInput" classname="OneStrokeDemon.Tests.PlayMode.T699Q.ProductionCircleCooldownPlayModeTests" runstate="Runnable" seed="1395088455" result="Passed" start-time="2026-09-07 14:53:07Z" end-time="2026-09-07 14:53:15Z" duration="8.384740" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1136" name="T699R" fullname="OneStrokeDemon.Tests.PlayMode.T699R" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-09-07 14:53:15Z" end-time="2026-09-07 14:53:32Z" duration="16.723187" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1023" name="ProductionEnemyBehaviorPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-09-07 14:53:15Z" end-time="2026-09-07 14:53:32Z" duration="16.718886" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699R" />
+                </properties>
+                <test-case id="1026" name="HiddenGhostCrossingRealSquareWallRevealsAndStuns" fullname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests.HiddenGhostCrossingRealSquareWallRevealsAndStuns" methodname="HiddenGhostCrossingRealSquareWallRevealsAndStuns" classname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests" runstate="Runnable" seed="1664751459" result="Passed" start-time="2026-09-07 14:53:15Z" end-time="2026-09-07 14:53:19Z" duration="4.371319" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1025" name="HiddenGhostIgnoresDirectStrokeMultiTouchSlowAndDamageBandRevealIt" fullname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests.HiddenGhostIgnoresDirectStrokeMultiTouchSlowAndDamageBandRevealIt" methodname="HiddenGhostIgnoresDirectStrokeMultiTouchSlowAndDamageBandRevealIt" classname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests" runstate="Runnable" seed="432301293" result="Passed" start-time="2026-09-07 14:53:19Z" end-time="2026-09-07 14:53:24Z" duration="4.786463" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1024" name="RealSquareTouchingBombCancelsDamageAndShapeThenNaturalExpiryIsHarmless" fullname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests.RealSquareTouchingBombCancelsDamageAndShapeThenNaturalExpiryIsHarmless" methodname="RealSquareTouchingBombCancelsDamageAndShapeThenNaturalExpiryIsHarmless" classname="OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests" runstate="Runnable" seed="1305310083" result="Passed" start-time="2026-09-07 14:53:24Z" end-time="2026-09-07 14:53:32Z" duration="7.550635" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1135" name="T699T" fullname="OneStrokeDemon.Tests.PlayMode.T699T" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:32Z" end-time="2026-09-07 14:53:42Z" duration="10.017996" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1021" name="TutorialEndlessProductionPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699T.TutorialEndlessProductionPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699T.TutorialEndlessProductionPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:32Z" end-time="2026-09-07 14:53:42Z" duration="10.013689" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699T" />
+                </properties>
+                <test-case id="1022" name="BootstrapTutorialUnlocksEndlessDeathRecordsAndThreeRestartsDoNotLeak" fullname="OneStrokeDemon.Tests.PlayMode.T699T.TutorialEndlessProductionPlayModeTests.BootstrapTutorialUnlocksEndlessDeathRecordsAndThreeRestartsDoNotLeak" methodname="BootstrapTutorialUnlocksEndlessDeathRecordsAndThreeRestartsDoNotLeak" classname="OneStrokeDemon.Tests.PlayMode.T699T.TutorialEndlessProductionPlayModeTests" runstate="Runnable" seed="1269181470" result="Passed" start-time="2026-09-07 14:53:32Z" end-time="2026-09-07 14:53:42Z" duration="10.007546" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1134" name="T699U" fullname="OneStrokeDemon.Tests.PlayMode.T699U" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:42Z" end-time="2026-09-07 14:53:46Z" duration="3.943073" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1019" name="TutorialShapeGuideProductionPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699U.TutorialShapeGuideProductionPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699U.TutorialShapeGuideProductionPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:42Z" end-time="2026-09-07 14:53:46Z" duration="3.935971" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699U" />
+                  <property name="Category" value="T699Y" />
+                </properties>
+                <test-case id="1020" name="BootstrapTutorialTeachesRealTwoFingerGesturesAndCleansGuides" fullname="OneStrokeDemon.Tests.PlayMode.T699U.TutorialShapeGuideProductionPlayModeTests.BootstrapTutorialTeachesRealTwoFingerGesturesAndCleansGuides" methodname="BootstrapTutorialTeachesRealTwoFingerGesturesAndCleansGuides" classname="OneStrokeDemon.Tests.PlayMode.T699U.TutorialShapeGuideProductionPlayModeTests" runstate="Runnable" seed="1576534611" result="Passed" start-time="2026-09-07 14:53:42Z" end-time="2026-09-07 14:53:46Z" duration="3.929473" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1133" name="T699X" fullname="OneStrokeDemon.Tests.PlayMode.T699X" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:46Z" end-time="2026-09-07 14:53:50Z" duration="4.581538" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1017" name="ProductionMultiTouchSkillsPlayModeTests" fullname="OneStrokeDemon.Tests.PlayMode.T699X.ProductionMultiTouchSkillsPlayModeTests" classname="OneStrokeDemon.Tests.PlayMode.T699X.ProductionMultiTouchSkillsPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-09-07 14:53:46Z" end-time="2026-09-07 14:53:50Z" duration="4.579386" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699X" />
+                  <property name="Category" value="T699X1" />
+                  <property name="Category" value="T699X2" />
+                </properties>
+                <test-case id="1018" name="RealTouchesCreateDefenseSlowAndDamageWhileRejectingInvalidAndCooldownInputs" fullname="OneStrokeDemon.Tests.PlayMode.T699X.ProductionMultiTouchSkillsPlayModeTests.RealTouchesCreateDefenseSlowAndDamageWhileRejectingInvalidAndCooldownInputs" methodname="RealTouchesCreateDefenseSlowAndDamageWhileRejectingInvalidAndCooldownInputs" classname="OneStrokeDemon.Tests.PlayMode.T699X.ProductionMultiTouchSkillsPlayModeTests" runstate="Runnable" seed="1011264056" result="Passed" start-time="2026-09-07 14:53:46Z" end-time="2026-09-07 14:53:50Z" duration="4.575399" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1132" name="T699Z1" fullname="OneStrokeDemon.Tests.PlayMode.T699Z1" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-09-07 14:53:50Z" end-time="2026-09-07 14:54:14Z" duration="24.058253" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1012" name="LiveBladeProductionTests" fullname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests" classname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-09-07 14:53:50Z" end-time="2026-09-07 14:54:14Z" duration="24.055568" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699Z1" />
+                </properties>
+                <test-case id="1015" name="FastLengthLimitDoesNotBypassMultiTouchArbitration" fullname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests.FastLengthLimitDoesNotBypassMultiTouchArbitration" methodname="FastLengthLimitDoesNotBypassMultiTouchArbitration" classname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests" runstate="Runnable" seed="500723342" result="Passed" start-time="2026-09-07 14:53:50Z" end-time="2026-09-07 14:53:57Z" duration="6.273389" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1016" name="PauseCancelsPendingDamageAndNextStrokeCanAttack" fullname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests.PauseCancelsPendingDamageAndNextStrokeCanAttack" methodname="PauseCancelsPendingDamageAndNextStrokeCanAttack" classname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests" runstate="Runnable" seed="181171752" result="Passed" start-time="2026-09-07 14:53:57Z" end-time="2026-09-07 14:54:03Z" duration="6.112461" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1014" name="SecondFingerCancelsPendingSlashAndQuickSingleReleaseStillHits" fullname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests.SecondFingerCancelsPendingSlashAndQuickSingleReleaseStillHits" methodname="SecondFingerCancelsPendingSlashAndQuickSingleReleaseStillHits" classname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests" runstate="Runnable" seed="1597684181" result="Passed" start-time="2026-09-07 14:54:03Z" end-time="2026-09-07 14:54:09Z" duration="6.190023" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1013" name="TouchCommitsBeforeReleaseAndBacktrackingDoesNotRepeatDamage" fullname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests.TouchCommitsBeforeReleaseAndBacktrackingDoesNotRepeatDamage" methodname="TouchCommitsBeforeReleaseAndBacktrackingDoesNotRepeatDamage" classname="OneStrokeDemon.Tests.PlayMode.T699Z1.LiveBladeProductionTests" runstate="Runnable" seed="2014180019" result="Passed" start-time="2026-09-07 14:54:09Z" end-time="2026-09-07 14:54:14Z" duration="5.466056" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1131" name="T699Z2" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-09-07 14:54:14Z" end-time="2026-09-07 14:54:50Z" duration="35.634054" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1007" name="PersistentBrushProductionTests" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-09-07 14:54:14Z" end-time="2026-09-07 14:54:50Z" duration="35.626664" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="T699Z2" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1011" name="BombIgnoresOlderInkButNewInkConsumesStrokeAndBacklashesOnce" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.BombIgnoresOlderInkButNewInkConsumesStrokeAndBacklashesOnce" methodname="BombIgnoresOlderInkButNewInkConsumesStrokeAndBacklashesOnce" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="1859399130" result="Passed" start-time="2026-09-07 14:54:14Z" end-time="2026-09-07 14:54:21Z" duration="6.395107" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1009" name="EnemyEnteringOldOverlappingInkTakesOneTickWithoutComboRewards" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.EnemyEnteringOldOverlappingInkTakesOneTickWithoutComboRewards" methodname="EnemyEnteringOldOverlappingInkTakesOneTickWithoutComboRewards" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="1521646743" result="Passed" start-time="2026-09-07 14:54:21Z" end-time="2026-09-07 14:54:29Z" duration="8.208303" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1008" name="LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch" methodname="LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="1439161592" result="Failed" start-time="2026-09-07 14:54:29Z" end-time="2026-09-07 14:54:44Z" duration="15.074306" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 1
+  But was:  0
+]]></message>
+                    <stack-trace><![CDATA[at OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests+<LongTouchStaysOneStrokeAndInkFreezesOnPauseThenExpiresAfterSwitch>d__5.MoveNext () [0x0026c] in /Users/cqmizhangxiaoyu2/dev/u3d/onedraw_2/Assets/_Game/Tests/PlayMode/T699Z2/PersistentBrushProductionTests.cs:69
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@f3e6c9a02477/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+]]></output>
+                </test-case>
+                <test-case id="1010" name="PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit" fullname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit" methodname="PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit" classname="OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests" runstate="Runnable" seed="385394850" result="Passed" start-time="2026-09-07 14:54:44Z" end-time="2026-09-07 14:54:50Z" duration="5.929405" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=15 content=0.19.0-sample hash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d tables=36 records=930 primaryIndexes=366 groupIndexes=65
+ASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1
+POINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/cqmizhangxiaoyu2/Library/Application Support/DefaultCompany/onedraw_2/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

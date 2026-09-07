@@ -19,6 +19,7 @@ internal static partial class SemanticValidator
         ValidateEnemyBehaviors(context);
         ValidateGlobalTypedUnion(context);
         ValidateBladeTrail(context);
+        ValidateInkTrail(context);
         ValidateOrderedPairs(context);
         ValidateGroupOrders(context);
         ValidateLevelStarThresholds(context);
@@ -26,6 +27,26 @@ internal static partial class SemanticValidator
         ValidateLevelWaveSpawnGraph(context);
         ValidateBossPhases(context);
         ValidateEndlessConfiguration(context);
+    }
+
+    // 墨段寿命/节拍和几何容量在配置导出时阻断非法输入，不能让长划把手机缓冲撑爆。
+    private static void ValidateInkTrail(ConfigValidationContext context)
+    {
+        var table = context.Document.GetRequiredTable("Global");
+        decimal Read(string key, string type)
+        {
+            var row = table.Rows.FirstOrDefault(value => ConfigValues.String(value, "key") == key);
+            if (row is null) throw new ConfigExportException("CFG009", $"Missing ink setting '{key}'.", "Global", 5, "key");
+            string field = type == "float" ? "floatValue" : "intValue";
+            if (ConfigValues.String(row, "valueType") != type || ConfigValues.Number(row, field) <= 0)
+                throw Failure("CFG009", $"Ink setting '{key}' must be a positive {type}.", table, row, field);
+            return ConfigValues.Number(row, field);
+        }
+        decimal life = Read("ink_lifetime_sec", "float"), interval = Read("ink_tick_interval_sec", "float");
+        decimal capacity = Read("ink_max_segments", "int"), stacks = Read("ink_max_stacks", "int");
+        Read("ink_tick_damage", "int");
+        if (life <= interval || capacity < 4 || capacity > 512 || stacks > 4)
+            throw new ConfigExportException("CFG009", "Ink requires life > interval, capacity 4..512 and stacks 1..4.", "Global", 5, "key");
     }
 
     // 刀光三个Global参数属于本次明确合同，必须在导出期而不是手机运行时拒绝错误类型和范围。

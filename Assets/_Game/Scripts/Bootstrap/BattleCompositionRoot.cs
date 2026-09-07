@@ -204,6 +204,11 @@ namespace OneStrokeDemon.Bootstrap
         private readonly PersistentFieldRuntime persistentFields;
         private readonly StrokeHitResolver resolver;
         private readonly LiveStrokeGate liveBlade;
+        private readonly LiveStrokeGate liveBrush;
+        private readonly InkTrailView inkView;
+        private GestureMatchResult brushGesture;
+        private float brushExtraMultiplier;
+        private Vector2 brushLastPoint;
         private readonly StrokeRuleConfig normalStrokeRule;
         private readonly double touchJoinWindow;
         private GestureMatchResult liveGesture;
@@ -314,6 +319,8 @@ namespace OneStrokeDemon.Bootstrap
             world.EnemyReleased += OnEnemyReleased;
             world.EnemyDefeatedByProjectile += OnEnemyDefeatedByProjectile;
             world.EnemyDefeatedByField += OnEnemyDefeatedByField;
+            world.EnemyDefeatedByInk += OnEnemyDefeatedByInk;
+            world.InkStrokeConsumed += OnInkStrokeConsumed;
             world.EnemyExpiredNaturally += OnEnemyExpiredNaturally;
             world.BombTriggered += OnBombTriggered;
             world.SquareWallBlocked += OnSquareWallBlocked;
@@ -349,6 +356,8 @@ namespace OneStrokeDemon.Bootstrap
             hits = new HitRecord[resolverSettings.MaximumUniqueTargets];
             normalStrokeRule = sampling;
             liveBlade = new LiveStrokeGate((int)sampling.MaxPointCount, resolverSettings.MaximumUniqueTargets);
+            liveBrush = new LiveStrokeGate(world.Ink.Settings.Capacity + 1, resolverSettings.MaximumUniqueTargets);
+            world.ProjectileReleased += liveBrush.ForgetReleasedTarget;
             foreach (MultiTouchGestureConfig rule in config.GetMultiTouchGestures())
                 touchJoinWindow = Math.Max(touchJoinWindow, rule.JoinWindowSec);
             StrokeSamplingSettings strokeSamplingSettings =
@@ -360,6 +369,7 @@ namespace OneStrokeDemon.Bootstrap
             strokeCollector.StrokePointAdded += OnStrokePointAdded;
             strokeCollector.StrokeHoldProgressed += OnStrokeHoldProgressed;
             strokeCollector.StrokeCompleted += OnStrokeCompleted;
+            strokeCollector.StreamingStrokeEnded += OnStreamingStrokeEnded;
             strokeCollector.StrokeCanceled += OnStrokeCanceled;
             multiTouchCollector = new MultiTouchGestureCollector(
                 PointerInputRuntime.Current,
@@ -371,6 +381,11 @@ namespace OneStrokeDemon.Bootstrap
             multiTouchCollector.TracePointAdded += OnMultiTouchTracePointAdded;
             multiTouchCollector.TraceCanceled += OnMultiTouchTraceCanceled;
             trailMaterial = CreateTrailMaterial();
+            var inkObject = new GameObject("Persistent Brush Ink");
+            inkObject.transform.SetParent(referenceRoot, false);
+            inkView = inkObject.AddComponent<InkTrailView>();
+            inkView.Initialize(world.Ink, StrokeTrailSettingsFactory.CreateStyle(config,
+                ConfigIds.Stances.StanceTalisman, ConfigIds.VfxCues.VfxSlash), trailMaterial);
             VfxCueConfig trailCue = config.GetVfxCue(ConfigIds.VfxCues.VfxSlash);
             GameObject trailViewPrefab = assets.GetPrefab(trailCue.AssetKey);
             IReadOnlyList<StrokeChargeVfxPrefab> chargeVfxPrefabs =
@@ -493,6 +508,9 @@ namespace OneStrokeDemon.Bootstrap
 
         /// <summary>读取生产敌人池计数，验证会话重开前后没有跨世代活动租约。</summary>
         public PoolServiceSnapshot EnemyPoolSnapshot => world.EnemyPoolSnapshot;
+        /// <summary>调试与验收读取实际有界墨段数量，不能通过此入口注入伤害。</summary>
+        public int ActiveInkSegmentCount => world.Ink.Count;
+        public InkTrailView InkView => inkView;
 
         /// <summary>读取生产战斗中指定笔势类型的持续场域快照。</summary>
         public bool TryGetPersistentField(
@@ -540,6 +558,8 @@ namespace OneStrokeDemon.Bootstrap
             {
                 strokeCollector.Advance(Time.unscaledTimeAsDouble);
                 ResolveLiveBlade(Time.unscaledTimeAsDouble, released: false);
+                ResolveLiveBrush(Time.unscaledTimeAsDouble, released: false);
+                world.AdvanceInk(gameplayTimestamp);
                 if (deferredBladeCompletion != null && !liveBlade.IsInJoinWindow(Time.unscaledTimeAsDouble))
                 {
                     StrokeData completed = deferredBladeCompletion;
@@ -549,6 +569,7 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             combo.AdvanceTime(gameplayTimestamp);
+            inkView.Synchronize();
             gestureCooldownHud.Advance(gameplayTimestamp);
             world.Advance(battle.ElapsedSeconds, gameplayTimestamp);
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
@@ -562,6 +583,9 @@ namespace OneStrokeDemon.Bootstrap
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (report.SettledThisAdvance && receipt == null)
             {
+                CancelBrushInput();
+                world.Ink.Clear();
+                inkView.Synchronize();
                 persistentFields.Restart();
                 world.SynchronizePersistentFields(gameplayTimestamp);
                 // 结算层接管交互后隐藏三形CD卡，避免遮挡底部的返回菜单按钮。
@@ -575,6 +599,7 @@ namespace OneStrokeDemon.Bootstrap
         {
             battle.SetPlayerPaused(paused);
             if (paused) liveBlade.Stop();
+            if (paused) CancelBrushInput();
         }
 
         // 处理 SwitchStance 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -639,6 +664,7 @@ namespace OneStrokeDemon.Bootstrap
         {
             battle.SetApplicationFocus(hasFocus);
             if (!hasFocus) liveBlade.Stop();
+            if (!hasFocus) CancelBrushInput();
         }
 
         // 设置 SetApplicationPaused 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -646,6 +672,7 @@ namespace OneStrokeDemon.Bootstrap
         {
             battle.SetApplicationPaused(paused);
             if (paused) liveBlade.Stop();
+            if (paused) CancelBrushInput();
         }
 
         // 释放 Dispose 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
@@ -667,8 +694,11 @@ namespace OneStrokeDemon.Bootstrap
             player.CombatEventPublished -= OnPlayerCombatEvent;
             world.EnemySpawned -= OnEnemySpawned;
             world.EnemyReleased -= OnEnemyReleased;
+            world.ProjectileReleased -= liveBrush.ForgetReleasedTarget;
             world.EnemyDefeatedByProjectile -= OnEnemyDefeatedByProjectile;
             world.EnemyDefeatedByField -= OnEnemyDefeatedByField;
+            world.EnemyDefeatedByInk -= OnEnemyDefeatedByInk;
+            world.InkStrokeConsumed -= OnInkStrokeConsumed;
             world.EnemyExpiredNaturally -= OnEnemyExpiredNaturally;
             world.BombTriggered -= OnBombTriggered;
             world.SquareWallBlocked -= OnSquareWallBlocked;
@@ -677,6 +707,7 @@ namespace OneStrokeDemon.Bootstrap
             strokeCollector.StrokePointAdded -= OnStrokePointAdded;
             strokeCollector.StrokeHoldProgressed -= OnStrokeHoldProgressed;
             strokeCollector.StrokeCompleted -= OnStrokeCompleted;
+            strokeCollector.StreamingStrokeEnded -= OnStreamingStrokeEnded;
             strokeCollector.StrokeCanceled -= OnStrokeCanceled;
             strokeCollector.Dispose();
             multiTouchCollector.GestureMatched -= OnMultiTouchGestureMatched;
@@ -810,20 +841,22 @@ namespace OneStrokeDemon.Bootstrap
 
         /// <summary>两种结算入口共用伤害、投射物、连斩和教程链；刀按实际接触顺序截断炸弹之后的伤害。</summary>
         private void ApplyStrokeHits(int count, GestureMatchResult gesture, double gameplayTimestamp,
-            string stanceId, float extraMultiplier, bool realtimeBlade)
+            string stanceId, float extraMultiplier, bool realtimeBlade, bool brush = false)
         {
             // 逐项装配或释放会话资源，保持创建与回收顺序一致。
             for (int index = 0; index < count; index++)
             {
                 HitRecord hit = hits[index];
-                if (realtimeBlade)
+                if (realtimeBlade || brush)
                 {
-                    if (!liveBlade.TryHit(hit.TargetId)) continue;
-                    lastResolvedHitCount = liveBlade.HitCount;
+                    LiveStrokeGate gate = brush ? liveBrush : liveBlade;
+                    if (!gate.TryHit(hit.TargetId)) continue;
+                    lastResolvedHitCount = gate.HitCount;
                     if (!(hit.Target is ProjectileHitTarget) &&
                         world.TryTriggerBombByStroke(hit.TargetId, gameplayTimestamp))
                     {
-                        liveBlade.Stop();
+                        gate.Stop();
+                        if (brush) world.Ink.RemoveStroke(hit.StrokeId);
                         return;
                     }
                 }
@@ -892,7 +925,7 @@ namespace OneStrokeDemon.Bootstrap
                     damage,
                     applied,
                     $"stroke:{hit.StrokeId}",
-                    gameplayTimestamp, realtimeBlade);
+                    gameplayTimestamp, realtimeBlade, brush);
                 // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
                 if (hit.IsWeakpoint)
                 {
@@ -908,7 +941,7 @@ namespace OneStrokeDemon.Bootstrap
                 // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
                 if (!enemy.IsAlive)
                 {
-                    CompleteEnemyDefeat(entityId, realtimeBlade);
+                    CompleteEnemyDefeat(entityId, realtimeBlade, brush);
                 }
             }
         }
@@ -937,6 +970,55 @@ namespace OneStrokeDemon.Bootstrap
             liveBlade.ConsumeSegments();
             ApplyStrokeHits(count, liveGesture, GameplayTimestamp, strokeStanceId,
                 liveExtraMultiplier, realtimeBlade: true);
+        }
+
+        /// <summary>连续笔保留蓄力/弱点/切弹；留墨另走低频伤害，不重播直接奖励。</summary>
+        private void ResolveLiveBrush(double timestamp, bool released)
+        {
+            if (disposed || battle.Flow.State != BattleFlowState.Playing) return;
+            bool charged = liveBrush.InitialHoldSeconds >= chargedStrokeRule.ChargeHoldSec;
+            StrokeRuleConfig rule = charged ? chargedStrokeRule : normalStrokeRule;
+            if (!liveBrush.CanResolve(timestamp, rule.MinLengthRefPx, released)) return;
+            if (brushGesture == null)
+            {
+                brushGesture = GestureMatchResult.DirectStroke(liveBrush.StrokeId, rule.RuleId,
+                    charged, liveBrush.Length, liveBrush.InitialHoldSeconds);
+                brushExtraMultiplier = world.ConsumeNextStrokeDamageMultiplier();
+                world.ClearStrokeSelection();
+                if (playerAnimator != null) playerAnimator.SetTrigger(T694PlayerAnimationContract.AttackTriggerHash);
+                NotifyTutorial(TutorialEventType.ValidStroke, 1L, ToTutorialGesture(brushGesture.GestureType));
+            }
+            world.Ink.Commit(liveBrush.StrokeId);
+            Physics2D.SyncTransforms();
+            int count = resolver.ResolveSegments(liveBrush.Points, liveBrush.NextSegment,
+                liveBrush.Points.Count - 1, brushGesture, StrokeHitSettingsFactory.CreateRule(rule), timestamp, hits);
+            liveBrush.ConsumeSegments();
+            ApplyStrokeHits(count, brushGesture, GameplayTimestamp, strokeStanceId, brushExtraMultiplier,
+                realtimeBlade: false, brush: true);
+            liveBrush.DiscardConsumedPoints();
+        }
+
+        private void OnStreamingStrokeEnded(ulong strokeId)
+        {
+            completedStrokeCount++;
+            ResolveLiveBrush(Time.unscaledTimeAsDouble, released: true);
+            if (brushGesture != null && !liveBrush.IsStopped && liveBrush.HitCount > 0)
+                NotifyTutorial(TutorialEventType.StrokeHitCount, liveBrush.HitCount, ToTutorialGesture(brushGesture.GestureType));
+            world.Ink.CancelPending(strokeId);
+            trailPool.CancelPreview(strokeId);
+            liveBrush.Reset(); brushGesture = null;
+            inkView.Synchronize();
+        }
+
+        private void CancelBrushInput()
+        {
+            world.Ink.CancelPending(liveBrush.StrokeId);
+            trailPool.CancelPreview(liveBrush.StrokeId);
+            liveBrush.Stop();
+        }
+        private void OnInkStrokeConsumed(ulong strokeId)
+        {
+            if (liveBrush.StrokeId == strokeId) liveBrush.Stop();
         }
 
         /// <summary>按命中规则配置的技能ID触发效果，使形状识别层不直接依赖具体减速或伤害实现。</summary>
@@ -1126,11 +1208,20 @@ namespace OneStrokeDemon.Bootstrap
             strokeStanceId = player.Current.StanceId;
             liveGesture = null;
             liveBlade.Reset();
+            liveBrush.Reset(); brushGesture = null;
             deferredBladeCompletion = null;
             if (strokeStanceId == ConfigIds.Stances.StanceBlade)
             {
                 lastResolvedHitCount = 0;
                 liveBlade.Begin(preview.StrokeId, preview.ReferencePosition, preview.Timestamp,
+                    preview.Source == PointerSource.Touch ? touchJoinWindow : 0d);
+            }
+            else
+            {
+                strokeCollector.StreamContinuously = true;
+                lastResolvedHitCount = 0;
+                brushLastPoint = preview.ReferencePosition;
+                liveBrush.Begin(preview.StrokeId, preview.ReferencePosition, preview.Timestamp,
                     preview.Source == PointerSource.Touch ? touchJoinWindow : 0d);
             }
             trailPool.BeginPreview(
@@ -1145,6 +1236,17 @@ namespace OneStrokeDemon.Bootstrap
         // 响应 OnStrokePointAdded 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         private void OnStrokePointAdded(StrokePreviewPointEvent preview)
         {
+            if (liveBrush.StrokeId == preview.StrokeId)
+            {
+                if (liveBrush.IsStopped || battle.Flow.State != BattleFlowState.Playing) return;
+                trailPool.CancelPreview(preview.StrokeId);
+                world.Ink.Add(preview.StrokeId, brushLastPoint, preview.ReferencePosition, brushGesture != null);
+                brushLastPoint = preview.ReferencePosition;
+                liveBrush.Append(preview.ReferencePosition, preview.Timestamp, rolling: true);
+                ResolveLiveBrush(preview.Timestamp, released: false);
+                inkView.Synchronize();
+                return;
+            }
             trailPool.TryAppendPreviewPoint(
                 preview.StrokeId,
                 preview.ReferencePosition);
@@ -1175,6 +1277,12 @@ namespace OneStrokeDemon.Bootstrap
         // 响应 OnStrokeCanceled 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         private void OnStrokeCanceled(StrokeCanceledEvent canceled)
         {
+            if (liveBrush.StrokeId == canceled.StrokeId)
+            {
+                world.Ink.CancelPending(canceled.StrokeId);
+                liveBrush.Reset(); brushGesture = null;
+                inkView.Synchronize();
+            }
             trailPool.CancelPreview(canceled.StrokeId);
             if (liveBlade.StrokeId == canceled.StrokeId)
             {
@@ -1187,7 +1295,7 @@ namespace OneStrokeDemon.Bootstrap
         // 处理 NotifyEnemyDefeated 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         private void NotifyEnemyDefeated(long entityId) => CompleteEnemyDefeat(entityId, false);
 
-        private void CompleteEnemyDefeat(long entityId, bool blade)
+        private void CompleteEnemyDefeat(long entityId, bool blade, bool ink = false)
         {
             bool accepted = boss != null
                 ? boss.NotifyEnemyDefeated(entityId)
@@ -1203,7 +1311,7 @@ namespace OneStrokeDemon.Bootstrap
                     feedback.HandleEnemyDeath(
                         defeatedEnemy.Damage.HitTargetId,
                         $"enemy_death:{entityId}",
-                        battle.Flow.Time.Current.GameplayElapsedSeconds, blade);
+                        battle.Flow.Time.Current.GameplayElapsedSeconds, blade, ink);
                 }
 
                 world.Release(entityId);
@@ -1268,6 +1376,7 @@ namespace OneStrokeDemon.Bootstrap
         // 响应 OnEnemyReleased 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         private void OnEnemyReleased(int hitTargetId)
         {
+            liveBrush.ForgetReleasedTarget(hitTargetId);
             feedbackRuntime.UnregisterTarget(hitTargetId);
         }
 
@@ -1282,6 +1391,8 @@ namespace OneStrokeDemon.Bootstrap
         {
             NotifyEnemyDefeated(entityId);
         }
+
+        private void OnEnemyDefeatedByInk(long entityId) => CompleteEnemyDefeat(entityId, false, true);
 
         private void OnEnemyExpiredNaturally(long entityId)
         {

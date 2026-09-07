@@ -10,13 +10,13 @@ namespace OneStrokeDemon.Config
         // 当前配置契约的schema版本。
         public const int SchemaVersion = 15;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.18.0-sample";
+        public const string ContentVersion = "0.19.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111";
+        public const string ContentHash = "ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 35;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 402;
+        public const int IdConstantCount = 411;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -49,6 +49,16 @@ namespace OneStrokeDemon.Config
             public const string GestureCdReadyFlashSec = "gesture_cd_ready_flash_sec";
             // 配置ID：gesture_cd_reject_flash_sec。
             public const string GestureCdRejectFlashSec = "gesture_cd_reject_flash_sec";
+            // 配置ID：ink_lifetime_sec。
+            public const string InkLifetimeSec = "ink_lifetime_sec";
+            // 配置ID：ink_max_segments。
+            public const string InkMaxSegments = "ink_max_segments";
+            // 配置ID：ink_max_stacks。
+            public const string InkMaxStacks = "ink_max_stacks";
+            // 配置ID：ink_tick_damage。
+            public const string InkTickDamage = "ink_tick_damage";
+            // 配置ID：ink_tick_interval_sec。
+            public const string InkTickIntervalSec = "ink_tick_interval_sec";
             // 配置ID：max_active_enemies。
             public const string MaxActiveEnemies = "max_active_enemies";
             // 配置ID：max_active_projectiles。
@@ -632,6 +642,8 @@ namespace OneStrokeDemon.Config
             public const string SfxEcho = "sfx_echo";
             // 配置ID：sfx_hit。
             public const string SfxHit = "sfx_hit";
+            // 配置ID：sfx_ink_touch。
+            public const string SfxInkTouch = "sfx_ink_touch";
             // 配置ID：sfx_seal。
             public const string SfxSeal = "sfx_seal";
             // 配置ID：sfx_seal_break。
@@ -899,6 +911,10 @@ namespace OneStrokeDemon.Config
             public const string FeedbackEnemyDeath = "feedback_enemy_death";
             // 配置ID：feedback_enemy_hit。
             public const string FeedbackEnemyHit = "feedback_enemy_hit";
+            // 配置ID：feedback_ink_death。
+            public const string FeedbackInkDeath = "feedback_ink_death";
+            // 配置ID：feedback_ink_hit。
+            public const string FeedbackInkHit = "feedback_ink_hit";
             // 配置ID：feedback_player_hit。
             public const string FeedbackPlayerHit = "feedback_player_hit";
             // 配置ID：feedback_projectile_reflect。
@@ -912,6 +928,8 @@ namespace OneStrokeDemon.Config
         {
             // 配置ID：stroke_trail_blade。
             public const string StrokeTrailBlade = "stroke_trail_blade";
+            // 配置ID：stroke_trail_ink。
+            public const string StrokeTrailInk = "stroke_trail_ink";
             // 配置ID：stroke_trail_lightning_c。
             public const string StrokeTrailLightningC = "stroke_trail_lightning_c";
         }

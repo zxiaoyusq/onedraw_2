@@ -54,11 +54,11 @@ namespace OneStrokeDemon.Tests.PlayMode
             StrokeTrailView first = pool.Show(path, style);
             StrokeTrailView second = pool.Show(path, style);
 
-            Assert.That(first.StyleId, Is.EqualTo(ConfigIds.StrokeTrailStyles.StrokeTrailLightningC));
+            Assert.That(first.StyleId, Is.EqualTo(ConfigIds.StrokeTrailStyles.StrokeTrailInk));
             Assert.That(first.SourcePoints, Is.SameAs(points));
             Assert.That(first.BodyLineRenderer.positionCount, Is.EqualTo(points.Length));
             Assert.That(first.CoreLineRenderer.positionCount, Is.EqualTo(points.Length));
-            Assert.That(first.ActiveBranchCount, Is.EqualTo(6));
+            Assert.That(first.ActiveBranchCount, Is.Zero, "当前笔样式是平滑墨迹，不产生闪电分支。");
             Assert.That(
                 first.LineRenderer.startWidth,
                 Is.EqualTo(
@@ -93,9 +93,7 @@ namespace OneStrokeDemon.Tests.PlayMode
             Assert.That(first.LineRenderer.startColor.a, Is.EqualTo(style.OuterColor.a * 0.5f).Within(1f / 255f));
             Assert.That(first.BodyLineRenderer.startColor.a, Is.EqualTo(style.BodyColor.a * 0.5f).Within(1f / 255f));
             Assert.That(first.CoreLineRenderer.startColor.a, Is.EqualTo(style.CoreColor.a * 0.5f).Within(1f / 255f));
-            Assert.That(
-                first.BranchLineRenderers[0].startColor.a,
-                Is.EqualTo(style.BranchColor.a * 0.5f).Within(1f / 255f));
+            Assert.That(first.BranchLineRenderers[0].enabled, Is.False);
 
             pool.Advance(style.LifetimeSeconds * 0.5f);
             Assert.That(pool.ActiveCount, Is.Zero);

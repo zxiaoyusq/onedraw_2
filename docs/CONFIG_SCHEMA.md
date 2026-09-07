@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.18.0-sample`。
+- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.19.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -474,7 +474,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - Tutorials.gestureType中的Triangle/Square/Circle保留稳定技能语义，通过Skills与MultiTouchGestures映射为实际双指操作；不是画形状的指令。新增三条Skills.displayNameKey对应Texts文案，三个教程提示同步为操作及松手说明；减速教学高亮目标改为BattleArea。
 - T699Y快照为38个Sheet、37数据表911条、FieldDictionary374条、Enums120条、35组392个ID；content hash为`2dbfdde8a2e352f52bca848a06e98ca1d2313b9a3fd14c7ccfced93c195c3917`。Texts原生表扩展到A4:D75，其他Sheet顺序、公式、合并、验证、冻结及原生结构无漂移。
 
-## 53. T699Z1刀光、实时结算与分层反馈（当前快照）
+## 53. T699Z1刀光、实时结算与分层反馈（历史快照，笔的后续变更见第54节）
 
 - schema保持15，content升级为`0.18.0-sample`；不增加字段或枚举。当前38个Sheet、37数据表921条、FieldDictionary374条、Enums120条、35组402个ID，content hash为`c2b5801a0c79db51c1656409279be16acad7ef7c6f7a5c560b07180c9062a111`。
 - Global新增3条float：`blade_trail_lifetime_sec=0.14`是停手或抬手后刀光淡出秒数；`blade_trail_tail_length_ref_px=280`限制可见的最近尾段长度，不改变命中半径；`blade_trail_tip_width_ratio=0.08`是两端宽度相对中段比例，越小越尖。三者必须为正，比例不超过1；缺失/非法值由CFG009定位到表、行、字段并拒绝导出。
@@ -482,3 +482,16 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - AudioCues新增`sfx_blade_hit`和`sfx_blade_finish`，复用`audio_sfx_hit`但分别配置音量、音高区间、冷却和并发；挥刀仍引用`sfx_slash`。FeedbackCues新增`blade_hit/weakpoint/armor_break/death`，普通命中scale=1，弱点/破甲/击杀采用独立短停顿、闪白与震屏。仅更强或已过期反馈可替换当前刀停顿，不以每次命中无限续停。
 - `audio_sfx_slash/hit/talisman_hit/armor_break`四个已有AssetManifest地址现在绑定实际原创原型PCM，说明同步更新；Registry类型/键数不变。工作簿原生表TblGlobal扩大到A4:H83、TblAudioCues扩大到A4:H23，保留名称和样式；其余表顺序、字段、公式、合并、验证、保护、冻结与图形结构不变。
 - 本节补充第47节炸弹合同：刀的实时结算不能撤回过去命中，按接触顺序在炸弹处停止后续段；笔旧抬手批量路径仍先裁决炸弹。伤害、蓄力阈值、命中半径、三种技能/CD、敌人和关卡数值均未调整。
+
+## 54. T699Z2连续笔与留墨（当前快照）
+
+- schema保持15，content为`0.19.0-sample`；38Sheet、37数据表930条、FieldDictionary374条、Enums120条、35组411个ID，content hash `ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d`。不增Schema字段/DTO/枚举。
+- Global新增`ink_lifetime_sec=3`（float）：每段墨从落墨起存在多久，按年龄渐隐，到期显示/伤害同时消失，切刀不清除，暂停不计时。
+- `ink_tick_interval_sec=0.5`（float）：普通留墨伤害节拍；段至少存在一拍才伤害，每拍重查接触者，不按渲染帧扣血。
+- `ink_tick_damage=8`（int）：每层、每目标、每拍的基础伤害，先扣护甲，不重复直击的暴击/连斩/能量/评分。
+- `ink_max_segments=384`（int）：全场普通墨最多保留的相邻采样段数，满时同时淘汰最旧段的显示和伤害；不是笔数、最大线长或技能CD。
+- `ink_max_stacks=1`（int）：同目标同拍最多计入几条不同物理笔；同笔回涂/相邻段永远只算一层，与双指伤害带独立结算。
+- 导出器要求对应正类型、寿命大于间隔、容量4–512、层数1–4，否则CFG009拒绝。接触半径读取`stance_talisman.strokeWidthRefPx/2`，无Inspector数值兜底。
+- 新增`stroke_trail_ink`并绑定Talisman，三层墨色/透明分叉、蓄力资源引用不变；刀样式不变。普通墨用Global寿命，双指完整预览仍用原VfxCue寿命，不变为普通伤害墨。
+- `sfx_ink_touch`复用非静音`audio_sfx_hit`，音量/音高/冷却配置化；`feedback_ink_hit/death`不强停顿/震屏。Registry引用、类型和76键计数不变。
+- 权威源与镜像同步，TblGlobal由A4:H83扩至A4:H88、TblAudioCues由A4:H23扩至A4:H24；原生表名/样式、Sheet顺序、字段、公式、合并、验证、冻结及无关值保持不变。

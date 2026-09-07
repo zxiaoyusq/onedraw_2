@@ -101,7 +101,7 @@ namespace OneStrokeDemon.Tests.EditMode.T699K
         public void ConfigAtlasAndRegistryBindSelectedScrollingBackground()
         {
             GameplayConfigService config = AssetRegistryEditorValidator.LoadCanonicalConfig();
-            Assert.That(config.ContentVersion, Is.EqualTo("0.18.0-sample"));
+            Assert.That(config.ContentVersion, Is.EqualTo("0.19.0-sample"));
             Assert.That(
                 config.GetGlobal(ConfigIds.GlobalKeys.BattleBackgroundScrollEnabled).BoolValue,
                 Is.True);

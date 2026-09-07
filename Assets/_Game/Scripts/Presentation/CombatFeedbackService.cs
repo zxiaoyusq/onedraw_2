@@ -20,6 +20,8 @@ namespace OneStrokeDemon.Presentation
         BladeWeakpoint = 7,
         BladeArmorBreak = 8,
         BladeDeath = 9,
+        InkHit = 10,
+        InkDeath = 11,
     }
 
     // 定义 FeedbackVibrationPattern 的表现层契约，隔离战斗状态与具体Unity视图实现。
@@ -221,6 +223,10 @@ namespace OneStrokeDemon.Presentation
                         ConfigIds.FeedbackCues.FeedbackBladeArmorBreak),
                     [CombatFeedbackType.BladeDeath] = CreateProfile(configProvider, CombatFeedbackType.BladeDeath,
                         ConfigIds.FeedbackCues.FeedbackBladeDeath),
+                    [CombatFeedbackType.InkHit] = CreateProfile(configProvider, CombatFeedbackType.InkHit,
+                        ConfigIds.FeedbackCues.FeedbackInkHit),
+                    [CombatFeedbackType.InkDeath] = CreateProfile(configProvider, CombatFeedbackType.InkDeath,
+                        ConfigIds.FeedbackCues.FeedbackInkDeath),
                 });
         }
 
@@ -370,7 +376,7 @@ namespace OneStrokeDemon.Presentation
             in EnemyHitResolution appliedHit,
             string sourceId,
             double timestamp,
-            bool blade = false)
+            bool blade = false, bool ink = false)
         {
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。
             if (!resolvedDamage.IsResolved || !appliedHit.IsValid || !appliedHit.Damage.Changed)
@@ -386,6 +392,7 @@ namespace OneStrokeDemon.Presentation
             if (blade)
                 type = appliedHit.Damage.ArmorBroken ? CombatFeedbackType.BladeArmorBreak :
                     resolvedDamage.IsWeakpoint ? CombatFeedbackType.BladeWeakpoint : CombatFeedbackType.BladeHit;
+            if (ink) type = CombatFeedbackType.InkHit;
             Publish(new CombatFeedbackEvent(
                 type,
                 resolvedDamage.TargetId,
@@ -396,10 +403,10 @@ namespace OneStrokeDemon.Presentation
         }
 
         // 怪物死亡判定已由关卡流程确认后，只发布不带伤害数字的死亡表现事件。
-        public void HandleEnemyDeath(int targetId, string sourceId, double timestamp, bool blade = false)
+        public void HandleEnemyDeath(int targetId, string sourceId, double timestamp, bool blade = false, bool ink = false)
         {
             Publish(new CombatFeedbackEvent(
-                blade ? CombatFeedbackType.BladeDeath : CombatFeedbackType.EnemyDeath,
+                ink ? CombatFeedbackType.InkDeath : blade ? CombatFeedbackType.BladeDeath : CombatFeedbackType.EnemyDeath,
                 targetId,
                 sourceId,
                 0L,

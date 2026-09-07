@@ -4,13 +4,14 @@ using UnityEngine;
 
 namespace OneStrokeDemon.Input
 {
-    /// <summary>以固定容量保存刀斩待处理段，隔离双指加入窗口、有效长度、整笔去重和终止规则。</summary>
+    /// <summary>有界保存刀笔待处理段，隔离双指加入窗口、有效长度、物理笔去重和终止规则。</summary>
     public sealed class LiveStrokeGate
     {
         private readonly List<Vector2> points;
         private readonly HashSet<int> hitTargets;
         private readonly int capacity;
         private double joinWindow;
+        private int totalHits;
 
         public LiveStrokeGate(int pointCapacity, int targetCapacity)
         {
@@ -26,7 +27,7 @@ namespace OneStrokeDemon.Input
         public float Length { get; private set; }
         public bool IsStopped { get; private set; }
         public int NextSegment { get; private set; }
-        public int HitCount => hitTargets.Count;
+        public int HitCount => totalHits;
         public IReadOnlyList<Vector2> Points => points;
         public bool IsInJoinWindow(double timestamp) => timestamp - StartedAt <= joinWindow;
 
@@ -42,11 +43,16 @@ namespace OneStrokeDemon.Input
             points.Add(start);
         }
 
-        public void Append(Vector2 point, double timestamp)
+        public void Append(Vector2 point, double timestamp, bool rolling = false)
         {
             if (StrokeId == 0 || IsStopped) return;
-            if (points.Count >= capacity) throw new InvalidOperationException("Live stroke point capacity exceeded.");
-            if (points.Count == 1) InitialHoldSeconds = Math.Max(0d, timestamp - StartedAt);
+            if (points.Count >= capacity)
+            {
+                if (!rolling) throw new InvalidOperationException("Live stroke point capacity exceeded.");
+                points.RemoveAt(0);
+                NextSegment = Math.Max(0, NextSegment - 1);
+            }
+            if (Length == 0f) InitialHoldSeconds = Math.Max(0d, timestamp - StartedAt);
             Length += Vector2.Distance(points[points.Count - 1], point);
             points.Add(point);
         }
@@ -59,7 +65,20 @@ namespace OneStrokeDemon.Input
         /// <summary>只查询新划过的段。旧刀光和停住的指尖不成为持续伤害场。</summary>
         public void ConsumeSegments() => NextSegment = Math.Max(0, points.Count - 1);
 
-        public bool TryHit(int targetId) => !IsStopped && hitTargets.Add(targetId);
+        public bool TryHit(int targetId)
+        {
+            if (IsStopped || !hitTargets.Add(targetId)) return false;
+            totalHits++;
+            return true;
+        }
+
+        /// <summary>连续笔只留连接下一段的末点，已回池目标也不必占用本笔去重集合。</summary>
+        public void DiscardConsumedPoints()
+        {
+            Vector2 last = points[points.Count - 1];
+            points.Clear(); points.Add(last); NextSegment = 0;
+        }
+        public void ForgetReleasedTarget(int targetId) => hitTargets.Remove(targetId);
 
         /// <summary>炸弹截断或生命周期取消后，不得继续或在抬手时回补本笔。</summary>
         public void Stop() => IsStopped = true;
@@ -68,6 +87,7 @@ namespace OneStrokeDemon.Input
         {
             points.Clear();
             hitTargets.Clear();
+            totalHits = 0;
             StrokeId = 0;
             Length = 0f;
             InitialHoldSeconds = 0d;

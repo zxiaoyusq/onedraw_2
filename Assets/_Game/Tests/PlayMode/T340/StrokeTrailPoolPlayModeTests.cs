@@ -109,7 +109,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
                 Is.EqualTo(
                     talismanStyle.WidthReferencePixels *
                     talismanStyle.CoreWidthMultiplier));
-            Assert.That(view.StyleId, Is.EqualTo(ConfigIds.StrokeTrailStyles.StrokeTrailLightningC));
+            Assert.That(view.StyleId, Is.EqualTo(ConfigIds.StrokeTrailStyles.StrokeTrailInk));
             Assert.That(view.LineRenderer.sharedMaterial, Is.SameAs(sharedMaterial));
             for (int index = 0; index < geometry.PointCount; index++)
             {
@@ -173,7 +173,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T340
             Assert.That(
                 secondUse.LineRenderer.startWidth,
                 Is.EqualTo(28f * talismanStyle.OuterWidthMultiplier));
-            Assert.That(secondUse.LineRenderer.startColor.a, Is.EqualTo(1f));
+            Assert.That(secondUse.LineRenderer.startColor.a, Is.EqualTo(talismanStyle.OuterColor.a));
 
         }
 

@@ -26,6 +26,8 @@ namespace OneStrokeDemon.Presentation
             CombatFeedbackType.BladeWeakpoint,
             CombatFeedbackType.BladeArmorBreak,
             CombatFeedbackType.BladeDeath,
+            CombatFeedbackType.InkHit,
+            CombatFeedbackType.InkDeath,
         };
 
         // 定义 TargetState 的表现层契约，隔离战斗状态与具体Unity视图实现。
@@ -298,9 +300,10 @@ namespace OneStrokeDemon.Presentation
             bool blade = command.Event.Type >= CombatFeedbackType.BladeHit &&
                 command.Event.Type <= CombatFeedbackType.BladeDeath;
             // 轻命中不能覆盖尚未结束的重击顿挫；同强度密集击杀不无限续期。
-            if (!blade || (command.Profile.TimeScale < 1f &&
+            bool ink = command.Event.Type == CombatFeedbackType.InkHit || command.Event.Type == CombatFeedbackType.InkDeath;
+            if (!ink && (!blade || (command.Profile.TimeScale < 1f &&
                 (battleTime.Current.GameplayScaleRemainingSeconds <= 0d ||
-                 command.Profile.TimeScale < battleTime.Current.GameplayScale)))
+                 command.Profile.TimeScale < battleTime.Current.GameplayScale))))
                 battleTime.ApplyGameplayScale(command.Profile.TimeScale, command.Profile.TimeScaleSeconds);
             EmitVfx(command.Profile, target?.Transform, position);
             // 检查视图状态、资源或生命周期边界，避免产生无效表现。

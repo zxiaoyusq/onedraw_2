@@ -29,6 +29,11 @@ namespace OneStrokeDemon.Bootstrap
         private readonly ProductionSquareWallRuntime squareWall;
         private readonly ProductionCircleDamageFieldRuntime circleDamageField;
         private readonly PersistentFieldRuntime persistentFields;
+        private readonly Action<double> inkTick;
+        private readonly List<long> inkTargetIds;
+        public InkTrailRuntime Ink { get; }
+        public event Action<long> EnemyDefeatedByInk;
+        public event Action<ulong> InkStrokeConsumed;
         private readonly Dictionary<long, ActiveEnemy> active =
             new Dictionary<long, ActiveEnemy>();
         private readonly List<long> projectileDefeatedIds = new List<long>();
@@ -64,6 +69,9 @@ namespace OneStrokeDemon.Bootstrap
                     nameof(playerController));
             root = configuredRoot ?? throw new ArgumentNullException(nameof(configuredRoot));
             this.persistentFields = persistentFields ?? throw new ArgumentNullException(nameof(persistentFields));
+            Ink = new InkTrailRuntime(InkTrailSettings.FromConfig(config));
+            inkTargetIds = new List<long>(Ink.Settings.Capacity);
+            inkTick = ApplyInkDamageTick;
             referenceWidth = ReadReference(config, ConfigIds.GlobalKeys.ReferenceWidth);
             referenceHeight = ReadReference(config, ConfigIds.GlobalKeys.ReferenceHeight);
             pool = new EnemyArchetypePool(config, assets, root);
@@ -89,6 +97,13 @@ namespace OneStrokeDemon.Bootstrap
         public event Action<long, EnemyController, SpriteRenderer[]> EnemySpawned;
 
         public event Action<int> EnemyReleased;
+
+        /// <summary>透传投射物租约结束，供连续输入清除去重记录。</summary>
+        public event Action<int> ProjectileReleased
+        {
+            add => projectiles.TargetReleased += value;
+            remove => projectiles.TargetReleased -= value;
+        }
 
         public event Action<long> EnemyDefeatedByProjectile;
 
@@ -168,6 +183,39 @@ namespace OneStrokeDemon.Bootstrap
             circleDamageField.Advance(
                 gameplayDeltaSeconds,
                 snapshot => ApplyCircleDamageTick(snapshot, gameplayTimestamp));
+        }
+
+        /// <summary>留墨与双指伤害带独立计时，不复用技能CD。</summary>
+        public void AdvanceInk(double gameplayTimestamp) => Ink.AdvanceTo(gameplayTimestamp, inkTick);
+
+        private void ApplyInkDamageTick(double timestamp)
+        {
+            fieldDefeatedIds.Clear();
+            inkTargetIds.Clear();
+            foreach (long id in active.Keys) inkTargetIds.Add(id);
+            inkTargetIds.Sort();
+            for (int i = 0; i < inkTargetIds.Count; i++)
+            {
+                long entityId = inkTargetIds[i];
+                if (!active.TryGetValue(entityId, out ActiveEnemy item) || !item.Controller.IsAlive ||
+                    !item.BehaviorSnapshot.DirectStrokeTargetable) continue;
+                int stacks = Ink.CountStacks(item.GameObject.transform.localPosition,
+                    GetReferenceRadius(item.BodyCollider), timestamp, out ulong strokeId,
+                    item.BehaviorSnapshot.IsBombHazard ? item.InkSafeBefore : double.NegativeInfinity);
+                if (stacks == 0) continue;
+                if (item.BehaviorSnapshot.IsBombHazard)
+                {
+                    Ink.RemoveStroke(strokeId);
+                    InkStrokeConsumed?.Invoke(strokeId);
+                    TriggerBomb(entityId, item, "ink", timestamp);
+                    continue;
+                }
+                // 不借道普通连斩/暴击奖励，每目标每拍按不同物理笔数封顶。
+                EnemyDamageResult damage = item.Controller.ApplyDamage(checked(Ink.Settings.Damage * stacks),
+                    "ink", Math.Max(ActorTimestamp(), item.Controller.State.LastTimestamp));
+                if (damage.DeathTriggered) fieldDefeatedIds.Add(entityId);
+            }
+            for (int i = 0; i < fieldDefeatedIds.Count; i++) EnemyDefeatedByInk?.Invoke(fieldDefeatedIds[i]);
         }
 
         /// <summary>场域激活、到期或重开后立即同步可见状态，不额外推进伤害节拍。</summary>
@@ -314,6 +362,7 @@ namespace OneStrokeDemon.Bootstrap
             ApplyBehaviorSnapshot(item, behaviorRuntime.Advance(
                 flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d));
             double gameplayTimestamp = flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d;
+            item.InkSafeBefore = gameplayTimestamp;
             if (globalBuffAura.TryApplyToSpawnedEnemy(item.Controller, gameplayTimestamp, ActorTimestamp()))
             {
                 auraTargetBuffer[0] = item.Target;
@@ -870,6 +919,9 @@ namespace OneStrokeDemon.Bootstrap
             EnemyReleased = null;
             EnemyDefeatedByProjectile = null;
             EnemyDefeatedByField = null;
+            EnemyDefeatedByInk = null;
+            InkStrokeConsumed = null;
+            Ink.Clear();
             EnemyExpiredNaturally = null;
             BombTriggered = null;
             SquareWallBlocked = null;
@@ -1327,6 +1379,7 @@ namespace OneStrokeDemon.Bootstrap
             public EnemyBehaviorRuntime Behavior { get; }
             public EnemyBehaviorView BehaviorView { get; }
             public EnemyBehaviorSnapshot BehaviorSnapshot { get; set; }
+            public double InkSafeBefore { get; set; }
             public EnemyMovementAgeClock MovementClock { get; }
         }
     }
