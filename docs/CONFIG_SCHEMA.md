@@ -203,6 +203,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 
 ## 16. T430敌人移动、攻击、防御与支援策略语义
 
+- T699AA1不改变Schema、工作簿或生成物。T430定义仍表示原型路径；生产非Boss移动以`LevelSpawnRequest.Position`（来自出生点/槽位）替换实例起点。非循环保留配置终点并按实际距离计时，循环整体平移；不改配置速度/摆幅/频率。`SpawnPoints.lane/facing`仍不自动生成路线或朝向。完整组路线与最早伤害反应窗口尚待T699AA3，不应把本修复描述为已实现新导演数值。
 - 配置合同升级为schema `4` / content `0.4.x`。`BuffType`新增`DamageReduction`；`buff_shield_50`、`fx_puppet_shield`和`text_buff_shield`分别冻结护盾Buff、支援效果与显示文案。该Buff按`max(0, 1 - magnitude * stacks)`组合来伤倍率，当前`magnitude=0.5`即减伤50%；持续时间和叠层只读取Buff/Effect配置，并在配置边界到期。
 - `MovementStrategyRegistry`显式登记`Linear/Sine/Dive/Hover/Boss`，未知类型立即失败。起止归一化坐标投影到`Global.reference_width/reference_height`，基础速度为`Enemies.moveSpeedRefPxSec * MovePatterns.speedMultiplier`；循环路径使用往返进度，`Sine/Hover`只读取配置振幅与频率，`Dive`使用确定性二次缓入。采样器不拥有时间缩放常量，调用方必须在Root时停止推进移动时钟，并按Slow等配置效果缩放外部delta。
 - `AttackStrategyRegistry`显式登记`Cooldown/Distance/Support/HpThreshold`。触发上下文只接收调用方已经判定的距离、支援目标和HP阈值事实，不在策略层猜测表中不存在的距离或比例；候选按配置`order`稳定、按`weight`选择。动作从当前攻击效果与弹体配置推导为近战、投射物、冲撞或支援，投射物伤害必须与攻击伤害合同一致，支援动作必须携带明确目标。

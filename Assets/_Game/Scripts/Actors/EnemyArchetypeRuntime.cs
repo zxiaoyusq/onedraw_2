@@ -110,6 +110,13 @@ namespace OneStrokeDemon.Actors
             ApplyMovement(strategy.SampleMovement(0d));
         }
 
+        /// <summary>出生装配同时绑定规则路径和首帧显示，禁止仅设置Transform而在下一帧回跳。</summary>
+        public void PlaceAtSpawn(double xReferencePixels, double yReferencePixels)
+        {
+            Strategy.BindSpawnPosition(xReferencePixels, yReferencePixels);
+            ApplyMovement(Strategy.SampleMovement(0d));
+        }
+
         // 处理 AdvanceMovement 对应的角色逻辑，并返回或发布一致的状态结果。
         public EnemyMovementSample AdvanceMovement(double movementElapsedSeconds)
         {

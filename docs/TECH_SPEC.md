@@ -175,6 +175,7 @@ Tests.EditMode / Tests.PlayMode
 
 ## 7.1 无尽导演的数据驱动边界
 
+- T699AA1：`ProductionBattleWorld`将实际出生参考坐标交给`EnemyArchetypeActor.PlaceAtSpawn`，同时更新当前租约的`EnemyStrategyRuntime`路径与显示；不再只改Transform。纯`EnemyMovementDefinition.WithSpawnPosition`保留非循环配置终点、平移循环起止点；速度/振幅/频率不复制到表现层。绑定仅允许一次且必须在正移动年龄采样前，回池Dispose策略后新建实例。此修复不承担完整队伍保形、画外入场或禁用Boss的阶段路线，后续边界见T699AA3。
 - 教学关继续复用T500固定Wave/Spawn时间轴；无尽关使用独立`EndlessDirector`，二者通过`Levels.mode`选择，不在同一调度器中堆条件分支。
 - `EndlessDirector`是无MonoBehaviour依赖的纯规则，只消费不可变配置定义、Gameplay增量、`IEndlessDirectorWorld`活动事实和由`Levels.directorSeed`创建的局部`IEndlessRandomSource`，输出明确的遭遇提交请求；不读取Unity全局随机，也不与Combat暴击随机接口形成程序集反向依赖。
 - 难度阶段、威胁预算、最大活动数、模板权重/冷却、敌人槽位、位置偏移、倍率和休整全部来自配置；Runtime只保存当前预算、阶段、随机状态和模板冷却。

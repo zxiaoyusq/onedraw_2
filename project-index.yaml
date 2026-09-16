@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T700
+current_task: T699AA2
 current_task_status: READY
 unity:
   project_root: .
@@ -50,6 +50,19 @@ multi_touch_rework:
   current_production_effect_path: configured_multi_touch_gestures
   exact_finger_count: true
   invalid_group_fallback_to_ordinary_damage: false
+endless_experience_rework:
+  plan: docs/ENDLESS_EXPERIENCE_PLAN.md
+  accepted: 2026-09-17
+  tasks: [T699AA1, T699AA2, T699AA3, T699AA4, T699AA5, T699AA6]
+  spawn_path_binding: {task: T699AA1, status: complete}
+  movement_origin: per_spawn_reference_position
+  non_loop_destination: preserve_configured_end
+  loop_destination: translate_with_origin
+  binding_lifecycle: once_before_movement_new_strategy_per_lease
+  deferred: [body_scale, group_paths, visible_entry, reaction_windows, hit_cost, encounter_pacing, android_feel]
+  config_changed: false
+  tests: {full_editmode: 297, related_playmode: 28, new_editmode: 9, new_playmode: 2}
+  evidence: artifacts/evals/T699AA1/closeout.md
 weapon_feel:
   blade: {task: T699Z1, status: complete}
   brush_persistent_ink: {task: T699Z2, status: complete}

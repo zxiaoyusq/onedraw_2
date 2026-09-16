@@ -328,10 +328,17 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             BoxCollider2D body = ConfigurePresentation(gameObject, request);
-            gameObject.transform.localPosition = new Vector3(
-                (float)(request.Position.X * referenceWidth),
-                (float)(request.Position.Y * referenceHeight),
-                0f);
+            double spawnX = request.Position.X * referenceWidth;
+            double spawnY = request.Position.Y * referenceHeight;
+            if (isPooled)
+            {
+                // Timeline与无尽槽位都进入当前租约的移动规则，后续采样不再覆盖回原型起点。
+                pooled.Actor.PlaceAtSpawn(spawnX, spawnY);
+            }
+            else
+            {
+                gameObject.transform.localPosition = new Vector3((float)spawnX, (float)spawnY, 0f);
+            }
             SpriteRenderer[] renderers = gameObject.GetComponentsInChildren<SpriteRenderer>(true);
             EnemyBehaviorDefinition behaviorDefinition = EnemyBehaviorDefinition.Create(
                 config,

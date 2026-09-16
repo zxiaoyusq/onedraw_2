@@ -144,6 +144,32 @@ namespace OneStrokeDemon.Actors
 
         public bool IsConfigured { get; }
 
+        /// <summary>
+        /// 按本次出生槽位创建独立路径。非循环路径保留配置终点，避免高低槽位平移终点后错过玩家；
+        /// 循环路径整体平移，保持悬停范围与周期。速度、摆幅、频率仍只来自原配置。
+        /// </summary>
+        public EnemyMovementDefinition WithSpawnPosition(double xReferencePixels, double yReferencePixels)
+        {
+            if (!IsConfigured)
+                throw new InvalidOperationException("Movement must be configured before binding a spawn position.");
+            if (double.IsNaN(xReferencePixels) || double.IsInfinity(xReferencePixels))
+                throw new ArgumentOutOfRangeException(nameof(xReferencePixels));
+            if (double.IsNaN(yReferencePixels) || double.IsInfinity(yReferencePixels))
+                throw new ArgumentOutOfRangeException(nameof(yReferencePixels));
+
+            double endX = EndXReferencePixels;
+            double endY = EndYReferencePixels;
+            if (Loop)
+            {
+                endX += xReferencePixels - StartXReferencePixels;
+                endY += yReferencePixels - StartYReferencePixels;
+            }
+
+            return new EnemyMovementDefinition(
+                MovePatternId, PatternType, xReferencePixels, yReferencePixels, endX, endY,
+                SpeedReferencePixelsPerSecond, AmplitudeReferencePixels, Frequency, Loop);
+        }
+
         public double DirectDistanceReferencePixels
         {
             get

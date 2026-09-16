@@ -21,7 +21,9 @@ namespace OneStrokeDemon.Actors
         private readonly AttackStrategyRegistry attackRegistry;
         private readonly MovementStrategyRegistry movementRegistry;
         private readonly IReadOnlyList<EnemyAttackDefinition> attacks;
-        private readonly EnemyMovementDefinition movement;
+        private EnemyMovementDefinition movement;
+        private bool spawnPositionBound;
+        private bool movementAdvanced;
         private readonly EnemyAttackTelegraph telegraph = new EnemyAttackTelegraph();
         private EnemyAttackDefinition activeAttack;
         private EnemyAttackAction activeAction;
@@ -76,11 +78,23 @@ namespace OneStrokeDemon.Actors
 
         public EnemyMovementDefinition Movement => movement;
 
+        /// <summary>仅允许出生装配在移动开始前绑定一次槽位；每次池租约新建策略，不继承上次位置。</summary>
+        public void BindSpawnPosition(double xReferencePixels, double yReferencePixels)
+        {
+            ThrowIfDisposed();
+            if (spawnPositionBound || movementAdvanced)
+                throw new InvalidOperationException("Spawn position must be bound once, before movement advances.");
+            movement = movement.WithSpawnPosition(xReferencePixels, yReferencePixels);
+            spawnPositionBound = true;
+        }
+
         // 处理 SampleMovement 对应的角色逻辑，并返回或发布一致的状态结果。
         public EnemyMovementSample SampleMovement(double movementElapsedSeconds)
         {
             ThrowIfDisposed();
-            return movementRegistry.Sample(movement, movementElapsedSeconds);
+            EnemyMovementSample sample = movementRegistry.Sample(movement, movementElapsedSeconds);
+            movementAdvanced |= movementElapsedSeconds > 0d;
+            return sample;
         }
 
         // 尝试执行 TryBeginAttack 对应的角色逻辑，并返回或发布一致的状态结果。
