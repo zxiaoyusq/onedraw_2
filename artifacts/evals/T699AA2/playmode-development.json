@@ -1,0 +1,58 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789577286349,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"466f5612cc5e4320907e8b90588f27bc\",\"status\":\"failed\",\"mode\":\"PlayMode\",\"started_unix_ms\":1789577253459,\"finished_unix_ms\":1789577267308,\"last_update_unix_ms\":1789577267308,\"progress\":{\"completed\":2,\"total\":2,\"current_test_full_name\":null,\"current_test_started_unix_ms\":1789577264464,\"last_finished_test_full_name\":\"OneStrokeDemon.Tests.PlayMode.EnemyBodyProductionTests.ProductionHitboxFollowsBodyAndContactRequiresCloserOverlap\",\"last_finished_unix_ms\":1789577267279,\"stuck_suspected\":false,\"editor_is_focused\":false,\"blocked_reason\":null,\"failures_so_far\":[{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.EnemyBodyProductionTests.EveryRealAssetHasConfiguredBodySizeAndStableAnimationGeometry\",\"message\":\"Unhandled log message: '[Exception] MissingComponentException: There is no 'BoxCollider2D' attached to the \\\"Enemy enemy_fire_fish\\\" game object, but a script is trying to access it.\\nYou probably need to add a BoxCollider2D to the game object \\\"Enemy enemy_fire_fish\\\". Or your script needs to check if the component is attached before using it.'. Use UnityEngine.TestTools.LogAssert.Expect\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.EnemyBodyProductionTests.ProductionHitboxFollowsBodyAndContactRequiresCloserOverlap\",\"message\":\"Unhandled log message: '[Exception] MissingComponentException: There is no 'BoxCollider2D' attached to the \\\"Enemy enemy_fire_fish\\\" game object, but a script is trying to access it.\\nYou probably need to add a BoxCollider2D to the game object \\\"Enemy enemy_fire_fish\\\". Or your script needs to check if the component is attached before using it.'. Use UnityEngine.TestTools.LogAssert.Expect\"}],\"failures_capped\":false},\"error\":null,\"result\":null},\"hint\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "466f5612cc5e4320907e8b90588f27bc",
+          "status": "failed",
+          "mode": "PlayMode",
+          "started_unix_ms": 1789577253459,
+          "finished_unix_ms": 1789577267308,
+          "last_update_unix_ms": 1789577267308,
+          "progress": {
+            "completed": 2,
+            "total": 2,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1789577264464,
+            "last_finished_test_full_name": "OneStrokeDemon.Tests.PlayMode.EnemyBodyProductionTests.ProductionHitboxFollowsBodyAndContactRequiresCloserOverlap",
+            "last_finished_unix_ms": 1789577267279,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.EnemyBodyProductionTests.EveryRealAssetHasConfiguredBodySizeAndStableAnimationGeometry",
+                "message": "Unhandled log message: '[Exception] MissingComponentException: There is no 'BoxCollider2D' attached to the \"Enemy enemy_fire_fish\" game object, but a script is trying to access it.\nYou probably need to add a BoxCollider2D to the game object \"Enemy enemy_fire_fish\". Or your script needs to check if the component is attached before using it.'. Use UnityEngine.TestTools.LogAssert.Expect"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.EnemyBodyProductionTests.ProductionHitboxFollowsBodyAndContactRequiresCloserOverlap",
+                "message": "Unhandled log message: '[Exception] MissingComponentException: There is no 'BoxCollider2D' attached to the \"Enemy enemy_fire_fish\" game object, but a script is trying to access it.\nYou probably need to add a BoxCollider2D to the game object \"Enemy enemy_fire_fish\". Or your script needs to check if the component is attached before using it.'. Use UnityEngine.TestTools.LogAssert.Expect"
+              }
+            ],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": null
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

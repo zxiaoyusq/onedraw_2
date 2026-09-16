@@ -433,6 +433,16 @@
       "id": "blade_tail_missing",
       "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "key",
       "mutations": [{ "operation": "remove", "sheet": "Global", "match": { "key": "blade_trail_tail_length_ref_px" } }]
+    },
+    {
+      "id": "body_crop_outside_horizontal",
+      "expectedCode": "CFG009", "expectedSheet": "Enemies", "expectedField": "bodyCenterXNorm",
+      "mutations": [{ "operation": "set", "sheet": "Enemies", "match": { "enemyId": "enemy_fire_fish" }, "values": { "bodyCenterXNorm": "1" } }]
+    },
+    {
+      "id": "body_crop_outside_vertical",
+      "expectedCode": "CFG009", "expectedSheet": "Enemies", "expectedField": "bodyCenterYNorm",
+      "mutations": [{ "operation": "set", "sheet": "Enemies", "match": { "enemyId": "enemy_fire_fish" }, "values": { "bodyCenterYNorm": "0" } }]
     }
   ]
 }

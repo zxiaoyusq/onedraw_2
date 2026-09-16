@@ -55,7 +55,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T650
         {
             LogAssert.Expect(
                 LogType.Log,
-                new Regex("CONFIG_RUNTIME_READY.*content=0\\.19\\.0-sample.*records=930"));
+                new Regex("CONFIG_RUNTIME_READY.*content=0\\.20\\.0-sample.*records=936"));
             LogAssert.Expect(
                 LogType.Log,
                 new Regex("ASSET_REGISTRY_READY.*entries=76"));

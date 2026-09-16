@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 15,
-  "contentVersion": "0.19.0-sample",
-  "contentHash": "ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d",
+  "schemaVersion": 16,
+  "contentVersion": "0.20.0-sample",
+  "contentHash": "8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -76,7 +76,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 15,
+      "intValue": 16,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -88,7 +88,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.19.0-sample",
+      "stringValue": "0.20.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -783,7 +783,13 @@
       "scoreValue": 5000,
       "assetKey": "boss_tomb_armor_king",
       "poolPrewarm": 1,
-      "behaviorId": "behavior_none"
+      "behaviorId": "behavior_none",
+      "bodyHeightRefPx": 220,
+      "bodyCenterXNorm": 0.5,
+      "bodyCenterYNorm": 0.44,
+      "bodyWidthNorm": 0.88,
+      "bodyHeightNorm": 0.84,
+      "contactScale": 0.82
     },
     {
       "enemyId": "enemy_bomb_hazard",
@@ -800,7 +806,13 @@
       "scoreValue": 0,
       "assetKey": "enemy_bomb_hazard",
       "poolPrewarm": 4,
-      "behaviorId": "behavior_bomb_hazard"
+      "behaviorId": "behavior_bomb_hazard",
+      "bodyHeightRefPx": 100,
+      "bodyCenterXNorm": 0.5,
+      "bodyCenterYNorm": 0.44,
+      "bodyWidthNorm": 0.82,
+      "bodyHeightNorm": 0.84,
+      "contactScale": 1
     },
     {
       "enemyId": "enemy_fire_fish",
@@ -817,7 +829,13 @@
       "scoreValue": 120,
       "assetKey": "enemy_fire_fish",
       "poolPrewarm": 6,
-      "behaviorId": "behavior_none"
+      "behaviorId": "behavior_none",
+      "bodyHeightRefPx": 120,
+      "bodyCenterXNorm": 0.39,
+      "bodyCenterYNorm": 0.4,
+      "bodyWidthNorm": 0.48,
+      "bodyHeightNorm": 0.62,
+      "contactScale": 0.72
     },
     {
       "enemyId": "enemy_skeleton_ghost",
@@ -834,7 +852,13 @@
       "scoreValue": 190,
       "assetKey": "enemy_skeleton_ghost",
       "poolPrewarm": 5,
-      "behaviorId": "behavior_stealth_ghost"
+      "behaviorId": "behavior_stealth_ghost",
+      "bodyHeightRefPx": 150,
+      "bodyCenterXNorm": 0.28,
+      "bodyCenterYNorm": 0.46,
+      "bodyWidthNorm": 0.48,
+      "bodyHeightNorm": 0.58,
+      "contactScale": 0.7
     },
     {
       "enemyId": "enemy_soul_puppet",
@@ -851,7 +875,13 @@
       "scoreValue": 650,
       "assetKey": "enemy_soul_puppet",
       "poolPrewarm": 2,
-      "behaviorId": "behavior_none"
+      "behaviorId": "behavior_none",
+      "bodyHeightRefPx": 210,
+      "bodyCenterXNorm": 0.53,
+      "bodyCenterYNorm": 0.43,
+      "bodyWidthNorm": 0.74,
+      "bodyHeightNorm": 0.82,
+      "contactScale": 0.78
     },
     {
       "enemyId": "enemy_stone_turtle",
@@ -868,7 +898,13 @@
       "scoreValue": 260,
       "assetKey": "enemy_stone_turtle",
       "poolPrewarm": 4,
-      "behaviorId": "behavior_none"
+      "behaviorId": "behavior_none",
+      "bodyHeightRefPx": 180,
+      "bodyCenterXNorm": 0.49,
+      "bodyCenterYNorm": 0.5,
+      "bodyWidthNorm": 0.9,
+      "bodyHeightNorm": 0.94,
+      "contactScale": 0.8
     },
     {
       "enemyId": "enemy_talisman_bat",
@@ -885,7 +921,13 @@
       "scoreValue": 180,
       "assetKey": "enemy_talisman_bat",
       "poolPrewarm": 6,
-      "behaviorId": "behavior_none"
+      "behaviorId": "behavior_none",
+      "bodyHeightRefPx": 100,
+      "bodyCenterXNorm": 0.43,
+      "bodyCenterYNorm": 0.49,
+      "bodyWidthNorm": 0.56,
+      "bodyHeightNorm": 0.9,
+      "contactScale": 0.7
     },
     {
       "enemyId": "enemy_wheel_zombie",
@@ -902,7 +944,13 @@
       "scoreValue": 150,
       "assetKey": "enemy_wheel_zombie",
       "poolPrewarm": 6,
-      "behaviorId": "behavior_none"
+      "behaviorId": "behavior_none",
+      "bodyHeightRefPx": 120,
+      "bodyCenterXNorm": 0.44,
+      "bodyCenterYNorm": 0.41,
+      "bodyWidthNorm": 0.68,
+      "bodyHeightNorm": 0.8,
+      "contactScale": 0.72
     }
   ],
   "enemyAttacks": [
@@ -5432,6 +5480,78 @@
       "description": "特殊行为ID：决定敌人装配哪一种可复用行为生命周期；运行时只按该ID组合行为，不按enemyId写专属分支。配置约束：不得为空。"
     },
     {
+      "sheet": "Enemies",
+      "field": "bodyHeightRefPx",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 1,
+      "max": 1080,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "主体显示高度：主体区域在1920×1080参考画面中的显示高度，单位为参考像素。整张精灵等比缩放，武器、尾部与留白不计入主体高度；不随动画帧变化。"
+    },
+    {
+      "sheet": "Enemies",
+      "field": "bodyCenterXNorm",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "主体横向中心：主体区域中心在绑定首帧精灵矩形中的横向位置，左边为0、右边为1。与主体宽度共同排除尾部、武器和透明留白，并确定命中盒中心。"
+    },
+    {
+      "sheet": "Enemies",
+      "field": "bodyCenterYNorm",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "主体纵向中心：主体区域中心在绑定首帧精灵矩形中的纵向位置，底边为0、顶边为1。按精灵锚点换算实际中心；不能把脚底锚点直接当身体中心。"
+    },
+    {
+      "sheet": "Enemies",
+      "field": "bodyWidthNorm",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0.01,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "主体区域宽度：可划中身体区域的宽度，占绑定首帧精灵矩形宽度的比例。与中心一起形成固定命中盒，飞鱼旗杆、蝙蝠翼尖等装饰不参与；炸弹改用红圈圆形命中区。"
+    },
+    {
+      "sheet": "Enemies",
+      "field": "bodyHeightNorm",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0.01,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "主体区域高度：用于统一显示高度与固定命中盒的主体区域高度，占绑定首帧精灵矩形高度的比例。动画换帧或回池复用时不重新测量，避免忽大忽小。"
+    },
+    {
+      "sheet": "Enemies",
+      "field": "contactScale",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0.01,
+      "max": 1,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "身体接触比例：玩家接触和墙体占位使用的身体宽高，相对于可划中主体区域的缩放比例。小于1时，划到身体可造成伤害，但敌人要更贴近玩家才造成接触伤害；不改变伤害数值。"
+    },
+    {
       "sheet": "EnemyAttacks",
       "field": "attackId",
       "type": "string",
@@ -8093,7 +8213,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "提示半径：围绕隐身位置或炸弹危险范围绘制圆环的参考像素半径；StealthGhost和BombHazard必须大于0，None填0。"
+      "description": "提示半径：特殊行为提示圆环的参考像素半径。炸弹同时以此半径作为真实圆形命中区，圆环跟随主体中心；幽灵只用于隐身位置提示，不改变身体命中范围。"
     },
     {
       "sheet": "EnemyBehaviors",

@@ -101,8 +101,8 @@
 | T699Z1 | P6 操作手感 | DONE | T699Y | 1.5 | 实现受双指仲裁保护的实时刀斩、短促刀光与分层命中反馈。 |
 | T699Z2 | P6 操作手感 | DONE | T699Z1 | 1.5 | 实现笔的连续涂鸦、逐段留墨渐隐及接触伤害。 |
 | T699AA1 | P6 无尽体验 | DONE | T699Z2 | 1.0 | 修复出生槽位被移动覆盖及实例复用边界。 |
-| T699AA2 | P6 无尽体验 | READY | T699AA1 | 1.5 | 统一怪物主体尺寸、命中与接触边界。 |
-| T699AA3 | P6 无尽体验 | BACKLOG | T699AA2 | 2.0 | 实现队伍相对路线、清晰入场与实际伤害反应窗口。 |
+| T699AA2 | P6 无尽体验 | DONE | T699AA1 | 1.5 | 统一怪物主体尺寸、命中与接触边界。 |
+| T699AA3 | P6 无尽体验 | READY | T699AA2 | 2.0 | 实现队伍相对路线、清晰入场与实际伤害反应窗口。 |
 | T699AA4 | P6 无尽体验 | BACKLOG | T699AA3 | 2.0 | 配置90秒刀笔遭遇样板与基准击杀成本。 |
 | T699AA5 | P6 无尽体验 | BACKLOG | T699AA4 | 2.0 | 配置分阶段、短周期起伏和受约束随机导演。 |
 | T699AA6 | P6 无尽体验 | BACKLOG | T699AA5 | 1.0 | 完成固定种子回归、可诊断数据与Android试玩验证。 |
@@ -1183,9 +1183,17 @@
 - **证据：** `artifacts/evals/T699AA1/closeout.md`
 - **提交：** `T699AA1: preserve enemy spawn positions in movement`
 
-### T699AA2–T699AA6 · 无尽体验后续原子任务。
+### T699AA2 · 统一主体尺寸与碰撞边界。
 
-- **状态：** T699AA2为`READY`，T699AA3–T699AA6为`BACKLOG`；按总表串行依赖，不在T699AA1中实施。
+- **状态：** `DONE`；依赖T699AA1。
+- **结果：** Enemies新增6个主体尺寸/区域/接触比例字段与中文业务说明。首帧主体决定等比缩放，动画与池复用不重算；主体命中框与内缩接触盒分离，弱点保持参考像素半径，墙/墨/伤害带使用主体中心。炸弹CircleCollider与现有红圈共用半径，反弹弹体使用精确Collider距离而非AABB角落。
+- **验证：** ConfigExporter72/72及只读漂移门、全量EditMode310/310；PlayMode完成83项、6项旧配置日志快照失败，修正测试后4/4与ConfigPipeline3/3复核通过。新增真实资源尺寸/接触测试2/2、实际截图目检、Bootstrap冒烟通过，冒烟Console错误/警告0。未构建APK，不宣称Android舒适度通过。
+- **证据：** `artifacts/evals/T699AA2/closeout.md`。
+- **提交：** `T699AA2: normalize enemy body size and collision bounds`。
+
+### T699AA3–T699AA6 · 无尽体验后续原子任务。
+
+- **状态：** T699AA3为`READY`，T699AA4–T699AA6为`BACKLOG`；按总表串行依赖。
 - **详细范围与验收：** `docs/ENDLESS_EXPERIENCE_PLAN.md`。参考数值是首轮调试假设，不是已导出的配置或真机结论。
 
 ### T700 · 补齐纯规则EditMode回归矩阵。

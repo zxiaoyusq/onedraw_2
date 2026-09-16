@@ -177,6 +177,14 @@ namespace OneStrokeDemon.Config
         [JsonProperty("assetKey", Required = JsonRequired.Always)] public string AssetKey { get; private set; } = string.Empty;
         [JsonProperty("poolPrewarm", Required = JsonRequired.Always)] public long PoolPrewarm { get; private set; }
         [JsonProperty("behaviorId", Required = JsonRequired.Always)] public string BehaviorId { get; private set; } = string.Empty;
+        /// <summary>主体显示高度与首帧归一化主体区域；不含武器、尾部和透明留白。</summary>
+        [JsonProperty("bodyHeightRefPx", Required = JsonRequired.Always)] public float BodyHeightRefPx { get; private set; }
+        [JsonProperty("bodyCenterXNorm", Required = JsonRequired.Always)] public float BodyCenterXNorm { get; private set; }
+        [JsonProperty("bodyCenterYNorm", Required = JsonRequired.Always)] public float BodyCenterYNorm { get; private set; }
+        [JsonProperty("bodyWidthNorm", Required = JsonRequired.Always)] public float BodyWidthNorm { get; private set; }
+        [JsonProperty("bodyHeightNorm", Required = JsonRequired.Always)] public float BodyHeightNorm { get; private set; }
+        /// <summary>相对主体命中区域的接触宽高比例；不扩大玩家受到接触伤害的范围。</summary>
+        [JsonProperty("contactScale", Required = JsonRequired.Always)] public float ContactScale { get; private set; }
     }
 
     /// <summary>描述敌人的可组合特殊行为、显隐节拍、危险生命周期与对应表现参数。</summary>

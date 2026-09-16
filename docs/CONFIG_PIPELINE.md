@@ -20,12 +20,12 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `15` / content `0.19.0-sample` / content hash `ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d`。
-- 权威工作簿与镜像均160,907字节，SHA-256 `2fbf699d972d13f593cd16f56fc5e02b5a95b2b45f328983a8bba4c664cfb220`，字节一致。
-- JSON为324,869字节、SHA-256 `64e04d7ea4b6501aa398f10b3c590363e2ba7b8dbc7ef00b2ad4b10ddb16b9e2`，37表930条；ConfigIds为35组411常量、53,467字节，SHA-256 `6a6f436c9f873456cd942478f788ac593718ac12afbf2212c5d59ddc7d75120d`；65字节hash旁车SHA-256为`f9ad381e271461fb3fc948d198db82d9f743d2b092841552d72ff59674ba767c`。
-- T699Z2增加5条Global、1样式、1AudioCue、2FeedbackCue，修改笔样式引用；FieldDictionary仍374、Enums仍120、Registry仍76键。权威源经既有导出器重新生成JSON/hash/ConfigIds与审查样例，Runtime兼容0.19.x。
-- 38Sheet结构/无关值/公式保留，仅扩TblGlobal（A4:H83→A4:H88）与TblAudioCues（A4:H23→A4:H24），表名/样式不变。变更范围渲染目检和结构比较通过，公式扫描0错误。
-- 新增3个非法样本后共50个。ConfigExporter 70/70及只读漂移门、全量EditMode 288/288通过；PlayMode全量77/79，旧透明度断言与测试抬手等待修正后相关两组10/10复核，覆盖全部79项。`--skip-unity`命令自身仅报告PARTIAL_PASS，Unity证据独立保存于T699Z2目录。
+- schema `16` / content `0.20.0-sample` / content hash `8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a`。
+- 权威工作簿与镜像均162,456字节，SHA-256 `9cbe8f426a52a15444ee53354319513221965082d45997dec1b5e33550781d48`，字节一致。
+- JSON为329,089字节、SHA-256 `61d8087a205703481ca674ad2b9f25132e2a550d8499e6d863d2eacfdca2a1d8`，37表936条；ConfigIds为35组411常量、53,467字节，SHA-256 `48c684e2653082d7fd7f6ec0036c80b5fbfbb2c013308745cd4e6ba3f774f282`；65字节hash旁车SHA-256为`6d4858d096f84a2a7b5eb5b933c2084dfc54fd1fabf6ec16d5e77a302b7d6518`。
+- T699AA2新增Enemies六个主体尺寸字段，FieldDictionary增至380；Enums120、Registry76键不变。权威源经既有导出器生成JSON/hash/ConfigIds与审查样例，Runtime兼容0.20.x。
+- 38Sheet无关值/公式与原生冻结、合并、验证、保护保持；修正TblEnemies（A4:N11→A4:U12）与TblFieldDictionary（A4:J252→A4:J386）原有范围滞后，表名/样式不变。变更区渲染目检、结构比较和公式错误扫描通过。
+- 新增主体两轴越界非法样本后共52个。ConfigExporter72/72及只读漂移门、全量EditMode310/310通过；PlayMode完成83项，6项旧配置日志快照失败，修正测试后关联4/4与ConfigPipeline3/3通过。`--skip-unity`自身仅报告PARTIAL_PASS，Unity证据独立保存于T699AA2目录；不伪称单次全量PlayMode全绿。
 
 ## 已实现命令
 

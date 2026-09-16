@@ -17,6 +17,7 @@ namespace OneStrokeDemon.Presentation
         private LineRenderer indicator;
         private Material indicatorMaterial;
         private Color indicatorBaseColor;
+        private Collider2D bodyCollider;
 
         public bool IsIndicatorVisible => indicatorObject != null && indicatorObject.activeSelf;
 
@@ -26,7 +27,8 @@ namespace OneStrokeDemon.Presentation
         public void Configure(
             in EnemyBehaviorDefinition configuredDefinition,
             SpriteRenderer[] configuredRenderers,
-            Transform configuredReferenceRoot)
+            Transform configuredReferenceRoot,
+            Collider2D configuredBodyCollider = null)
         {
             if (!configuredDefinition.IsConfigured)
             {
@@ -36,6 +38,7 @@ namespace OneStrokeDemon.Presentation
             definition = configuredDefinition;
             renderers = configuredRenderers ?? throw new ArgumentNullException(nameof(configuredRenderers));
             referenceRoot = configuredReferenceRoot ?? throw new ArgumentNullException(nameof(configuredReferenceRoot));
+            bodyCollider = configuredBodyCollider;
             baseColors = new Color[renderers.Length];
             for (int index = 0; index < renderers.Length; index++)
             {
@@ -106,7 +109,10 @@ namespace OneStrokeDemon.Presentation
             }
 
             indicatorObject.SetActive(true);
-            indicatorObject.transform.localPosition = referenceRoot.InverseTransformPoint(transform.position);
+            Vector3 center = bodyCollider != null
+                ? bodyCollider.transform.TransformPoint(bodyCollider.offset)
+                : transform.position;
+            indicatorObject.transform.localPosition = referenceRoot.InverseTransformPoint(center);
             Color colorWithPulse = indicatorBaseColor;
             colorWithPulse.a *= snapshot.IndicatorAlpha;
             indicator.startColor = colorWithPulse;
@@ -129,6 +135,7 @@ namespace OneStrokeDemon.Presentation
             renderers = Array.Empty<SpriteRenderer>();
             baseColors = Array.Empty<Color>();
             referenceRoot = null;
+            bodyCollider = null;
         }
 
         private void OnDestroy()

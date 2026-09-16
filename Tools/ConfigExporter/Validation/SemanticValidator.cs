@@ -17,6 +17,7 @@ internal static partial class SemanticValidator
         ValidatePersistentFields(context);
         ValidateFieldActivationEffects(context);
         ValidateEnemyBehaviors(context);
+        ValidateEnemyBodyBounds(context);
         ValidateGlobalTypedUnion(context);
         ValidateBladeTrail(context);
         ValidateInkTrail(context);
@@ -27,6 +28,21 @@ internal static partial class SemanticValidator
         ValidateLevelWaveSpawnGraph(context);
         ValidateBossPhases(context);
         ValidateEndlessConfiguration(context);
+    }
+
+    // 主体矩形必须位于精灵首帧矩形内；各字段单独合法并不代表组合后没有越界。
+    private static void ValidateEnemyBodyBounds(ConfigValidationContext context)
+    {
+        var table = context.Document.GetRequiredTable("Enemies");
+        foreach (var row in table.Rows)
+        {
+            decimal x = ConfigValues.Number(row, "bodyCenterXNorm"), y = ConfigValues.Number(row, "bodyCenterYNorm");
+            decimal width = ConfigValues.Number(row, "bodyWidthNorm"), height = ConfigValues.Number(row, "bodyHeightNorm");
+            if (x - width / 2m < 0m || x + width / 2m > 1m)
+                throw Failure("CFG009", "Enemy body horizontal bounds must fit inside the reference sprite.", table, row, "bodyCenterXNorm");
+            if (y - height / 2m < 0m || y + height / 2m > 1m)
+                throw Failure("CFG009", "Enemy body vertical bounds must fit inside the reference sprite.", table, row, "bodyCenterYNorm");
+        }
     }
 
     // 墨段寿命/节拍和几何容量在配置导出时阻断非法输入，不能让长划把手机缓冲撑爆。

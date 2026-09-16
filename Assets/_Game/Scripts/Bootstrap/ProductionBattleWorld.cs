@@ -157,7 +157,7 @@ namespace OneStrokeDemon.Bootstrap
                 if (bomb) bombs++;
                 if (elite) elites++;
                 if (bomb || stealth || elite || item.Request.IsBoss) dangerous++;
-                Vector2 position = item.GameObject.transform.localPosition;
+                Vector2 position = GetBodyReferenceCenter(item);
                 occupied[index] = new EndlessOccupiedTarget(position.x, position.y, bomb);
             }
 
@@ -199,8 +199,8 @@ namespace OneStrokeDemon.Bootstrap
                 long entityId = inkTargetIds[i];
                 if (!active.TryGetValue(entityId, out ActiveEnemy item) || !item.Controller.IsAlive ||
                     !item.BehaviorSnapshot.DirectStrokeTargetable) continue;
-                int stacks = Ink.CountStacks(item.GameObject.transform.localPosition,
-                    GetReferenceRadius(item.BodyCollider), timestamp, out ulong strokeId,
+                int stacks = Ink.CountStacks(GetBodyReferenceCenter(item),
+                    item.BodyView.HitRadiusReferencePixels, timestamp, out ulong strokeId,
                     item.BehaviorSnapshot.IsBombHazard ? item.InkSafeBefore : double.NegativeInfinity);
                 if (stacks == 0) continue;
                 if (item.BehaviorSnapshot.IsBombHazard)
@@ -327,7 +327,8 @@ namespace OneStrokeDemon.Bootstrap
                 gameObject = spawned.Actor.gameObject;
             }
 
-            BoxCollider2D body = ConfigurePresentation(gameObject, request);
+            EnemyBodyView bodyView = ConfigurePresentation(gameObject, request);
+            Collider2D body = bodyView.HitCollider;
             double spawnX = request.Position.X * referenceWidth;
             double spawnY = request.Position.Y * referenceHeight;
             if (isPooled)
@@ -351,7 +352,7 @@ namespace OneStrokeDemon.Bootstrap
             {
                 behaviorView = gameObject.GetComponent<EnemyBehaviorView>() ??
                     gameObject.AddComponent<EnemyBehaviorView>();
-                behaviorView.Configure(behaviorDefinition, renderers, root);
+                behaviorView.Configure(behaviorDefinition, renderers, root, body);
             }
 
             var item = new ActiveEnemy(
@@ -362,6 +363,7 @@ namespace OneStrokeDemon.Bootstrap
                 pooled,
                 gameObject,
                 body,
+                bodyView,
                 behaviorRuntime,
                 behaviorView);
             entityId = candidate;
@@ -501,13 +503,15 @@ namespace OneStrokeDemon.Bootstrap
                 }
 
                 bool wasHidden = item.BehaviorSnapshot.VisibilityPhase == EnemyVisibilityPhase.Hidden;
+                Vector2 bodyOffset = GetBodyReferenceCenter(item) - desiredPosition;
                 if (squareWall.TryConstrainMovement(
-                        previousPosition,
-                        desiredPosition,
-                        GetReferenceRadius(item.BodyCollider),
+                        previousPosition + bodyOffset,
+                        desiredPosition + bodyOffset,
+                        item.BodyView.ContactRadiusReferencePixels,
                         out Vector2 resolvedPosition))
                 {
                     SquareWallBlocked?.Invoke();
+                    resolvedPosition -= bodyOffset;
                     item.GameObject.transform.localPosition = new Vector3(
                         resolvedPosition.x,
                         resolvedPosition.y,
@@ -592,12 +596,14 @@ namespace OneStrokeDemon.Bootstrap
                     (float)sample.YReferencePixels,
                     0f);
                 Vector2 desiredPosition = boss.GameObject.transform.localPosition;
+                Vector2 bodyOffset = GetBodyReferenceCenter(boss) - desiredPosition;
                 if (squareWall.TryConstrainMovement(
-                        previousPosition,
-                        desiredPosition,
-                        GetReferenceRadius(boss.BodyCollider),
+                        previousPosition + bodyOffset,
+                        desiredPosition + bodyOffset,
+                        boss.BodyView.ContactRadiusReferencePixels,
                         out Vector2 resolvedPosition))
                 {
+                    resolvedPosition -= bodyOffset;
                     SquareWallBlocked?.Invoke();
                     boss.GameObject.transform.localPosition = new Vector3(
                         resolvedPosition.x,
@@ -996,7 +1002,7 @@ namespace OneStrokeDemon.Bootstrap
         }
 
         // 处理 ConfigurePresentation 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
-        private BoxCollider2D ConfigurePresentation(
+        private EnemyBodyView ConfigurePresentation(
             GameObject actor,
             in LevelSpawnRequest request)
         {
@@ -1028,15 +1034,10 @@ namespace OneStrokeDemon.Bootstrap
                     $"Enemy '{request.EnemyId}' must expose a configured SpriteRenderer.");
             }
 
-            actor.transform.localScale = Vector3.one * primary.sprite.pixelsPerUnit;
-            BoxCollider2D body = actor.GetComponent<BoxCollider2D>();
-            // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
-            if (body == null)
-            {
-                body = actor.AddComponent<BoxCollider2D>();
-            }
-            body.isTrigger = true;
-            body.size = primary.sprite.bounds.size;
+            EnemyBodyView body = actor.GetComponent<EnemyBodyView>();
+            if (body == null) body = actor.AddComponent<EnemyBodyView>();
+            EnemyConfig enemy = config.GetEnemy(request.EnemyId);
+            body.Configure(enemy, primary, EnemyBehaviorDefinition.Create(config, enemy.BehaviorId));
             return body;
         }
 
@@ -1063,7 +1064,7 @@ namespace OneStrokeDemon.Bootstrap
         {
             return item.BodyCollider.enabled &&
                    playerBody.enabled &&
-                   item.BodyCollider.bounds.Intersects(playerBody.bounds);
+                   item.BodyView.ContactBounds.Intersects(playerBody.bounds);
         }
 
         // 推进真实投射物，并在安全边界外通知会话处理反弹致死与实体回收。
@@ -1110,8 +1111,8 @@ namespace OneStrokeDemon.Bootstrap
                 if (!item.Controller.IsAlive ||
                     !CircleFieldGeometry.ContainsTarget(
                         snapshot.SpatialResult,
-                        item.GameObject.transform.localPosition,
-                        GetReferenceRadius(item.BodyCollider)))
+                        GetBodyReferenceCenter(item),
+                        item.BodyView.HitRadiusReferencePixels))
                 {
                     continue;
                 }
@@ -1154,7 +1155,7 @@ namespace OneStrokeDemon.Bootstrap
                 ActiveEnemy item = active[ids[index]];
                 if (!item.Controller.IsAlive ||
                     !item.BodyCollider.enabled ||
-                    !projectile.HitCollider.bounds.Intersects(item.BodyCollider.bounds))
+                    !projectile.HitCollider.Distance(item.BodyCollider).isOverlapped)
                 {
                     continue;
                 }
@@ -1236,14 +1237,8 @@ namespace OneStrokeDemon.Bootstrap
             return null;
         }
 
-        // 把世界空间碰撞体包围盒半径换算回参考像素，确保Sprite缩放和相机比例不改变墙阻挡距离。
-        private float GetReferenceRadius(Collider2D body)
-        {
-            Bounds bounds = body.bounds;
-            Vector3 horizontal = root.InverseTransformVector(new Vector3(bounds.extents.x, 0f, 0f));
-            Vector3 vertical = root.InverseTransformVector(new Vector3(0f, bounds.extents.y, 0f));
-            return Mathf.Max(horizontal.magnitude, vertical.magnitude);
-        }
+        // 使用缓存首帧主体中心，而非脚底锚点；Transform换算不依赖本帧物理同步是否已执行。
+        private Vector2 GetBodyReferenceCenter(ActiveEnemy item) => root.InverseTransformPoint(item.BodyView.Center);
 
         // 处理 ResolveSupportTarget 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         private ISkillEffectTarget ResolveSupportTarget(string targetId)
@@ -1360,6 +1355,7 @@ namespace OneStrokeDemon.Bootstrap
                 in EnemyArchetypeSpawnResult pooled,
                 GameObject gameObject,
                 Collider2D bodyCollider,
+                EnemyBodyView bodyView,
                 EnemyBehaviorRuntime behavior,
                 EnemyBehaviorView behaviorView)
             {
@@ -1371,6 +1367,7 @@ namespace OneStrokeDemon.Bootstrap
                 GameObject = gameObject;
                 BodyCollider = bodyCollider ??
                     throw new ArgumentNullException(nameof(bodyCollider));
+                BodyView = bodyView ?? throw new ArgumentNullException(nameof(bodyView));
                 Behavior = behavior ?? throw new ArgumentNullException(nameof(behavior));
                 BehaviorView = behaviorView;
                 MovementClock = new EnemyMovementAgeClock();
@@ -1383,6 +1380,7 @@ namespace OneStrokeDemon.Bootstrap
             public EnemyArchetypeSpawnResult Pooled { get; }
             public GameObject GameObject { get; }
             public Collider2D BodyCollider { get; }
+            public EnemyBodyView BodyView { get; }
             public EnemyBehaviorRuntime Behavior { get; }
             public EnemyBehaviorView BehaviorView { get; }
             public EnemyBehaviorSnapshot BehaviorSnapshot { get; set; }

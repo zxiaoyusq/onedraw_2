@@ -8,11 +8,11 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 15;
+        public const int SchemaVersion = 16;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.19.0-sample";
+        public const string ContentVersion = "0.20.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d";
+        public const string ContentHash = "8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 35;
         // 本文件包含的稳定ID常量总数。

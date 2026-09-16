@@ -1,0 +1,74 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789577829195,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"87c536f484f9486aaec7988524fc0d70\",\"status\":\"failed\",\"mode\":\"PlayMode\",\"started_unix_ms\":1789577645072,\"finished_unix_ms\":1789577787379,\"last_update_unix_ms\":1789577787379,\"progress\":{\"completed\":83,\"total\":83,\"current_test_full_name\":null,\"current_test_started_unix_ms\":1789577783930,\"last_finished_test_full_name\":\"OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit\",\"last_finished_unix_ms\":1789577787333,\"stuck_suspected\":false,\"editor_is_focused\":false,\"blocked_reason\":null,\"failures_so_far\":[{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests.BootstrapLoadsAndIndexesGeneratedSnapshotBeforeMainMenu\",\"message\":\"Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*schema=15.*content=0\\\\.19\\\\.0-sample.*tables=36.*records=930\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests.BootstrapValidatesRegistryBeforeEnteringMainMenu\",\"message\":\"Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*hash=ba51cae9.*tables=36.*records=930\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests.RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons\",\"message\":\"Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*content=0\\\\.19\\\\.0-sample.*records=930\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests.ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping\",\"message\":\"Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*content=0\\\\.19\\\\.0-sample.*records=930\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests.FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly\",\"message\":\"Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*schema=15.*records=930\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests.SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable\",\"message\":\"Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*content=0\\\\.19\\\\.0-sample.*records=930\"}],\"failures_capped\":false},\"error\":null,\"result\":null},\"hint\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "87c536f484f9486aaec7988524fc0d70",
+          "status": "failed",
+          "mode": "PlayMode",
+          "started_unix_ms": 1789577645072,
+          "finished_unix_ms": 1789577787379,
+          "last_update_unix_ms": 1789577787379,
+          "progress": {
+            "completed": 83,
+            "total": 83,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1789577783930,
+            "last_finished_test_full_name": "OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit",
+            "last_finished_unix_ms": 1789577787333,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T230.RuntimeConfigBootstrapPlayModeTests.BootstrapLoadsAndIndexesGeneratedSnapshotBeforeMainMenu",
+                "message": "Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*schema=15.*content=0\\.19\\.0-sample.*tables=36.*records=930"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests.BootstrapValidatesRegistryBeforeEnteringMainMenu",
+                "message": "Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*hash=ba51cae9.*tables=36.*records=930"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests.RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons",
+                "message": "Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*content=0\\.19\\.0-sample.*records=930"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests.ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping",
+                "message": "Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*content=0\\.19\\.0-sample.*records=930"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests.FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly",
+                "message": "Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*schema=15.*records=930"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests.SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable",
+                "message": "Expected log did not appear: [Log] Regex: CONFIG_RUNTIME_READY.*content=0\\.19\\.0-sample.*records=930"
+              }
+            ],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": null
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

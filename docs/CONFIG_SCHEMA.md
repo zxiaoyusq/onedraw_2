@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 15`、`contentVersion = 0.19.0-sample`。
+- 当前冻结版本：`schemaVersion = 16`、`contentVersion = 0.20.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -27,7 +27,7 @@
 - 每个数据Sheet第1行为标题、第2行为说明、第3行为策划阅读用中文字段名、第4行为唯一英文API表头、第5行起为数据。
 - 首字段为空的整行视为空白行并忽略；数据区中间不得插入“看似空白但带业务值”的行。
 - `README` 的示例条目摘要只用于人工阅读；公式及缓存结果都不进入JSON。
-- `FieldDictionary` 有374条记录，完整描述其余36个数据Sheet（包括 `MultiTouchGestures`、`Enums`、`FeedbackCues`、`StrokeTrailStyles`、`PersistentFields`、`EnemyBehaviors` 和四张无尽内容表），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
+- `FieldDictionary` 有380条记录，完整描述其余36个数据Sheet（包括 `MultiTouchGestures`、`Enums`、`FeedbackCues`、`StrokeTrailStyles`、`PersistentFields`、`EnemyBehaviors` 和四张无尽内容表），但不递归描述自身。`FieldDictionaryRow` 的JSON结构由Schema直接定义。
 - 表头是API，顺序必须与Schema `$defs/*Row.properties`、`required`及样例JSON对象字段一致。
 
 ## 4. Sheet、主键与分组
@@ -484,7 +484,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - `audio_sfx_slash/hit/talisman_hit/armor_break`四个已有AssetManifest地址现在绑定实际原创原型PCM，说明同步更新；Registry类型/键数不变。工作簿原生表TblGlobal扩大到A4:H83、TblAudioCues扩大到A4:H23，保留名称和样式；其余表顺序、字段、公式、合并、验证、保护、冻结与图形结构不变。
 - 本节补充第47节炸弹合同：刀的实时结算不能撤回过去命中，按接触顺序在炸弹处停止后续段；笔旧抬手批量路径仍先裁决炸弹。伤害、蓄力阈值、命中半径、三种技能/CD、敌人和关卡数值均未调整。
 
-## 54. T699Z2连续笔与留墨（当前快照）
+## 54. T699Z2连续笔与留墨（该任务快照）
 
 - schema保持15，content为`0.19.0-sample`；38Sheet、37数据表930条、FieldDictionary374条、Enums120条、35组411个ID，content hash `ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d`。不增Schema字段/DTO/枚举。
 - Global新增`ink_lifetime_sec=3`（float）：每段墨从落墨起存在多久，按年龄渐隐，到期显示/伤害同时消失，切刀不清除，暂停不计时。
@@ -496,3 +496,14 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - 新增`stroke_trail_ink`并绑定Talisman，三层墨色/透明分叉、蓄力资源引用不变；刀样式不变。普通墨用Global寿命，双指完整预览仍用原VfxCue寿命，不变为普通伤害墨。
 - `sfx_ink_touch`复用非静音`audio_sfx_hit`，音量/音高/冷却配置化；`feedback_ink_hit/death`不强停顿/震屏。Registry引用、类型和76键计数不变。
 - 权威源与镜像同步，TblGlobal由A4:H83扩至A4:H88、TblAudioCues由A4:H23扩至A4:H24；原生表名/样式、Sheet顺序、字段、公式、合并、验证、冻结及无关值保持不变。
+
+## 55. T699AA2主体尺度与命中边界（当前快照）
+
+- schema16/content`0.20.0-sample`；38Sheet、37数据表936条、FieldDictionary380条、Enums120条、35组411个ID。content hash为`8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a`，Runtime兼容0.20.x。
+- Enemies新增六个必填float。`bodyHeightRefPx`（1～1080）表示角色核心身体显示高度，不含武器、尾部或透明留白；以1080参考屏幕为尺度，而非源PNG像素。
+- `bodyCenterXNorm/bodyCenterYNorm`（0～1）标定主体中心在首帧Sprite矩形中的位置，左下为(0,0)，右上为(1,1)；不是出生位置，也不是整张动画图集坐标。
+- `bodyWidthNorm/bodyHeightNorm`（0.01～1）是主体矩形占该Sprite矩形的宽/高比例。框应覆盖可被划中的核心身体，不追随动画姿势变化；两轴中心±半尺寸必须落在0～1内。导出器越界报CFG009，Runtime加载无效值报CFGRT017并拒绝发布快照。
+- `contactScale`（0.01～1）将上述主体命中框等比内缩成与玩家接触的身体范围，越小越接近才扣接触伤害；不改变美术大小、刀/笔宽度或伤害值。炸弹依然禁止接触伤害。
+- 缩放=目标主体高度÷首帧主体原始高度。主体中心同时用于命中框、墙占位、墨/伤害带与无尽占位事实；弱点半径始终保持WeakpointRules的参考像素值。
+- `EnemyBehaviors.indicatorRadiusRefPx`复用现有值：炸弹红圈同时是实际圆形命中边界，划线自身半径正常参与扫圆接触；幽灵提示环仍只是位置提示，不覆盖主体判定。新增字段未改变HP/速度/攻击/CD/无尽模板。
+- 工作簿补齐中文字段名与业务说明；修正既有原生表范围漏行/漏列：TblEnemies `A4:N11→A4:U12`，TblFieldDictionary `A4:J252→A4:J386`，保留表名/样式、无关内容、公式、冻结、合并、验证和保护。

@@ -1,0 +1,26 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789577908989,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Retrieved 1 log entries.\",\"data\":[{\"type\":\"Error\",\"message\":\"CONFIG_RUNTIME_FAILED error=CFGRT003 [TextAsset:gameplay_config::schemaVersion]: Unsupported schema version 999; expected 16.\",\"file\":\"Assets/_Game/Scripts/Bootstrap/BootstrapController.cs\",\"line\":38,\"stackTrace\":\"UnityEngine.Debug:LogError (object)\\nOneStrokeDemon.Bootstrap.BootstrapController:Start () (at Assets/_Game/Scripts/Bootstrap/BootstrapController.cs:38)\\n\"}]}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Retrieved 1 log entries.",
+      "data": [
+        {
+          "type": "Error",
+          "message": "CONFIG_RUNTIME_FAILED error=CFGRT003 [TextAsset:gameplay_config::schemaVersion]: Unsupported schema version 999; expected 16.",
+          "file": "Assets/_Game/Scripts/Bootstrap/BootstrapController.cs",
+          "line": 38,
+          "stackTrace": "UnityEngine.Debug:LogError (object)\nOneStrokeDemon.Bootstrap.BootstrapController:Start () (at Assets/_Game/Scripts/Bootstrap/BootstrapController.cs:38)\n"
+        }
+      ]
+    },
+    "isError": false
+  }
+}

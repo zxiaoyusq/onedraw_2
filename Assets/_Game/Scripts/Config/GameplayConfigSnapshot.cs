@@ -34,6 +34,7 @@ namespace OneStrokeDemon.Config
             WeakpointRules = BuildIndex(document.WeakpointRuleRows, row => row.WeakpointRuleId, "WeakpointRules", "weakpointRuleId", source);
             MovePatterns = BuildIndex(document.MovePatternRows, row => row.MovePatternId, "MovePatterns", "movePatternId", source);
             Enemies = BuildIndex(document.EnemyRows, row => row.EnemyId, "Enemies", "enemyId", source);
+            ValidateEnemyBodies(document.EnemyRows, source);
             EnemyEntries = new ReadOnlyCollection<EnemyConfig>(
                 (EnemyConfig[])document.EnemyRows.Clone());
             EnemyAttacks = BuildIndex(document.EnemyAttackRows, row => row.AttackId, "EnemyAttacks", "attackId", source);
@@ -294,6 +295,22 @@ namespace OneStrokeDemon.Config
             }
 
             return new ReadOnlyDictionary<string, IReadOnlyList<T>>(result);
+        }
+
+        /// <summary>装载时拒绝无效主体，不能等实际出生才把NaN或越界盒写入场景。</summary>
+        private static void ValidateEnemyBodies(EnemyConfig[] enemies, string source)
+        {
+            foreach (EnemyConfig enemy in enemies)
+            {
+                bool Range(float v, float min, float max) => !float.IsNaN(v) && !float.IsInfinity(v) && v >= min && v <= max;
+                if (!Range(enemy.BodyHeightRefPx, 1f, 1080f) ||
+                    !Range(enemy.BodyCenterXNorm, 0f, 1f) || !Range(enemy.BodyCenterYNorm, 0f, 1f) ||
+                    !Range(enemy.BodyWidthNorm, 0.01f, 1f) || !Range(enemy.BodyHeightNorm, 0.01f, 1f) ||
+                    !Range(enemy.ContactScale, 0.01f, 1f) ||
+                    enemy.BodyCenterXNorm - enemy.BodyWidthNorm / 2f < 0f || enemy.BodyCenterXNorm + enemy.BodyWidthNorm / 2f > 1f ||
+                    enemy.BodyCenterYNorm - enemy.BodyHeightNorm / 2f < 0f || enemy.BodyCenterYNorm + enemy.BodyHeightNorm / 2f > 1f)
+                    throw new GameplayConfigException("CFGRT017", $"Enemy '{enemy.EnemyId}' has invalid body bounds or contact scale.", source, "Enemies.bodyHeightRefPx");
+            }
         }
 
         /// <summary>验证由多个字段拼成的业务键在整张表中唯一。</summary>

@@ -1,19 +1,21 @@
 # PROGRESS
 
 - 日期：2026-09-17
-- 当前成熟度：P6无尽体验改造，出生路径基础修复已完成
-- 当前任务：T699AA2
+- 当前成熟度：P6无尽体验改造，出生路径与主体尺寸基础已完成
+- 当前任务：T699AA3
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 15 / content 0.19.0-sample / hash `ba51cae95c5fb8b5d362ddce62edd035c54e8c9dd302d72ec8e4e1058d98459d`
+- 配置版本：schema 16 / content 0.20.0-sample / hash `8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a`
 
 ## 进行中
 
-- 无。用户确认无尽体验方案后，新增T699AA1–T699AA6串行任务；T699AA1已完成，下一原子任务T699AA2为`READY`，T700后移至T699AA6之后。方案见`docs/ENDLESS_EXPERIENCE_PLAN.md`；本次未构建APK或执行真机手感验收。
+- 无。T699AA1与T699AA2已完成，下一原子任务T699AA3为`READY`，T700仍在T699AA6之后。方案见`docs/ENDLESS_EXPERIENCE_PLAN.md`；本次未构建APK或执行真机手感验收。
 
 ## 已完成
+
+- T699AA2：通过Enemies六个配置字段统一主体高度、裁取区域和接触内缩；动画换帧/池复用保持首帧几何，弱点消除素材缩放影响，墙/墨/伤害带与导演占位使用主体中心。炸弹红圈共用真实圆形命中边界，反弹弹体不再误判外接矩形角落。schema16/content0.20.0，37表936条、380字段说明、120枚举、35组411个ID，Registry76键不变。ConfigExporter72/72、漂移门、全量EditMode310/310通过；PlayMode完成83项，6项旧配置日志快照失败，测试修正后关联4/4和配置3/3复核通过；新增尺寸/接触生产2/2、截图目检与Bootstrap冒烟通过，冒烟Console错误/警告0。HP/伤害/速度/模板/阶段/CD未调，原生素材/Prefab/Registry未改；无Android结论。证据：`artifacts/evals/T699AA2/closeout.md`。
 
 - T699AA1：生产非Boss敌人出生坐标同时绑定实例移动路径，不再于首帧回跳到类型固定起点。非循环路径保留配置终点，循环路径保留相对范围；绑定仅允许移动前一次，每次池复用新建策略。教学时间轴请求与真实无尽导演共用接线；暂停、出生年龄、减速、墙/接触、幽灵/炸弹、刀/留墨关联回归通过。Unity6000.5.1f1全量EditMode297/297、关联PlayMode28/28，Console错误/警告0，结束回Bootstrap非Play。工作簿、生成配置、尺寸/速度/伤害/阶段未调整；当前不宣称整组保形或真机爽感完成。保留用户Packages锁文件与恢复场景。证据：`artifacts/evals/T699AA1/closeout.md`。
 

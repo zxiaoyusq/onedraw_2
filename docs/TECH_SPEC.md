@@ -96,7 +96,9 @@ Tests.EditMode / Tests.PlayMode
 - `PlayerCombatModel`：HP、能量、架势。
 - `EnemyController`：通用状态机；策略注册表组合移动、攻击和防御。
 - 生产敌人按各自首次推进时刻建立独立移动年龄，不能把关卡累计时间直接当作新出生敌人的路径时间；出生点、朝向、路径、速度与精英速度倍率均来自配置。
-- 玩家与敌人的身体`Collider2D`只用于接触判定；未相交时攻击演出不得直接扣玩家HP，相交后按`Enemies.contactDamage`结算并复用玩家受击无敌帧。投射物生成/可切事件与身体接触伤害保持分离。
+- `EnemyBodyLayout`是纯数值主体规则；`EnemyBodyView`只缓存首帧原始Sprite矩形，按Enemies主体区域与参考高度等比缩放，不随动画姿势或池复用重算。现有资源为轴对齐正缩放，不宣称支持任意旋转/镜像的Prefab层级。
+- 普通敌人的主`Collider2D`用于笔迹/弹体命中，独立的内缩`ContactBounds`与玩家身体相交后才按`Enemies.contactDamage`扣HP并复用无敌帧；攻击演出不能越过接触门。炸弹不移动/不接触伤害，CircleCollider与红圈共用配置半径，反弹弹体采用`Collider2D.Distance`而非外接盒角落判断。
+- 墙使用主体中心与内缩占位半径，墨/持续伤害带使用主体中心与命中近似半径；普通矩形仍取最大半边作为场域近似，不宣称逐像素碰撞。弱点子节点抵消素材缩放并移至主体中心，维持WeakpointRules参考像素半径。投射物伤害保持独立。
 - `SkillService`：Skill → EffectGroup → 有序Effect执行器。
 - `PersistentFieldRuntime`：无`MonoBehaviour`依赖地池化管理最多一个Square场域和一个Circle场域，推进配置寿命和同类替换，独占Square当前耐久与Circle伤害定义；墙阻挡与圆阵目标查询由Bootstrap世界集成。
 - `ObjectPoolService`：敌人、投射物、VFX和数字复用并完整重置。

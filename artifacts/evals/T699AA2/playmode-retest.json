@@ -1,0 +1,97 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789577860222,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"6e2d86d36fb442e192de572321d25857\",\"status\":\"succeeded\",\"mode\":\"PlayMode\",\"started_unix_ms\":1789577848436,\"finished_unix_ms\":1789577858450,\"last_update_unix_ms\":1789577858450,\"progress\":{\"completed\":4,\"total\":4,\"current_test_full_name\":null,\"current_test_started_unix_ms\":1789577857869,\"last_finished_test_full_name\":\"OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests.SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable\",\"last_finished_unix_ms\":1789577858420,\"stuck_suspected\":false,\"editor_is_focused\":false,\"blocked_reason\":null,\"failures_so_far\":[],\"failures_capped\":false},\"error\":null,\"result\":{\"mode\":\"PlayMode\",\"summary\":{\"total\":4,\"passed\":4,\"failed\":0,\"skipped\":0,\"durationSeconds\":2.7583401,\"resultState\":\"Passed\"},\"results\":[{\"name\":\"RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons\",\"fullName\":\"OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests.RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons\",\"state\":\"Passed\",\"durationSeconds\":0.7656875,\"message\":null,\"stackTrace\":null,\"output\":\"CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\\n\"},{\"name\":\"ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping\",\"fullName\":\"OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests.ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping\",\"state\":\"Passed\",\"durationSeconds\":0.5478326,\"message\":null,\"stackTrace\":null,\"output\":\"CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\\n\"},{\"name\":\"FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly\",\"fullName\":\"OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests.FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly\",\"state\":\"Passed\",\"durationSeconds\":0.8515315,\"message\":null,\"stackTrace\":null,\"output\":\"CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\\n\"},{\"name\":\"SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable\",\"fullName\":\"OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests.SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable\",\"state\":\"Passed\",\"durationSeconds\":0.5504641,\"message\":null,\"stackTrace\":null,\"output\":\"CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\\n\"}]}},\"hint\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "6e2d86d36fb442e192de572321d25857",
+          "status": "succeeded",
+          "mode": "PlayMode",
+          "started_unix_ms": 1789577848436,
+          "finished_unix_ms": 1789577858450,
+          "last_update_unix_ms": 1789577858450,
+          "progress": {
+            "completed": 4,
+            "total": 4,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1789577857869,
+            "last_finished_test_full_name": "OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests.SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable",
+            "last_finished_unix_ms": 1789577858420,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": {
+            "mode": "PlayMode",
+            "summary": {
+              "total": 4,
+              "passed": 4,
+              "failed": 0,
+              "skipped": 0,
+              "durationSeconds": 2.7583401,
+              "resultState": "Passed"
+            },
+            "results": [
+              {
+                "name": "RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons",
+                "fullName": "OneStrokeDemon.Tests.PlayMode.T600.HudBindingPlayModeTests.RuntimeViewHonorsSafeAreaRendersStatesAndForwardsButtons",
+                "state": "Passed",
+                "durationSeconds": 0.7656875,
+                "message": null,
+                "stackTrace": null,
+                "output": "CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\n"
+              },
+              {
+                "name": "ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping",
+                "fullName": "OneStrokeDemon.Tests.PlayMode.T610.LocalizationGlyphPlayModeTests.ChineseHudAndDynamicDamageDigitsRenderWithoutMissingGlyphsOrClipping",
+                "state": "Passed",
+                "durationSeconds": 0.5478326,
+                "message": null,
+                "stackTrace": null,
+                "output": "CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\n"
+              },
+              {
+                "name": "FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly",
+                "fullName": "OneStrokeDemon.Tests.PlayMode.T620.CombatFeedbackPlayModeTests.FiveFeedbackEventsRemainPerceptuallyDistinctAndPoolCleanly",
+                "state": "Passed",
+                "durationSeconds": 0.8515315,
+                "message": null,
+                "stackTrace": null,
+                "output": "CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\n"
+              },
+              {
+                "name": "SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable",
+                "fullName": "OneStrokeDemon.Tests.PlayMode.T650.TutorialSkipPlayModeTests.SkipAndRestartReleaseAllGatesWhileReviewRemainsAvailable",
+                "state": "Passed",
+                "durationSeconds": 0.5504641,
+                "message": null,
+                "stackTrace": null,
+                "output": "CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=16 content=0.20.0-sample hash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a tables=36 records=936 primaryIndexes=366 groupIndexes=65\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\n"
+              }
+            ]
+          }
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

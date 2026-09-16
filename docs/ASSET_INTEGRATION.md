@@ -47,3 +47,10 @@ T699Z1音频作者入口为`T699Z1BladeAudioAuthoring`，只生成`Art/Audio/aud
 4. 可再次运行 `One Stroke Demon/Config/Create or Repair Asset Registry` 补齐新键；工具会保留已有合法类型引用，只为缺失或错型项回填占位。
 
 背景资源还应运行`One Stroke Demon/Art/Create or Repair T699K Battle Background`，由Unity设置100 PPU、FullRect、Clamp、Bilinear、4096 Max Size，重建Background Atlas并绑定Canonical Registry。关闭滚动开关可继续验收原固定模式，不需要替换Scene或Prefab。
+
+## T699AA2：现有怪物资源的主体尺度消费规则
+
+- 未替换Sprite/Prefab/动画/图集或Registry引用，仍为76键（43 Prefab、17 Sprite、15 AudioClip、1 Scene）。运行时不再把源PNG像素尺寸直接作为显示尺寸。
+- 在Enemies中标定首帧Sprite矩形内的主体中心及宽高比例，并给出主体参考高度；忽略留白、旗帜/武器及拖尾。动画换帧和池复用保持初次标定的碰撞几何，不临时扫描透明度。
+- 当前7种非Boss真实资源已在生产参考空间并排验证，鱼妖动画换帧稳定；Boss配置通过纯规则尺度测试，但当前无正式Boss入口。测试并排截图是尺寸检视，不是新刷怪队形。
+- 替换精灵或改变首帧裁切/Pivot/层级后，应重新检查对应主体字段并通过权威工作簿导出；不要在Prefab/Inspector复制显示高度或接触半径。现有正缩放、轴对齐层级是本次验证边界。

@@ -70,11 +70,11 @@ public sealed class WorkbookDocumentationTests
             }
         }
 
-        Assert.Equal(384, documentedHeaderCount);
+        Assert.Equal(390, documentedHeaderCount);
     }
 
     /// <summary>
-    /// 验证374个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
+    /// 验证380个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
     /// </summary>
     [Fact]
     public void FieldDictionaryDescriptionsAreSpecificAndMatchVisibleLabels()
@@ -126,7 +126,7 @@ public sealed class WorkbookDocumentationTests
             documentedFieldCount++;
         }
 
-        Assert.Equal(374, documentedFieldCount);
+        Assert.Equal(380, documentedFieldCount);
     }
 
     /// <summary>
