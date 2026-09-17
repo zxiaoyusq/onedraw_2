@@ -1,19 +1,21 @@
 # PROGRESS
 
 - 日期：2026-09-17
-- 当前成熟度：P6无尽体验改造，出生路径与主体尺寸基础已完成
-- 当前任务：T699AA3
+- 当前成熟度：P6无尽体验改造，主体尺度、队伍路线与反应窗口基础已完成
+- 当前任务：T699AA4
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 16 / content 0.20.0-sample / hash `8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a`
+- 配置版本：schema 17 / content 0.21.0-sample / hash `09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a`
 
 ## 进行中
 
-- 无。T699AA1与T699AA2已完成，下一原子任务T699AA3为`READY`，T700仍在T699AA6之后。方案见`docs/ENDLESS_EXPERIENCE_PLAN.md`；本次未构建APK或执行真机手感验收。
+- 无。T699AA1–T699AA3已完成，下一原子任务T699AA4为`READY`，T700仍在T699AA6之后。方案见`docs/ENDLESS_EXPERIENCE_PLAN.md`；本次未构建APK或执行真机手感验收。
 
 ## 已完成
+
+- T699AA3：无尽移动怪改用队伍共享平直/缓弧/准备突进路线，从安全画面右侧之外进入；近战末段接近玩家，远程有限停留后退场并释放名额。突进箭头、墙拒绝时间、Buff缩放与暂停连续性、基于主体/玩家边界的接触预测与可见发射门已接入生产。schema17/content0.21.0，37表953条、387字段说明、123枚举、418个ID，Registry76键不变。ConfigExporter75/75、漂移门、全量EditMode320/320；PlayMode完成86项，2项旧测试失败经参数/入场等待适配后关联复核覆盖（11项中10项先通过，最后墙组2/2）。新增路线生产3项与截图、Bootstrap冒烟通过，Console错误/警告0。槽位间距、HP/伤害、技能CD、阶段与遭遇节奏留后续任务；无Android结论。证据：`artifacts/evals/T699AA3/closeout.md`。
 
 - T699AA2：通过Enemies六个配置字段统一主体高度、裁取区域和接触内缩；动画换帧/池复用保持首帧几何，弱点消除素材缩放影响，墙/墨/伤害带与导演占位使用主体中心。炸弹红圈共用真实圆形命中边界，反弹弹体不再误判外接矩形角落。schema16/content0.20.0，37表936条、380字段说明、120枚举、35组411个ID，Registry76键不变。ConfigExporter72/72、漂移门、全量EditMode310/310通过；PlayMode完成83项，6项旧配置日志快照失败，测试修正后关联4/4和配置3/3复核通过；新增尺寸/接触生产2/2、截图目检与Bootstrap冒烟通过，冒烟Console错误/警告0。HP/伤害/速度/模板/阶段/CD未调，原生素材/Prefab/Registry未改；无Android结论。证据：`artifacts/evals/T699AA2/closeout.md`。
 

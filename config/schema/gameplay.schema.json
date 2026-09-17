@@ -49,7 +49,7 @@
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 16
+      "const": 17
     },
     "contentVersion": {
       "type": "string",
@@ -2252,7 +2252,8 @@
       "additionalProperties": false,
       "required": [
         "templateId", "levelId", "minStageOrder", "weight", "cooldownSec", "templateType",
-        "isDangerous", "isHighPressure", "restAfterSec", "enabled"
+        "isDangerous", "isHighPressure", "restAfterSec", "enabled",
+        "routeType", "routeSpeedRefPxSec", "formationSec", "arcHeightRefPx", "chargeWindupSec", "chargeSpeedRefPxSec", "rangedHoldSec"
       ],
       "properties": {
         "templateId": { "type": "string" },
@@ -2264,7 +2265,14 @@
         "isDangerous": { "type": "boolean" },
         "isHighPressure": { "type": "boolean" },
         "restAfterSec": { "type": "number", "minimum": 0 },
-        "enabled": { "type": "boolean" }
+        "enabled": { "type": "boolean" },
+        "routeType": { "type": "string", "enum": ["Straight", "Arc", "Charge"] },
+        "routeSpeedRefPxSec": { "type": "number", "minimum": 1, "maximum": 500 },
+        "formationSec": { "type": "number", "minimum": 1, "maximum": 20 },
+        "arcHeightRefPx": { "type": "number", "minimum": -100, "maximum": 100 },
+        "chargeWindupSec": { "type": "number", "minimum": 0.1, "maximum": 5 },
+        "chargeSpeedRefPxSec": { "type": "number", "minimum": 1, "maximum": 800 },
+        "rangedHoldSec": { "type": "number", "minimum": 0.1, "maximum": 20 }
       }
     },
     "EncounterSlotsRow": {

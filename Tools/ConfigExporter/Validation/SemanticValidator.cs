@@ -18,6 +18,7 @@ internal static partial class SemanticValidator
         ValidateFieldActivationEffects(context);
         ValidateEnemyBehaviors(context);
         ValidateEnemyBodyBounds(context);
+        ValidateEncounterRoutes(context);
         ValidateGlobalTypedUnion(context);
         ValidateBladeTrail(context);
         ValidateInkTrail(context);
@@ -42,6 +43,43 @@ internal static partial class SemanticValidator
                 throw Failure("CFG009", "Enemy body horizontal bounds must fit inside the reference sprite.", table, row, "bodyCenterXNorm");
             if (y - height / 2m < 0m || y + height / 2m > 1m)
                 throw Failure("CFG009", "Enemy body vertical bounds must fit inside the reference sprite.", table, row, "bodyCenterYNorm");
+        }
+    }
+
+    // 路线必须完整入场并容纳主体/缓弧；参数由权威表提供，不允许在生产世界补隐形兜底值。
+    private static void ValidateEncounterRoutes(ConfigValidationContext context)
+    {
+        var global = context.Document.GetRequiredTable("Global");
+        decimal Read(string key)
+        {
+            var row = global.Rows.FirstOrDefault(x => ConfigValues.String(x, "key") == key);
+            if (row is null || ConfigValues.String(row, "valueType") != "float")
+                throw new ConfigExportException("CFG009", $"Missing float route setting '{key}'.", "Global", 5, "key");
+            return ConfigValues.Number(row, "floatValue");
+        }
+        decimal padding = Read("endless_entry_padding_ref_px"), margin = Read("endless_body_margin_ref_px");
+        decimal bottom = Read("endless_combat_bottom_normalized"), top = Read("endless_combat_top_normalized");
+        if (bottom < 0 || top > 1 || bottom >= top || padding <= margin || margin <= 0 ||
+            Read("endless_charge_cue_length_ref_px") <= 0 || Read("endless_charge_cue_width_ref_px") <= 0)
+            throw new ConfigExportException("CFG009", "Invalid route area, padding or cue size.", "Global", 5, "floatValue");
+        var color = global.Rows.FirstOrDefault(x => ConfigValues.String(x, "key") == "endless_charge_cue_color");
+        if (color is null || ConfigValues.String(color, "valueType") != "string" ||
+            !System.Text.RegularExpressions.Regex.IsMatch(ConfigValues.String(color, "stringValue"), "^#[0-9a-fA-F]{8}$"))
+            throw new ConfigExportException("CFG009", "Route cue requires RGBA hex color.", "Global", 5, "stringValue");
+        decimal height = ReadGlobalNumber(global, "reference_height");
+        var table = context.Document.GetRequiredTable("EncounterTemplates");
+        var slots = context.Document.GetRequiredTable("EncounterSlots");
+        foreach (var template in table.Rows)
+        {
+            decimal formation = ConfigValues.Number(template, "formationSec");
+            if ((top - bottom) * height <= 2 * (margin + Math.Abs(ConfigValues.Number(template, "arcHeightRefPx"))))
+                throw Failure("CFG009", "Route arc and body margin exceed combat height.", table, template, "arcHeightRefPx");
+            foreach (var slot in slots.Rows.Where(x => ConfigValues.String(x, "templateId") == ConfigValues.String(template, "templateId")))
+            {
+                decimal lastDelay = ConfigValues.Number(slot, "delaySec") + (ConfigValues.Integer(slot, "count") - 1) * ConfigValues.Number(slot, "intervalSec");
+                if (lastDelay + (padding + margin) / ConfigValues.Number(template, "routeSpeedRefPxSec") >= formation)
+                    throw Failure("CFG009", "Formation must outlast delayed visible entry.", table, template, "formationSec");
+            }
         }
     }
 

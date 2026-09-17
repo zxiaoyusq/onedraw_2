@@ -291,7 +291,8 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
                         string.Equals(
                             enemies[index].Definition.EnemyId,
                             enemyId,
-                            StringComparison.Ordinal))
+                            StringComparison.Ordinal) &&
+                        Camera.main.WorldToViewportPoint(enemies[index].transform.position).x < .85f)
                     {
                         source = enemies[index];
                         break;
@@ -316,7 +317,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
             Assert.That(trySpawn, Is.Not.Null);
             bool spawned = (bool)trySpawn.Invoke(
                 projectiles,
-                new object[] { projectileId, source, session.GameplayTimestamp });
+                new object[] { projectileId, source, session.GameplayTimestamp, null, null });
             Assert.That(spawned, Is.True);
         }
 

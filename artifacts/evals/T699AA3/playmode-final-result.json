@@ -1,0 +1,58 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789609766438,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"390cf39f491440c4aa41fcbaa4760335\",\"status\":\"failed\",\"mode\":\"PlayMode\",\"started_unix_ms\":1789609593559,\"finished_unix_ms\":1789609750584,\"last_update_unix_ms\":1789609750584,\"progress\":{\"completed\":86,\"total\":86,\"current_test_full_name\":null,\"current_test_started_unix_ms\":1789609747062,\"last_finished_test_full_name\":\"OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit\",\"last_finished_unix_ms\":1789609750534,\"stuck_suspected\":false,\"editor_is_focused\":false,\"blocked_reason\":null,\"failures_so_far\":[{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.RealHorizontalStrokeCutsNonReflectableSoulShardProjectile\",\"message\":\"System.Reflection.TargetParameterCountException : Number of parameters specified does not match the expected number.\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses\",\"message\":\"System.Reflection.TargetParameterCountException : Number of parameters specified does not match the expected number.\"}],\"failures_capped\":false},\"error\":null,\"result\":null},\"hint\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "390cf39f491440c4aa41fcbaa4760335",
+          "status": "failed",
+          "mode": "PlayMode",
+          "started_unix_ms": 1789609593559,
+          "finished_unix_ms": 1789609750584,
+          "last_update_unix_ms": 1789609750584,
+          "progress": {
+            "completed": 86,
+            "total": 86,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1789609747062,
+            "last_finished_test_full_name": "OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit",
+            "last_finished_unix_ms": 1789609750534,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.RealHorizontalStrokeCutsNonReflectableSoulShardProjectile",
+                "message": "System.Reflection.TargetParameterCountException : Number of parameters specified does not match the expected number."
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses",
+                "message": "System.Reflection.TargetParameterCountException : Number of parameters specified does not match the expected number."
+              }
+            ],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": null
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

@@ -9,6 +9,7 @@ using OneStrokeDemon.Config;
 using OneStrokeDemon.Core;
 using OneStrokeDemon.Input;
 using OneStrokeDemon.Levels;
+using OneStrokeDemon.Presentation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -55,7 +56,18 @@ namespace OneStrokeDemon.Tests.PlayMode
             {
                 EnemyArchetypeActor actor = controller.GetComponent<EnemyArchetypeActor>();
                 Vector3 before = actor.transform.localPosition;
-                AssertPosition(actor.AdvanceMovement(0d), before);
+                object item = Private<IDictionary>(world, "active")[id];
+                var route = Property<EncounterRouteRuntime>(item, "Route");
+                if (route == null) AssertPosition(actor.AdvanceMovement(0d), before);
+                else
+                {
+                    // T699AA3显式无尽路线接管主体中心，不能再调用已退出生产采样的原型移动覆盖Transform。
+                    var body = controller.GetComponent<EnemyBodyView>();
+                    Vector2 center = controller.transform.parent.InverseTransformPoint(body.Center);
+                    Assert.That(center.x, Is.EqualTo(route.Current.X).Within(.001));
+                    Assert.That(center.y, Is.EqualTo(route.Current.Y).Within(.001));
+                    Assert.That(center.x, Is.GreaterThan(1920));
+                }
                 bornAt[controller.Damage.HitTargetId] = before;
                 observed++;
             }

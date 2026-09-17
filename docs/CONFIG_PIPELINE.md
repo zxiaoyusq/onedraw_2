@@ -20,12 +20,12 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `16` / content `0.20.0-sample` / content hash `8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a`。
-- 权威工作簿与镜像均162,456字节，SHA-256 `9cbe8f426a52a15444ee53354319513221965082d45997dec1b5e33550781d48`，字节一致。
-- JSON为329,089字节、SHA-256 `61d8087a205703481ca674ad2b9f25132e2a550d8499e6d863d2eacfdca2a1d8`，37表936条；ConfigIds为35组411常量、53,467字节，SHA-256 `48c684e2653082d7fd7f6ec0036c80b5fbfbb2c013308745cd4e6ba3f774f282`；65字节hash旁车SHA-256为`6d4858d096f84a2a7b5eb5b933c2084dfc54fd1fabf6ec16d5e77a302b7d6518`。
-- T699AA2新增Enemies六个主体尺寸字段，FieldDictionary增至380；Enums120、Registry76键不变。权威源经既有导出器生成JSON/hash/ConfigIds与审查样例，Runtime兼容0.20.x。
-- 38Sheet无关值/公式与原生冻结、合并、验证、保护保持；修正TblEnemies（A4:N11→A4:U12）与TblFieldDictionary（A4:J252→A4:J386）原有范围滞后，表名/样式不变。变更区渲染目检、结构比较和公式错误扫描通过。
-- 新增主体两轴越界非法样本后共52个。ConfigExporter72/72及只读漂移门、全量EditMode310/310通过；PlayMode完成83项，6项旧配置日志快照失败，修正测试后关联4/4与ConfigPipeline3/3通过。`--skip-unity`自身仅报告PARTIAL_PASS，Unity证据独立保存于T699AA2目录；不伪称单次全量PlayMode全绿。
+- schema `17` / content `0.21.0-sample` / content hash `09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a`。
+- 权威工作簿与镜像均165,476字节，SHA-256 `afd2c47359a5ad434579bd25097a803c5f30ade653059b4af00d61d65d272e25`，字节一致。
+- JSON为337,902字节、SHA-256 `1a78e43d2ab1a0568882a5fb35393ce15f4ca49df271837c98b5d1331651e39d`，37表953条；ConfigIds为35组418常量、54,529字节，SHA-256 `45ea6536d796dc1130265726a15d6aae8b605b65dd4ca4d54d80816598c1637b`；65字节hash旁车SHA-256为`1f5ad3b3dafcac29cf9526633defaea54dec5c98e7a637db3538de7835e8d2c9`。
+- T699AA3新增EncounterTemplates七个路线字段与七个Global值，FieldDictionary387、可见中文列名397、Enums123、枚举引用字段34；Registry76键不变。权威源经正式导出器生成JSON/hash/ConfigIds与审查样例，Runtime兼容0.21.x，主索引373、分组索引65。
+- 38Sheet无关值/公式与原生冻结、合并、验证、保护保持；扩展EncounterTemplatesTable（A4:J14→A4:Q14）、TblGlobal（A4:H88→A4:H95）、TblFieldDictionary（A4:J386→A4:J393），修正原滞后TblEnums（A4:D93→A4:D127），表名/样式不变。四个变更区渲染目检、结构比较、公式错误扫描通过。
+- 新增路线保形/安全区/箭头颜色非法样本后共55个。ConfigExporter75/75及只读漂移门、全量EditMode320/320通过。PlayMode完成86项，2项旧反射测试失败；关联11项先10项通过，最后旧画外出生等待条件适配后墙组2/2通过，覆盖原失败项。`--skip-unity`自身仅报告PARTIAL_PASS，Unity证据独立保存于T699AA3目录；不伪称单次全量86/86。
 
 ## 已实现命令
 

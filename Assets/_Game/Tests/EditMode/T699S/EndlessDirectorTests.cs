@@ -209,9 +209,16 @@ namespace OneStrokeDemon.Tests.EditMode.T699S
                     if (ForceCircleOverEverySpawn) CircleOverlapViolationCount++;
                 }
                 EnemyConfig enemy = config.GetEnemy(request.EnemyId);
-                double speed = enemy.MoveSpeedRefPxSec * request.Modifier.SpeedMultiplier;
-                if (speed > 0d && ((request.Position.X - playerAnchorX) * width) / speed < 3.999d)
-                    ReactionViolationCount++;
+                if (request.Route != null)
+                {
+                    // 无尽改用实例路线的几何预测，不能再用已不参与生产移动的原型速度估算。
+                    var r = request.Route.Route;
+                    var route = new EncounterRouteRuntime(request.Route, request.Position.X, request.Position.Y,
+                        width, 0, width, r.BottomNormalized * height, r.TopNormalized * height,
+                        60, 60, 45, 45, playerAnchorX * width, .34 * height, 120, 120);
+                    if (route.EarliestContactAge - route.FirstVisibleAge < request.Route.MinimumReactionSeconds - .0001)
+                        ReactionViolationCount++;
+                }
                 active.Add(entityId, new Entity(x, y, bomb, elite, stealth, 7d));
                 SpawnSequence.Add($"{request.WaveId}|{request.EnemyId}|{request.Modifier.ModifierId}|{request.Position.X:F3}|{request.Position.Y:F3}");
                 SpawnCountInCurrentStep++;

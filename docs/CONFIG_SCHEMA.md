@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 16`、`contentVersion = 0.20.0-sample`。
+- 当前冻结版本：`schemaVersion = 17`、`contentVersion = 0.21.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -497,7 +497,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - `sfx_ink_touch`复用非静音`audio_sfx_hit`，音量/音高/冷却配置化；`feedback_ink_hit/death`不强停顿/震屏。Registry引用、类型和76键计数不变。
 - 权威源与镜像同步，TblGlobal由A4:H83扩至A4:H88、TblAudioCues由A4:H23扩至A4:H24；原生表名/样式、Sheet顺序、字段、公式、合并、验证、冻结及无关值保持不变。
 
-## 55. T699AA2主体尺度与命中边界（当前快照）
+## 55. T699AA2主体尺度与命中边界（该任务快照）
 
 - schema16/content`0.20.0-sample`；38Sheet、37数据表936条、FieldDictionary380条、Enums120条、35组411个ID。content hash为`8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a`，Runtime兼容0.20.x。
 - Enemies新增六个必填float。`bodyHeightRefPx`（1～1080）表示角色核心身体显示高度，不含武器、尾部或透明留白；以1080参考屏幕为尺度，而非源PNG像素。
@@ -507,3 +507,13 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - 缩放=目标主体高度÷首帧主体原始高度。主体中心同时用于命中框、墙占位、墨/伤害带与无尽占位事实；弱点半径始终保持WeakpointRules的参考像素值。
 - `EnemyBehaviors.indicatorRadiusRefPx`复用现有值：炸弹红圈同时是实际圆形命中边界，划线自身半径正常参与扫圆接触；幽灵提示环仍只是位置提示，不覆盖主体判定。新增字段未改变HP/速度/攻击/CD/无尽模板。
 - 工作簿补齐中文字段名与业务说明；修正既有原生表范围漏行/漏列：TblEnemies `A4:N11→A4:U12`，TblFieldDictionary `A4:J252→A4:J386`，保留表名/样式、无关内容、公式、冻结、合并、验证和保护。
+
+## 56. T699AA3队伍路线与画外可见窗口（当前快照）
+
+- schema17/content`0.21.0-sample`；38Sheet、37数据表953条、FieldDictionary387条、Enums123条、35组418个ID。content hash `09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a`，Runtime兼容0.21.x。
+- EncounterTemplates新增必填字段：`routeType`（Straight/Arc/Charge）、`routeSpeedRefPxSec`（1～500）、`formationSec`（1～20）、`arcHeightRefPx`（-100～100）、`chargeWindupSec`（0.1～5）、`chargeSpeedRefPxSec`（1～800）、`rangedHoldSec`（0.1～20）。速度均为参考像素每秒；保形/准备/停留单位秒。共用模板路线消除混合池各自Sine/Dive干扰；阶段速度倍率仍生效，池内个体精英速度不再拆散队伍。
+- `routeType`：Straight整体平移；Arc全队共用一次浅弧；Charge近战保形后准备、锁向并加速。Ranged/Support无论模板类型均停留后右退；炸弹静止/Boss独立路线不消费这些字段。
+- Global新增：`endless_entry_padding_ref_px=220`、`endless_body_margin_ref_px=120`、`endless_combat_bottom_normalized=0.22`、`endless_combat_top_normalized=0.82`、`endless_charge_cue_length_ref_px=100`、`endless_charge_cue_width_ref_px=6`（float），`endless_charge_cue_color=#FFB34FFF`（string）。战斗区与设备安全区取交集；缓弧/主体边距从上下内缩，非战斗HUD区不参与槽位映射。
+- `EndlessStages.minReactionSec`改为主体首次可见到最早可能接触的真实路径窗口；按实际主体/玩家盒与加速轨迹延长末段，发射前也留足窗口，再加攻击前摇和弹体飞行。`EncounterSlots.spawnPointId`仍引用作者槽位，不直接决定移动怪最终出生屏幕坐标；显式Route保持归一化校验不变。
+- 导出CFG009拒绝无效区域/缓冲/箭头颜色、无法容纳缓弧或保形短于延迟入场；生产再按真实素材主体与玩家几何拒绝不可能的路线，不静默夹取或补第二套数值。替换超大主体/改设备布局须复核此几何边界。
+- 首轮默认170速度（重型模板140）/5.5秒保形，enc_diagonal使用Arc高度40，enc_dual_lane使用Charge准备1秒/速度360；远程停留4秒。原HP/伤害、技能CD、阶段预算/间隔/倍率、模板权重和槽位值不变。

@@ -20,7 +20,8 @@ namespace OneStrokeDemon.Levels
             SpawnLane lane,
             SpawnFacing facing,
             SpawnPattern pattern,
-            in EnemyModifierDefinition modifier)
+            in EnemyModifierDefinition modifier,
+            EncounterRouteSpawn route = null)
         {
             ScheduleSequence = scheduleSequence;
             LevelId = levelId;
@@ -35,6 +36,7 @@ namespace OneStrokeDemon.Levels
             Facing = facing;
             Pattern = pattern;
             Modifier = modifier;
+            Route = route;
         }
 
         public long ScheduleSequence { get; }
@@ -62,6 +64,9 @@ namespace OneStrokeDemon.Levels
         public SpawnPattern Pattern { get; }
 
         public EnemyModifierDefinition Modifier { get; }
+
+        /// <summary>仅无尽普通移动敌人携带画外路线；教学、静止炸弹与Boss保持既有独立策略。</summary>
+        public EncounterRouteSpawn Route { get; }
 
         public bool IsValid =>
             ScheduleSequence > 0L &&

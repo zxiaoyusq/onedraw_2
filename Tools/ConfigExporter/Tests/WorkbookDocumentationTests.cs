@@ -70,11 +70,11 @@ public sealed class WorkbookDocumentationTests
             }
         }
 
-        Assert.Equal(390, documentedHeaderCount);
+        Assert.Equal(397, documentedHeaderCount);
     }
 
     /// <summary>
-    /// 验证380个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
+    /// 验证387个业务字段说明均与可见中文名称一致，并包含实际用途而非模板占位句。
     /// </summary>
     [Fact]
     public void FieldDictionaryDescriptionsAreSpecificAndMatchVisibleLabels()
@@ -126,7 +126,7 @@ public sealed class WorkbookDocumentationTests
             documentedFieldCount++;
         }
 
-        Assert.Equal(380, documentedFieldCount);
+        Assert.Equal(387, documentedFieldCount);
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class WorkbookDocumentationTests
             documentedEnumCount++;
         }
 
-        Assert.Equal(120, documentedEnumCount);
+        Assert.Equal(123, documentedEnumCount);
 
         WorksheetPart dictionaryPart = GetWorksheetPart(workbookPart, sheets["FieldDictionary"]);
         SheetData dictionaryData = dictionaryPart.Worksheet?.GetFirstChild<SheetData>()
@@ -210,7 +210,7 @@ public sealed class WorkbookDocumentationTests
             enumFieldCount++;
         }
 
-        Assert.Equal(33, enumFieldCount);
+        Assert.Equal(34, enumFieldCount);
         Assert.Contains("以哪个业务事件作为startDelaySec的计时基准", descriptions["Waves.startTrigger"]);
         Assert.Contains("不是本波总生成数", descriptions["Waves.maxAlive"]);
         Assert.Contains("单独修改不会自动改变飞行、碰撞层或移动", descriptions["SpawnPoints.lane"]);

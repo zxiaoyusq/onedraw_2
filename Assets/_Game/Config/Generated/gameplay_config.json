@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 16,
-  "contentVersion": "0.20.0-sample",
-  "contentHash": "8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a",
+  "schemaVersion": 17,
+  "contentVersion": "0.21.0-sample",
+  "contentHash": "09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -76,7 +76,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 16,
+      "intValue": 17,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -88,7 +88,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.20.0-sample",
+      "stringValue": "0.21.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -112,6 +112,76 @@
       "boolValue": null,
       "unit": "count",
       "description": "伤害数字池预热"
+    },
+    {
+      "key": "endless_body_margin_ref_px",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 120,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "px",
+      "description": "无尽队伍纵向编排为最大主体预留的半尺寸。与缓弧高度一起从战斗区上下边缘内缩，保证身体不压住HUD；替换更大主体时须复核。"
+    },
+    {
+      "key": "endless_charge_cue_color",
+      "valueType": "string",
+      "intValue": null,
+      "floatValue": null,
+      "stringValue": "#FFB34FFF",
+      "boolValue": null,
+      "unit": "color",
+      "description": "近战突进准备箭头的RGBA颜色，使用#RRGGBBAA。只控制提示，不改变怪物可攻击状态。"
+    },
+    {
+      "key": "endless_charge_cue_length_ref_px",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 100,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "px",
+      "description": "近战突进准备时锁向箭头的参考像素长度，箭头只提示方向，不是伤害范围。"
+    },
+    {
+      "key": "endless_charge_cue_width_ref_px",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 6,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "px",
+      "description": "近战突进准备箭头的参考像素线宽，不影响刀笔命中或防御墙宽度。"
+    },
+    {
+      "key": "endless_combat_bottom_normalized",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 0.22,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "ratio",
+      "description": "无尽移动怪主体可用战斗区下边界，0是参考屏幕底边、1是顶边。与实际设备安全区取交集，底部技能提示区不参与路线编排。"
+    },
+    {
+      "key": "endless_combat_top_normalized",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 0.82,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "ratio",
+      "description": "无尽移动怪主体可用战斗区上边界，预留顶部生命与评分HUD。与下边界及主体边距共同确定队伍可活动的纵向空间。"
+    },
+    {
+      "key": "endless_entry_padding_ref_px",
+      "valueType": "float",
+      "intValue": null,
+      "floatValue": 220,
+      "stringValue": "",
+      "boolValue": null,
+      "unit": "px",
+      "description": "移动敌人在安全屏幕右边之外的出生缓冲距离，以主体中心计。须大于最大主体半宽，保证先从画外进入；静止炸弹仍在安全槽位出现。"
     },
     {
       "key": "enemy_pool_exhaustion_policy",
@@ -3868,6 +3938,24 @@
       "value": "Support",
       "displayName": "支援",
       "description": "为其他敌人提供支援行为的高优先级目标。"
+    },
+    {
+      "enumType": "EncounterRouteType",
+      "value": "Arc",
+      "displayName": "Arc",
+      "description": "缓弧队伍：全体共用一次浅弧相位，不逐只正弦乱摆。"
+    },
+    {
+      "enumType": "EncounterRouteType",
+      "value": "Charge",
+      "displayName": "Charge",
+      "description": "准备突进：保形后近战停顿显示方向箭头，再锁向加速；远程仍停留退场。"
+    },
+    {
+      "enumType": "EncounterRouteType",
+      "value": "Straight",
+      "displayName": "Straight",
+      "description": "平直队伍：整体平移后分近战接近与远程停留退场。"
     },
     {
       "enumType": "EncounterTemplateType",
@@ -8345,7 +8433,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最短反应秒数：按出生横坐标到玩家锚点的距离除以最终移动速度计算；不足时该敌人候选被过滤。"
+      "description": "最短反应秒数：移动敌人主体首次进入安全画面后，到最早接触伤害必须保留的秒数。运行时按实际路线、加速、主体与玩家边界延长过快末段；开始攻击也不早于该窗口，投射物还需前摇和飞行。"
     },
     {
       "sheet": "EndlessStages",
@@ -8636,6 +8724,90 @@
       "description": "启用：false时模板保留内容但完全不参与运行时选择；首版Boss压力模板用此开关保持可选。"
     },
     {
+      "sheet": "EncounterTemplates",
+      "field": "routeType",
+      "type": "string",
+      "required": "true",
+      "default": "",
+      "min": null,
+      "max": null,
+      "enumType": "EncounterRouteType",
+      "foreignKey": "",
+      "description": "队伍路线类型：本遭遇所有移动怪共用的主体路线。Straight=平直入场，Arc=沿同一缓弧入场，Charge=保形后停顿预警再锁向突进。不混用怪物原型正弦或俯冲；静止炸弹和Boss不使用。"
+    },
+    {
+      "sheet": "EncounterTemplates",
+      "field": "routeSpeedRefPxSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 1,
+      "max": 500,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "队伍推进速度：整队每秒向左推进的参考像素距离，同时用于普通近战末段和远程退场。乘无尽阶段速度倍率，不乘池内个体精英倍率，避免队形散开。"
+    },
+    {
+      "sheet": "EncounterTemplates",
+      "field": "formationSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 1,
+      "max": 20,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "队伍保形时长：从本次遭遇首个计划出生起，共用入场和保形阶段持续多久。须覆盖最后一只的出生延迟及可见操作窗口；结束后近战接近玩家，远程停留后退场。"
+    },
+    {
+      "sheet": "EncounterTemplates",
+      "field": "arcHeightRefPx",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": -100,
+      "max": 100,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "缓弧偏移高度：Arc队伍在保形阶段整体偏离基准通道的最大参考像素距离。正值向上、负值向下，首尾回到基准线，成员共用弧线相位；其他路线忽略。"
+    },
+    {
+      "sheet": "EncounterTemplates",
+      "field": "chargeWindupSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0.1,
+      "max": 5,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "突进准备时长：Charge近战在保形结束后原地显示锁向箭头的时长，结束再加速接近玩家。期间可以攻击或放墙、减速；不是攻击表中投射物的前摇。"
+    },
+    {
+      "sheet": "EncounterTemplates",
+      "field": "chargeSpeedRefPxSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 1,
+      "max": 800,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "突进参考速度：Charge近战末段的路程除以此速度得到基准耗时，实际采用二次加速轨迹。若会早于阶段最短可见反应窗口接触玩家，系统延长该段耗时。"
+    },
+    {
+      "sheet": "EncounterTemplates",
+      "field": "rangedHoldSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": 0.1,
+      "max": 20,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "远程停留时长：池角色为Ranged或Support的怪物在保形结束后停留多久，再向右退到画外回收。退场期间停止发起和释放攻击，避免循环悬停永久占据刷怪名额。"
+    },
+    {
       "sheet": "EncounterSlots",
       "field": "templateId",
       "type": "string",
@@ -8681,7 +8853,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "SpawnPoints.spawnPointId",
-      "description": "出生点ID：提供右半屏基础归一化坐标、通道、抖动和朝向；偏移在该坐标上叠加。"
+      "description": "出生点ID：引用队伍槽位的参考位置与lane。无尽移动怪将槽位转换到安全战斗区，并从右侧画外缓冲带进入，不直接在该屏幕坐标弹出；静止炸弹仍使用原位置。"
     },
     {
       "sheet": "EncounterSlots",
@@ -9463,7 +9635,14 @@
       "isDangerous": false,
       "isHighPressure": false,
       "restAfterSec": 0,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 140,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_basic_line",
@@ -9475,7 +9654,14 @@
       "isDangerous": false,
       "isHighPressure": false,
       "restAfterSec": 0,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_bomb_break",
@@ -9487,7 +9673,14 @@
       "isDangerous": true,
       "isHighPressure": false,
       "restAfterSec": 1,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_boss_pressure",
@@ -9499,7 +9692,14 @@
       "isDangerous": true,
       "isHighPressure": true,
       "restAfterSec": 5,
-      "enabled": false
+      "enabled": false,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_diagonal",
@@ -9511,7 +9711,14 @@
       "isDangerous": false,
       "isHighPressure": false,
       "restAfterSec": 0,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Arc",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 40,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_dual_lane",
@@ -9523,7 +9730,14 @@
       "isDangerous": false,
       "isHighPressure": false,
       "restAfterSec": 0,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Charge",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_elite_support",
@@ -9535,7 +9749,14 @@
       "isDangerous": true,
       "isHighPressure": true,
       "restAfterSec": 3,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 140,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_ghost_mix",
@@ -9547,7 +9768,14 @@
       "isDangerous": true,
       "isHighPressure": false,
       "restAfterSec": 1,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_rest",
@@ -9559,7 +9787,14 @@
       "isDangerous": false,
       "isHighPressure": false,
       "restAfterSec": 4,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     },
     {
       "templateId": "enc_v_formation",
@@ -9571,7 +9806,14 @@
       "isDangerous": false,
       "isHighPressure": false,
       "restAfterSec": 0,
-      "enabled": true
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 5.5,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4
     }
   ],
   "encounterSlots": [

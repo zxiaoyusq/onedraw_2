@@ -1,0 +1,54 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789609840637,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"854d4f8675454319b00ab310c785f98d\",\"status\":\"failed\",\"mode\":\"PlayMode\",\"started_unix_ms\":1789609811422,\"finished_unix_ms\":1789609862322,\"last_update_unix_ms\":1789609862322,\"progress\":{\"completed\":11,\"total\":11,\"current_test_full_name\":null,\"current_test_started_unix_ms\":1789609859408,\"last_finished_test_full_name\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState\",\"last_finished_unix_ms\":1789609862301,\"stuck_suspected\":false,\"editor_is_focused\":false,\"blocked_reason\":null,\"failures_so_far\":[{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses\",\"message\":\"  Expected: 0\\n  But was:  5\\n\"}],\"failures_capped\":false},\"error\":null,\"result\":null},\"hint\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "854d4f8675454319b00ab310c785f98d",
+          "status": "failed",
+          "mode": "PlayMode",
+          "started_unix_ms": 1789609811422,
+          "finished_unix_ms": 1789609862322,
+          "last_update_unix_ms": 1789609862322,
+          "progress": {
+            "completed": 11,
+            "total": 11,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1789609859408,
+            "last_finished_test_full_name": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState",
+            "last_finished_unix_ms": 1789609862301,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses",
+                "message": "  Expected: 0\n  But was:  5\n"
+              }
+            ],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": null
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

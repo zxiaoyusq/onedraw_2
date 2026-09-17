@@ -328,6 +328,10 @@ namespace OneStrokeDemon.Levels
             int bombs = facts.BombActiveCount;
             int elites = facts.EliteActiveCount;
             var positions = new List<NormalizedSpawnPosition>();
+            double minimumX = 1d;
+            for (int s = 0; s < template.Slots.Count; s++)
+                for (int n = 0; n < template.Slots[s].Count; n++)
+                    minimumX = Math.Min(minimumX, ResolvePosition(template.Slots[s], template.TemplateId, n).X);
             for (int slotIndex = 0; slotIndex < template.Slots.Count; slotIndex++)
             {
                 EncounterSlotDefinition slot = template.Slots[slotIndex];
@@ -350,7 +354,12 @@ namespace OneStrokeDemon.Levels
                     if (entry.Role == EncounterEnemyRole.Elite) elites++;
                     positions.Add(position);
                     EnemyModifierDefinition modifier = ComposeModifier(entry.Modifier, stage);
-                    double due = ElapsedSeconds + slot.DelaySeconds + (occurrence * slot.IntervalSeconds);
+                    double delay = slot.DelaySeconds + (occurrence * slot.IntervalSeconds);
+                    double due = ElapsedSeconds + delay;
+                    // 同队只采用模板速度与阶段倍率。延迟出生补入共享相位，成员保留由槽位/时间形成的相对偏移。
+                    var route = entry.Role == EncounterEnemyRole.Bomb || entry.IsBoss ? null :
+                        new EncounterRouteSpawn(template.Route, delay, minimumX, stage.SpeedMultiplier,
+                            stage.MinimumReactionSeconds, entry.Role == EncounterEnemyRole.Ranged || entry.Role == EncounterEnemyRole.Support);
                     string spawnId = $"{template.TemplateId}_{encounterCount + 1}_{slot.Order}_{occurrence + 1}";
                     var request = new LevelSpawnRequest(
                         nextScheduleSequence++,
@@ -365,7 +374,8 @@ namespace OneStrokeDemon.Levels
                         slot.SpawnPoint.Lane,
                         slot.SpawnPoint.Facing,
                         slot.Pattern,
-                        modifier);
+                        modifier,
+                        route);
                     pending.Add(new PlannedSpawn(request, entry.Role, due));
                 }
             }
@@ -457,10 +467,7 @@ namespace OneStrokeDemon.Levels
                 return false;
             if (entry.Role == EncounterEnemyRole.Elite && elites >= stage.MaxEliteActive)
                 return false;
-            double speed = entry.MoveSpeedReferencePixelsPerSecond * entry.Modifier.SpeedMultiplier * stage.SpeedMultiplier;
-            double approachDistance = (position.X - definition.PlayerAnchorXNormalized) * definition.ReferenceWidth;
-            if (speed > 0d && approachDistance / speed + Epsilon < stage.MinimumReactionSeconds)
-                return false;
+            // 实际可见窗口由生产路线按主体/玩家几何求解并兜底限制攻击，不再用槽位横距÷原型速度冒充公平性。
             return entry.Role != EncounterEnemyRole.Bomb || IsBombPlacementSafe(stage, facts, planned, position);
         }
 

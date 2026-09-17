@@ -196,7 +196,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
             {
                 bool didSpawn = (bool)trySpawn.Invoke(
                     projectiles,
-                    new object[] { projectileIds[index], source, timestamp });
+                    new object[] { projectileIds[index], source, timestamp, null, null });
                 Assert.That(didSpawn, Is.True, projectileIds[index]);
                 spawned[index] = session.GetActiveProjectile(index);
                 Assert.That(spawned[index].Rules.ProjectileId, Is.EqualTo(projectileIds[index]));
@@ -378,8 +378,10 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
                     FindObjectsSortMode.None);
                 for (int index = 0; index < enemies.Length; index++)
                 {
+                    // T699AA3出生在画外，挡弹测试需等待发射源实际进入画面，而不是假设出生即在墙边。
                     if (enemies[index].IsAlive &&
-                        string.Equals(enemies[index].Definition.EnemyId, enemyId, StringComparison.Ordinal))
+                        string.Equals(enemies[index].Definition.EnemyId, enemyId, StringComparison.Ordinal) &&
+                        Camera.main.WorldToViewportPoint(enemies[index].transform.position).x < .85f)
                     {
                         assign(enemies[index]);
                         yield break;

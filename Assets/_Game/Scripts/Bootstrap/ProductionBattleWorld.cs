@@ -21,6 +21,7 @@ namespace OneStrokeDemon.Bootstrap
         private readonly PlayerCombatController player;
         private readonly Collider2D playerBody;
         private readonly Transform root;
+        private readonly Camera battleCamera;
         private readonly EnemyArchetypePool pool;
         private readonly ProductionProjectileRuntime projectiles;
         private readonly ProductionSlowVfxRuntime slowVfx;
@@ -68,6 +69,7 @@ namespace OneStrokeDemon.Bootstrap
                     "Production player must expose a body Collider2D.",
                     nameof(playerController));
             root = configuredRoot ?? throw new ArgumentNullException(nameof(configuredRoot));
+            battleCamera = Camera.main;
             this.persistentFields = persistentFields ?? throw new ArgumentNullException(nameof(persistentFields));
             Ink = new InkTrailRuntime(InkTrailSettings.FromConfig(config));
             inkTargetIds = new List<long>(Ink.Settings.Capacity);
@@ -109,7 +111,7 @@ namespace OneStrokeDemon.Bootstrap
 
         public event Action<long> EnemyDefeatedByField;
 
-        /// <summary>炸弹无人处理到期时请求会话按非击杀路径回收。</summary>
+        /// <summary>炸弹自然到期或远程退到画外时请求会话按非击杀路径回收。</summary>
         public event Action<long> EnemyExpiredNaturally;
 
         /// <summary>炸弹受到玩家伤害时已经向玩家反噬，并请求会话按非击杀路径回收。</summary>
@@ -366,6 +368,18 @@ namespace OneStrokeDemon.Bootstrap
                 bodyView,
                 behaviorRuntime,
                 behaviorView);
+            if (request.Route != null)
+            {
+                item.Route = CreateRoute(request, bodyView);
+                PlaceBody(item, item.Route.Current);
+                item.RouteClockTime = flow?.ElapsedSeconds ?? 0d;
+                if (request.Route.Route.Type == "Charge" && !request.Route.Retreat)
+                {
+                    item.RouteCue = gameObject.GetComponent<EnemyRouteCueView>();
+                    if (item.RouteCue == null) item.RouteCue = gameObject.AddComponent<EnemyRouteCueView>();
+                    item.RouteCue.Configure(config, root);
+                }
+            }
             entityId = candidate;
             active.Add(candidate, item);
             ApplyBehaviorSnapshot(item, behaviorRuntime.Advance(
@@ -482,10 +496,16 @@ namespace OneStrokeDemon.Bootstrap
                 if (!item.Controller.IsAlive || !item.IsPooled ||
                     !item.BehaviorSnapshot.CanMove)
                 {
+                    if (item.Route != null) item.RouteClockTime = movementElapsedSeconds;
                     continue;
                 }
 
                 item.Controller.Buffs.Tick(actorTimestamp);
+                if (item.Route != null)
+                {
+                    AdvanceRoute(item, movementElapsedSeconds, gameplayTimestamp, actorTimestamp, ids[index]);
+                    continue;
+                }
                 double movementAge = item.MovementClock.GetScaledElapsedSeconds(
                     movementElapsedSeconds,
                     item.Request.Modifier.SpeedMultiplier * item.Controller.MovementMultiplier);
@@ -544,7 +564,7 @@ namespace OneStrokeDemon.Bootstrap
                 // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
                 if (item.IsPooled)
                 {
-                    if (!item.BehaviorSnapshot.CanAttack)
+                    if (!item.BehaviorSnapshot.CanAttack || !RouteAllowsAttack(item))
                     {
                         continue;
                     }
@@ -642,6 +662,12 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             double gameplayTimestamp = flow?.Flow.Time.Current.GameplayElapsedSeconds ?? 0d;
+            ActiveEnemy owner = null;
+            foreach (var pair in active)
+                if (pair.Value.Controller == source) { owner = pair.Value; break; }
+            // 暂停/退场可能发生在攻击前摇期间；释放时再次检查可见窗口，画外不生成伤害。
+            if (owner != null && (!RouteAllowsAttack(owner) ||
+                (owner.Route != null && flow.Flow.State != BattleFlowState.Playing))) return;
             Vector2 playerReferencePosition = root.InverseTransformPoint(player.transform.position);
             if (squareWall.TryAbsorbEnemyAttack(source, action, playerReferencePosition))
             {
@@ -653,7 +679,9 @@ namespace OneStrokeDemon.Bootstrap
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (!string.IsNullOrEmpty(action.ProjectileId))
             {
-                projectiles.TrySpawn(action.ProjectileId, source, gameplayTimestamp);
+                projectiles.TrySpawn(action.ProjectileId, source, gameplayTimestamp,
+                    owner?.Route != null ? GetBodyReferenceCenter(owner) : (Vector2?)null,
+                    owner?.Route != null ? (Vector2)root.InverseTransformPoint(playerBody.bounds.center) : (Vector2?)null);
             }
 
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
@@ -772,6 +800,7 @@ namespace OneStrokeDemon.Bootstrap
             int targetId = item.Controller.Damage.HitTargetId;
             slowVfx.ReleaseTarget(item.GameObject.transform);
             item.BehaviorView?.ResetForPool();
+            item.RouteCue?.ResetForPool();
             // 检查入口状态、依赖或生命周期边界，避免重复装配和悬空引用。
             if (item.IsPooled)
             {
@@ -1240,6 +1269,75 @@ namespace OneStrokeDemon.Bootstrap
         // 使用缓存首帧主体中心，而非脚底锚点；Transform换算不依赖本帧物理同步是否已执行。
         private Vector2 GetBodyReferenceCenter(ActiveEnemy item) => root.InverseTransformPoint(item.BodyView.Center);
 
+        private EncounterRouteRuntime CreateRoute(in LevelSpawnRequest request, EnemyBodyView body)
+        {
+            var definition = request.Route.Route;
+            double left = 0, right = referenceWidth;
+            double bottom = definition.BottomNormalized * referenceHeight, top = definition.TopNormalized * referenceHeight;
+            if (battleCamera != null)
+            {
+                Rect safe = Screen.safeArea;
+                float depth = Vector3.Dot(root.position - battleCamera.transform.position, battleCamera.transform.forward);
+                Vector3 minimum = root.InverseTransformPoint(battleCamera.ScreenToWorldPoint(new Vector3(safe.xMin, safe.yMin, depth)));
+                Vector3 maximum = root.InverseTransformPoint(battleCamera.ScreenToWorldPoint(new Vector3(safe.xMax, safe.yMax, depth)));
+                left = Math.Max(left, minimum.x); right = Math.Min(right, maximum.x);
+                bottom = Math.Max(bottom, minimum.y); top = Math.Min(top, maximum.y);
+            }
+            Physics2D.SyncTransforms();
+            Vector2 center = root.InverseTransformPoint(playerBody.bounds.center);
+            Vector2 half = root.InverseTransformVector(playerBody.bounds.extents);
+            return new EncounterRouteRuntime(request.Route, request.Position.X, request.Position.Y,
+                referenceWidth, left, right, bottom, top, body.Layout.ReferenceWidth / 2, body.Layout.ReferenceHeight / 2,
+                body.Layout.ReferenceWidth * body.Layout.ContactScale / 2, body.Layout.ReferenceHeight * body.Layout.ContactScale / 2,
+                center.x, center.y, half.x, half.y);
+        }
+
+        private void PlaceBody(ActiveEnemy item, EncounterRouteSample sample)
+        {
+            Vector2 offset = GetBodyReferenceCenter(item) - (Vector2)item.GameObject.transform.localPosition;
+            item.GameObject.transform.localPosition = new Vector3((float)sample.X - offset.x, (float)sample.Y - offset.y, 0);
+        }
+
+        private bool RouteAllowsAttack(ActiveEnemy item)
+        {
+            if (item.Route == null) return true;
+            Vector2 center = GetBodyReferenceCenter(item);
+            return item.Route.CanAttack(center.x, center.y);
+        }
+
+        private void AdvanceRoute(ActiveEnemy item, double elapsed, double gameplayTimestamp, double actorTimestamp, long id)
+        {
+            double delta = Math.Max(0, elapsed - item.RouteClockTime) * item.Controller.MovementMultiplier;
+            item.RouteClockTime = elapsed;
+            if (delta <= 0) return;
+            Vector2 previous = GetBodyReferenceCenter(item);
+            var proposed = item.Route.Sample(item.Route.Age + delta);
+            Vector2 desired = new Vector2((float)proposed.X, (float)proposed.Y);
+            if (squareWall.TryConstrainMovement(previous, desired, item.BodyView.ContactRadiusReferencePixels, out _))
+            {
+                // 保留上一个安全采样点且不提交时间；减速结束/墙消失均从这里继续，不能跳到未走过的路线年龄。
+                SquareWallBlocked?.Invoke();
+                if (item.BehaviorSnapshot.VisibilityPhase == EnemyVisibilityPhase.Hidden &&
+                    item.Behavior.TryReveal(EnemyRevealReason.SquareWall, gameplayTimestamp))
+                {
+                    ApplyBehaviorSnapshot(item, item.Behavior.Advance(gameplayTimestamp));
+                    item.Controller.ApplyBuff(config.GetBuff(ConfigIds.Buffs.BuffStun), item.Behavior.Definition.RevealStunSeconds,
+                        "behavior:square_wall_reveal", Math.Max(actorTimestamp, item.Controller.State.LastTimestamp));
+                }
+            }
+            else
+            {
+                item.Route.Commit(delta);
+                PlaceBody(item, proposed);
+            }
+            var current = item.Route.Current;
+            Vector2 playerCenter = root.InverseTransformPoint(playerBody.bounds.center);
+            if (item.Behavior.TryRevealByProximity(current.X, current.Y, playerCenter.x, playerCenter.y, gameplayTimestamp))
+                ApplyBehaviorSnapshot(item, item.Behavior.Advance(gameplayTimestamp));
+            item.RouteCue?.Show(GetBodyReferenceCenter(item), playerCenter, current.Preparing);
+            if (current.Exited) naturallyExpiredIds.Add(id);
+        }
+
         // 处理 ResolveSupportTarget 对应的入口装配逻辑，并维护会话所有权和跨场景边界。
         private ISkillEffectTarget ResolveSupportTarget(string targetId)
         {
@@ -1386,6 +1484,9 @@ namespace OneStrokeDemon.Bootstrap
             public EnemyBehaviorSnapshot BehaviorSnapshot { get; set; }
             public double InkSafeBefore { get; set; }
             public EnemyMovementAgeClock MovementClock { get; }
+            public EncounterRouteRuntime Route { get; set; }
+            public EnemyRouteCueView RouteCue { get; set; }
+            public double RouteClockTime { get; set; }
         }
     }
 }

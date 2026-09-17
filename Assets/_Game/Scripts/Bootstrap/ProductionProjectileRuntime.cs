@@ -84,7 +84,9 @@ namespace OneStrokeDemon.Bootstrap
         public bool TrySpawn(
             string projectileId,
             EnemyController source,
-            double gameplayTimestamp)
+            double gameplayTimestamp,
+            Vector2? startOverride = null,
+            Vector2? targetOverride = null)
         {
             ThrowIfDisposed();
             if (source == null)
@@ -116,8 +118,8 @@ namespace OneStrokeDemon.Bootstrap
             }
 
             RemoveReusedOrStaleEntries(controller);
-            Vector2 start = referenceRoot.InverseTransformPoint(source.transform.position);
-            Vector2 target = referenceRoot.InverseTransformPoint(player.transform.position);
+            Vector2 start = startOverride ?? (Vector2)referenceRoot.InverseTransformPoint(source.transform.position);
+            Vector2 target = targetOverride ?? (Vector2)referenceRoot.InverseTransformPoint(player.transform.position);
             Vector2 direction = target - start;
             if (direction.sqrMagnitude <= Mathf.Epsilon)
             {

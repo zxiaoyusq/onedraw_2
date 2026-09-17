@@ -139,7 +139,8 @@ namespace OneStrokeDemon.Levels
         internal EncounterTemplateDefinition(
             EncounterTemplateConfig row,
             EncounterTemplateType type,
-            IReadOnlyList<EncounterSlotDefinition> slots)
+            IReadOnlyList<EncounterSlotDefinition> slots,
+            EncounterRouteDefinition route)
         {
             TemplateId = row.TemplateId;
             MinimumStageOrder = checked((int)row.MinStageOrder);
@@ -151,6 +152,7 @@ namespace OneStrokeDemon.Levels
             RestAfterSeconds = row.RestAfterSec;
             Enabled = row.Enabled;
             Slots = slots;
+            Route = route;
         }
 
         public string TemplateId { get; }
@@ -163,6 +165,7 @@ namespace OneStrokeDemon.Levels
         public double RestAfterSeconds { get; }
         public bool Enabled { get; }
         public IReadOnlyList<EncounterSlotDefinition> Slots { get; }
+        public EncounterRouteDefinition Route { get; }
     }
 
     /// <summary>无尽关所有配置的不可变聚合。</summary>
@@ -275,7 +278,8 @@ namespace OneStrokeDemon.Levels
                 templates[templateIndex] = new EncounterTemplateDefinition(
                     template,
                     type,
-                    Array.AsReadOnly(slots));
+                    Array.AsReadOnly(slots),
+                    new EncounterRouteDefinition(template, config));
             }
 
             return new EndlessDefinition(

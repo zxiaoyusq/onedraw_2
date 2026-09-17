@@ -443,6 +443,21 @@
       "id": "body_crop_outside_vertical",
       "expectedCode": "CFG009", "expectedSheet": "Enemies", "expectedField": "bodyCenterYNorm",
       "mutations": [{ "operation": "set", "sheet": "Enemies", "match": { "enemyId": "enemy_fire_fish" }, "values": { "bodyCenterYNorm": "0" } }]
+    },
+    {
+      "id": "route_formation_ends_before_entry",
+      "expectedCode": "CFG009", "expectedSheet": "EncounterTemplates", "expectedField": "formationSec",
+      "mutations": [{ "operation": "set", "sheet": "EncounterTemplates", "match": { "templateId": "enc_basic_line" }, "values": { "formationSec": "1" } }]
+    },
+    {
+      "id": "route_area_inverted",
+      "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "floatValue",
+      "mutations": [{ "operation": "set", "sheet": "Global", "match": { "key": "endless_combat_bottom_normalized" }, "values": { "floatValue": "0.9" } }]
+    },
+    {
+      "id": "route_cue_invalid_color",
+      "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "stringValue",
+      "mutations": [{ "operation": "set", "sheet": "Global", "match": { "key": "endless_charge_cue_color" }, "values": { "stringValue": "orange" } }]
     }
   ]
 }

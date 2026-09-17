@@ -10,13 +10,13 @@ namespace OneStrokeDemon.Config
     public static class GameplayConfigCompatibility
     {
         /// <summary>客户端支持的唯一结构版本。</summary>
-        public const long SupportedSchemaVersion = 16;
+        public const long SupportedSchemaVersion = 17;
 
         /// <summary>客户端支持的内容主版本。</summary>
         public const int SupportedContentMajor = 0;
 
         /// <summary>客户端支持的内容次版本。</summary>
-        public const int SupportedContentMinor = 20;
+        public const int SupportedContentMinor = 21;
 
         private static readonly Regex ContentVersionPattern = new Regex(
             "^(?<major>[0-9]+)\\.(?<minor>[0-9]+)\\.(?<patch>[0-9]+)(?:-[a-z0-9][a-z0-9.-]*)?$",

@@ -1396,7 +1396,9 @@ namespace OneStrokeDemon.Bootstrap
 
         private void OnEnemyExpiredNaturally(long entityId)
         {
-            NotifyTutorial(TutorialEventType.BombExpired);
+            // 远程敌人正常退场同样不计击杀，但不应伪造“忽略炸弹”的教学事实。
+            if (world.TryGetEnemyBehavior(entityId, out EnemyBehaviorSnapshot behavior) && behavior.IsBombHazard)
+                NotifyTutorial(TutorialEventType.BombExpired);
             NotifyEnemyRemoved(entityId);
         }
 

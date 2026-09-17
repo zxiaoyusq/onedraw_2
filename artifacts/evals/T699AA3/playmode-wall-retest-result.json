@@ -1,0 +1,79 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789609942061,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"2d20a1c11f774b29b415f5f57d343552\",\"status\":\"succeeded\",\"mode\":\"PlayMode\",\"started_unix_ms\":1789609918124,\"finished_unix_ms\":1789609939411,\"last_update_unix_ms\":1789609939411,\"progress\":{\"completed\":2,\"total\":2,\"current_test_full_name\":null,\"current_test_started_unix_ms\":1789609932732,\"last_finished_test_full_name\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState\",\"last_finished_unix_ms\":1789609939397,\"stuck_suspected\":false,\"editor_is_focused\":false,\"blocked_reason\":null,\"failures_so_far\":[],\"failures_capped\":false},\"error\":null,\"result\":{\"mode\":\"PlayMode\",\"summary\":{\"total\":2,\"passed\":2,\"failed\":0,\"skipped\":0,\"durationSeconds\":13.5720564,\"resultState\":\"Passed\"},\"results\":[{\"name\":\"FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses\",\"fullName\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses\",\"state\":\"Passed\",\"durationSeconds\":6.8865605,\"message\":null,\"stackTrace\":null,\"output\":\"CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=17 content=0.21.0-sample hash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a tables=36 records=953 primaryIndexes=373 groupIndexes=65\\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\\n\"},{\"name\":\"RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState\",\"fullName\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState\",\"state\":\"Passed\",\"durationSeconds\":6.6650599,\"message\":null,\"stackTrace\":null,\"output\":\"CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=17 content=0.21.0-sample hash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a tables=36 records=953 primaryIndexes=373 groupIndexes=65\\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\\n\"}]}},\"hint\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "2d20a1c11f774b29b415f5f57d343552",
+          "status": "succeeded",
+          "mode": "PlayMode",
+          "started_unix_ms": 1789609918124,
+          "finished_unix_ms": 1789609939411,
+          "last_update_unix_ms": 1789609939411,
+          "progress": {
+            "completed": 2,
+            "total": 2,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1789609932732,
+            "last_finished_test_full_name": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState",
+            "last_finished_unix_ms": 1789609939397,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": {
+            "mode": "PlayMode",
+            "summary": {
+              "total": 2,
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "durationSeconds": 13.5720564,
+              "resultState": "Passed"
+            },
+            "results": [
+              {
+                "name": "FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses",
+                "fullName": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses",
+                "state": "Passed",
+                "durationSeconds": 6.8865605,
+                "message": null,
+                "stackTrace": null,
+                "output": "CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=17 content=0.21.0-sample hash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a tables=36 records=953 primaryIndexes=373 groupIndexes=65\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\n"
+              },
+              {
+                "name": "RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState",
+                "fullName": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState",
+                "state": "Passed",
+                "durationSeconds": 6.6650599,
+                "message": null,
+                "stackTrace": null,
+                "output": "CONFIG_RUNTIME_READY source=TextAsset:gameplay_config schema=17 content=0.21.0-sample hash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a tables=36 records=953 primaryIndexes=373 groupIndexes=65\nASSET_REGISTRY_READY source=AssetRegistry:asset_registry configHash=09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a entries=76 prefabs=43 sprites=17 audioClips=15 scenes=1\nPOINTER_INPUT_READY source=InputSystem modes=Mouse,Touch reference=1920x1080 safeArea=dynamic uiBeginBlock=true touchMode=multi mouseMaxActivePointers=1\n"
+              }
+            ]
+          }
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

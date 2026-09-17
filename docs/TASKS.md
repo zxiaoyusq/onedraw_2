@@ -102,8 +102,8 @@
 | T699Z2 | P6 操作手感 | DONE | T699Z1 | 1.5 | 实现笔的连续涂鸦、逐段留墨渐隐及接触伤害。 |
 | T699AA1 | P6 无尽体验 | DONE | T699Z2 | 1.0 | 修复出生槽位被移动覆盖及实例复用边界。 |
 | T699AA2 | P6 无尽体验 | DONE | T699AA1 | 1.5 | 统一怪物主体尺寸、命中与接触边界。 |
-| T699AA3 | P6 无尽体验 | READY | T699AA2 | 2.0 | 实现队伍相对路线、清晰入场与实际伤害反应窗口。 |
-| T699AA4 | P6 无尽体验 | BACKLOG | T699AA3 | 2.0 | 配置90秒刀笔遭遇样板与基准击杀成本。 |
+| T699AA3 | P6 无尽体验 | DONE | T699AA2 | 2.0 | 实现队伍相对路线、清晰入场与实际伤害反应窗口。 |
+| T699AA4 | P6 无尽体验 | READY | T699AA3 | 2.0 | 配置90秒刀笔遭遇样板与基准击杀成本。 |
 | T699AA5 | P6 无尽体验 | BACKLOG | T699AA4 | 2.0 | 配置分阶段、短周期起伏和受约束随机导演。 |
 | T699AA6 | P6 无尽体验 | BACKLOG | T699AA5 | 1.0 | 完成固定种子回归、可诊断数据与Android试玩验证。 |
 | T700 | P7 质量发布 | BACKLOG | T699AA6 | 2.0 | 按新玩法补齐纯规则EditMode回归矩阵。 |
@@ -1191,9 +1191,18 @@
 - **证据：** `artifacts/evals/T699AA2/closeout.md`。
 - **提交：** `T699AA2: normalize enemy body size and collision bounds`。
 
-### T699AA3–T699AA6 · 无尽体验后续原子任务。
+### T699AA3 · 队伍路线、画外入场与实际反应窗口。
 
-- **状态：** T699AA3为`READY`，T699AA4–T699AA6为`BACKLOG`；按总表串行依赖。
+- **状态：** `DONE`；依赖T699AA2。
+- **产出：** 纯C#队伍路线与实例时钟，Straight/Arc/Charge；主体从安全区右侧画外进入，保形后近战连续接近，远程停留后退场。突进准备显示配置化方向箭头；墙拒绝位移不提交路线时间，Buff/暂停不补跑。主体/玩家边界和加速路径约束接触窗口，发射前后都检查可见/退场/暂停门，弹体从实际主体中心发射。
+- **配置：** EncounterTemplates新增7字段、Global新增7项；schema17/content0.21.0-sample，37表953条、387条业务字段说明、123枚举、35组418个ID。HP/伤害/CD、阶段曲线、权重与槽位间距未调；炸弹静止与禁用Boss路径保持独立。
+- **验证：** ConfigExporter75/75与三生成物漂移门；全量EditMode320/320。PlayMode完成86项，2项旧反射参数测试失败；适配后关联11项中10项通过，剩余旧画外出生等待条件修正后墙组2/2通过，覆盖原失败项。新增生产路线3项、截图目检、Bootstrap冒烟及Console错误/警告0；不宣称单次全量86/86或Android真机通过。
+- **证据：** `artifacts/evals/T699AA3/closeout.md`。
+- **提交：** `T699AA3: add shared encounter routes and visible reaction windows`。
+
+### T699AA4–T699AA6 · 无尽体验后续原子任务。
+
+- **状态：** T699AA4为`READY`，T699AA5–T699AA6为`BACKLOG`；按总表串行依赖。本次不继续下一任务。
 - **详细范围与验收：** `docs/ENDLESS_EXPERIENCE_PLAN.md`。参考数值是首轮调试假设，不是已导出的配置或真机结论。
 
 ### T700 · 补齐纯规则EditMode回归矩阵。

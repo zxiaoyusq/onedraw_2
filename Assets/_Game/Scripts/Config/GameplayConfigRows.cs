@@ -434,6 +434,15 @@ namespace OneStrokeDemon.Config
         [JsonProperty("isHighPressure", Required = JsonRequired.Always)] public bool IsHighPressure { get; private set; }
         [JsonProperty("restAfterSec", Required = JsonRequired.Always)] public float RestAfterSec { get; private set; }
         [JsonProperty("enabled", Required = JsonRequired.Always)] public bool Enabled { get; private set; }
+        /// <summary>队伍主路线、统一速度、保形时长与缓弧偏移；不再混用池成员各自原型移动。</summary>
+        [JsonProperty("routeType", Required = JsonRequired.Always)] public string RouteType { get; private set; } = string.Empty;
+        [JsonProperty("routeSpeedRefPxSec", Required = JsonRequired.Always)] public float RouteSpeedRefPxSec { get; private set; }
+        [JsonProperty("formationSec", Required = JsonRequired.Always)] public float FormationSec { get; private set; }
+        [JsonProperty("arcHeightRefPx", Required = JsonRequired.Always)] public float ArcHeightRefPx { get; private set; }
+        /// <summary>突进前停留预警及突进段速度；远程角色在保形结束后有限停留再向右退场。</summary>
+        [JsonProperty("chargeWindupSec", Required = JsonRequired.Always)] public float ChargeWindupSec { get; private set; }
+        [JsonProperty("chargeSpeedRefPxSec", Required = JsonRequired.Always)] public float ChargeSpeedRefPxSec { get; private set; }
+        [JsonProperty("rangedHoldSec", Required = JsonRequired.Always)] public float RangedHoldSec { get; private set; }
     }
 
     /// <summary>描述一个遭遇模板中按时间展开的敌人池、出生点和空间偏移。</summary>

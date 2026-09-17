@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 16;
+        public const int SchemaVersion = 17;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.20.0-sample";
+        public const string ContentVersion = "0.21.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "8b8e6c91c7dd6a8ff0b8aaf10f42b595a1bde542d921205112274db91786ea1a";
+        public const string ContentHash = "09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 35;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 411;
+        public const int IdConstantCount = 418;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -43,6 +43,20 @@ namespace OneStrokeDemon.Config
             public const string DamageNumberPoolExhaustionPolicy = "damage_number_pool_exhaustion_policy";
             // 配置ID：damage_number_pool_size。
             public const string DamageNumberPoolSize = "damage_number_pool_size";
+            // 配置ID：endless_body_margin_ref_px。
+            public const string EndlessBodyMarginRefPx = "endless_body_margin_ref_px";
+            // 配置ID：endless_charge_cue_color。
+            public const string EndlessChargeCueColor = "endless_charge_cue_color";
+            // 配置ID：endless_charge_cue_length_ref_px。
+            public const string EndlessChargeCueLengthRefPx = "endless_charge_cue_length_ref_px";
+            // 配置ID：endless_charge_cue_width_ref_px。
+            public const string EndlessChargeCueWidthRefPx = "endless_charge_cue_width_ref_px";
+            // 配置ID：endless_combat_bottom_normalized。
+            public const string EndlessCombatBottomNormalized = "endless_combat_bottom_normalized";
+            // 配置ID：endless_combat_top_normalized。
+            public const string EndlessCombatTopNormalized = "endless_combat_top_normalized";
+            // 配置ID：endless_entry_padding_ref_px。
+            public const string EndlessEntryPaddingRefPx = "endless_entry_padding_ref_px";
             // 配置ID：enemy_pool_exhaustion_policy。
             public const string EnemyPoolExhaustionPolicy = "enemy_pool_exhaustion_policy";
             // 配置ID：gesture_cd_ready_flash_sec。
