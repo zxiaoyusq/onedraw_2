@@ -209,6 +209,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699A
             Assert.That(root.CurrentSession.LevelId, Is.EqualTo(levelId));
             assign(root.CurrentSession);
             yield return WaitForPlaying(root.CurrentSession);
+            EndlessProductionTestSetup.AdvanceToTemplate(root.CurrentSession, ConfigIds.EncounterTemplates.EncOpenFrontback);
         }
 
         private static MainMenuLevelChoice FindChoice(MainMenuView view, string levelId)

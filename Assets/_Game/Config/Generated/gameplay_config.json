@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 17,
-  "contentVersion": "0.21.0-sample",
-  "contentHash": "09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a",
+  "schemaVersion": 18,
+  "contentVersion": "0.22.0-sample",
+  "contentHash": "c71e70fd917739b48da72a05cfdcf4ab7ac2a1a594479512c455a58bd3746577",
   "global": [
     {
       "key": "battle_background_scroll_enabled",
@@ -76,7 +76,7 @@
     {
       "key": "config_schema_version",
       "valueType": "int",
-      "intValue": 17,
+      "intValue": 18,
       "floatValue": null,
       "stringValue": "",
       "boolValue": null,
@@ -88,7 +88,7 @@
       "valueType": "string",
       "intValue": null,
       "floatValue": null,
-      "stringValue": "0.21.0-sample",
+      "stringValue": "0.22.0-sample",
       "boolValue": null,
       "unit": "semver",
       "description": "内容版本"
@@ -677,8 +677,18 @@
       "breakEffectGroupId": ""
     },
     {
+      "defenseRuleId": "defense_soul_shell",
+      "armorHp": 16,
+      "requiredGestureType": "Any",
+      "requiredStanceId": "",
+      "breakDamageMultiplier": 1.3,
+      "wrongGestureDamageMultiplier": 0.05,
+      "reflectDamage": 2,
+      "breakEffectGroupId": "fx_break_seal"
+    },
+    {
       "defenseRuleId": "defense_turtle_shell",
-      "armorHp": 40,
+      "armorHp": 18,
       "requiredGestureType": "Charged",
       "requiredStanceId": "stance_blade",
       "breakDamageMultiplier": 1.5,
@@ -888,7 +898,7 @@
       "enemyId": "enemy_fire_fish",
       "displayNameKey": "text_enemy_fire_fish",
       "tier": "Normal",
-      "maxHp": 30,
+      "maxHp": 24,
       "movePatternId": "move_fly_sine",
       "moveSpeedRefPxSec": 110,
       "attackSetId": "attackset_fire_fish",
@@ -911,7 +921,7 @@
       "enemyId": "enemy_skeleton_ghost",
       "displayNameKey": "text_enemy_skeleton_ghost",
       "tier": "Normal",
-      "maxHp": 55,
+      "maxHp": 24,
       "movePatternId": "move_fly_sine",
       "moveSpeedRefPxSec": 75,
       "attackSetId": "attackset_skeleton_ghost",
@@ -934,11 +944,11 @@
       "enemyId": "enemy_soul_puppet",
       "displayNameKey": "text_enemy_soul_puppet",
       "tier": "Elite",
-      "maxHp": 160,
+      "maxHp": 32,
       "movePatternId": "move_hover",
       "moveSpeedRefPxSec": 45,
       "attackSetId": "attackset_soul_puppet",
-      "defenseRuleId": "defense_direction_seal",
+      "defenseRuleId": "defense_soul_shell",
       "weakpointRuleId": "weakpoint_forehead_talisman",
       "stanceVulnerability": "Talisman",
       "contactDamage": 20,
@@ -957,7 +967,7 @@
       "enemyId": "enemy_stone_turtle",
       "displayNameKey": "text_enemy_stone_turtle",
       "tier": "Normal",
-      "maxHp": 100,
+      "maxHp": 18,
       "movePatternId": "move_ground_left",
       "moveSpeedRefPxSec": 55,
       "attackSetId": "attackset_stone_turtle",
@@ -980,7 +990,7 @@
       "enemyId": "enemy_talisman_bat",
       "displayNameKey": "text_enemy_talisman_bat",
       "tier": "Normal",
-      "maxHp": 35,
+      "maxHp": 12,
       "movePatternId": "move_dive",
       "moveSpeedRefPxSec": 145,
       "attackSetId": "attackset_talisman_bat",
@@ -1003,7 +1013,7 @@
       "enemyId": "enemy_wheel_zombie",
       "displayNameKey": "text_enemy_wheel_zombie",
       "tier": "Normal",
-      "maxHp": 45,
+      "maxHp": 12,
       "movePatternId": "move_ground_left",
       "moveSpeedRefPxSec": 95,
       "attackSetId": "attackset_wheel_zombie",
@@ -1901,6 +1911,17 @@
       "jitterY": 0.02,
       "facing": "Left",
       "notes": "通用右侧地面出生点"
+    },
+    {
+      "spawnPointId": "spawn_open_center",
+      "levelId": "lv_002_endless",
+      "normalizedX": 0.72,
+      "normalizedY": 0.5,
+      "lane": "Air",
+      "jitterX": 0,
+      "jitterY": 0,
+      "facing": "Left",
+      "notes": "固定样板的无抖动队形锚点；移动怪仍从右侧画外入场，槽位偏移用于编排间距，不在锚点突然出现。"
     }
   ],
   "enemyModifiers": [
@@ -5073,7 +5094,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "护甲生命值：敌人生成时建立的护甲耐久；受到伤害时先消耗护甲、溢出再进入生命，为0表示没有护甲层且不触发首次破甲表现。 配置约束：不得留空。"
+      "description": "护甲生命值：命中伤害先扣护甲，再把溢出部分扣生命。石龟18护甲配合蓄力刀18伤害，第一击破甲、第二次蓄力收割；破甲后仍遵守该防御规则。魂偶16护甲配合刀身16伤害，约三次有效命中完成破甲和击杀。"
     },
     {
       "sheet": "DefenseRules",
@@ -5433,7 +5454,7 @@
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "最大生命值：实体满状态时可拥有的生命值上限；生命值降至零时进入死亡流程。 配置约束：不得留空；不得小于1。"
+      "description": "最大生命值：出生时可承受的生命伤害，护甲另计。当前基准普通刀身命中12、笔直击7、旧墨每跳8；无弱点/暴击/连击时，轮僵与符蝠12为一刀，火鱼/显形幽灵24约两刀。石龟18生命另有18护甲，魂偶32生命另有16护甲；Boss不随此样板重调。"
     },
     {
       "sheet": "Enemies",
@@ -8645,11 +8666,11 @@
       "type": "int",
       "required": "true",
       "default": "",
-      "min": 1,
+      "min": 0,
       "max": null,
       "enumType": "",
       "foreignKey": "",
-      "description": "权重：通过全部公平门的完整模板之间按此整数权重抽取；不是逐只敌人随机概率。"
+      "description": "权重：模板进入随机候选池后的相对抽中机会，须先满足阶段、冷却和安全条件。0表示不参加随机抽选；固定开场模板必须为0，由openingAtSec安排一次性出场。"
     },
     {
       "sheet": "EncounterTemplates",
@@ -8806,6 +8827,18 @@
       "enumType": "",
       "foreignKey": "",
       "description": "远程停留时长：池角色为Ranged或Support的怪物在保形结束后停留多久，再向右退到画外回收。退场期间停止发起和释放攻击，避免循环悬停永久占据刷怪名额。"
+    },
+    {
+      "sheet": "EncounterTemplates",
+      "field": "openingAtSec",
+      "type": "float",
+      "required": "true",
+      "default": "",
+      "min": -1,
+      "max": null,
+      "enumType": "",
+      "foreignKey": "",
+      "description": "固定开场最早时间：-1表示只参加既有随机抽选；非负数表示从本局玩法开始计时，到此秒数后按时间顺序执行一次。固定模板权重须为0；暂停不计时，重开从头开始。场上名额或炸弹安全条件不足时顺延、不跳过、不补发一串遭遇，最后一段结束后接回随机无尽。"
     },
     {
       "sheet": "EncounterSlots",
@@ -9545,7 +9578,7 @@
     {
       "poolId": "pool_elite",
       "order": 1,
-      "enemyId": "enemy_wheel_zombie",
+      "enemyId": "enemy_soul_puppet",
       "modifierId": "modifier_elite",
       "weight": 3,
       "threatCost": 5,
@@ -9606,6 +9639,33 @@
       "role": "Armored"
     },
     {
+      "poolId": "pool_open_bat",
+      "order": 1,
+      "enemyId": "enemy_talisman_bat",
+      "modifierId": "modifier_none",
+      "weight": 1,
+      "threatCost": 1,
+      "role": "Fodder"
+    },
+    {
+      "poolId": "pool_open_fish",
+      "order": 1,
+      "enemyId": "enemy_fire_fish",
+      "modifierId": "modifier_none",
+      "weight": 1,
+      "threatCost": 1,
+      "role": "Ranged"
+    },
+    {
+      "poolId": "pool_open_zombie",
+      "order": 1,
+      "enemyId": "enemy_wheel_zombie",
+      "modifierId": "modifier_none",
+      "weight": 1,
+      "threatCost": 1,
+      "role": "Fodder"
+    },
+    {
       "poolId": "pool_stealth",
       "order": 1,
       "enemyId": "enemy_skeleton_ghost",
@@ -9642,7 +9702,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_basic_line",
@@ -9661,7 +9722,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_bomb_break",
@@ -9680,7 +9742,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_boss_pressure",
@@ -9699,7 +9762,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_diagonal",
@@ -9718,7 +9782,8 @@
       "arcHeightRefPx": 40,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_dual_lane",
@@ -9737,7 +9802,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_elite_support",
@@ -9756,7 +9822,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_ghost_mix",
@@ -9775,7 +9842,128 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
+    },
+    {
+      "templateId": "enc_open_blade",
+      "levelId": "lv_002_endless",
+      "minStageOrder": 1,
+      "weight": 0,
+      "cooldownSec": 0,
+      "templateType": "Combat",
+      "isDangerous": false,
+      "isHighPressure": false,
+      "restAfterSec": 1,
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 6,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4,
+      "openingAtSec": 0
+    },
+    {
+      "templateId": "enc_open_bomb",
+      "levelId": "lv_002_endless",
+      "minStageOrder": 1,
+      "weight": 0,
+      "cooldownSec": 0,
+      "templateType": "Combat",
+      "isDangerous": true,
+      "isHighPressure": false,
+      "restAfterSec": 1,
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 170,
+      "formationSec": 6,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4,
+      "openingAtSec": 90
+    },
+    {
+      "templateId": "enc_open_clear",
+      "levelId": "lv_002_endless",
+      "minStageOrder": 1,
+      "weight": 0,
+      "cooldownSec": 0,
+      "templateType": "Combat",
+      "isDangerous": false,
+      "isHighPressure": false,
+      "restAfterSec": 1,
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 180,
+      "formationSec": 6,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4,
+      "openingAtSec": 67
+    },
+    {
+      "templateId": "enc_open_frontback",
+      "levelId": "lv_002_endless",
+      "minStageOrder": 1,
+      "weight": 0,
+      "cooldownSec": 0,
+      "templateType": "Combat",
+      "isDangerous": false,
+      "isHighPressure": false,
+      "restAfterSec": 1,
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 150,
+      "formationSec": 6,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4,
+      "openingAtSec": 48
+    },
+    {
+      "templateId": "enc_open_ghost",
+      "levelId": "lv_002_endless",
+      "minStageOrder": 1,
+      "weight": 0,
+      "cooldownSec": 0,
+      "templateType": "Combat",
+      "isDangerous": true,
+      "isHighPressure": false,
+      "restAfterSec": 1,
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 150,
+      "formationSec": 6,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4,
+      "openingAtSec": 30
+    },
+    {
+      "templateId": "enc_open_ink",
+      "levelId": "lv_002_endless",
+      "minStageOrder": 1,
+      "weight": 0,
+      "cooldownSec": 0,
+      "templateType": "Combat",
+      "isDangerous": false,
+      "isHighPressure": false,
+      "restAfterSec": 1,
+      "enabled": true,
+      "routeType": "Straight",
+      "routeSpeedRefPxSec": 200,
+      "formationSec": 6,
+      "arcHeightRefPx": 0,
+      "chargeWindupSec": 1,
+      "chargeSpeedRefPxSec": 360,
+      "rangedHoldSec": 4,
+      "openingAtSec": 14
     },
     {
       "templateId": "enc_rest",
@@ -9794,7 +9982,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     },
     {
       "templateId": "enc_v_formation",
@@ -9813,7 +10002,8 @@
       "arcHeightRefPx": 0,
       "chargeWindupSec": 1,
       "chargeSpeedRefPxSec": 360,
-      "rangedHoldSec": 4
+      "rangedHoldSec": 4,
+      "openingAtSec": -1
     }
   ],
   "encounterSlots": [
@@ -10008,6 +10198,162 @@
       "count": 2,
       "intervalSec": 0.65,
       "spawnPattern": "Line"
+    },
+    {
+      "templateId": "enc_open_blade",
+      "order": 1,
+      "poolId": "pool_open_zombie",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0,
+      "offsetYNormalized": -0.18,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_blade",
+      "order": 2,
+      "poolId": "pool_open_zombie",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0.09,
+      "offsetYNormalized": 0,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_blade",
+      "order": 3,
+      "poolId": "pool_open_zombie",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0.18,
+      "offsetYNormalized": 0.18,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_bomb",
+      "order": 1,
+      "poolId": "pool_open_zombie",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0.12,
+      "offsetYNormalized": -0.3,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_bomb",
+      "order": 2,
+      "poolId": "pool_bomb",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0.08,
+      "offsetYNormalized": 0.15,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_clear",
+      "order": 1,
+      "poolId": "pool_open_zombie",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0,
+      "offsetYNormalized": -0.23,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_clear",
+      "order": 2,
+      "poolId": "pool_open_zombie",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0.09,
+      "offsetYNormalized": -0.23,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_clear",
+      "order": 3,
+      "poolId": "pool_open_bat",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0,
+      "offsetYNormalized": 0.23,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_clear",
+      "order": 4,
+      "poolId": "pool_open_bat",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0.09,
+      "offsetYNormalized": 0.23,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_frontback",
+      "order": 1,
+      "poolId": "pool_armored",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0,
+      "offsetYNormalized": -0.2,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_frontback",
+      "order": 2,
+      "poolId": "pool_open_fish",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0.16,
+      "offsetYNormalized": 0.2,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_ghost",
+      "order": 1,
+      "poolId": "pool_stealth",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0,
+      "offsetYNormalized": 0,
+      "delaySec": 0,
+      "count": 1,
+      "intervalSec": 0,
+      "spawnPattern": "Single"
+    },
+    {
+      "templateId": "enc_open_ink",
+      "order": 1,
+      "poolId": "pool_open_zombie",
+      "spawnPointId": "spawn_open_center",
+      "offsetXNormalized": 0,
+      "offsetYNormalized": 0,
+      "delaySec": 0,
+      "count": 3,
+      "intervalSec": 0.7,
+      "spawnPattern": "Single"
     },
     {
       "templateId": "enc_v_formation",

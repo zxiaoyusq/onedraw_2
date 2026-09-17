@@ -44,12 +44,12 @@ namespace OneStrokeDemon.Tests.EditMode.T420
 
             Assert.That(turtle.EnemyId, Is.EqualTo("enemy_stone_turtle"));
             Assert.That(turtle.Tier, Is.EqualTo(EnemyTier.Normal));
-            Assert.That(turtle.MaximumHp, Is.EqualTo(100));
+            Assert.That(turtle.MaximumHp, Is.EqualTo(18));
             Assert.That(turtle.MovePatternId, Is.EqualTo("move_ground_left"));
             Assert.That(turtle.MoveSpeedReferencePixelsPerSecond, Is.EqualTo(55f));
             Assert.That(turtle.AttackSetId, Is.EqualTo("attackset_stone_turtle"));
             Assert.That(turtle.Defense.DefenseRuleId, Is.EqualTo("defense_turtle_shell"));
-            Assert.That(turtle.Defense.MaximumArmor, Is.EqualTo(40));
+            Assert.That(turtle.Defense.MaximumArmor, Is.EqualTo(18));
             Assert.That(turtle.Defense.BreakEffectGroupId, Is.EqualTo("fx_break_armor"));
             Assert.That(turtle.Weakpoint.WeakpointRuleId,
                 Is.EqualTo("weakpoint_turtle_belly"));
@@ -176,19 +176,19 @@ namespace OneStrokeDemon.Tests.EditMode.T420
             var model = new EnemyDamageModel();
             model.Spawn(turtle, 7001);
 
-            EnemyDamageResult first = model.ApplyDamage(30);
+            EnemyDamageResult first = model.ApplyDamage(8);
             EnemyDamageResult breakHit = model.ApplyDamage(15);
             EnemyDamageResult lethal = model.ApplyDamage(200);
             EnemyDamageResult repeated = model.ApplyDamage(1);
             EnemyHealingResult lateHeal = model.Heal(10);
 
-            Assert.That(first.AppliedArmorDamage, Is.EqualTo(30));
+            Assert.That(first.AppliedArmorDamage, Is.EqualTo(8));
             Assert.That(first.AppliedHpDamage, Is.Zero);
             Assert.That(first.State.CurrentArmor, Is.EqualTo(10));
             Assert.That(breakHit.ArmorBroken, Is.True);
             Assert.That(breakHit.AppliedArmorDamage, Is.EqualTo(10));
             Assert.That(breakHit.AppliedHpDamage, Is.EqualTo(5));
-            Assert.That(breakHit.State.CurrentHp, Is.EqualTo(95));
+            Assert.That(breakHit.State.CurrentHp, Is.EqualTo(13));
             Assert.That(lethal.Status, Is.EqualTo(EnemyDamageStatus.Killed));
             Assert.That(lethal.DeathTriggered, Is.True);
             Assert.That(repeated.Status, Is.EqualTo(EnemyDamageStatus.AlreadyDead));
@@ -201,7 +201,7 @@ namespace OneStrokeDemon.Tests.EditMode.T420
                 config,
                 ConfigIds.Enemies.EnemyFireFish);
             model.Spawn(fish, 7002);
-            Assert.That(model.Current.CurrentHp, Is.EqualTo(30));
+            Assert.That(model.Current.CurrentHp, Is.EqualTo(24));
             Assert.That(model.Current.CurrentArmor, Is.Zero);
             Assert.That(model.Current.HitTargetId, Is.EqualTo(7002));
         }

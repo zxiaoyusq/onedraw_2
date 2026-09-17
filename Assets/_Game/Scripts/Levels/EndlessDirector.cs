@@ -115,6 +115,8 @@ namespace OneStrokeDemon.Levels
         private readonly Dictionary<string, double> cooldownUntil = new Dictionary<string, double>(StringComparer.Ordinal);
         private readonly Dictionary<long, EncounterEnemyRole> activeRoles = new Dictionary<long, EncounterEnemyRole>();
         private readonly List<PlannedSpawn> pending = new List<PlannedSpawn>();
+        private readonly List<EncounterTemplateDefinition> opening = new List<EncounterTemplateDefinition>();
+        private int openingIndex;
         private long nextScheduleSequence = 1L;
         private int pendingIndex;
         private int encounterCount;
@@ -138,6 +140,9 @@ namespace OneStrokeDemon.Levels
             random = randomSource ?? throw new ArgumentNullException(nameof(randomSource));
             if (definition.Stages.Count == 0 || definition.Templates.Count == 0)
                 throw new ArgumentException("Endless definition requires stages and templates.", nameof(configuredDefinition));
+            foreach (EncounterTemplateDefinition template in definition.Templates)
+                if (template.Enabled && template.OpeningAtSeconds >= 0d) opening.Add(template);
+            opening.Sort((a, b) => a.OpeningAtSeconds.CompareTo(b.OpeningAtSeconds));
         }
 
         public double ElapsedSeconds { get; private set; }
@@ -190,7 +195,9 @@ namespace OneStrokeDemon.Levels
                 else
                 {
                     // 使用本阶段已配置的间隔退避，活动上限解除前不在逐帧热路径重复分配候选集合。
-                    nextEncounterAt = ElapsedSeconds + stage.EncounterGapSeconds;
+                    nextEncounterAt = openingIndex < opening.Count && opening[openingIndex].OpeningAtSeconds > ElapsedSeconds
+                        ? opening[openingIndex].OpeningAtSeconds
+                        : ElapsedSeconds + stage.EncounterGapSeconds;
                 }
             }
 
@@ -227,6 +234,17 @@ namespace OneStrokeDemon.Levels
             out EncounterTemplateDefinition selected)
         {
             selected = null;
+            // 开局样板优先于随机池；仍经过相同预算、容量、危险角色和炸弹空间公平门。
+            // 只在成功提交后前进一次，暂停/压力顺延不会跳段或在一帧追赶历史遭遇。
+            if (openingIndex < opening.Count)
+            {
+                EncounterTemplateDefinition next = opening[openingIndex];
+                if (ElapsedSeconds + Epsilon < next.OpeningAtSeconds || next.MinimumStageOrder > stage.Order ||
+                    !CanPlan(next, stage, facts)) return false;
+                selected = next;
+                BuildPlan(selected, stage, facts);
+                return true;
+            }
             int totalWeight = 0;
             var candidates = new List<EncounterTemplateDefinition>();
             for (int index = 0; index < definition.Templates.Count; index++)
@@ -260,7 +278,7 @@ namespace OneStrokeDemon.Levels
             EndlessStageDefinition stage,
             in EndlessDirectorFacts facts)
         {
-            if (!template.Enabled || template.MinimumStageOrder > stage.Order || template.Weight <= 0)
+            if (!template.Enabled || template.OpeningAtSeconds >= 0d || template.MinimumStageOrder > stage.Order || template.Weight <= 0)
                 return false;
             if (forceRest && template.Type != EncounterTemplateType.Rest)
                 return false;
@@ -355,7 +373,8 @@ namespace OneStrokeDemon.Levels
                     positions.Add(position);
                     EnemyModifierDefinition modifier = ComposeModifier(entry.Modifier, stage);
                     double delay = slot.DelaySeconds + (occurrence * slot.IntervalSeconds);
-                    double due = ElapsedSeconds + delay;
+                    // 浮点累计可能比整秒小一个ulp；计划时间不能早于作者声明的开场下界。
+                    double due = Math.Max(ElapsedSeconds, template.OpeningAtSeconds) + delay;
                     // 同队只采用模板速度与阶段倍率。延迟出生补入共享相位，成员保留由槽位/时间形成的相对偏移。
                     var route = entry.Role == EncounterEnemyRole.Bomb || entry.IsBoss ? null :
                         new EncounterRouteSpawn(template.Route, delay, minimumX, stage.SpeedMultiplier,
@@ -384,6 +403,7 @@ namespace OneStrokeDemon.Levels
 
         private void CommitTemplate(EncounterTemplateDefinition template, EndlessStageDefinition stage)
         {
+            if (template.OpeningAtSeconds >= 0d) openingIndex++;
             encounterCount++;
             lastTemplateId = template.TemplateId;
             cooldownUntil[template.TemplateId] = ElapsedSeconds + template.CooldownSeconds;

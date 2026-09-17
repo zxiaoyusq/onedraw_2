@@ -1,19 +1,21 @@
 # PROGRESS
 
 - 日期：2026-09-17
-- 当前成熟度：P6无尽体验改造，主体尺度、队伍路线与反应窗口基础已完成
-- 当前任务：T699AA4
+- 当前成熟度：P6无尽体验改造，90秒开场样板与刀笔基准击杀成本已完成
+- 当前任务：T699AA5
 - 状态：READY
 - Unity精确版本：6000.5.1f1（已由ProjectVersion.txt与本机安装核验）
 - 微信SDK来源或版本：官方 `minigame-tuanjie-transform-sdk` v0.1.33 / commit `ed4ad28f433c6b52b5fd3f22a6fa155a0c98c228` / embedded最小补丁
 - Active Scene：Assets/_Game/Scenes/Bootstrap.unity
-- 配置版本：schema 17 / content 0.21.0-sample / hash `09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a`
+- 配置版本：schema 18 / content 0.22.0-sample / hash `c71e70fd917739b48da72a05cfdcf4ab7ac2a1a594479512c455a58bd3746577`
 
 ## 进行中
 
-- 无。T699AA1–T699AA3已完成，下一原子任务T699AA4为`READY`，T700仍在T699AA6之后。方案见`docs/ENDLESS_EXPERIENCE_PLAN.md`；本次未构建APK或执行真机手感验收。
+- 无。T699AA1–T699AA4已完成，下一原子任务T699AA5为`READY`，T700仍在T699AA6之后。方案见`docs/ENDLESS_EXPERIENCE_PLAN.md`；本次未构建APK或执行真机手感验收。
 
 ## 已完成
+
+- T699AA4：0/14/30/48/67/90秒依次配置浅斜列、留墨队列、单幽灵、前排护甲/后排射手、集中清场与安全炸弹；保留安全预算与延期，开场结束回到原随机。实际伤害链校准杂兵一刀、中型两刀、甲龟两次蓄力、魂偶三次匹配刀击；Boss共享护甲不改。schema18/content0.22.0，37表978条、388字段说明、429个ID，Registry76不变。配置78/78、漂移门、EditMode329/329；PlayMode全量80/89，旧假设修正后关联20/22与最终5/5覆盖原失败项。生产输入/截图、教学与三次重开、Bootstrap冒烟通过，冒烟Console错误/警告0。下一项阶段/短周期随机导演未实现，未测Android。证据：`artifacts/evals/T699AA4/closeout.md`。
 
 - T699AA3：无尽移动怪改用队伍共享平直/缓弧/准备突进路线，从安全画面右侧之外进入；近战末段接近玩家，远程有限停留后退场并释放名额。突进箭头、墙拒绝时间、Buff缩放与暂停连续性、基于主体/玩家边界的接触预测与可见发射门已接入生产。schema17/content0.21.0，37表953条、387字段说明、123枚举、418个ID，Registry76键不变。ConfigExporter75/75、漂移门、全量EditMode320/320；PlayMode完成86项，2项旧测试失败经参数/入场等待适配后关联复核覆盖（11项中10项先通过，最后墙组2/2）。新增路线生产3项与截图、Bootstrap冒烟通过，Console错误/警告0。槽位间距、HP/伤害、技能CD、阶段与遭遇节奏留后续任务；无Android结论。证据：`artifacts/evals/T699AA3/closeout.md`。
 

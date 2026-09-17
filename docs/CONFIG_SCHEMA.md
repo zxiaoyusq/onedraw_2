@@ -2,7 +2,7 @@
 
 ## 1. 版本与唯一真相源
 
-- 当前冻结版本：`schemaVersion = 17`、`contentVersion = 0.21.0-sample`。
+- 当前冻结版本：`schemaVersion = 18`、`contentVersion = 0.22.0-sample`。
 - 正式内容唯一源：`Design/Config/GameConfig.xlsx`。
 - `config/一笔镇妖_游戏配置表模板.xlsx` 只是随正式源同步的示例镜像，不接受独立内容修改。
 - `Assets/_Game/Config/Generated/gameplay_config.json`和`gameplay_config.hash`由T250导出器生成，是可审查、可构建的只读Runtime快照与hash旁车。
@@ -508,7 +508,7 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - `EnemyBehaviors.indicatorRadiusRefPx`复用现有值：炸弹红圈同时是实际圆形命中边界，划线自身半径正常参与扫圆接触；幽灵提示环仍只是位置提示，不覆盖主体判定。新增字段未改变HP/速度/攻击/CD/无尽模板。
 - 工作簿补齐中文字段名与业务说明；修正既有原生表范围漏行/漏列：TblEnemies `A4:N11→A4:U12`，TblFieldDictionary `A4:J252→A4:J386`，保留表名/样式、无关内容、公式、冻结、合并、验证和保护。
 
-## 56. T699AA3队伍路线与画外可见窗口（当前快照）
+## 56. T699AA3队伍路线与画外可见窗口（历史快照）
 
 - schema17/content`0.21.0-sample`；38Sheet、37数据表953条、FieldDictionary387条、Enums123条、35组418个ID。content hash `09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a`，Runtime兼容0.21.x。
 - EncounterTemplates新增必填字段：`routeType`（Straight/Arc/Charge）、`routeSpeedRefPxSec`（1～500）、`formationSec`（1～20）、`arcHeightRefPx`（-100～100）、`chargeWindupSec`（0.1～5）、`chargeSpeedRefPxSec`（1～800）、`rangedHoldSec`（0.1～20）。速度均为参考像素每秒；保形/准备/停留单位秒。共用模板路线消除混合池各自Sine/Dive干扰；阶段速度倍率仍生效，池内个体精英速度不再拆散队伍。
@@ -517,3 +517,12 @@ T699S新增的无尽关系均为普通或分组外键：`EndlessStages.levelId`�
 - `EndlessStages.minReactionSec`改为主体首次可见到最早可能接触的真实路径窗口；按实际主体/玩家盒与加速轨迹延长末段，发射前也留足窗口，再加攻击前摇和弹体飞行。`EncounterSlots.spawnPointId`仍引用作者槽位，不直接决定移动怪最终出生屏幕坐标；显式Route保持归一化校验不变。
 - 导出CFG009拒绝无效区域/缓冲/箭头颜色、无法容纳缓弧或保形短于延迟入场；生产再按真实素材主体与玩家几何拒绝不可能的路线，不静默夹取或补第二套数值。替换超大主体/改设备布局须复核此几何边界。
 - 首轮默认170速度（重型模板140）/5.5秒保形，enc_diagonal使用Arc高度40，enc_dual_lane使用Charge准备1秒/速度360；远程停留4秒。原HP/伤害、技能CD、阶段预算/间隔/倍率、模板权重和槽位值不变。
+
+## 57. T699AA4固定开场与击杀成本（当前快照）
+
+- schema18/content`0.22.0-sample`；38Sheet、37数据表978条、FieldDictionary388条、可见中文字段名398、Enums123条、35组429个ID。content hash `c71e70fd917739b48da72a05cfdcf4ab7ac2a1a594479512c455a58bd3746577`，Runtime兼容0.22.x，主索引381、分组索引74，Registry76键不变。
+- EncounterTemplates新增必填float `openingAtSec`：无尽开始后最早安排该组的Gameplay秒数；暂停不计时。`-1`表示正常随机候选，非负表示一次性固定开场；受预算/占位等安全限制可推迟，不跳过或重复。启用的固定时刻必须唯一，固定条必须Combat且weight=0；仍须保留正权重随机Combat和Rest候选以接续无尽。其他负数无效。
+- `weight`范围改为非负；它仅用于随机候选间的相对抽取概率，不是刷怪数或固定开场排序。固定条不进入随机池，现有随机条统一openingAtSec=-1。
+- 六个新模板最早0/14/30/48/67/90秒：浅斜列、留墨队列、单幽灵、甲龟/火鱼前后排、双路清场、炸弹绕划；新增13槽位、3固定敌人池和1无抖动出生点。沿用安全检查，90秒不触发胜利。僵尸队列速度200、间隔0.7秒，其他开场各自速度仍在表中。
+- 僵尸/蝙蝠12HP、火鱼/幽灵24HP、甲龟18HP+18护甲、魂偶32HP+新增独立16护甲，精英池引用魂偶。真实无暴击/弱点/高连击伤害链验证一刀/两刀、两次蓄力破甲收割、三次匹配刀击。原Boss共享护甲60与BossHP、普通刀12/笔7/留墨8每0.5秒、技能CD、投射物与阶段参数不变。
+- 工作簿同步更新maxHp、armorHp、weight和openingAtSec中文业务说明。六个原生表仅扩展范围，表名/样式及38Sheet无关值、公式、冻结、合并、验证、保护保持；正式导出生成JSON/hash/IDs与审查样例。

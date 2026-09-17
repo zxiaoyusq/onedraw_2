@@ -198,6 +198,9 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
             long hpBeforeCircle = ghost.Damage.CurrentHp;
             for (int step = 0; step < 4 && ghost.Damage.CurrentHp == hpBeforeCircle; step++)
             {
+                // 场域Tick先于路线移动；每个观察步重新放入场域，不能把首步摆位当作冻结了路线。
+                ghost.transform.localPosition = field.SpatialResult.CenterReferencePixels;
+                Physics2D.SyncTransforms();
                 session.Advance(field.CircleDamage.TickIntervalSeconds * 0.5f + 0.01f);
             }
             Assert.That(ghost.Damage.CurrentHp, Is.EqualTo(hpBeforeCircle - field.CircleDamage.TickDamage));
@@ -450,7 +453,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699R
                     string.Equals(enemyId, ConfigIds.Enemies.EnemyBombHazard, StringComparison.Ordinal) &&
                     string.Equals(
                         session.EndlessSnapshot.LastTemplateId,
-                        ConfigIds.EncounterTemplates.EncBombBreak,
+                        ConfigIds.EncounterTemplates.EncOpenBomb,
                         StringComparison.Ordinal);
                 for (int index = 0; index < enemies.Length; index++)
                 {

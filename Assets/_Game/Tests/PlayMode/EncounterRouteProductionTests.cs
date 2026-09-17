@@ -45,6 +45,7 @@ namespace OneStrokeDemon.Tests.PlayMode
         {
             yield return LoadBattle();
             long hp = session.Player.Current.CurrentHp;
+            // 固定开场整队同帧出生，LoadBattle等待Playing时可能已经装配；一并审计已有租约。
             int births = 0;
             void OnSpawn(long id, EnemyController actor, SpriteRenderer[] renderers)
             {
@@ -59,6 +60,15 @@ namespace OneStrokeDemon.Tests.PlayMode
             world.EnemySpawned += OnSpawn;
             try
             {
+                foreach (DictionaryEntry pair in Active)
+                {
+                    object item = pair.Value;
+                    var route = Property<EncounterRouteRuntime>(item, "Route");
+                    var body = Property<EnemyBodyView>(item, "BodyView");
+                    Assert.That(route, Is.Not.Null);
+                    Assert.That(route.Sample(0).X - body.Layout.ReferenceWidth / 2, Is.GreaterThan(1920));
+                    births++;
+                }
                 for (int i = 0; i < 60; i++) session.Advance(.05f);
                 Assert.That(births, Is.GreaterThanOrEqualTo(2));
                 var before = new Dictionary<long, Vector2>();
@@ -113,7 +123,7 @@ namespace OneStrokeDemon.Tests.PlayMode
             Assert.That(Center(body), Is.EqualTo(held));
             fields.Restart(); world.SynchronizePersistentFields(gameplayTime);
             Step(.05);
-            Assert.That(held.x - Center(body).x, Is.EqualTo(request.Route.Route.Speed * .05).Within(.02));
+            Assert.That(held.x - Center(body).x, Is.EqualTo(request.Route.Route.Speed * request.Route.SpeedMultiplier * .05).Within(.02));
             var slow = GameplayConfigRuntime.Current.GetBuff(ConfigIds.Buffs.BuffSlow30);
             controller.ApplyBuff(slow, .03, "T699AA3 slow", Time.timeAsDouble);
             double multiplier = controller.MovementMultiplier;
@@ -146,12 +156,13 @@ namespace OneStrokeDemon.Tests.PlayMode
         {
             yield return LoadBattle();
             long id = 0;
-            for (int step = 0; step < 80 && id == 0; step++)
+            for (int step = 0; step < 1100 && id == 0; step++)
             {
                 session.Advance(.05f);
                 foreach (DictionaryEntry pair in Active)
                     if (Property<LevelSpawnRequest>(pair.Value, "Request").EnemyId == ConfigIds.Enemies.EnemyFireFish)
                     { id = (long)pair.Key; break; }
+                if (id == 0) ClearEnemies();
             }
             Assert.That(id, Is.GreaterThan(0), "必须由会话导演登记真实远程怪，才能验证退场释放活动名额。");
             object item = Active[id];
@@ -204,9 +215,13 @@ namespace OneStrokeDemon.Tests.PlayMode
             for (int n = 0; n < 100; n++)
             {
                 var recorder = new RecordingWorld();
+                var random = new FixedRandom(n / 100d, poolRoll);
                 var director = new EndlessDirector(EndlessCatalog.Create(GameplayConfigRuntime.Current, ConfigIds.Levels.Lv002Endless),
-                    recorder, new FixedRandom(n / 100d, poolRoll));
+                    recorder, random);
                 director.Advance(0);
+                // 固定开场后才进入随机模板；不再假定Charge会在第一个遭遇出现。
+                for (int step = 0; step < 930; step++) director.Advance(.1);
+                recorder.Requests.Clear(); random.Reset(); director.Advance(1);
                 foreach (var request in recorder.Requests)
                     if (request.WaveId == template && request.EnemyId == enemy) return request;
             }
@@ -255,6 +270,7 @@ namespace OneStrokeDemon.Tests.PlayMode
         {
             private readonly double first, pool; private bool selected;
             public FixedRandom(double first, double pool) { this.first = first; this.pool = pool; }
+            public void Reset() { selected = false; }
             public double NextUnitInterval() { if (selected) return pool; selected = true; return first; }
         }
         private sealed class RecordingWorld : IEndlessDirectorWorld

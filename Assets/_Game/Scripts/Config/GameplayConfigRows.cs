@@ -443,6 +443,8 @@ namespace OneStrokeDemon.Config
         [JsonProperty("chargeWindupSec", Required = JsonRequired.Always)] public float ChargeWindupSec { get; private set; }
         [JsonProperty("chargeSpeedRefPxSec", Required = JsonRequired.Always)] public float ChargeSpeedRefPxSec { get; private set; }
         [JsonProperty("rangedHoldSec", Required = JsonRequired.Always)] public float RangedHoldSec { get; private set; }
+        /// <summary>固定开场的最早玩法秒数；-1表示随机模板。安全条件不足时顺延，不跳过或集中补发。</summary>
+        [JsonProperty("openingAtSec", Required = JsonRequired.Always)] public float OpeningAtSec { get; private set; }
     }
 
     /// <summary>描述一个遭遇模板中按时间展开的敌人池、出生点和空间偏移。</summary>

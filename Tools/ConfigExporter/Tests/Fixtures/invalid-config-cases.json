@@ -1,6 +1,18 @@
 {
   "cases": [
     {
+      "id": "opening_time_negative_fraction", "expectedCode": "CFG009", "expectedSheet": "EncounterTemplates", "expectedField": "openingAtSec",
+      "mutations": [{"operation":"set","sheet":"EncounterTemplates","match":{"templateId":"enc_open_blade"},"values":{"openingAtSec":"-0.5"}}]
+    },
+    {
+      "id": "opening_times_duplicate", "expectedCode": "CFG009", "expectedSheet": "EncounterTemplates", "expectedField": "openingAtSec",
+      "mutations": [{"operation":"set","sheet":"EncounterTemplates","match":{"templateId":"enc_open_ink"},"values":{"openingAtSec":"0"}}]
+    },
+    {
+      "id": "opening_has_random_weight", "expectedCode": "CFG009", "expectedSheet": "EncounterTemplates", "expectedField": "openingAtSec",
+      "mutations": [{"operation":"set","sheet":"EncounterTemplates","match":{"templateId":"enc_open_blade"},"values":{"weight":"1"}}]
+    },
+    {
       "id": "ink_damage_must_be_positive", "expectedCode": "CFG009", "expectedSheet": "Global", "expectedField": "intValue",
       "mutations": [{"operation":"set","sheet":"Global","match":{"key":"ink_tick_damage"},"values":{"intValue":"0"}}]
     },

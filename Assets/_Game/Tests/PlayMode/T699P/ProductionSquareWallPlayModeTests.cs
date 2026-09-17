@@ -303,6 +303,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699P
             Assert.That(root.CurrentSession, Is.Not.Null);
             assign(root);
             yield return WaitForPlaying(root.CurrentSession);
+            EndlessProductionTestSetup.AdvanceToTemplate(root.CurrentSession, ConfigIds.EncounterTemplates.EncOpenFrontback);
         }
 
         private IEnumerator DrawSquare(float left, float right, float bottom, float top)

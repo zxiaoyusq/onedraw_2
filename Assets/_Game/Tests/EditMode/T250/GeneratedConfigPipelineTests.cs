@@ -40,9 +40,9 @@ namespace OneStrokeDemon.Tests.EditMode.T250
             Assert.That(ConfigIds.SchemaVersion, Is.EqualTo(service.SchemaVersion));
             Assert.That(ConfigIds.ContentVersion, Is.EqualTo(service.ContentVersion));
             Assert.That(ConfigIds.ContentHash, Is.EqualTo(service.ContentHash));
-            Assert.That(summary.RecordCount, Is.EqualTo(953));
+            Assert.That(summary.RecordCount, Is.EqualTo(978));
             Assert.That(ConfigIds.IdSetCount, Is.EqualTo(35));
-            Assert.That(ConfigIds.IdConstantCount, Is.EqualTo(418));
+            Assert.That(ConfigIds.IdConstantCount, Is.EqualTo(429));
         }
 
         [Test]

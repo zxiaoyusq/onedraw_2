@@ -140,10 +140,16 @@ namespace OneStrokeDemon.Tests.PlayMode.T699T
             }
 
             endless.Advance(12.35f);
-            endless.Player.ApplyDamage(
+            // 固定开场近战可能刚造成接触伤害；等待真实无敌窗口结束后再注入本项所需的结算事件。
+            ReleaseEveryEnemy(endless, removeWithoutDefeat: true);
+            double damageReadyAt = endless.GameplayTimestamp + GameplayConfigRuntime.Current.GetPlayer(ConfigIds.Players.PlayerMoyan).HitInvulnSec + .01;
+            // 受击顿帧消耗未缩放时间，不能把Advance参数直接当成已推进的玩法时间。
+            for(int step=0;step<100&&endless.GameplayTimestamp<damageReadyAt;step++)endless.Advance(.05f);
+            var fatal = endless.Player.ApplyDamage(
                 endless.Player.Current.CurrentHp,
                 endless.GameplayTimestamp,
                 "T699T_forced_endless_death");
+            Assert.That(fatal.DeathTriggered, Is.True, fatal.Status.ToString());
             endless.Advance(0f);
             Assert.That(endless.Receipt, Is.Not.Null);
             Assert.That(endless.Receipt.Settlement, Is.EqualTo(BattleSettlement.Defeat));

@@ -64,15 +64,15 @@ namespace OneStrokeDemon.Tests.EditMode.T230
                 RuntimeConfigTestFixture.Source);
 
             Assert.That(service.State, Is.EqualTo(GameplayConfigServiceState.Ready));
-            Assert.That(summary.SchemaVersion, Is.EqualTo(17));
-            Assert.That(summary.ContentVersion, Is.EqualTo("0.21.0-sample"));
-            Assert.That(summary.ContentHash, Is.EqualTo("09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a"));
+            Assert.That(summary.SchemaVersion, Is.EqualTo(18));
+            Assert.That(summary.ContentVersion, Is.EqualTo("0.22.0-sample"));
+            Assert.That(summary.ContentHash, Is.EqualTo("c71e70fd917739b48da72a05cfdcf4ab7ac2a1a594479512c455a58bd3746577"));
             Assert.That(summary.TableCount, Is.EqualTo(36));
-            Assert.That(summary.RecordCount, Is.EqualTo(953));
+            Assert.That(summary.RecordCount, Is.EqualTo(978));
             Assert.That(summary.PrimaryIndexCount, Is.GreaterThan(0));
             Assert.That(summary.GroupIndexCount, Is.GreaterThan(0));
             Assert.That(summary.ToLogMessage(), Does.Contain("source=test:generated-gameplay-config"));
-            Assert.That(summary.ToLogMessage(), Does.Contain("records=953"));
+            Assert.That(summary.ToLogMessage(), Does.Contain("records=978"));
 
             Assert.That(service.GetGlobal("reference_width").IntValue, Is.EqualTo(1920));
             Assert.That(service.GetStance("stance_blade").DamageFormulaId, Is.EqualTo("damage_player_default"));
@@ -104,7 +104,7 @@ namespace OneStrokeDemon.Tests.EditMode.T230
             Assert.That(service.GetWaves("lv_002_endless"), Is.Empty);
             Assert.That(service.GetEndlessStages("lv_002_endless").Count, Is.EqualTo(4));
             Assert.That(service.GetEnemyPool("pool_fodder").Count, Is.EqualTo(3));
-            Assert.That(service.GetEncounterTemplates("lv_002_endless").Count, Is.EqualTo(10));
+            Assert.That(service.GetEncounterTemplates("lv_002_endless").Count, Is.EqualTo(16));
             Assert.That(service.GetEncounterSlots("enc_v_formation").Count, Is.EqualTo(5));
             Assert.That(service.GetBossPhases("boss_tomb_king").Count, Is.EqualTo(3));
             Assert.That(service.GetRewards("reward_level_001"), Is.Not.Empty);

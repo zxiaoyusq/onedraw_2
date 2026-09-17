@@ -231,7 +231,9 @@ internal static partial class RowConstraintValidator
             return;
         }
 
-        if (fieldName.EndsWith("Sec", StringComparison.Ordinal) && number < decimal.Zero)
+        // 固定开场时间允许-1哨兵，精确取值由语义校验负责；其他时间仍不得为负。
+        bool openingField = table.Contract.SheetName == "EncounterTemplates" && fieldName == "openingAtSec";
+        if (fieldName.EndsWith("Sec", StringComparison.Ordinal) && number < decimal.Zero && !openingField)
         {
             throw Failure(
                 "CFG007",

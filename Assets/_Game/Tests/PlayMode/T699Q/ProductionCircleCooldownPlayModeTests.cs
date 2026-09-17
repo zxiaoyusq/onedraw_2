@@ -214,6 +214,7 @@ namespace OneStrokeDemon.Tests.PlayMode.T699Q
             Assert.That(root, Is.Not.Null);
             assign(root);
             yield return WaitForPlaying(root.CurrentSession);
+            EndlessProductionTestSetup.AdvanceToTemplate(root.CurrentSession, ConfigIds.EncounterTemplates.EncOpenFrontback);
         }
 
         private static IEnumerator WaitForEnemy(string enemyId, Action<EnemyController> assign)

@@ -1,7 +1,7 @@
 project: OneStrokeDemon
 project_cn: 一笔镇妖
 plan_generated: 2026-07-11
-current_task: T699AA4
+current_task: T699AA5
 current_task_status: READY
 unity:
   project_root: .
@@ -57,6 +57,7 @@ endless_experience_rework:
   spawn_path_binding: {task: T699AA1, status: complete}
   body_scale_and_hit_bounds: {task: T699AA2, status: complete}
   group_routes: {task: T699AA3, status: complete}
+  opening_encounters: {task: T699AA4, status: complete, earliest_seconds: [0, 14, 30, 48, 67, 90], continuation: original_random_director}
   movement_origin: explicit_offscreen_body_center_for_endless
   non_loop_destination: preserve_configured_end
   loop_destination: translate_with_origin
@@ -65,10 +66,10 @@ endless_experience_rework:
   ranged_lifecycle: formation_hold_retreat_release_without_kill
   reaction_policy: actual_body_aabb_accelerated_contact_and_visible_attack_gate
   route_clock: accepted_gameplay_delta_scaled_by_buff_no_catch_up
-  deferred: [hit_cost, encounter_spacing, encounter_pacing, android_feel]
+  deferred: [stage_and_cycle_pacing, constrained_randomness, android_feel]
   config_changed: true
-  tests: {full_editmode: 320, full_playmode_completed: 86, legacy_test_failures: 2, group_retest_completed: 11, group_retest_passed: 10, final_wall_retest_passed: 2, new_editmode: 10, new_playmode: 3}
-  evidence: artifacts/evals/T699AA3/closeout.md
+  tests: {full_editmode: 329, full_playmode_completed: 89, legacy_test_failures: 9, group_retest_completed: 22, group_retest_passed: 20, final_related_retest_passed: 5, new_editmode: 9, new_playmode: 3}
+  evidence: artifacts/evals/T699AA4/closeout.md
 weapon_feel:
   blade: {task: T699Z1, status: complete}
   brush_persistent_ink: {task: T699Z2, status: complete}
@@ -91,10 +92,10 @@ config:
   generated_json: Assets/_Game/Config/Generated/gameplay_config.json
   generated_hash: Assets/_Game/Config/Generated/gameplay_config.hash
   generated_ids: Assets/_Game/Scripts/Config/Generated/ConfigIds.g.cs
-  schema_version: 17
-  content_version: 0.21.0-sample
-  content_hash: 09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a
-  workbook_sha256: afd2c47359a5ad434579bd25097a803c5f30ade653059b4af00d61d65d272e25
+  schema_version: 18
+  content_version: 0.22.0-sample
+  content_hash: c71e70fd917739b48da72a05cfdcf4ab7ac2a1a594479512c455a58bd3746577
+  workbook_sha256: 72a35aa5f5fe8b93ffe21009c6de95b31be02d06d100235b91a6e82c48510f26
   mirror_status: byte_identical
   contract_audit: pass
   exporter:
@@ -102,17 +103,17 @@ config:
     framework: net8.0
     xlsx_library: DocumentFormat.OpenXml@3.5.1
     status: pass
-    test_count: 75
+    test_count: 78
     exported_tables: 37
-    exported_records: 953
-    output_bytes: 337902
-    output_sha256: 1a78e43d2ab1a0568882a5fb35393ce15f4ca49df271837c98b5d1331651e39d
+    exported_records: 978
+    output_bytes: 347483
+    output_sha256: 5245f342756f79a1785d49c9708f44f70cb838395c0e434e4f4bf7145a7685b0
     runtime_snapshot_committed: true
   validator:
     path: Tools/ConfigExporter/Validation
     status: pass
-    test_count: 75
-    invalid_case_count: 55
+    test_count: 78
+    invalid_case_count: 58
     diagnostic_location: Sheet/ExcelRow/Field
     schema_mirror_check: pass
     whole_package_rejection: true
@@ -120,17 +121,17 @@ config:
     status: pass
     json_package: com.unity.nuget.newtonsoft-json@3.2.2
     newtonsoft_version: 13.0.2
-    compatibility: schema_17_content_0_21_x
+    compatibility: schema_18_content_0_22_x
     dto_tables: 37
-    dto_fields: 387
-    loaded_records: 953
-    readonly_primary_indexes: 373
-    readonly_group_indexes: 65
-    full_editmode_tests: 320
-    full_playmode_tests: 86
-    full_playmode_passed: 84
-    test_only_fixes_group_retest_passed: 10
-    final_wall_retest_passed: 2
+    dto_fields: 388
+    loaded_records: 978
+    readonly_primary_indexes: 381
+    readonly_group_indexes: 74
+    full_editmode_tests: 329
+    full_playmode_tests: 89
+    full_playmode_passed: 80
+    test_only_fixes_group_retest_passed: 20
+    final_related_retest_passed: 5
     bootstrap_smoke: pass
   asset_registry:
     status: pass
@@ -153,22 +154,22 @@ config:
     default_read_only: true
     update_flag: --update
     drift_diagnostic: CFG013
-    generated_json_bytes: 337902
-    generated_json_sha256: 1a78e43d2ab1a0568882a5fb35393ce15f4ca49df271837c98b5d1331651e39d
+    generated_json_bytes: 347483
+    generated_json_sha256: 5245f342756f79a1785d49c9708f44f70cb838395c0e434e4f4bf7145a7685b0
     generated_hash_bytes: 65
-    generated_hash_sha256: 1f5ad3b3dafcac29cf9526633defaea54dec5c98e7a637db3538de7835e8d2c9
-    generated_ids_bytes: 54529
-    generated_ids_sha256: 45ea6536d796dc1130265726a15d6aae8b605b65dd4ca4d54d80816598c1637b
+    generated_hash_sha256: f8cc269c24d339d97ad2f04125692575c2ccf804c14572eb1643bfca8eae01fe
+    generated_ids_bytes: 55755
+    generated_ids_sha256: 8d7d9365d305cfc37a08bb296de9449bd0fede1f397020dc9772475fb133300e
     id_sets: 35
-    id_constants: 418
-    dotnet_tests: 75
+    id_constants: 429
+    dotnet_tests: 78
   documentation:
     status: pass
-    task: T699AA3
+    task: T699AA4
     sheet_count: 38
     sheet_purpose_chinese_count: 38
-    visible_chinese_field_labels: 397
-    documented_business_fields: 387
+    visible_chinese_field_labels: 398
+    documented_business_fields: 388
     documented_enum_values: 123
     enum_reference_fields: 34
     placeholder_descriptions: 0
@@ -178,10 +179,10 @@ config:
     data_start_row: 5
     field_dictionary_self_recursive: false
     formula_errors: 0
-    current_change_rendered_sheets: [EncounterTemplates, FieldDictionary, Global, Enums]
+    current_change_rendered_sheets: [EncounterTemplates, EncounterSlots, FieldDictionary, Enemies, DefenseRules]
     native_structure_preservation: pass_all_38_sheets
     focused_dotnet_tests: 0
-    full_dotnet_tests: 75
+    full_dotnet_tests: 78
     config_editmode_tests: 19
     config_playmode_tests: 3
     full_command_smoke: pass_via_readonly_drift_gate_plus_unity_editor_mcp

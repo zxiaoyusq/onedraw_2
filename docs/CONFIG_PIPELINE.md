@@ -20,12 +20,12 @@ Runtime不解析xlsx；生成目录只由工具写入。T210/T220实现独立.NE
 
 ## 当前受管快照
 
-- schema `17` / content `0.21.0-sample` / content hash `09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a`。
-- 权威工作簿与镜像均165,476字节，SHA-256 `afd2c47359a5ad434579bd25097a803c5f30ade653059b4af00d61d65d272e25`，字节一致。
-- JSON为337,902字节、SHA-256 `1a78e43d2ab1a0568882a5fb35393ce15f4ca49df271837c98b5d1331651e39d`，37表953条；ConfigIds为35组418常量、54,529字节，SHA-256 `45ea6536d796dc1130265726a15d6aae8b605b65dd4ca4d54d80816598c1637b`；65字节hash旁车SHA-256为`1f5ad3b3dafcac29cf9526633defaea54dec5c98e7a637db3538de7835e8d2c9`。
-- T699AA3新增EncounterTemplates七个路线字段与七个Global值，FieldDictionary387、可见中文列名397、Enums123、枚举引用字段34；Registry76键不变。权威源经正式导出器生成JSON/hash/ConfigIds与审查样例，Runtime兼容0.21.x，主索引373、分组索引65。
-- 38Sheet无关值/公式与原生冻结、合并、验证、保护保持；扩展EncounterTemplatesTable（A4:J14→A4:Q14）、TblGlobal（A4:H88→A4:H95）、TblFieldDictionary（A4:J386→A4:J393），修正原滞后TblEnums（A4:D93→A4:D127），表名/样式不变。四个变更区渲染目检、结构比较、公式错误扫描通过。
-- 新增路线保形/安全区/箭头颜色非法样本后共55个。ConfigExporter75/75及只读漂移门、全量EditMode320/320通过。PlayMode完成86项，2项旧反射测试失败；关联11项先10项通过，最后旧画外出生等待条件适配后墙组2/2通过，覆盖原失败项。`--skip-unity`自身仅报告PARTIAL_PASS，Unity证据独立保存于T699AA3目录；不伪称单次全量86/86。
+- schema `18` / content `0.22.0-sample` / content hash `c71e70fd917739b48da72a05cfdcf4ab7ac2a1a594479512c455a58bd3746577`。
+- 权威工作簿与镜像均167,527字节，SHA-256 `72a35aa5f5fe8b93ffe21009c6de95b31be02d06d100235b91a6e82c48510f26`，字节一致。
+- JSON为347,483字节、SHA-256 `5245f342756f79a1785d49c9708f44f70cb838395c0e434e4f4bf7145a7685b0`，37表978条；ConfigIds为35组429常量、55,755字节，SHA-256 `8d7d9365d305cfc37a08bb296de9449bd0fede1f397020dc9772475fb133300e`；65字节hash旁车SHA-256为`f8cc269c24d339d97ad2f04125692575c2ccf804c14572eb1643bfca8eae01fe`。
+- T699AA4新增EncounterTemplates.openingAtSec与固定开场配方，FieldDictionary388、中文列名398、Enums123、枚举引用字段34；Registry76不变。Runtime兼容0.22.x，主索引381、分组索引74。
+- 38Sheet无关值/公式与冻结、合并、验证、保护、条件格式保持，34原生表名称/样式保持；仅扩展DefenseRules、SpawnPoints、FieldDictionary、EnemyPools、EncounterTemplates、EncounterSlots六表。变更区渲染目检、原生结构比较与公式错误扫描通过。
+- 新增固定时刻/权重非法样本后共58个。ConfigExporter78/78及三生成物字节漂移门、全量EditMode329/329通过。PlayMode全量80/89，旧测试假设修正后关联20/22与最终5/5覆盖原失败项。`--skip-unity`自身仅报告PARTIAL_PASS，Unity证据独立保存于T699AA4目录；不伪称单次89/89或Android通过。
 
 ## 已实现命令
 
@@ -86,7 +86,7 @@ dotnet run --project Tools/ConfigExporter -- \
 
 ## 导出阶段
 
-1. 固定库版本读取工作簿；验证37个Sheet名称/顺序和第4行表头。
+1. 固定库版本读取工作簿；验证38个Sheet（37个数据表及README）名称/顺序和第4行表头。
 2. 依据FieldDictionary解析类型、Trim字符串、应用明确空值语义；不读取README公式结果。
 3. 根据 `docs/CONFIG_SCHEMA.md` 的固定表序与排序键构造完整内存模型。
 4. 对完整模型执行主键、必填、范围、枚举、普通/分组/通配符/conditional外键、策略登记和跨表语义校验；Schema镜像漂移也在此阻断。
@@ -94,7 +94,7 @@ dotnet run --project Tools/ConfigExporter -- \
 6. 对排除 `contentHash` 后的规范化完整对象计算SHA-256：递归Ordinal键序、稳定数组序、UTF-8无BOM、紧凑JSON、无区域格式。
 7. 写入 `contentHash` 后以固定缩进和UTF-8无BOM序列化；生成时间只写日志。
 8. 先写目标同目录 `<output>.tmp`，落盘后重新读取并完成属性顺序、版本、记录数与hash自校验，再原子替换正式JSON；失败时保留旧输出并清理临时文件。
-9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的31组/当前380项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
+9. T250从同一个`PreparedExport`生成JSON、64位hash+LF旁车，以及位于Config asmdef内的35组/当前429项`ConfigIds.g.cs`；禁止分别实现另一套排序、解析或数值真相。
 10. 同一输入连续两次导出并比较全部生成文件，必须字节完全相同；测试还会反转源数据行，证明稳定排序不依赖Excel行号。
 
 ## T250生成物与漂移门

@@ -29,7 +29,7 @@ namespace OneStrokeDemon.Tests.EditMode.T530
             Assert.That(row.DirectorSeed, Is.EqualTo(69913));
             Assert.That(config.GetWaves(row.LevelId), Is.Empty);
             Assert.That(endless.Stages.Count, Is.EqualTo(4));
-            Assert.That(endless.Templates.Count, Is.EqualTo(10));
+            Assert.That(endless.Templates.Count, Is.EqualTo(16));
         }
 
         [Test]

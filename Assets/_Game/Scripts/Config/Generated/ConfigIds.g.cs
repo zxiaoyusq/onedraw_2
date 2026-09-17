@@ -8,15 +8,15 @@ namespace OneStrokeDemon.Config
     public static class ConfigIds
     {
         // 当前配置契约的schema版本。
-        public const int SchemaVersion = 17;
+        public const int SchemaVersion = 18;
         // 当前配置内容版本。
-        public const string ContentVersion = "0.21.0-sample";
+        public const string ContentVersion = "0.22.0-sample";
         // 规范化配置内容的SHA-256哈希。
-        public const string ContentHash = "09c6cb34f62f0d8e8b6f4100388de0d1a21424e0f9d2f7268e597ac61e9a310a";
+        public const string ContentHash = "c71e70fd917739b48da72a05cfdcf4ab7ac2a1a594479512c455a58bd3746577";
         // 本文件包含的稳定ID分组数量。
         public const int IdSetCount = 35;
         // 本文件包含的稳定ID常量总数。
-        public const int IdConstantCount = 418;
+        public const int IdConstantCount = 429;
 
         // 汇总来自Global.key的稳定配置ID。
         public static class GlobalKeys
@@ -173,6 +173,8 @@ namespace OneStrokeDemon.Config
             public const string DefenseDirectionSeal = "defense_direction_seal";
             // 配置ID：defense_none。
             public const string DefenseNone = "defense_none";
+            // 配置ID：defense_soul_shell。
+            public const string DefenseSoulShell = "defense_soul_shell";
             // 配置ID：defense_turtle_shell。
             public const string DefenseTurtleShell = "defense_turtle_shell";
         }
@@ -419,6 +421,8 @@ namespace OneStrokeDemon.Config
             public const string SpawnAirMid = "spawn_air_mid";
             // 配置ID：spawn_ground_right。
             public const string SpawnGroundRight = "spawn_ground_right";
+            // 配置ID：spawn_open_center。
+            public const string SpawnOpenCenter = "spawn_open_center";
         }
 
         // 汇总来自EnemyModifiers.modifierId的稳定配置ID。
@@ -998,6 +1002,12 @@ namespace OneStrokeDemon.Config
             public const string PoolFodder = "pool_fodder";
             // 配置ID：pool_ground。
             public const string PoolGround = "pool_ground";
+            // 配置ID：pool_open_bat。
+            public const string PoolOpenBat = "pool_open_bat";
+            // 配置ID：pool_open_fish。
+            public const string PoolOpenFish = "pool_open_fish";
+            // 配置ID：pool_open_zombie。
+            public const string PoolOpenZombie = "pool_open_zombie";
             // 配置ID：pool_stealth。
             public const string PoolStealth = "pool_stealth";
             // 配置ID：pool_support。
@@ -1023,6 +1033,18 @@ namespace OneStrokeDemon.Config
             public const string EncEliteSupport = "enc_elite_support";
             // 配置ID：enc_ghost_mix。
             public const string EncGhostMix = "enc_ghost_mix";
+            // 配置ID：enc_open_blade。
+            public const string EncOpenBlade = "enc_open_blade";
+            // 配置ID：enc_open_bomb。
+            public const string EncOpenBomb = "enc_open_bomb";
+            // 配置ID：enc_open_clear。
+            public const string EncOpenClear = "enc_open_clear";
+            // 配置ID：enc_open_frontback。
+            public const string EncOpenFrontback = "enc_open_frontback";
+            // 配置ID：enc_open_ghost。
+            public const string EncOpenGhost = "enc_open_ghost";
+            // 配置ID：enc_open_ink。
+            public const string EncOpenInk = "enc_open_ink";
             // 配置ID：enc_rest。
             public const string EncRest = "enc_rest";
             // 配置ID：enc_v_formation。

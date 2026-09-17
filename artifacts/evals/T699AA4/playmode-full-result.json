@@ -1,0 +1,86 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1789648901814,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"852a9afe8f2f480ba002ef9ee51138fb\",\"status\":\"failed\",\"mode\":\"PlayMode\",\"started_unix_ms\":1789648663693,\"finished_unix_ms\":1789648879075,\"last_update_unix_ms\":1789648879075,\"progress\":{\"completed\":89,\"total\":89,\"current_test_full_name\":null,\"current_test_started_unix_ms\":1789648874959,\"last_finished_test_full_name\":\"OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit\",\"last_finished_unix_ms\":1789648879026,\"stuck_suspected\":false,\"editor_is_focused\":false,\"blocked_reason\":null,\"failures_so_far\":[{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.SpawnMovementProductionTests.EndlessSlotsAreBoundAtBirthAndPauseKeepsTheirPositions\",\"message\":\"  应实际观察多个导演出生事件。\\n  Expected: greater than or equal to 2\\n  But was:  0\\n\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests.BootstrapValidatesRegistryBeforeEnteringMainMenu\",\"message\":\"Expected log did not appear: [Log] Regex: ASSET_REGISTRY_READY.*configHash=09c6cb34.*entries=76.*prefabs=43.*sprites=17.*audioClips=15.*scenes=1\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.RealHorizontalStrokeCutsNonReflectableSoulShardProjectile\",\"message\":\"  Missing projectile source enemy 'enemy_fire_fish'.\\n  Expected: not null\\n  But was:  null\\n\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.VisibleSlowProjectileDamagesPlayerOnlyOnImpact\",\"message\":\"Timed out waiting for configured projectile 'proj_ghost_fire'.\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses\",\"message\":\"Timed out waiting for enemy 'enemy_fire_fish'.\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState\",\"message\":\"Timed out waiting for enemy 'enemy_fire_fish'.\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699Q.ProductionCircleCooldownPlayModeTests.RealTwoFingerUpDamageBandTicksRejectsReplacementAndHudNeverBlocksInput\",\"message\":\"Timed out waiting for enemy 'enemy_fire_fish'.\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests.HiddenGhostIgnoresDirectStrokeMultiTouchSlowAndDamageBandRevealIt\",\"message\":\"  Expected: 14\\n  But was:  24\\n\"},{\"full_name\":\"OneStrokeDemon.Tests.PlayMode.T699T.TutorialEndlessProductionPlayModeTests.BootstrapTutorialUnlocksEndlessDeathRecordsAndThreeRestartsDoNotLeak\",\"message\":\"  Expected: not null\\n  But was:  null\\n\"}],\"failures_capped\":false},\"error\":null,\"result\":null},\"hint\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "852a9afe8f2f480ba002ef9ee51138fb",
+          "status": "failed",
+          "mode": "PlayMode",
+          "started_unix_ms": 1789648663693,
+          "finished_unix_ms": 1789648879075,
+          "last_update_unix_ms": 1789648879075,
+          "progress": {
+            "completed": 89,
+            "total": 89,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1789648874959,
+            "last_finished_test_full_name": "OneStrokeDemon.Tests.PlayMode.T699Z2.PersistentBrushProductionTests.PendingSecondFingerCancelsInkButCommittedBacktrackKeepsSingleDirectHit",
+            "last_finished_unix_ms": 1789648879026,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.SpawnMovementProductionTests.EndlessSlotsAreBoundAtBirthAndPauseKeepsTheirPositions",
+                "message": "  应实际观察多个导演出生事件。\n  Expected: greater than or equal to 2\n  But was:  0\n"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T240.AssetRegistryBootstrapPlayModeTests.BootstrapValidatesRegistryBeforeEnteringMainMenu",
+                "message": "Expected log did not appear: [Log] Regex: ASSET_REGISTRY_READY.*configHash=09c6cb34.*entries=76.*prefabs=43.*sprites=17.*audioClips=15.*scenes=1"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.RealHorizontalStrokeCutsNonReflectableSoulShardProjectile",
+                "message": "  Missing projectile source enemy 'enemy_fire_fish'.\n  Expected: not null\n  But was:  null\n"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699A.ProductionProjectilePlayModeTests.VisibleSlowProjectileDamagesPlayerOnlyOnImpact",
+                "message": "Timed out waiting for configured projectile 'proj_ghost_fire'."
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.FiveHostileProjectileTypesHitWallReturnToPoolAndPlayerProjectilePasses",
+                "message": "Timed out waiting for enemy 'enemy_fire_fish'."
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699P.ProductionSquareWallPlayModeTests.RealTwoFingerDownSwipeCreatesVisibleWallBlocksNormalEnemyAndRestartClearsState",
+                "message": "Timed out waiting for enemy 'enemy_fire_fish'."
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699Q.ProductionCircleCooldownPlayModeTests.RealTwoFingerUpDamageBandTicksRejectsReplacementAndHudNeverBlocksInput",
+                "message": "Timed out waiting for enemy 'enemy_fire_fish'."
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699R.ProductionEnemyBehaviorPlayModeTests.HiddenGhostIgnoresDirectStrokeMultiTouchSlowAndDamageBandRevealIt",
+                "message": "  Expected: 14\n  But was:  24\n"
+              },
+              {
+                "full_name": "OneStrokeDemon.Tests.PlayMode.T699T.TutorialEndlessProductionPlayModeTests.BootstrapTutorialUnlocksEndlessDeathRecordsAndThreeRestartsDoNotLeak",
+                "message": "  Expected: not null\n  But was:  null\n"
+              }
+            ],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": null
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

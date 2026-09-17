@@ -936,23 +936,31 @@ internal static partial class SemanticValidator
 
             bool hasEnabledCombat = false;
             bool hasEnabledRest = false;
+            var openingTimes = new HashSet<decimal>();
             foreach (ConfigRow template in templatesByLevel[levelId])
             {
                 string templateId = ConfigValues.String(template, "templateId");
                 string type = ConfigValues.String(template, "templateType");
                 bool enabled = ConfigValues.Boolean(template, "enabled");
+                decimal openingAt = ConfigValues.Number(template, "openingAtSec");
+                if (openingAt < 0m && openingAt != -1m)
+                    throw Failure("CFG009", "Opening time must be -1 (random only) or nonnegative.", templates, template, "openingAtSec");
+                if (openingAt >= 0m && (type != "Combat" || ConfigValues.Integer(template, "weight") != 0))
+                    throw Failure("CFG009", "Opening templates must be combat with zero random weight.", templates, template, "openingAtSec");
+                if (enabled && openingAt >= 0m && !openingTimes.Add(openingAt))
+                    throw Failure("CFG009", "Enabled opening times must be unique within the level.", templates, template, "openingAtSec");
                 int slotCount = slotsByTemplate[templateId].Count();
                 if (type == "Rest")
                 {
                     if (slotCount != 0 || ConfigValues.Boolean(template, "isDangerous") || ConfigValues.Boolean(template, "isHighPressure"))
                         throw Failure("CFG009", $"Rest template '{templateId}' must have no slots or danger flags.", templates, template, "templateType");
-                    hasEnabledRest |= enabled;
+                    hasEnabledRest |= enabled && ConfigValues.Integer(template, "weight") > 0;
                 }
                 else
                 {
                     if (slotCount == 0)
                         throw Failure("CFG009", $"Combat template '{templateId}' requires at least one slot.", templates, template, "templateType");
-                    hasEnabledCombat |= enabled && type == "Combat";
+                    hasEnabledCombat |= enabled && type == "Combat" && openingAt < 0m && ConfigValues.Integer(template, "weight") > 0;
                     decimal restAfter = ConfigValues.Number(template, "restAfterSec");
                     if (ConfigValues.Boolean(template, "isHighPressure") && (restAfter < 3m || restAfter > 5m))
                         throw Failure("CFG009", $"High-pressure template '{templateId}' requires 3-5 seconds restAfterSec.", templates, template, "restAfterSec");

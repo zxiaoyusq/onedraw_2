@@ -153,6 +153,7 @@ namespace OneStrokeDemon.Levels
             Enabled = row.Enabled;
             Slots = slots;
             Route = route;
+            OpeningAtSeconds = row.OpeningAtSec;
         }
 
         public string TemplateId { get; }
@@ -166,6 +167,8 @@ namespace OneStrokeDemon.Levels
         public bool Enabled { get; }
         public IReadOnlyList<EncounterSlotDefinition> Slots { get; }
         public EncounterRouteDefinition Route { get; }
+        /// <summary>非负时按玩法时钟排序，只在开局执行一次；-1留给原有随机阶段。</summary>
+        public double OpeningAtSeconds { get; }
     }
 
     /// <summary>无尽关所有配置的不可变聚合。</summary>

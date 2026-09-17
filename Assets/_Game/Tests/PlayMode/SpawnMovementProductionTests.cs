@@ -74,8 +74,11 @@ namespace OneStrokeDemon.Tests.PlayMode
             world.EnemySpawned += OnSpawn;
             try
             {
+                // 固定开场整队同帧出现；LoadBattle返回时已有的租约也要检查，不能只统计后续回调。
+                foreach(DictionaryEntry entry in Private<IDictionary>(world,"active"))
+                    OnSpawn((long)entry.Key,Property<EnemyController>(entry.Value,"Controller"),null);
                 for (int step = 0; step < 100; step++) session.Advance(0.05f);
-                Assert.That(observed, Is.GreaterThanOrEqualTo(2), "应实际观察多个导演出生事件。");
+                Assert.That(observed, Is.GreaterThanOrEqualTo(2), "应实际检查多个导演出生实例。");
                 IDictionary active = Private<IDictionary>(world, "active");
                 Assert.That(active.Count, Is.GreaterThanOrEqualTo(3));
                 int moved = 0;
