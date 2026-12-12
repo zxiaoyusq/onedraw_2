@@ -152,6 +152,8 @@
 - **证据：** `artifacts/evals/T020/`
 - **提交：** `T020: <imperative summary>`
 
+2026-12-12 工具链维护（DONE）：接入 Unity Pipeline 1.1.0，卸载本工程的 CoplayDev 包并在项目级禁用旧入口，仅保留官方 Unity MCP。详见 `docs/PACKAGE_BASELINE.md`，不改变玩法任务顺序。
+
 ### T030 · 建立目录、asmdef和Bootstrap/MainMenu/Battle三场景骨架。
 
 - **状态：** `DONE`

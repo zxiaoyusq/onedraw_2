@@ -32,7 +32,7 @@
 
 ## BUG-0003 · 长Web构建后Unity MCP实例桥接未自动恢复
 
-- 状态：OPEN
+- 状态：不再适用（2026-12-12 本工程卸载 CoplayDev，未验证上游修复）
 - 严重度：S3
 - 发现版本或commit：Unity `6000.5.1f1` / Unity MCP commit `11836003a5e2ffcb7715ecec7e1fbb9d9cdb5bb8`
 - 配置hash：不适用
@@ -191,3 +191,10 @@
 - 处理边界：核对Editor状态、Console与结果XML，确认无测试在运行后清除孤立任务再重试；不得把初始化失败算作产品用例失败或PASS，不修改Test Framework包掩盖异常。
 - 当前结果：两次初始化中断后可重试执行；最终完整EditMode270/270、PlayMode71/71通过。后台场景时序失败3项经前台隔离与全量复核通过，真机结论不从这些测试推断。
 - 后续：T710复核测试环境和域重载初始化稳定性；证据见T699Y closeout。
+
+## BUG-0013 · CoplayDev 前台空闲快照可能显示过期
+
+- 状态：不再适用（2026-12-12 本工程卸载 CoplayDev，未验证上游修复）
+- 环境：macOS、Unity 6000.5.1f1、CoplayDev 10.3.0，HTTP 本地模式。
+- 复现：编辑器前台空闲、状态不变时，`mcpforunity://editor/state` 曾返回 `stale_status`，同一连接的 `manage_scene get_active` 仍能实时读取 Bootstrap，官方 Pipeline 返回 ready。
+- 处理：先用只读场景查询和 `unity command editor status --json` 交叉核对编译、播放及连接状态。切换到后台后本次快照恢复就绪。未修改第三方包。

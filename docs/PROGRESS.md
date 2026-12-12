@@ -1,6 +1,6 @@
 # PROGRESS
 
-- 日期：2026-09-17
+- 日期：2026-12-12
 - 当前成熟度：P6无尽体验改造，90秒开场样板与刀笔基准击杀成本已完成
 - 当前任务：T699AA5
 - 状态：READY
@@ -14,6 +14,10 @@
 - 无。T699AA1–T699AA4已完成，下一原子任务T699AA5为`READY`，T700仍在T699AA6之后。方案见`docs/ENDLESS_EXPERIENCE_PLAN.md`；本次未构建APK或执行真机手感验收。
 
 ## 已完成
+
+- 2026-12-12 工具链收尾：按用户要求通过 Unity 包管理器卸载本工程的 CoplayDev 10.3.0，停止本工程启动的 8080 服务，在项目级禁用 `unityMCP`。新 Codex 进程检测到官方 `unity` 48 个工具、旧入口 0 个。重编译通过，官方 MCP 读到 Bootstrap，RenderPipelineBaselineTests 3/3 通过。
+
+- 2026-12-12 工具链维护：保留 Unity 6000.5.1f1，接入 Unity CLI 1.3.0、Pipeline 1.1.0 和官方 Codex 插件，CoplayDev 编辑器包与服务端同步到 10.3.0。脚本域重载及 PlayMode 退出后，两套 MCP 均读到 Bootstrap，3 个根对象，场景无未保存变更。官方 CLI 执行 RenderPipelineBaselineTests 3/3、InputBaselinePlayModeTests 1/1，Console Error 0。未重跑长 Web 构建或完整重启，BUG-0003 与 BUG-0012 保留原状态。
 
 - T699AA4：0/14/30/48/67/90秒依次配置浅斜列、留墨队列、单幽灵、前排护甲/后排射手、集中清场与安全炸弹；保留安全预算与延期，开场结束回到原随机。实际伤害链校准杂兵一刀、中型两刀、甲龟两次蓄力、魂偶三次匹配刀击；Boss共享护甲不改。schema18/content0.22.0，37表978条、388字段说明、429个ID，Registry76不变。配置78/78、漂移门、EditMode329/329；PlayMode全量80/89，旧假设修正后关联20/22与最终5/5覆盖原失败项。生产输入/截图、教学与三次重开、Bootstrap冒烟通过，冒烟Console错误/警告0。下一项阶段/短周期随机导演未实现，未测Android。证据：`artifacts/evals/T699AA4/closeout.md`。
 
@@ -288,7 +292,7 @@
 3. 官方SDK对Unity 6的公开说明仍是测试版本；本工程需要embedded单点补丁才能在6000.5.1f1编译，且仍有6条上游warning（BUG-0004）。
 4. SDK默认单线程Brotli路径与当前macOS Unity安装布局不兼容（BUG-0005）；当前通过SDK公开的多线程Brotli设置完成转换。
 5. 标准Web存在URP EASU不支持与PlayerPrefs手动同步弃用warning，见BUG-0001/BUG-0002；T610已在Editor Metal路径验证TMP中文，但尚未重新构建Web验证字体压缩/加载，G1仍未覆盖后台音频恢复或真机触摸。
-6. 长Web构建后Unity MCP实例桥接未自动恢复，见BUG-0003；Unity batch测试与Web运行未受影响。
+6. BUG-0003 与 BUG-0013 涉及已卸载的 CoplayDev，当前工程不再使用该连接。尚未验证官方 MCP 在长 Web 构建后的重连。
 7. PSD主角和怪物大多为单张Sprite；T610两个静态TMP资产约2.78MB，实际Web压缩包、运行内存和真机触摸延迟仍需T730及平台门验证。
 8. T630已替换18个Sprite和40个Prefab视觉占位，但17个AudioClip仍使用T240静音占位；目前只有火鱼与主角具备正式动画，生产玩家/敌人身体碰撞由运行时按主Sprite边界装配，尚未逐对象进行美术轮廓调校；ImageGen补图与PSD原画的细节密度存在差异，全部美术仅获原型授权，不能外推为发布品质。
 9. 当前生产运行时已完成教学加无尽两关、三形状技能与CD、方墙阻挡敌人/敌方投射物、圆形持续伤害、隐身幽灵、自动消失炸弹、确定性无尽导演、死亡结算和本地最佳纪录闭环。`IProgressSaveStore`与震动仍待T130平台适配，T640多比例/安全区又依赖T120，因此当前证据不能外推为平台持久化、多设备布局或真机体验。
